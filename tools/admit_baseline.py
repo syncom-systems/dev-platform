@@ -19,16 +19,20 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import sys
 import tarfile
 import tomllib
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 MANIFEST = ROOT / "toolchains" / "manifest.json"
 LOCK = ROOT / "src" / "dev_platform" / "bazel" / "python_lock.txt"
+sys.path.insert(0, str(ROOT / "src"))
+from dev_platform import retention  # noqa: E402
 
 VERSIONS = {
     "rust": "1.99.1",
@@ -70,14 +74,92 @@ PROFILES = {
     "rust-aarch64-none-bazel-9.3": (("rust",), "rust-bazel-9.3"),
     "rust-python-ty-aarch64-none-bazel-9.3": (("rust", "python"), "rust-python-ty-bazel-9.3"),
     "rust-python-ty-mobile-bazel-9.3": (("rust", "python"), "rust-python-ty-bazel-9.3"),
+    "rust-aarch64-none-verify-bazel-9.3": (("rust",), "rust-bazel-9.3"),
 }
 # Additional Rust target triples a profile cross-compiles for (the host-installed toolchain is unchanged: the
 # target's rust-std is pinned for Bazel only).
 TARGETS = {
     "rust-aarch64-none-bazel-9.3": ["aarch64-unknown-none-softfloat"],
     "rust-python-ty-aarch64-none-bazel-9.3": ["aarch64-unknown-none-softfloat"],
-    "rust-python-ty-mobile-bazel-9.3": ["aarch64-apple-ios", "aarch64-apple-ios-sim"],
+    "rust-aarch64-none-verify-bazel-9.3": ["aarch64-unknown-none-softfloat"],
+    "rust-python-ty-mobile-bazel-9.3": [
+        "aarch64-apple-ios",
+        "aarch64-apple-ios-sim",
+        "aarch64-linux-android",
+        "x86_64-linux-android",
+    ],
 }
+# The Android NDK of profiles with Android targets (ADR 0029 decision 7). Google's repository index publishes each
+# archive's url and SHA-1; the SHA-256 Bazel verifies was measured once by downloading the archive and checking it
+# against that SHA-1 (admission re-checks the url and SHA-1 against the index every time).
+NDK = {
+    "package": "ndk;30.0.16248370",
+    "release": "r30",
+    "api": 24,
+    "sha256": {
+        "darwin-arm64": "d125634de97b26deb1e1bb1a562f9d839aa5803d1784a1e414485f5ccbe6739f",
+        "linux-x86_64": "753611f410d002cfcd3f3dc2ef49aad532089d3180b436c060a90bf0fcb64df2",
+    },
+}
+# Verification toolchains (ADR 0029 decision 7) and the profiles that carry them. A nightly is pinned only with
+# the tool that needs it, and its purpose is stated.
+KANI = {"version": "0.68.0", "nightly": "2026-08-21"}
+KANI_TRIPLES = {"darwin-arm64": "aarch64-apple-darwin", "linux-x86_64": "x86_64-unknown-linux-gnu"}
+VERIFY_PROFILES = {"rust-aarch64-none-verify-bazel-9.3"}
+# TLA+: TLC (tla2tools; v1.7.4 publishes no digest, so admission measures the jar), Apalache (GitHub's asset
+# digest) and the JDK that runs both (Adoptium's published checksums for the exact release)
+TLA = {"version": "1.7.4", "apalache": "0.62.3", "jdk": "jdk-21.0.13.1+2"}
+# Lean 4: the official release archive (GitHub's asset digest); no elan, Lake or Mathlib
+LEAN = {"version": "4.35.0", "assets": {"darwin-arm64": "darwin_aarch64", "linux-x86_64": "linux"}}
+# A second Lean, pinned only for the packages that need it: Aeneas's Lean library at the Aeneas release
+# (backends/lean/lean-toolchain) and the Mathlib it requires are built for 4.31.0
+LEAN_COMPAT = {"version": "4.31.0", "tool": "lean-4.31"}
+# Lean packages, built by Bazel module by module (never by Lake) from source archives at pinned commits. GitHub
+# publishes no digest for a commit archive, so admission measures it. (tool, GitHub repository, commit, version,
+# Lake package, library roots, packages whose libraries it imports, Lean options its lakefile sets for them)
+LEAN_PACKAGES = [
+    ("leanpkg-batteries", "leanprover-community/batteries", "fa08db58b30eb033edcdab331bba000827f9f785",
+     "fa08db58b30e", "batteries", ["Batteries", "BatteriesRecycling"], [], []),
+    ("leanpkg-qq", "leanprover-community/quote4", "f46324995fca5f0483b742e4eb4daec7f4ee50d2",
+     "f46324995fca", "Qq", ["Qq"], [], []),
+    ("leanpkg-aesop", "leanprover-community/aesop", "e3cb2f741431ce31bf73549fb52316a57368b06f",
+     "e3cb2f741431", "aesop", ["Aesop"], ["leanpkg-batteries"], []),
+    ("leanpkg-plausible", "leanprover-community/plausible", "63045536fe95024e6c18fc7b48e03f506701c5bc",
+     "63045536fe95", "plausible", ["Plausible"], [], []),
+    # its widgets' JavaScript is committed in the archive: npm is not needed
+    ("leanpkg-proofwidgets", "leanprover-community/ProofWidgets4", "24b0d9dc081c5423f8eec7e866c441e5184f29d9",
+     "v0.0.102", "proofwidgets", ["ProofWidgets"], [], []),
+    ("leanpkg-leansearchclient", "leanprover-community/LeanSearchClient", "c5d5b8fe6e5158def25cd28eb94e4141ad97c843",
+     "c5d5b8fe6e51", "LeanSearchClient", ["LeanSearchClient"], [], []),
+    ("leanpkg-importgraph", "leanprover-community/import-graph", "5c7542ed018c78194f1e2b903eaf6a792b74c03d",
+     "5c7542ed018c", "importGraph", ["ImportGraph"], [], []),
+    ("leanpkg-mathlib", "leanprover-community/mathlib4", "fabf563a7c95a166b8d7b6efca11c8b4dc9d911f",
+     "v4.31.0", "mathlib", ["Mathlib"],
+     ["leanpkg-batteries", "leanpkg-qq", "leanpkg-aesop", "leanpkg-plausible", "leanpkg-proofwidgets",
+      "leanpkg-leansearchclient", "leanpkg-importgraph"],
+     # mathlibLeanOptions without its `weak.` linters (they report; they do not change what is compiled)
+     ["autoImplicit=false", "maxSynthPendingDepth=3", "pp.unicode.fun=true"]),
+    # the library Aeneas's Lean models import: the same commit as the Aeneas release
+    ("leanpkg-aeneas", "AeneasVerif/aeneas", "8d58d14ad655b3d871af1038c203c3f524ab4df9",
+     None, "aeneas", ["Aeneas", "AeneasMeta"], ["leanpkg-mathlib", "leanpkg-batteries"], []),
+]  # fmt: skip
+# Commit archives are generated on request, so each is retained by the release named here, which carries a copy
+# under its licence (docs/artifact-retention.md); a later release keeps naming it while the pin is unchanged
+LEAN_PACKAGE_RETENTION = {"release": "0.18.0", "license": "Apache-2.0"}
+# Verus: the release archive (GitHub's asset digest); its rust_verify links Rust `rustc`'s driver (version.json)
+VERUS = {
+    "release": "0.2026.10.18.7d82994",
+    "rustc": "1.99.1",
+    "assets": {"darwin-arm64": "arm64-macos", "linux-x86_64": "x86-linux"},
+}
+# Charon and Aeneas move as a pair (Aeneas's charon-pin); Charon's driver links the nightly its release names in
+# its rust-toolchain file. Release archives by GitHub's asset digests; the archives have no top directory.
+CHARON = {"release": "nightly-2026.09.04", "nightly": "2026-08-18", "aeneas": "nightly-2026.09.07-8d58d14"}
+CHARON_ASSETS = {"darwin-arm64": "macos-aarch64", "linux-x86_64": "linux-x86_64"}
+JDK_HOSTS = {"darwin-arm64": ("mac", "aarch64", "/Contents/Home"), "linux-x86_64": ("linux", "x64", "")}
+NDK_INDEX = "https://dl.google.com/android/repository/repository2-3.xml"
+NDK_HOSTS = {"macosx": "darwin-arm64", "linux": "linux-x86_64"}
+NDK_PROFILES = {"rust-python-ty-mobile-bazel-9.3"}
 # The Xcode a profile with Apple targets is built with (ADR 0029 decision 7). Xcode is not downloadable by the
 # platform: the launcher verifies the selected one against this pin and refuses another.
 XCODE = {
@@ -97,7 +179,11 @@ def get(url: str) -> bytes:
     if not url.startswith("https://"):
         raise SystemExit(f"refusing non-https {url}")
     try:
-        with urllib.request.urlopen(url, timeout=300) as r:
+        headers = {"User-Agent": "dev-platform-admission"}
+        if url.startswith("https://api.github.com/") and os.environ.get("GITHUB_TOKEN"):
+            headers["Authorization"] = f"Bearer {os.environ['GITHUB_TOKEN']}"  # GitHub's API rate limit only
+        req = urllib.request.Request(url, headers=headers)
+        with urllib.request.urlopen(req, timeout=300) as r:
             return r.read()
     except OSError as e:
         raise SystemExit(f"cannot fetch {url}: {e}") from None
@@ -154,6 +240,175 @@ def target_std(version: str, triple: str) -> dict[str, dict]:
         raise SystemExit(f"rust {version}: rust-std is not available for {triple}")
     comp = {"archive": pkg["xz_url"].rsplit("/", 1)[1], "url": pkg["xz_url"], "sha256": pkg["xz_hash"]}
     return {k: {"type": "rust-components", "components": [{**comp, "bazel_only": True}]} for k in PLATFORMS}
+
+
+def ndk_sources() -> dict[str, dict]:
+    """Per platform key: the NDK archive's url and the publisher's SHA-1 from Google's index, with the measured
+    SHA-256."""
+    import xml.etree.ElementTree as ET
+
+    root = ET.fromstring(get(NDK_INDEX))
+    found = [p for p in root.iter() if p.tag.endswith("remotePackage") and p.get("path") == NDK["package"]]
+    if len(found) != 1:
+        raise SystemExit(f"{NDK['package']}: not published in {NDK_INDEX}")
+    out = {}
+    for a in found[0].iter():
+        host = a.find("host-os") if a.tag == "archive" else None
+        if host is None or host.text not in NDK_HOSTS:
+            continue
+        key = NDK_HOSTS[host.text]
+        url = "https://dl.google.com/android/repository/" + a.find("complete/url").text
+        out[key] = {
+            "url": url,
+            "sha1": a.find("complete/checksum").text,
+            "sha256": NDK["sha256"][key],
+            "strip_prefix": f"android-ndk-{NDK['release']}",
+        }
+    if set(out) != set(PLATFORMS):
+        raise SystemExit(f"{NDK['package']}: archives for {sorted(out)}, need {sorted(PLATFORMS)}")
+    return out
+
+
+def github_assets(repo: str, tag: str) -> dict[str, dict]:
+    """Asset name -> {url, sha256}: the digests GitHub publishes for a release's assets."""
+    rel = json.loads(get(f"https://api.github.com/repos/{repo}/releases/tags/{tag}"))
+    out = {}
+    for a in rel.get("assets", []):
+        digest = a.get("digest") or ""
+        if digest.startswith("sha256:"):
+            out[a["name"]] = {"url": a["browser_download_url"], "sha256": digest.removeprefix("sha256:")}
+    return out
+
+
+def kani_sources() -> dict[str, dict]:
+    v = KANI["version"]
+    assets = github_assets("model-checking/kani", f"kani-{v}")
+    out = {}
+    for key, triple in KANI_TRIPLES.items():
+        a = assets.get(f"kani-{v}-{triple}.tar.gz")
+        if not a:
+            raise SystemExit(f"kani {v}: no published digest for {triple}")
+        out[key] = {**a, "strip_prefix": f"kani-{v}"}
+    return out
+
+
+def tla_sources() -> tuple[dict, dict, dict]:
+    """(tla2tools, apalache, jdk) sources per platform key."""
+    url = f"https://github.com/tlaplus/tlaplus/releases/download/v{TLA['version']}/tla2tools.jar"
+    jar = {"url": url, "sha256": sha(get(url))}
+    name = f"apalache-{TLA['apalache']}.tgz"
+    ap = github_assets("apalache-mc/apalache", f"v{TLA['apalache']}").get(name)
+    if not ap:
+        raise SystemExit(f"apalache {TLA['apalache']}: no published digest for {name}")
+    jdk = {}
+    for key, (os_, arch, home) in JDK_HOSTS.items():
+        rel = urllib.parse.quote(TLA["jdk"])
+        api = f"https://api.adoptium.net/v3/assets/release_name/eclipse/{rel}?architecture={arch}&image_type=jdk&os={os_}"
+        (b,) = [b for b in json.loads(get(api))["binaries"] if b["image_type"] == "jdk"]
+        pkg = b["package"]
+        jdk[key] = {"url": pkg["link"], "sha256": pkg["checksum"], "strip_prefix": TLA["jdk"] + home}
+    return (
+        {k: jar for k in PLATFORMS},
+        {k: {**ap, "strip_prefix": f"apalache-{TLA['apalache']}"} for k in PLATFORMS},
+        jdk,
+    )
+
+
+def lean_sources(v: str = LEAN["version"]) -> dict[str, dict]:
+    assets = github_assets("leanprover/lean4", f"v{v}")
+    out = {}
+    for key, plat in LEAN["assets"].items():
+        a = assets.get(f"lean-{v}-{plat}.tar.zst")
+        if not a:
+            raise SystemExit(f"lean {v}: no published digest for {plat}")
+        out[key] = {**a, "strip_prefix": f"lean-{v}-{plat}"}
+    return out
+
+
+def lean_packages(module_file: str) -> dict[str, dict]:
+    out = {}
+    for tool, repo, commit, version, package, libs, deps, options in LEAN_PACKAGES:
+        url = f"https://codeload.github.com/{repo}/tar.gz/{commit}"
+        prefix = f"{repo.split('/')[1]}-{commit}" + ("/backends/lean" if tool == "leanpkg-aeneas" else "")
+        data = get(url)
+        lic = "LICENSE.md" if tool == "leanpkg-aeneas" else "LICENSE"
+        retain = {"license": LEAN_PACKAGE_RETENTION["license"], "license_file": lic,
+                  "release": LEAN_PACKAGE_RETENTION["release"]}  # fmt: skip
+        retention.check_licence(data, {"upstream_url": url, **retain})  # refuses another licence
+        src = {"url": url, "sha256": sha(data), "strip_prefix": prefix, "retain": retain}
+        version = version or CHARON["aeneas"]
+        name = "dp_" + tool.replace("-", "_")
+        out[tool] = {
+            "version": version,
+            "revision": commit,
+            "bazel_managed": True,
+            "bound_to": "bazel-config",
+            "lean": LEAN_COMPAT["version"],
+            "lean_package": package,
+            "lean_libs": libs,
+            "lean_deps": deps,
+            "lean_options": options,
+            "declared_in": {
+                "file": module_file,
+                "pattern": rf'name = "{name}", package = "{package}", version = "([^"]+)"',
+            },
+            "purl": f"pkg:github/{repo}@{commit}",
+            "source": {key: dict(src) for key in PLATFORMS},
+        }
+    return out
+
+
+def verus_sources() -> dict[str, dict]:
+    r = VERUS["release"]
+    assets = github_assets("verus-lang/verus", f"release/{r}")
+    out = {}
+    for key, plat in VERUS["assets"].items():
+        a = assets.get(f"verus-{r}-{plat}.zip")
+        if not a:
+            raise SystemExit(f"verus {r}: no published digest for {plat}")
+        out[key] = {**a, "strip_prefix": f"verus-{plat}"}
+    return out
+
+
+def charon_sources() -> tuple[dict, dict]:
+    out = []
+    for repo, tag, stem in (
+        ("AeneasVerif/charon", CHARON["release"], "charon"),
+        ("AeneasVerif/aeneas", CHARON["aeneas"], "aeneas"),
+    ):
+        assets = github_assets(repo, tag)
+        got = {}
+        for key, plat in CHARON_ASSETS.items():
+            a = assets.get(f"{stem}-{plat}.tar.gz")
+            if not a:
+                raise SystemExit(f"{stem} {tag}: no published digest for {plat}")
+            got[key] = {**a, "strip_prefix": ""}
+        out.append(got)
+    return out[0], out[1]
+
+
+def nightly_components(date: str, packages: tuple[str, ...]) -> dict[str, dict]:
+    """Per platform key: the nightly's component archives, as the channel manifest of that date pins them."""
+    doc = tomllib.loads(get(f"https://static.rust-lang.org/dist/{date}/channel-rust-nightly.toml").decode())
+    out = {}
+    for key, p in PLATFORMS.items():
+        t, comps = p["triple"], []
+        for name in packages:
+            got = doc["pkg"][name]["target"].get(t) or {}
+            if not got.get("available"):
+                raise SystemExit(f"nightly {date}: {name} is not available for {t}")
+            url = got["xz_url"]
+            comps.append(
+                {
+                    "archive": url.rsplit("/", 1)[1],
+                    "url": url,
+                    "sha256": got["xz_hash"],
+                    "install": [name if name == "rustc" else f"{name}-{t}"],
+                    "bazel_only": True,
+                }
+            )
+        out[key] = {"type": "rust-components", "components": comps}
+    return out
 
 
 def python_sources(version: str, build: str) -> dict[str, dict]:
@@ -270,6 +525,119 @@ def build(prior: dict, measures: dict) -> dict:
                     "purl": f"pkg:generic/rust-std@{rv}?target={triple}",
                     "source": target_std(rv, triple),
                 }
+            if profile in NDK_PROFILES:
+                version = NDK["package"].split(";")[1]
+                t["android-ndk"] = {
+                    "version": version,
+                    "bazel_managed": True,
+                    "bound_to": "bazel-config",
+                    "declared_in": {"file": module_file, "pattern": r'ndk\.toolchain\(version = "([^"]+)"'},
+                    "purl": f"pkg:generic/android-ndk@{version}?release={NDK['release']}",
+                    "source": ndk_sources(),
+                }
+            if profile in VERIFY_PROFILES:
+                kv, night = KANI["version"], KANI["nightly"]
+                t["kani"] = {
+                    "version": kv,
+                    "bazel_managed": True,
+                    "bound_to": "bazel-config",
+                    "declared_in": {"file": module_file, "pattern": r'verify\.kani\(version = "([^"]+)"'},
+                    "purl": f"pkg:github/model-checking/kani@kani-{kv}",
+                    "source": kani_sources(),
+                }
+                t["rust-nightly-kani"] = {
+                    "version": f"nightly-{night}",
+                    "bazel_managed": True,
+                    "bound_to": "bazel-config",
+                    "purpose": f"the compiler of Kani {kv} links this nightly's rustc_driver; used only by Kani",
+                    "declared_in": {"file": module_file, "pattern": r'nightly_version = "(nightly-[0-9-]+)"'},
+                    "purl": f"pkg:generic/rust@nightly-{night}",
+                    "source": nightly_components(night, ("rustc", "rust-std")),
+                }
+            if profile in VERIFY_PROFILES:
+                jar, ap, jdk = tla_sources()
+                t["tla2tools"] = {
+                    "version": TLA["version"],
+                    "bazel_managed": True,
+                    "bound_to": "bazel-config",
+                    "declared_in": {"file": module_file, "pattern": r'verify\.tla\(version = "([^"]+)"'},
+                    "purl": f"pkg:github/tlaplus/tlaplus@v{TLA['version']}",
+                    "source": jar,
+                }
+                t["apalache"] = {
+                    "version": TLA["apalache"],
+                    "bazel_managed": True,
+                    "bound_to": "bazel-config",
+                    "declared_in": {"file": module_file, "pattern": r'apalache_version = "([^"]+)"'},
+                    "purl": f"pkg:github/apalache-mc/apalache@v{TLA['apalache']}",
+                    "source": ap,
+                }
+                t["lean"] = {
+                    "version": LEAN["version"],
+                    "bazel_managed": True,
+                    "bound_to": "bazel-config",
+                    "declared_in": {"file": module_file, "pattern": r'verify\.lean\(version = "([^"]+)"'},
+                    "purl": f"pkg:github/leanprover/lean4@v{LEAN['version']}",
+                    "source": lean_sources(),
+                }
+                t[LEAN_COMPAT["tool"]] = {
+                    "version": LEAN_COMPAT["version"],
+                    "bazel_managed": True,
+                    "bound_to": "bazel-config",
+                    "purpose": f"Aeneas {CHARON['aeneas']}'s Lean library and the Mathlib it requires are built for "
+                    f"Lean {LEAN_COMPAT['version']}; used only for them and the models they check",
+                    "declared_in": {
+                        "file": module_file,
+                        "pattern": r'repo = "dp_lean_4_31", version = "([^"]+)"',
+                    },
+                    "purl": f"pkg:github/leanprover/lean4@v{LEAN_COMPAT['version']}",
+                    "source": lean_sources(LEAN_COMPAT["version"]),
+                }
+                t.update(lean_packages(module_file))
+                ch, ae = charon_sources()
+                t["charon"] = {
+                    "version": CHARON["release"],
+                    "bazel_managed": True,
+                    "bound_to": "bazel-config",
+                    "declared_in": {"file": module_file, "pattern": r'verify\.charon\(version = "([^"]+)"'},
+                    "purl": f"pkg:github/AeneasVerif/charon@{CHARON['release']}",
+                    "source": ch,
+                }
+                t["rust-nightly-charon"] = {
+                    "version": f"nightly-{CHARON['nightly']}",
+                    "bazel_managed": True,
+                    "bound_to": "bazel-config",
+                    "purpose": f"Charon {CHARON['release']}'s driver links this nightly's rustc_driver; used only by Charon",
+                    "declared_in": {"file": module_file, "pattern": r'rust_version = "(nightly-[0-9-]+)"'},
+                    "purl": f"pkg:generic/rust@nightly-{CHARON['nightly']}",
+                    "source": nightly_components(CHARON["nightly"], ("rustc", "rust-std")),
+                }
+                t["aeneas"] = {
+                    "version": CHARON["aeneas"],
+                    "bazel_managed": True,
+                    "bound_to": "bazel-config",
+                    "declared_in": {"file": module_file, "pattern": r'aeneas_version = "([^"]+)"'},
+                    "purl": f"pkg:github/AeneasVerif/aeneas@{CHARON['aeneas']}",
+                    "source": ae,
+                }
+                t["verus"] = {
+                    "version": VERUS["release"],
+                    "rustc": VERUS["rustc"],
+                    "bazel_managed": True,
+                    "bound_to": "bazel-config",
+                    "declared_in": {"file": module_file, "pattern": r'verify\.verus\(version = "([^"]+)"'},
+                    "purl": f"pkg:github/verus-lang/verus@release/{VERUS['release']}",
+                    "source": verus_sources(),
+                }
+                t["jdk"] = {
+                    "version": TLA["jdk"].removeprefix("jdk-"),
+                    "bazel_managed": True,
+                    "bound_to": "bazel-config",
+                    "purpose": "the Java runtime of TLC and Apalache; used only by them",
+                    "declared_in": {"file": module_file, "pattern": r'jdk_version = "([^"]+)"'},
+                    "purl": f"pkg:generic/temurin@{TLA['jdk'].removeprefix('jdk-')}",
+                    "source": jdk,
+                }
             t["rust-toolchain"] = {
                 "version": rv,
                 "bazel_managed": True,
@@ -336,6 +704,8 @@ def build(prior: dict, measures: dict) -> dict:
             bazel["extra_target_triples"] = TARGETS[name]
         if name in XCODE:
             bazel["xcode"] = XCODE[name]
+        if name in NDK_PROFILES:
+            bazel["android_api"] = NDK["api"]
         profiles[name] = {"tools": tools_for(name, langs), "bazel": bazel}
     return profiles
 

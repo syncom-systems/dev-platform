@@ -1,0 +1,68 @@
+# The verify profile's toolchains (ADR 0029) by REAL execution on both pinned hosts: tools/verify_fixture.py runs
+# fixtures-real/verify through the launcher, positives and negatives (`tools`), and checks Aeneas's models with Lean
+# against Aeneas's library and the Mathlib it needs, all built by Bazel (`models`). Everything a job writes is under
+# $RUNNER_TEMP. Implementation evidence, not qualification: qualification is independent
+# (dev-platform-qualification-fixture, against a release).
+name: verify-toolchains
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "src/dev_platform/bazel/verify.bzl"
+      - "src/dev_platform/bazelconf.py"
+      - "src/dev_platform/bazel_launch.py"
+      - "toolchains/manifest.json"
+      - "fixtures-real/verify/**"
+      - "tools/verify_fixture.py"
+      - ".github/workflows/verify-toolchains.yml"
+permissions:
+  contents: read
+jobs:
+  verify:
+    name: verify-toolchains ${{ matrix.scope }} (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+        scope: [tools, models]
+        include:
+          - {scope: tools, models: "no"}
+          - {scope: models, models: only}
+          # Mathlib modules take gigabytes each: the macOS runner has 7 GB
+          - {os: macos-15, scope: models, jobs: "--jobs=2"}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with: {python-version: "3.14"}
+      - name: Bazel's linux-sandbox needs unprivileged user namespaces (Ubuntu 24.04 restricts them)
+        if: runner.os == 'Linux'
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0  # this ephemeral runner only
+      - name: Run the fixture through the launcher
+        env: {MODELS: "${{ matrix.models }}", JOBS: "${{ matrix.jobs }}"}
+        run: |
+          bazel --version
+          # shellcheck disable=SC2086 # JOBS is empty or one flag
+          python tools/verify_fixture.py --work "$RUNNER_TEMP/vf" --out verify-evidence.json --models "$MODELS" $JOBS
+      - name: Without user namespaces a Lean check is refused, never run without network isolation
+        if: runner.os == 'Linux' && matrix.scope == 'tools'
+        run: |
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=1
+          V="$RUNNER_TEMP/vf"
+          if PYTHONPATH=src python -m dev_platform bazel --project "$V/fixture" --manifest toolchains/manifest.json \
+              --cache "$V/cache" --output-user-root "$V/root-nosandbox" --repository-cache "$V/repository-cache" \
+              build --symlink_prefix=/ //leanbad:network > nosandbox.txt 2>&1; then
+            cat nosandbox.txt; exit 1
+          fi
+          cat nosandbox.txt
+          if grep -q "network was reachable" nosandbox.txt; then exit 1; fi
+          grep -qiE "linux-sandbox" nosandbox.txt
+      - name: Summary
+        if: always()
+        run: |
+          { echo '```json'; cat verify-evidence.json 2>/dev/null || echo '{"error":"no evidence"}'; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: {name: "verify-${{ matrix.scope }}-${{ matrix.os }}", path: verify-evidence.json}
