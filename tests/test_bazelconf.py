@@ -331,7 +331,9 @@ class Materialize(unittest.TestCase):
     def test_kani_comes_with_its_nightly_and_only_through_the_launcher(self):
         prof = MANIFEST["profiles"][VERIFY]
         self.assertEqual(B.validate_profile(MANIFEST, VERIFY), [])
-        self.assertEqual(B.verify_tools(prof), ["kani"])
+        self.assertEqual(
+            B.verify_tools(prof), ["kani", "tla2tools", "apalache", "lean", "verus", "charon", "aeneas"]
+        )
         decl = B.verify_declaration(prof, "//dev_platform:verify.bzl")
         self.assertRegex(decl, prof["tools"]["kani"]["declared_in"]["pattern"])
         self.assertRegex(decl, prof["tools"]["rust-nightly-kani"]["declared_in"]["pattern"])
@@ -347,7 +349,139 @@ class Materialize(unittest.TestCase):
         self.assertTrue(any("purpose" in p for p in B.validate_profile(bad, VERIFY)))
         bad = json.loads(json.dumps(MANIFEST))
         bad["profiles"][NONE]["tools"]["rust-nightly-kani"] = prof["tools"]["rust-nightly-kani"]
-        self.assertTrue(any("pinned only with kani" in p for p in B.validate_profile(bad, NONE)))
+        self.assertTrue(any("pinned only with a tool" in p for p in B.validate_profile(bad, NONE)))
+
+    def test_tla_tools_run_on_the_pinned_jdk(self):
+        prof = MANIFEST["profiles"][VERIFY]
+        tools = prof["tools"]
+        decl = B.verify_declaration(prof, "//dev_platform:verify.bzl")
+        for name in ("tla2tools", "apalache", "jdk"):
+            self.assertRegex(decl, tools[name]["declared_in"]["pattern"], name)
+            for key, src in tools[name]["source"].items():
+                self.assertIn(src["sha256"], decl, (name, key))
+        self.assertTrue(tools["jdk"]["purpose"])
+        bad = json.loads(json.dumps(MANIFEST))
+        del bad["profiles"][VERIFY]["tools"]["jdk"]
+        self.assertTrue(any("jdk" in p for p in B.validate_profile(bad, VERIFY)))
+
+    def test_lean_is_the_official_archive(self):
+        prof = MANIFEST["profiles"][VERIFY]
+        lean = prof["tools"]["lean"]
+        decl = B.verify_declaration(prof, "//dev_platform:verify.bzl")
+        self.assertRegex(decl, lean["declared_in"]["pattern"])
+        for src in lean["source"].values():
+            self.assertIn(src["sha256"], decl)
+            self.assertTrue(src["url"].startswith("https://github.com/leanprover/lean4/releases/download/"))
+        bad = json.loads(json.dumps(MANIFEST))
+        del bad["profiles"][VERIFY]["tools"]["lean"]["source"]["linux-x86_64"]
+        self.assertTrue(any("lean" in p for p in B.validate_profile(bad, VERIFY)))
+
+    def test_verus_runs_on_the_release_rust(self):
+        prof = MANIFEST["profiles"][VERIFY]
+        verus = prof["tools"]["verus"]
+        self.assertEqual(verus["rustc"], prof["tools"]["rust-toolchain"]["version"])
+        decl = B.verify_declaration(prof, "//dev_platform:verify.bzl")
+        self.assertRegex(decl, verus["declared_in"]["pattern"])
+        for src in verus["source"].values():
+            self.assertIn(src["sha256"], decl)
+        bad = json.loads(json.dumps(MANIFEST))
+        bad["profiles"][VERIFY]["tools"]["verus"]["rustc"] = "1.98.0"
+        self.assertTrue(any("verus is built for Rust 1.98.0" in p for p in B.validate_profile(bad, VERIFY)))
+
+    def test_charon_and_aeneas_are_a_pair_with_charons_nightly(self):
+        prof = MANIFEST["profiles"][VERIFY]
+        tools = prof["tools"]
+        self.assertTrue(tools["rust-nightly-charon"]["purpose"])
+        decl = B.verify_declaration(prof, "//dev_platform:verify.bzl")
+        for name in ("charon", "aeneas", "rust-nightly-charon"):
+            self.assertRegex(decl, tools[name]["declared_in"]["pattern"], name)
+        for name in ("charon", "aeneas"):
+            for src in tools[name]["source"].values():
+                self.assertIn(src["sha256"], decl)
+        for key in ("darwin-arm64", "linux-x86_64"):
+            for c in tools["rust-nightly-charon"]["source"][key]["components"]:
+                self.assertIn(c["sha256"], decl)
+        # the Kani nightly's pattern still finds Kani's nightly, not Charon's
+        import re
+
+        self.assertEqual(
+            re.search(tools["rust-nightly-kani"]["declared_in"]["pattern"], decl).group(1),
+            tools["rust-nightly-kani"]["version"],
+        )
+        bad = json.loads(json.dumps(MANIFEST))
+        del bad["profiles"][VERIFY]["tools"]["aeneas"]
+        self.assertTrue(any("pinned as a pair" in p for p in B.validate_profile(bad, VERIFY)))
+
+    def test_lean_packages_and_their_lean_are_declared_from_the_manifest(self):
+        prof = MANIFEST["profiles"][VERIFY]
+        tools = prof["tools"]
+        decl = B.verify_declaration(prof, "//dev_platform:verify.bzl")
+        self.assertEqual(B.lean_toolchains(prof), ["lean", "lean-4.31"])
+        self.assertTrue(tools["lean-4.31"]["purpose"])
+        for name in ["lean", "lean-4.31", *B.lean_packages(prof)]:
+            m = re.search(tools[name]["declared_in"]["pattern"], decl)
+            self.assertIsNotNone(m, name)
+            self.assertEqual(m.group(1), tools[name]["version"], name)
+            self.assertIn(tools[name]["source"]["linux-x86_64"]["sha256"], decl)
+        # Mathlib sees every library of the packages it needs, transitively, and is built by Lean 4.31
+        line = next(x for x in decl.splitlines() if 'name = "dp_leanpkg_mathlib"' in x)
+        self.assertIn('lean = "dp_lean_4_31"', line)
+        self.assertIn("maxSynthPendingDepth=3", line)
+        for lib in (
+            "Batteries",
+            "Aesop",
+            "Qq",
+            "ProofWidgets",
+            "Plausible",
+            "ImportGraph",
+            "LeanSearchClient",
+        ):
+            self.assertIn(f'\\"{lib}\\": \\"dp_leanpkg_', line)
+        # Aeneas's library is the pinned Aeneas's
+        self.assertEqual(tools["leanpkg-aeneas"]["version"], tools["aeneas"]["version"])
+
+    def test_lean_package_rules_are_enforced(self):
+        def problems(edit):
+            bad = json.loads(json.dumps(MANIFEST))
+            edit(bad["profiles"][VERIFY]["tools"])
+            return B.validate_profile(bad, VERIFY)
+
+        def drop_packages(t):
+            for k in [k for k in t if k.startswith("leanpkg-")]:
+                del t[k]
+
+        self.assertTrue(any("pinned only with a Lean package" in p for p in problems(drop_packages)))
+        self.assertTrue(
+            any("does not pin" in p for p in problems(lambda t: t["leanpkg-qq"].update(lean="4.30.0")))
+        )
+        self.assertTrue(
+            any(
+                "library of the pinned Aeneas" in p
+                for p in problems(lambda t: t["leanpkg-aeneas"].update(version="other"))
+            )
+        )
+        self.assertTrue(
+            any(
+                "in two packages" in p
+                for p in problems(lambda t: t["leanpkg-qq"].update(lean_libs=["Aesop"]))
+            )
+        )
+        self.assertTrue(any("purpose" in p for p in problems(lambda t: t["lean-4.31"].pop("purpose"))))
+        self.assertTrue(
+            any(
+                "one source for every host" in p
+                for p in problems(lambda t: t["leanpkg-qq"]["source"]["linux-x86_64"].update(sha256="0" * 64))
+            )
+        )
+
+    def test_charons_nightly_is_a_toolchain_on_the_nightly_channel_with_the_cargo_stub(self):
+        decl = B.verify_declaration(MANIFEST["profiles"][VERIFY], "//dev_platform:verify.bzl")
+        self.assertIn('register_toolchains("@dp_charon_toolchains//:all")', decl)
+        self.assertIn('"dp_charon_toolchains"', decl)
+        # the stub is the release's own, with its tripwire placeholder for the repository rule to fill
+        stub = B._template("cargo_stub.sh")
+        self.assertIn(f"cargo_stub = {json.dumps(stub)}", decl)
+        self.assertIn("__DP_TRIPWIRE_LOG__", stub)
 
     def test_a_target_without_its_pinned_archive_is_rejected(self):
         bad = json.loads(json.dumps(MANIFEST))

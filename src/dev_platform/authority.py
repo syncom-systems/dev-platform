@@ -30,6 +30,8 @@ PLATFORM_EXTENSIONS = frozenset(
         ("@rules_python//python/extensions:python.bzl", "python"),
         ("@rules_rust//dev_platform:crates.bzl", "crates"),
         ("@rules_python//dev_platform:pypi.bzl", "pypi"),
+        # a project imports the release's Lean toolchains and packages (use_repo); declaring them is refused
+        ("@rules_rust//dev_platform:verify.bzl", "verify"),
     }
 )
 
@@ -50,6 +52,8 @@ DEFINITIONS = {
 TOOLCHAIN_CALLS = {
     "toolchain": "a project-defined toolchain",
     "toolchain_type": "a project-defined toolchain type",
+    "dp_lean_toolchain": "a project-defined Lean",
+    "dp_lean_lake": "a project-defined Lake library",
 }
 OVERRIDES = (
     "single_version_override",
