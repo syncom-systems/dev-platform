@@ -48,6 +48,8 @@ PLATFORMS = {
 # Approved extra Rust target triples -> the --config that selects them and the constraints of its platform
 # it builds for (those rules_rust matches its toolchain for the triple on). Further triples are added here,
 # each with a rust-std tool in the manifest.
+# A target with an `sdk` is built with the profile's pinned Xcode (`bazel.xcode`), verified before Bazel runs,
+# and only on the hosts listed.
 TARGETS = {
     "aarch64-unknown-none-softfloat": {
         "config": "dp-aarch64-none",
@@ -55,7 +57,45 @@ TARGETS = {
         "cpu": "aarch64",
         "os": "none",
     },
+    "aarch64-apple-ios": {
+        "config": "dp-ios",
+        "platform": "ios_arm64",
+        "cpu": "aarch64",
+        "os": "ios",
+        "constraints": ["apple_support//constraints:device"],
+        "sdk": "iphoneos",
+        "hosts": ["darwin-arm64"],
+    },
+    "aarch64-apple-ios-sim": {
+        "config": "dp-ios-sim",
+        "platform": "ios_sim_arm64",
+        "cpu": "aarch64",
+        "os": "ios",
+        "constraints": ["apple_support//constraints:simulator"],
+        "sdk": "iphonesimulator",
+        "hosts": ["darwin-arm64"],
+    },
 }
+XCODE_KEYS = {"version", "build", "sdks"}
+
+
+def platform_decl(triple: str, canonical: bool) -> str:
+    """The `platform` a target's config selects: canonical labels in the project's generated package (the
+    platforms and apple_support modules are in every graph that has rules_rust), apparent ones in the
+    overlay."""
+    t = TARGETS[triple]
+    at = "@@" if canonical else "@"
+    cons = [f"{at}platforms//cpu:{t['cpu']}", f"{at}platforms//os:{t['os']}"]
+    for c in t.get("constraints", []):
+        repo, path = c.split("//", 1)
+        cons.append(f"{at}{repo}{'+' if canonical else ''}//{path}")
+    return f'\nplatform(\n    name = "{t["platform"]}",\n    constraint_values = {json.dumps(cons)},\n)\n'
+
+
+def apple_targets(profile: dict) -> list[str]:
+    return [t for t in extra_targets(profile) if TARGETS.get(t, {}).get("sdk")]
+
+
 RUST_POLICY = ("rustfmt.toml", "clippy.toml")
 PYTHON_POLICY = ("ruff.toml", "ty.toml")
 _PRUNE = {".git", ".devenv", "node_modules", "target", ".venv", "venv", ".tox", "__pycache__", OUT_DIR}
@@ -162,6 +202,20 @@ def _target_problems(w: str, cfg: dict, tools: dict) -> list[str]:
                 errs.append(f"{w}: tool rust-std-{t} needs the bazel_only component {archive} for {key}")
     if len(set(triples)) != len(triples):
         errs.append(f"{w}.extra_target_triples: duplicates")
+    sdks = sorted({TARGETS[t]["sdk"] for t in triples if TARGETS.get(t, {}).get("sdk")})
+    xcode = cfg.get("xcode")
+    if sdks:
+        if not isinstance(xcode, dict) or set(xcode) != XCODE_KEYS:
+            errs.append(f"{w}.xcode: the pinned Xcode {sorted(XCODE_KEYS)} is required for {sdks}")
+        else:
+            if not all(isinstance(xcode.get(k), str) and xcode[k] for k in ("version", "build")):
+                errs.append(f"{w}.xcode: version and build are required")
+            for sdk in sdks:
+                pin = (xcode.get("sdks") or {}).get(sdk)
+                if not (isinstance(pin, dict) and set(pin) == {"version", "build"}):
+                    errs.append(f"{w}.xcode.sdks.{sdk}: version and build are required")
+    elif xcode is not None:
+        errs.append(f"{w}.xcode: only for profiles with Apple targets")
     return errs
 
 
@@ -293,6 +347,9 @@ def render(manifest: dict, profile: str, version: str) -> dict[str, str]:
             t = TARGETS[triple]
             rc += f"# Cross-compile for {triple}: build --config={t['config']} //...\n"
             rc += f"build:{t['config']} --platforms=//{OUT_DIR}:{t['platform']}\n"
+            if t.get("sdk"):
+                rc += f"build:{t['config']} --xcode_version={prof['bazel']['xcode']['version']}\n"
+                rc += f"build:{t['config']} --platform_suffix={t['platform']}\n"
         for name in RUST_POLICY:
             text = _sub(_template(name), RUST_VERSION=rust_version, EDITION=edition)
             put(name, text)
@@ -332,13 +389,9 @@ def render(manifest: dict, profile: str, version: str) -> dict[str, str]:
             RUFF_SELECT=_ruff_select(),
         )
     for triple in extra_targets(prof):
-        t = TARGETS[triple]
         # canonical labels: the platforms module is in every graph (rules_rust depends on it), whatever the
         # project declares, so no bazel_dep of ours is needed
-        build += (
-            f'\nplatform(\n    name = "{t["platform"]}",\n'
-            f'    constraint_values = ["@@platforms//cpu:{t["cpu"]}", "@@platforms//os:{t["os"]}"],\n)\n'
-        )
+        build += platform_decl(triple, canonical=True)
     put(f"{OUT_DIR}/BUILD.bazel", build)
     put(f"{OUT_DIR}/toolchains.MODULE.bazel", module)
     put(f"{OUT_DIR}/bazel.bazelrc", rc)

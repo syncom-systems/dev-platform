@@ -59,6 +59,10 @@ Added (dependencies without Cargo; [ADR 0029](docs/adr/0029-sole-development-env
 - UniFFI (`@rules_rust//dev_platform:uniffi.bzl`): `dp_uniffi_library` and `dp_uniffi_bindings` build a component
   and its Kotlin, Swift and Python bindings with a platform generator in library mode; Cargo never runs. `deps lock`
   refuses crates that run Cargo (`cargo_metadata`, `escargot`, `cargo`). See [UniFFI bindings](docs/uniffi.md).
+- iOS: the profile `rust-python-ty-mobile-bazel-9.3` builds Rust for `aarch64-apple-ios` (`--config=dp-ios`) and
+  `aarch64-apple-ios-sim` (`--config=dp-ios-sim`). It pins Xcode 27.2 (27B52) and its SDKs, and the launcher
+  verifies the selected Xcode before Bazel runs, refusing another. `@rules_rust//dev_platform:apple.bzl`'s
+  `dp_apple_xcframework` packages a static library for both. See [Mobile targets](docs/mobile.md).
 - The crate extension gives an un-renamed dependency its own lib name (`weedle2` is `weedle`); only a dependency
   renamed in its dependent's manifest gets an alias.
 

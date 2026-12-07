@@ -44,7 +44,7 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
-from dev_platform import bazelconf, provision
+from dev_platform import bazelconf, closure, provision
 from dev_platform import digest as _digest
 from dev_platform.errors import EXIT_OK, EXIT_UNSATISFIED, ConfigError
 
@@ -365,17 +365,17 @@ def policy_files(manifest: dict, profile: str, release: str) -> dict[str, str]:
     exported = sorted([*bazelconf.RUST_POLICY, "pyo3-config.txt", "uniffi_bindgen.rs"])
     build += f"exports_files({json.dumps(exported)})\n"
     for triple in bazelconf.extra_targets(prof):
-        t = bazelconf.TARGETS[triple]
-        build += (
-            f'\nplatform(\n    name = "{t["platform"]}",\n'
-            f'    constraint_values = ["@platforms//cpu:{t["cpu"]}", "@platforms//os:{t["os"]}"],\n)\n'
-        )
+        build += bazelconf.platform_decl(triple, canonical=False)
     out[f"{POLICY_PKG}/BUILD.bazel"] = build
     out[f"{POLICY_PKG}/crates.bzl"] = bazelconf._template("crates.bzl")
     out[f"{POLICY_PKG}/pyo3.bzl"] = bazelconf._template("pyo3.bzl")
     out[f"{POLICY_PKG}/uniffi.bzl"] = bazelconf._template("uniffi.bzl")
     out[f"{POLICY_PKG}/uniffi_bindgen.rs"] = bazelconf._template("uniffi_bindgen.rs")
     out[f"{POLICY_PKG}/pyo3-config.txt"] = pyo3_config(prof)
+    if bazelconf.apple_targets(prof):
+        out[f"{POLICY_PKG}/apple.bzl"] = bazelconf._template("apple.bzl").replace(
+            "@@XCODE_VERSION@@", prof["bazel"]["xcode"]["version"]
+        )
     return out
 
 
@@ -711,13 +711,22 @@ def ensure_overlay(
     return Overlay(final, want, version, arc_sha, sj_sha, repaired, module)
 
 
-def platform_rc(manifest: dict, profile: str, release: str, cache: Path) -> Path:
-    """The platform's rc file (read after the project's): configuration names the platform defines."""
+def platform_rc(manifest: dict, profile: str, release: str, cache: Path, host: str | None = None) -> Path:
+    """The platform's rc file (read after the project's): configuration names the platform defines. A target
+    the host cannot build for (iOS off macOS) has no configuration, so selecting it fails."""
     prof = manifest["profiles"][profile]
+    host = host or closure.platform_key()
     text = f"# dev-platform {release} for profile {profile} (ADR 0028)\ncoverage --combined_report=lcov\n"
     for triple in bazelconf.extra_targets(prof):
         t = bazelconf.TARGETS[triple]
+        if host not in t.get("hosts", [host]):
+            text += f"# {triple}: not built on {host}\n"
+            continue
         text += f"build:{t['config']} --platforms={RULES_RUST_REPO}//{POLICY_PKG}:{t['platform']}\n"
+        if t.get("sdk"):
+            text += f"build:{t['config']} --xcode_version={prof['bazel']['xcode']['version']}\n"
+            # its own output tree, so device and simulator builds do not replace each other's outputs
+            text += f"build:{t['config']} --platform_suffix={t['platform']}\n"
     path = Path(cache) / "bazel" / f"platform-{hashlib.sha256(text.encode()).hexdigest()[:16]}.bazelrc"
     path.parent.mkdir(parents=True, exist_ok=True)
     if not path.is_file() or path.read_text() != text:
@@ -879,6 +888,52 @@ def argv(
     tail = enforced_flags(command, overlay, bep=bep, places=places, tripwire=tripwire)
     out = [bazel, *startup_flags(rc, places), verb, *pre, *tail]
     return out + (["--", *post] if post is not None else [])
+
+
+def verify_xcode(prof: dict, run: Run, env: dict, cwd: Path, host: str | None = None) -> dict | None:
+    """The selected Xcode (DEVELOPER_DIR, else xcode-select) and its SDKs against the profile's pin (ADR 0029
+    decision 7): a mismatch refuses the run. None when the profile has no Apple targets."""
+    triples = bazelconf.apple_targets(prof)
+    if not triples:
+        return None
+    host = host or closure.platform_key()
+    if host != "darwin-arm64":
+        return {"skipped": f"Apple targets are built only on darwin-arm64, not {host}"}
+    pin = prof["bazel"]["xcode"]
+
+    def out(argv: list[str]) -> str:
+        r = run(argv, cwd=cwd, env=env)
+        if r.returncode != 0:
+            raise ConfigError([f"refused: `{' '.join(argv)}` failed (exit {r.returncode}): no usable Xcode"])
+        return (r.stdout or "").strip()
+
+    developer_dir = env.get("DEVELOPER_DIR") or out(["xcode-select", "-p"])
+    text = out(["xcodebuild", "-version"])
+    m = re.search(r"^Xcode (\S+)\s*$.*^Build version (\S+)\s*$", text, re.M | re.S)
+    got = {"developer_dir": developer_dir, "version": m and m[1], "build": m and m[2], "sdks": {}}
+    problems = []
+    for k in ("version", "build"):
+        if got[k] != pin[k]:
+            problems.append(f"Xcode {k}: {got[k]}, the release pins {pin[k]}")
+    for sdk in sorted({bazelconf.TARGETS[t]["sdk"] for t in triples}):
+        have = {
+            "version": out(["xcrun", "--sdk", sdk, "--show-sdk-version"]),
+            "build": out(["xcrun", "--sdk", sdk, "--show-sdk-build-version"]),
+        }
+        got["sdks"][sdk] = have
+        for k in ("version", "build"):
+            if have[k] != pin["sdks"][sdk][k]:
+                problems.append(f"{sdk} SDK {k}: {have[k]}, the release pins {pin['sdks'][sdk][k]}")
+    if problems:
+        raise ConfigError(
+            [
+                f"refused: the selected Xcode ({developer_dir}) is not the release's (ADR 0029)",
+                *problems,
+                "select the pinned Xcode with DEVELOPER_DIR or xcode-select; installing Xcode is machine "
+                "provisioning and is not done by dev-platform",
+            ]
+        )
+    return got
 
 
 def bazel_env(
@@ -1160,6 +1215,7 @@ def execute(
     rc = platform_rc(manifest, profile, release, cache)
     tripwire = ensure_tripwire(cache, places, project)
     env = bazel_env(manifest, profile, base_env, tripwire)
+    xcode = verify_xcode(manifest["profiles"][profile], run, env, project)
     want_bazel = manifest["profiles"][profile]["tools"]["bazel"]["version"]
     ver = run([bazel, "--version"], cwd=project, env=env)
     got_bazel = (ver.stdout or "").strip().removeprefix("bazel ").strip()
@@ -1191,6 +1247,8 @@ def execute(
         "cargo_tripwire": tripwire.record(),
         "authority": {"schema": auth["schema"], "findings": auth["findings"]},
     }
+    if xcode is not None:
+        record["xcode"] = xcode
     tripwire_before = tripwire_entries(tripwire)
     with tempfile.TemporaryDirectory(prefix="dp-bazel-", dir=Path(cache) / "bazel") as td:
         bep = Path(td) / "bep.json" if command == "lint" else None

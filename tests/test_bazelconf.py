@@ -17,6 +17,7 @@ VERSION = "9.9.9"
 MIXED, RUST, PYTHON = "rust-python-ty-bazel-9.3", "rust-bazel-9.3", "python-ty-bazel-9.3"
 NONE, MIXED_NONE = "rust-aarch64-none-bazel-9.3", "rust-python-ty-aarch64-none-bazel-9.3"
 TRIPLE = "aarch64-unknown-none-softfloat"
+MOBILE = "rust-python-ty-mobile-bazel-9.3"
 
 
 def render(profile=MIXED):
@@ -278,6 +279,29 @@ class Materialize(unittest.TestCase):
         bad["profiles"][NONE]["bazel"]["extra_target_triples"] = ["aarch64-unknown-linux-gnu"]
         problems = B.validate_profile(bad, NONE)
         self.assertTrue(any("not an approved target" in p for p in problems), problems)
+
+    def test_ios_targets_have_their_platforms_and_need_the_pinned_xcode(self):
+        files = B.render(MANIFEST, MOBILE, VERSION)
+        rc, build = files["dev-platform/bazel.bazelrc"], files["dev-platform/BUILD.bazel"]
+        xcode = MANIFEST["profiles"][MOBILE]["bazel"]["xcode"]
+        for config, platform, env in (
+            ("dp-ios", "ios_arm64", "device"),
+            ("dp-ios-sim", "ios_sim_arm64", "simulator"),
+        ):
+            self.assertIn(f"build:{config} --platforms=//dev-platform:{platform}", rc)
+            self.assertIn(f"build:{config} --xcode_version={xcode['version']}", rc)
+            self.assertIn(f'"@@apple_support+//constraints:{env}"', build)
+        bad = json.loads(json.dumps(MANIFEST))
+        del bad["profiles"][MOBILE]["bazel"]["xcode"]["sdks"]["iphonesimulator"]
+        self.assertTrue(any("iphonesimulator" in p for p in B.validate_profile(bad, MOBILE)))
+        bad = json.loads(json.dumps(MANIFEST))
+        del bad["profiles"][MOBILE]["bazel"]["xcode"]
+        self.assertTrue(any("pinned Xcode" in p for p in B.validate_profile(bad, MOBILE)))
+        bad = json.loads(json.dumps(MANIFEST))
+        bad["profiles"][NONE]["bazel"]["xcode"] = xcode
+        self.assertTrue(
+            any("only for profiles with Apple targets" in p for p in B.validate_profile(bad, NONE))
+        )
 
     def test_a_target_without_its_pinned_archive_is_rejected(self):
         bad = json.loads(json.dumps(MANIFEST))
@@ -565,7 +589,7 @@ class Existing(unittest.TestCase):
 
     def test_the_new_profiles_are_exactly_the_baseline(self):
         got = {n for n, p in MANIFEST["profiles"].items() if "bazel" in p}
-        self.assertEqual(got, {MIXED, RUST, PYTHON, NONE, MIXED_NONE})
+        self.assertEqual(got, {MIXED, RUST, PYTHON, NONE, MIXED_NONE, MOBILE})
         t = MANIFEST["profiles"][MIXED]["tools"]
         self.assertEqual(
             {

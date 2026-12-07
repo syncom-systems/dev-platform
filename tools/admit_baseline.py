@@ -69,12 +69,26 @@ PROFILES = {
     "rust-python-ty-bazel-9.3": (("rust", "python"), None),
     "rust-aarch64-none-bazel-9.3": (("rust",), "rust-bazel-9.3"),
     "rust-python-ty-aarch64-none-bazel-9.3": (("rust", "python"), "rust-python-ty-bazel-9.3"),
+    "rust-python-ty-mobile-bazel-9.3": (("rust", "python"), "rust-python-ty-bazel-9.3"),
 }
 # Additional Rust target triples a profile cross-compiles for (the host-installed toolchain is unchanged: the
 # target's rust-std is pinned for Bazel only).
 TARGETS = {
     "rust-aarch64-none-bazel-9.3": ["aarch64-unknown-none-softfloat"],
     "rust-python-ty-aarch64-none-bazel-9.3": ["aarch64-unknown-none-softfloat"],
+    "rust-python-ty-mobile-bazel-9.3": ["aarch64-apple-ios", "aarch64-apple-ios-sim"],
+}
+# The Xcode a profile with Apple targets is built with (ADR 0029 decision 7). Xcode is not downloadable by the
+# platform: the launcher verifies the selected one against this pin and refuses another.
+XCODE = {
+    "rust-python-ty-mobile-bazel-9.3": {
+        "version": "27.2",
+        "build": "27B52",
+        "sdks": {
+            "iphoneos": {"version": "27.2", "build": "24B8118"},
+            "iphonesimulator": {"version": "27.2", "build": "24B8118"},
+        },
+    },
 }
 ZERO = "0" * 64
 
@@ -320,6 +334,8 @@ def build(prior: dict, measures: dict) -> dict:
         bazel = {"edition": v["edition"]} if "rust" in langs else {}
         if name in TARGETS:
             bazel["extra_target_triples"] = TARGETS[name]
+        if name in XCODE:
+            bazel["xcode"] = XCODE[name]
         profiles[name] = {"tools": tools_for(name, langs), "bazel": bazel}
     return profiles
 

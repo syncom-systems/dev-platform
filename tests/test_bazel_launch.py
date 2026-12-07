@@ -20,6 +20,7 @@ from dev_platform.errors import ConfigError
 
 ROOT = Path(__file__).resolve().parents[1]
 PROFILE = "rust-aarch64-none-bazel-9.3"
+MOBILE = "rust-python-ty-mobile-bazel-9.3"
 MANIFEST = toolchain.validate(json.loads((ROOT / "toolchains" / "manifest.json").read_text()))
 
 FAKE_MODULE = 'module(name = "rules_rust", version = "0.74.0")\n\nrust.toolchain(edition = "2021")\n'
@@ -460,6 +461,49 @@ class PythonOverlayTest(unittest.TestCase):
         files = bl.python_policy_files(MANIFEST, PY_PROFILE, "0.17.0")
         self.assertIn(f'_CPYTHON = "cp{major}{minor}"', files["dev_platform/wheel.bzl"])
         self.assertIn('name = "darwin_arm64"', files["dev_platform/BUILD.bazel"])
+
+    def test_xcode_is_verified_against_the_pin(self):
+        prof = MANIFEST["profiles"][MOBILE]
+        pin = prof["bazel"]["xcode"]
+
+        def fake(xcode_build, sdk_version):
+            def run(argv, *, cwd, env, capture=True):
+                out = {
+                    ("xcode-select", "-p"): "/Applications/Xcode.app/Contents/Developer",
+                    ("xcodebuild", "-version"): f"Xcode {pin['version']}\nBuild version {xcode_build}\n",
+                }.get(tuple(argv))
+                if out is None and argv[0] == "xcrun":
+                    sdk, what = argv[2], argv[3]
+                    p = pin["sdks"][sdk]
+                    out = sdk_version if what == "--show-sdk-version" else p["build"]
+                return subprocess.CompletedProcess(argv, 0, out, "")
+
+            return run
+
+        got = bl.verify_xcode(
+            prof, fake(pin["build"], pin["sdks"]["iphoneos"]["version"]), {}, Path("."), "darwin-arm64"
+        )
+        self.assertEqual((got["version"], got["build"]), (pin["version"], pin["build"]))
+        self.assertEqual(sorted(got["sdks"]), ["iphoneos", "iphonesimulator"])
+        with self.assertRaises(ConfigError) as e:
+            bl.verify_xcode(prof, fake("00A00", "1.0"), {}, Path("."), "darwin-arm64")
+        self.assertIn("Xcode build: 00A00", "\n".join(e.exception.problems))
+        self.assertIn("iphoneos SDK version: 1.0", "\n".join(e.exception.problems))
+        self.assertIn("skipped", bl.verify_xcode(prof, fake("x", "y"), {}, Path("."), "linux-x86_64"))
+        self.assertIsNone(bl.verify_xcode(MANIFEST["profiles"][PROFILE], fake("x", "y"), {}, Path(".")))
+
+    def test_ios_configs_exist_only_on_macos_and_have_their_own_outputs(self):
+        with tempfile.TemporaryDirectory() as td:
+            mac = bl.platform_rc(MANIFEST, MOBILE, "0.17.0", Path(td), host="darwin-arm64").read_text()
+            linux = bl.platform_rc(MANIFEST, MOBILE, "0.17.0", Path(td), host="linux-x86_64").read_text()
+        self.assertIn("build:dp-ios --platform_suffix=ios_arm64", mac)
+        self.assertIn("build:dp-ios-sim --platforms=", mac)
+        self.assertNotIn("build:dp-ios", linux)
+        files = bl.policy_files(MANIFEST, MOBILE, "0.17.0")
+        version = MANIFEST["profiles"][MOBILE]["bazel"]["xcode"]["version"]
+        self.assertIn(f'_XCODE_VERSION = "{version}"', files["dev_platform/apple.bzl"])
+        self.assertIn('"@apple_support//constraints:simulator"', files["dev_platform/BUILD.bazel"])
+        self.assertNotIn("dev_platform/apple.bzl", bl.policy_files(MANIFEST, PROFILE, "0.17.0"))
 
     def test_missing_anchor_or_changed_patch_fails_closed(self):
         files = dict(PY_FILES, **{"python/private/python.bzl": "def parse_modules():\n    pass\n"})
