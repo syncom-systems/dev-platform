@@ -48,6 +48,12 @@ DOWNLOAD = "https://static.crates.io/crates/{name}/{name}-{version}.crate"
 _NAME = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 _CRATE_KEYS = {"version", "features", "default-features", "package", "kind", "target", "optional"}
 KINDS = ("normal", "build")
+# crates whose purpose is to run Cargo: never in a lock
+REFUSED_CRATES = {
+    "cargo_metadata": "it runs `cargo metadata`",
+    "escargot": "it runs `cargo build`",
+    "cargo": "it is Cargo",
+}
 MAX_PASSES = 64
 
 
@@ -740,6 +746,16 @@ def _lock_crates(
         prefer=lock_preferences(previous, unlock),
     )
     res = resolver.resolve(decl)
+    refused = sorted(pkg_id(r) for r in res.selected.values() if r.name in REFUSED_CRATES)
+    if refused:
+        raise ConfigError(
+            [
+                f"refused: {', '.join(refused)}: {REFUSED_CRATES[refused[0].split()[0]]}"
+                " (ADR 0029: Cargo never runs)",
+                "find which declaration enables it (often a default feature, e.g. uniffi's `cargo-metadata`) "
+                "and declare that crate with default-features = false",
+            ]
+        )
     meta = {}
     for rel in res.selected.values():
         meta[pkg_id(rel)] = crate_metadata(fetch_archive(rel, cache, get), rel.name, str(rel.version))

@@ -56,6 +56,71 @@ Added (dependencies without Cargo; [ADR 0029](docs/adr/0029-sole-development-env
   wheels only, from the index's JSON API with metadata checked by sha256. `@rules_python//dev_platform:pypi.bzl`
   fetches the locked wheels by sha256 and exposes `@pypi//:<name>`.
 - The Python lint aspect reports a target `checked` only when ruff and ty both passed.
+- UniFFI (`@rules_rust//dev_platform:uniffi.bzl`): `dp_uniffi_library` and `dp_uniffi_bindings` build a component
+  and its Kotlin, Swift and Python bindings with a platform generator in library mode; Cargo never runs. `deps lock`
+  refuses crates that run Cargo (`cargo_metadata`, `escargot`, `cargo`). See [UniFFI bindings](docs/uniffi.md).
+- iOS: the profile `rust-python-ty-mobile-bazel-9.3` builds Rust for `aarch64-apple-ios` (`--config=dp-ios`) and
+  `aarch64-apple-ios-sim` (`--config=dp-ios-sim`). It pins Xcode 27.2 (27B52) and its SDKs, and the launcher
+  verifies the selected Xcode before Bazel runs, refusing another. `@rules_rust//dev_platform:apple.bzl`'s
+  `dp_apple_xcframework` packages a static library for both. See [Mobile targets](docs/mobile.md).
+- Android: the mobile profile also builds `aarch64-linux-android` (`--config=dp-android-arm64`) and
+  `x86_64-linux-android` (`--config=dp-android-x86_64`) with the pinned Android NDK r30 (API 24). Bazel fetches
+  the NDK by sha256 only when an Android platform is built for, and its clang and lld become the cc toolchains.
+  `dp_android_jnilibs` lays out a shared library for every ABI as `jniLibs`. Mobile targets are built only through
+  `dev-platform bazel`; generated project files refuse them.
+- Kani: the profile `rust-aarch64-none-verify-bazel-9.3` pins Kani 0.68.0 and, for it only, Rust
+  nightly-2026-08-21. `dp_kani_test` (`@rules_rust//dev_platform:verify.bzl`) runs Kani standalone, with no
+  Cargo, and supports negative controls (`must_fail`). See [Verification toolchains](docs/verification.md).
+- TLA+: the verify profile pins TLC (tla2tools 1.7.4), Apalache 0.62.3 and, for them only, Temurin JDK
+  21.0.13.1+2. `dp_tlc_test`, `dp_apalache_test` (with `must_fail` negative controls) and `dp_tla_tool` run them.
+- Lean: the verify profile pins Lean 4.35.0 (official archive, no elan/Lake). `dp_lean_library` checks modules
+  one action each with warnings as errors; `dp_lean_report` and `dp_golden_test` run and pin audits.
+- Verus: the verify profile pins Verus 0.2026.10.18.7d82994, which runs on the release's Rust (validated equal).
+  `dp_verus_verify` verifies an ordinary crate (with verified dependencies); `dp_verus_test` judges the result.
+- Charon and Aeneas: the verify profile pins Charon nightly-2026.09.04 with its Rust nightly-2026-08-18 and Aeneas
+  nightly-2026.09.07-8d58d14. `dp_charon_llbc` runs Charon with no rustup and a Cargo trap; `dp_aeneas_lean`
+  writes the model.
+- Charon with dependencies: Charon's nightly is a rules_rust toolchain on the `nightly` channel (cargo is the
+  release's stub), and `dp_charon_llbc` builds its crate's dependencies on it (targets, locked crates, proc
+  macros, build scripts). A stable build fetches only the toolchain declarations.
+- A second Lean, `lean-4.31` (4.31.0), pinned for Aeneas's Lean library and Mathlib v4.31.0. Lean packages
+  (`leanpkg-*`: Mathlib, what it imports, Aeneas's library) are built by Bazel module by module from source
+  archives at pinned commits, never by Lake. Projects import them with `use_repo` on the release's `verify`
+  extension (now a platform extension for the authority check). `dp_lean_library` and `dp_lean_report` take
+  `lean` (the default is 4.35.0) and `module_system`. Aeneas's models are type-checked against Aeneas's library.
+- Hardening of the verification rules: only the release's Lean repositories may declare a Lean
+  (`dp_lean_toolchain`, refused in projects); `warningAsError` and `debug.*` are refused in Lean `options`; Lean
+  actions always run sandboxed (`--strategy_regexp` and a project's strategy for them are refused); Lean, Verus and
+  Aeneas actions trap `cargo` and `rustup` on their own `PATH`; a crate's `rustc_env` cannot replace Charon's
+  environment; Verus reads the crate's cfg flags and dependency aliases and refuses `rustc_env` and non-host
+  targets; Charon's nightly links through the C toolchain on Linux; TLC's `Assert` violation (exit 14) counts.
+- Lean's enforced boundaries ([What a Lean check can reach](docs/verification.md#what-a-lean-check-can-reach)):
+  - Lean reads its core library from its binary's real directory, not through the sandbox. So that directory
+    now keeps only `Init`, `Std` and `Lean`, and the `lake` tool and Lean's tool libraries are deleted.
+  - Lake's library moves to its own target, `@dp_lean[_M_m]//:Lake`. A module, or a package module, that imports
+    Lake declares it and reaches it through `LEAN_PATH` like any dependency. This is what lets Mathlib's linter
+    and ImportGraph import Lake. An undeclared `import Lake` fails.
+  - Lean actions carry `block-network` and run in the host's real sandbox (`darwin-sandbox`, `linux-sandbox`):
+    the generic `sandboxed` fallback on Linux left the network open. A Linux host needs unprivileged user
+    namespaces, or its Lean checks are refused.
+  - `--xcode_version` is the pinned Xcode build, which Bazel resolves to exactly the verified Xcode.
+  - New fixture cases cover each of these.
+- Retention of upstream artifacts ([policy](docs/artifact-retention.md)):
+  - A pinned commit archive must carry a `retain` record (licence, licence file, the release holding the
+    copy). Today these are the nine Lean package sources.
+  - `dev-platform release retain` fetches each by its digest and checks its licence file. `release.yml` publishes
+    the copies and `dev-platform-<version>.retained.json` with the release, and attests the record.
+  - Bazel tries upstream first, then the release's copy, under one digest.
+  - `tools/release.py` checks the copies before tagging and after publishing.
+- Xcode, a managed host prerequisite ([decisions](docs/decisions-adr-0029.md)):
+  - The launcher measures the installed Xcodes and selects the one equal to the pin, its build and SDKs
+    included, for its own run (`DEVELOPER_DIR`). It never needs or suggests `xcode-select -s`.
+  - Profiles without Apple targets run no Xcode command.
+- `tools/verify_fixture.py` and the `verify-toolchains` workflow run `fixtures-real/verify` through the launcher on
+  ubuntu-24.04 and macos-15, positives and negatives: implementation evidence, not qualification.
+- The admission tool sends `GITHUB_TOKEN`, when set, to GitHub's API (rate limit).
+- The crate extension gives an un-renamed dependency its own lib name (`weedle2` is `weedle`); only a dependency
+  renamed in its dependent's manifest gets an alias.
 
 Added (crates in Bazel without Cargo; [ADR 0029](docs/adr/0029-sole-development-environment-authority.md) decision 4):
 - `@rules_rust//dev_platform:crates.bzl` (in the verified rules_rust tree) builds the crates of `dependencies.lock`.

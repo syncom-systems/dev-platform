@@ -1,0 +1,27 @@
+load("@rules_rust//dev_platform:verify.bzl", "dp_lean_library")
+
+# negatives, built one by one (tools/verify_fixture.py)
+dp_lean_library(name = "sorry", srcs = ["Bad/Sorry.lean"], modules = {"Bad.Sorry": []}, tags = ["manual"])
+
+# Bad.Undeclared imports Bad.Clean but does not declare it: the module's action does not see Bad.Clean
+dp_lean_library(
+    name = "undeclared",
+    srcs = ["Bad/Clean.lean", "Bad/Undeclared.lean"],
+    modules = {"Bad.Clean": [], "Bad.Undeclared": []},
+    tags = ["manual"],
+)
+
+# an option that would let a `sorry` through is refused at analysis
+dp_lean_library(
+    name = "weak_options",
+    srcs = ["Bad/Sorry.lean"],
+    modules = {"Bad.Sorry": []},
+    options = ["warningAsError=false"],
+    tags = ["manual"],
+)
+
+# Lake is not part of the release's Lean: its repository holds only Init, Std and Lean
+dp_lean_library(name = "lake", srcs = ["Bad/Lake.lean"], modules = {"Bad.Lake": []}, tags = ["manual"])
+
+# code run while elaborating has no network
+dp_lean_library(name = "network", srcs = ["Bad/Network.lean"], modules = {"Bad.Network": []}, tags = ["manual"])
