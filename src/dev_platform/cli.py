@@ -610,6 +610,13 @@ def build_parser() -> argparse.ArgumentParser:
         "command", choices=["build", "test", "coverage", "run", "cquery", "aquery", "info", "query", "lint"]
     )
     bz.add_argument("args", nargs=argparse.REMAINDER, help="Bazel arguments and target patterns")
+    nc = sub.add_parser(
+        "no-cargo",
+        help="report Cargo invocations written into the project's files (ADR 0029; static, read-only)",
+    )
+    nc.add_argument("--project", type=Path, default=Path("."), help="the project to read")
+    nc.add_argument("--record", type=Path, help="write the findings record (refused inside the project)")
+    nc.add_argument("--selftest", action="store_true", help="prove that every rule can fail, then exit")
     return ap
 
 
@@ -1757,7 +1764,38 @@ def cmd_bazel(args) -> int:
     return code
 
 
+def cmd_no_cargo(args) -> int:
+    """Static no-Cargo check (ADR 0029): exit 0 with no finding, 1 with any."""
+    from dev_platform import nocargo
+
+    if args.selftest:
+        failures = nocargo.selftest()
+        for f in failures:
+            print(f"  selftest: {f}", file=sys.stderr)
+        print(
+            f"dev-platform no-cargo selftest: {'FAIL' if failures else 'PASS'} ({len(nocargo.CASES)} cases)"
+        )
+        return EXIT_UNSATISFIED if failures else EXIT_OK
+    if args.record:
+        project, record = args.project.resolve(), args.record.resolve()
+        if record == project or project in record.parents:
+            raise ConfigError([f"--record {args.record}: refused inside the project read ({project})"])
+    rec = nocargo.check(args.project)
+    if args.record:
+        args.record.write_text(json.dumps(rec, indent=2, sort_keys=True) + "\n")
+    for f in rec["findings"]:
+        where = f"{f['path']}:{f['line']}" if f["line"] else f["path"]
+        print(f"  {where}: {f['rule']}: {f['text']}")
+    n = len(rec["findings"])
+    print(
+        f"dev-platform no-cargo: {'FAIL' if n else 'OK'}: {rec['files_read']} files read, "
+        f"{n} Cargo invocation(s) (ADR 0029: Cargo never executes)"
+    )
+    return EXIT_UNSATISFIED if n else EXIT_OK
+
+
 _COMMANDS = {
+    "no-cargo": cmd_no_cargo,
     "init": cmd_init,
     "detect": cmd_detect,
     "doctor": cmd_doctor,
@@ -1808,6 +1846,8 @@ def _write_sinks(args) -> list[tuple[Path | None, str]]:
         return [(g("out"), "--out")] if args.ecmd == "bundle" else [(g("store"), "--store")]
     if cmd == "workflow":
         return [(g("output"), "--output")]
+    if cmd == "no-cargo":
+        return [(g("record"), "--record")]
     if cmd == "bazel":
         return [
             (g("record"), "--record"),

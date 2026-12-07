@@ -12,6 +12,20 @@ Added (experimental; [ADR 0028](docs/adr/0028-external-bazel-toolchain-delivery.
   the version of every rustc the actions name; `--record` writes a `dev-platform.bazel-run/v1` record, and only a record with
   `verified: true` is verified Dev Platform execution.
 
+Added (static no-Cargo check; [ADR 0029](docs/adr/0029-sole-development-environment-authority.md)):
+- `dev-platform no-cargo [--project P] [--record F] [--selftest]` reads a project's files for Cargo *invocations* and exits 1
+  on any. It never counts mentions, `Cargo.toml` or lock files. It reads workflows, shell, Dockerfiles, hooks, Python, Rust,
+  JS/TS, `package.json`, TOML, maintained command documents and extensionless scripts (rules from MCP-RE's gate,
+  Apache-2.0, see NOTICE.md), and adds rules for:
+  - Bazel files: command strings, `repository_ctx.execute`, `$(CARGO)`, crate_universe, and `CARGO*`/`RUSTUP*` in rc
+    options;
+  - build scripts that read `CARGO`;
+  - `cargo_metadata` and UniFFI's library mode;
+  - Gradle and Xcode build phases;
+  - command prefixes (`uv run`, `python -m`, `npx`).
+
+  The record is `dev-platform.no-cargo/v1`, and `--selftest` proves every rule can fail.
+
 Added (infrastructure workflow analysis):
 - `pr-check`, `infra check` and `infra validate --workflows` read one guarded `runs-on` shape (same-repository guard,
   fallback or unreachable sentinel) by proving which events reach each branch; they do not evaluate expressions. The
