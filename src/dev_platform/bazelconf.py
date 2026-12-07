@@ -93,7 +93,7 @@ TARGETS = {
 NDK_TOOL = "android-ndk"
 # Verification toolchains (ADR 0029 decision 7): tool -> the pinned companions it needs (a nightly, a
 # runtime), each pinned only with a tool that needs it and with its purpose stated
-VERIFY_TOOLS = {"kani": ("rust-nightly-kani",), "tla2tools": ("jdk",), "apalache": ("jdk",)}
+VERIFY_TOOLS = {"kani": ("rust-nightly-kani",), "tla2tools": ("jdk",), "apalache": ("jdk",), "lean": ()}
 XCODE_KEYS = {"version", "build", "sdks"}
 
 
@@ -154,6 +154,13 @@ def verify_declaration(profile: dict, extension: str) -> str:
             f'apalache_version = "{tools["apalache"]["version"]}", apalache = {enc(tools["apalache"])}, '
             f'jdk_version = "{tools["jdk"]["version"]}", jdk = {enc(tools["jdk"])})\n'
             'use_repo(verify, "dp_tla")\n'
+        )
+    if "lean" in tools:
+        lean = tools["lean"]
+        out += (
+            f'verify.lean(version = "{lean["version"]}", '
+            f"sources = {json.dumps(json.dumps(lean['source'], sort_keys=True))})\n"
+            'use_repo(verify, "dp_lean")\n'
         )
     return out
 

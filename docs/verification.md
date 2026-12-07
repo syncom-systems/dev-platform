@@ -116,3 +116,51 @@ counterexample (exit 12).
 - **Apalache.** The same invariant holds up to length 6 (`NoError`). A broken next-state relation yields a
   counterexample, exit 12.
 - **No Cargo.** All are verified with no Cargo invocations.
+
+## Lean
+
+| Pin | Version | Pinned by |
+|---|---|---|
+| `lean` | 4.35.0 | GitHub's asset digest for the official release archive (equal to NGA's independent pins) |
+
+Lean runs standalone from the release archive: the `lean` binary, its shared libraries and the compiled core
+library (`Init`, `Std`, `Lean`). There is no elan, no Lake and no package fetch, so a proof depends only on what
+ships in the archive.
+
+```starlark
+load("@rules_rust//dev_platform:verify.bzl", "dp_golden_test", "dp_lean_library", "dp_lean_report")
+
+dp_lean_library(
+    name = "order",
+    srcs = ["Order/Basic.lean", "Order/Total.lean"],
+    modules = {                           # module -> the modules of this library it imports
+        "Order.Basic": [],
+        "Order.Total": ["Order.Basic"],
+    },
+    deps = [],                            # other dp_lean_library targets
+)
+
+dp_lean_report(name = "audit", src = "Audit.lean", deps = [":order"])     # e.g. an axiom audit
+dp_golden_test(name = "audit_test", report = ":audit", golden = "register.golden")
+```
+
+- **One action per module.** Each module is checked by its own action, so a change re-checks only that module
+  and what depends on it.
+- **Declared imports only.** An action sees only its declared imports' compiled files, so an undeclared import
+  fails.
+- **Warnings are errors.** A `sorry` therefore fails the build.
+- **Golden test.** `dp_golden_test` passes only when the report equals its golden file byte for byte.
+
+### Evidence for the first release
+
+- **Positive.** A two-module library checks. Its axiom audit (`Lean.collectAxioms`) equals the golden file.
+- **Negatives.**
+  - A `sorry` fails with "declaration uses `sorry`".
+  - An undeclared import fails, because the module's object file is not visible.
+  - A golden file that omitted `Quot.sound` failed the audit test.
+- **No Cargo.** All are verified with no Cargo invocations.
+
+### Not yet: Lake and Mathlib
+
+Lean projects built with Lake against Mathlib, such as MCP-RE's Lean 4.31.0 proofs, need a second Lean version
+and Mathlib's sources and caches under platform authority. That is a separate decision.

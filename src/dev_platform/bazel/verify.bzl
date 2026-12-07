@@ -103,14 +103,41 @@ _tla = repository_rule(
     },
 )
 
+def _lean_impl(rctx):
+    host = _host_key(rctx)
+    src = json.decode(rctx.attr.sources)[host]
+    rctx.download_and_extract(url = src["url"], sha256 = src["sha256"], stripPrefix = src["strip_prefix"], output = "lean")
+    rctx.file("REPO.bazel", "")
+    # the checker needs the binary, its shared libraries and the compiled core library (Init, Std, Lean); the C
+    # toolchain, headers, sources and Lake are not used
+    rctx.file("BUILD.bazel", "\n".join([
+        "# dev-platform (ADR 0029): Lean {} for {}".format(rctx.attr.version, host),
+        'package(default_visibility = ["//visibility:public"])',
+        "",
+        "filegroup(",
+        '    name = "lean",',
+        '    srcs = ["lean/bin/lean"] + glob(["lean/lib/lean/**"], exclude = ["lean/lib/lean/**/*.a", "lean/lib/lean/**/*.ilean", "lean/lib/lean/Lake/**", "lean/lib/lean/Lake*", "lean/lib/lean/libLake*"]),',
+        ")",
+        'exports_files(["lean/bin/lean"])',
+        "",
+    ]))
+
+_lean = repository_rule(
+    implementation = _lean_impl,
+    attrs = {"version": attr.string(mandatory = True), "sources": attr.string(mandatory = True)},
+)
+
 def _verify_impl(module_ctx):
-    kani, tla = [], []
+    kani, tla, lean = [], [], []
     for mod in module_ctx.modules:
-        if (mod.tags.kani or mod.tags.tla) and mod.name != "rules_rust":
+        if (mod.tags.kani or mod.tags.tla or mod.tags.lean) and mod.name != "rules_rust":
             fail("dev-platform: verification toolchains are the release's; module {} may not declare one".format(mod.name))
         kani += mod.tags.kani
         tla += mod.tags.tla
-    if len(kani) > 1 or len(tla) > 1:
+        lean += mod.tags.lean
+    for t in lean:
+        _lean(name = "dp_lean", version = t.version, sources = t.sources)
+    if len(kani) > 1 or len(tla) > 1 or len(lean) > 1:
         fail("dev-platform: one declaration of each verification toolchain (the release's)")
     for t in kani:
         _kani(name = "dp_kani", version = t.version, nightly_version = t.nightly_version, bundle = t.bundle, nightly = t.nightly)
@@ -135,6 +162,7 @@ verify = module_extension(
             "bundle": attr.string(mandatory = True),
             "nightly": attr.string(mandatory = True),
         }),
+        "lean": tag_class(attrs = {"version": attr.string(mandatory = True), "sources": attr.string(mandatory = True)}),
         "tla": tag_class(attrs = {
             "version": attr.string(mandatory = True),
             "tla2tools": attr.string(mandatory = True),
@@ -382,4 +410,156 @@ dp_tla_tool = rule(
     executable = True,
     doc = "`tlc`, `sany` or `apalache` as a runnable target, for tests that drive the tools themselves.",
     attrs = dict({"tool": attr.string(mandatory = True, values = ["tlc", "sany", "apalache"])}, **_TLA_TOOLS),
+)
+
+# ---------------------------------------------------------------------------------------------------- Lean
+
+LeanInfo = provider(
+    doc = "Compiled Lean modules of one library and its dependencies.",
+    fields = {
+        "oleans": "depset of every compiled module (.olean) of the library and its deps",
+        "roots": "depset of LEAN_PATH roots (exec paths) holding them",
+        "modules": "the module names this library defines",
+    },
+)
+
+_LEAN_BIN = "@dp_lean//:lean/bin/lean"
+_LEAN_FILES = "@dp_lean//:lean"
+
+def _module_path(module):
+    return module.replace(".", "/")
+
+def _closure(module, graph, memo):
+    # transitive imports within the library, iteratively (Starlark has no recursion)
+    if module in memo:
+        return memo[module]
+    seen, stack = {}, list(graph[module])
+    for _ in range(len(graph) * len(graph) + 1):
+        if not stack:
+            break
+        m = stack.pop()
+        if m in seen:
+            continue
+        seen[m] = True
+        stack.extend(graph[m])
+    memo[module] = seen.keys()
+    return memo[module]
+
+def _lean_library_impl(ctx):
+    lean, toolchain, graph = ctx.file._lean, ctx.files._toolchain, ctx.attr.modules
+    base = ctx.label.package + "/" if ctx.label.package else ""
+    prefix = base + ctx.attr.src_root + "/" if ctx.attr.src_root else base
+    srcs = {}
+    for f in ctx.files.srcs:
+        if not f.short_path.startswith(prefix) or not f.short_path.endswith(".lean"):
+            fail("source {} is not a .lean file under {}".format(f.short_path, prefix))
+        srcs[f.short_path[len(prefix):-len(".lean")].replace("/", ".")] = f
+    for m in graph:
+        if m not in srcs:
+            fail("module {} has no source file".format(m))
+        for d in graph[m]:
+            if d not in graph:
+                fail("module {} imports {}, which is not a module of this library".format(m, d))
+    for m in srcs:
+        if m not in graph:
+            fail("the source of module {} is not listed in modules".format(m))
+    dep_oleans = depset(transitive = [d[LeanInfo].oleans for d in ctx.attr.deps])
+    dep_roots = depset(transitive = [d[LeanInfo].roots for d in ctx.attr.deps])
+    oleans = {m: ctx.actions.declare_file("_lean/{}/{}.olean".format(ctx.label.name, _module_path(m))) for m in graph}
+    root, memo = None, {}
+    for m in graph:
+        out = oleans[m]
+        if root == None:
+            root = out.path[:-len(_module_path(m) + ".olean")].rstrip("/")
+        imports = [oleans[d] for d in _closure(m, graph, memo)]
+        # Lean resolves symlinks and insists the source lies under its root, which the sandbox's symlinked
+        # inputs do not: each module is checked from a private copy laid out by module name. Only the declared
+        # imports' compiled files are inputs, so an undeclared import fails.
+        ctx.actions.run_shell(
+            command = 'set -eu; stage="$4.src"; rm -rf "$stage"; mkdir -p "$(dirname "$stage/$5")"; ' +
+                      'cp "$2" "$stage/$5"; "$1" -DwarningAsError=true --root="$stage" -o "$3" "$stage/$5"; rm -rf "$stage"',
+            arguments = [lean.path, srcs[m].path, out.path, out.path, _module_path(m) + ".lean"],
+            inputs = depset([srcs[m]] + imports + toolchain, transitive = [dep_oleans]),
+            tools = [lean],
+            outputs = [out],
+            env = {"LEAN_PATH": ":".join([root] + dep_roots.to_list())},
+            mnemonic = "DpLeanCheck",
+            progress_message = "Checking Lean module {}".format(m),
+        )
+    return [
+        DefaultInfo(files = depset(oleans.values())),
+        LeanInfo(
+            oleans = depset(oleans.values(), transitive = [dep_oleans]),
+            roots = depset([root] if root else [], transitive = [dep_roots]),
+            modules = graph.keys(),
+        ),
+    ]
+
+_LEAN_ATTRS = {
+    "_lean": attr.label(default = _LEAN_BIN, allow_single_file = True, cfg = "exec"),
+    "_toolchain": attr.label(default = _LEAN_FILES, cfg = "exec"),
+}
+
+dp_lean_library = rule(
+    implementation = _lean_library_impl,
+    doc = """Checks Lean modules with the release's Lean, one action per module, warnings as errors (a `sorry` fails).
+`modules` maps each module name to the modules of this library it imports.""",
+    attrs = dict({
+        "srcs": attr.label_list(allow_files = [".lean"], mandatory = True),
+        "src_root": attr.string(doc = "directory, relative to the package, that module names are relative to"),
+        "modules": attr.string_list_dict(mandatory = True),
+        "deps": attr.label_list(providers = [LeanInfo]),
+    }, **_LEAN_ATTRS),
+)
+
+def _lean_report_impl(ctx):
+    lean = ctx.file._lean
+    oleans = depset(transitive = [d[LeanInfo].oleans for d in ctx.attr.deps])
+    roots = depset(transitive = [d[LeanInfo].roots for d in ctx.attr.deps])
+    out = ctx.actions.declare_file(ctx.label.name + ".txt")
+    ctx.actions.run_shell(
+        command = 'set -eu; stage="$3.src"; rm -rf "$stage"; mkdir -p "$stage"; cp "$2" "$stage/Check.lean"; ' +
+                  'if "$1" -DwarningAsError=true --root="$stage" "$stage/Check.lean" > "$3"; then rm -rf "$stage"; ' +
+                  'else cat "$3" >&2; exit 1; fi',
+        arguments = [lean.path, ctx.file.src.path, out.path],
+        inputs = depset([ctx.file.src] + ctx.files._toolchain, transitive = [oleans]),
+        tools = [lean],
+        outputs = [out],
+        env = {"LEAN_PATH": ":".join(roots.to_list())},
+        mnemonic = "DpLeanReport",
+        progress_message = "Running Lean check %{label}",
+    )
+    return [DefaultInfo(files = depset([out]))]
+
+dp_lean_report = rule(
+    implementation = _lean_report_impl,
+    doc = "Runs a Lean check program (e.g. an axiom audit) over compiled libraries; its output is the report.",
+    attrs = dict({
+        "src": attr.label(allow_single_file = [".lean"], mandatory = True),
+        "deps": attr.label_list(providers = [LeanInfo], mandatory = True),
+    }, **_LEAN_ATTRS),
+)
+
+def _golden_test_impl(ctx):
+    script = ctx.actions.declare_file(ctx.label.name + ".sh")
+    ctx.actions.write(script, "\n".join([
+        "#!/bin/bash",
+        "set -uo pipefail",
+        'R="${RUNFILES_DIR:-$0.runfiles}/_main"',
+        'if diff -u "$R/{}" "$R/{}"; then echo "dev-platform: report matches its golden file"; exit 0; fi'.format(
+            ctx.file.golden.short_path,
+            ctx.file.report.short_path,
+        ),
+        'echo "dev-platform: the report differs from its golden file"; exit 1',
+    ]) + "\n", is_executable = True)
+    return [DefaultInfo(executable = script, runfiles = ctx.runfiles(files = [ctx.file.report, ctx.file.golden]))]
+
+dp_golden_test = rule(
+    implementation = _golden_test_impl,
+    test = True,
+    doc = "Passes when `report` (e.g. a dp_lean_report) equals `golden` byte for byte.",
+    attrs = {
+        "report": attr.label(allow_single_file = True, mandatory = True),
+        "golden": attr.label(allow_single_file = True, mandatory = True),
+    },
 )

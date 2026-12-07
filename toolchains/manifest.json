@@ -2675,6 +2675,28 @@
             }
           }
         },
+        "lean": {
+          "version": "4.35.0",
+          "bazel_managed": true,
+          "bound_to": "bazel-config",
+          "declared_in": {
+            "file": "dev-platform/toolchains.MODULE.bazel",
+            "pattern": "verify\\.lean\\(version = \"([^\"]+)\""
+          },
+          "purl": "pkg:github/leanprover/lean4@v4.35.0",
+          "source": {
+            "darwin-arm64": {
+              "url": "https://github.com/leanprover/lean4/releases/download/v4.35.0/lean-4.35.0-darwin_aarch64.tar.zst",
+              "sha256": "c0c6f34f35ba1dcc5c4a5fd106fefab9eb5e8469712624dd2c868d51b63177c2",
+              "strip_prefix": "lean-4.35.0-darwin_aarch64"
+            },
+            "linux-x86_64": {
+              "url": "https://github.com/leanprover/lean4/releases/download/v4.35.0/lean-4.35.0-linux.tar.zst",
+              "sha256": "7289597a44543246c9227b8cae501767e095ce17f6d448b95fc4a8dc97268f6d",
+              "strip_prefix": "lean-4.35.0-linux"
+            }
+          }
+        },
         "rust-dev": {
           "version": "1.99.1",
           "executable": "rustc",

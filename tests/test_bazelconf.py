@@ -331,7 +331,7 @@ class Materialize(unittest.TestCase):
     def test_kani_comes_with_its_nightly_and_only_through_the_launcher(self):
         prof = MANIFEST["profiles"][VERIFY]
         self.assertEqual(B.validate_profile(MANIFEST, VERIFY), [])
-        self.assertEqual(B.verify_tools(prof), ["kani", "tla2tools", "apalache"])
+        self.assertEqual(B.verify_tools(prof), ["kani", "tla2tools", "apalache", "lean"])
         decl = B.verify_declaration(prof, "//dev_platform:verify.bzl")
         self.assertRegex(decl, prof["tools"]["kani"]["declared_in"]["pattern"])
         self.assertRegex(decl, prof["tools"]["rust-nightly-kani"]["declared_in"]["pattern"])
@@ -361,6 +361,18 @@ class Materialize(unittest.TestCase):
         bad = json.loads(json.dumps(MANIFEST))
         del bad["profiles"][VERIFY]["tools"]["jdk"]
         self.assertTrue(any("jdk" in p for p in B.validate_profile(bad, VERIFY)))
+
+    def test_lean_is_the_official_archive(self):
+        prof = MANIFEST["profiles"][VERIFY]
+        lean = prof["tools"]["lean"]
+        decl = B.verify_declaration(prof, "//dev_platform:verify.bzl")
+        self.assertRegex(decl, lean["declared_in"]["pattern"])
+        for src in lean["source"].values():
+            self.assertIn(src["sha256"], decl)
+            self.assertTrue(src["url"].startswith("https://github.com/leanprover/lean4/releases/download/"))
+        bad = json.loads(json.dumps(MANIFEST))
+        del bad["profiles"][VERIFY]["tools"]["lean"]["source"]["linux-x86_64"]
+        self.assertTrue(any("lean" in p for p in B.validate_profile(bad, VERIFY)))
 
     def test_a_target_without_its_pinned_archive_is_rejected(self):
         bad = json.loads(json.dumps(MANIFEST))

@@ -106,6 +106,8 @@ VERIFY_PROFILES = {"rust-aarch64-none-verify-bazel-9.3"}
 # TLA+: TLC (tla2tools; v1.7.4 publishes no digest, so admission measures the jar), Apalache (GitHub's asset
 # digest) and the JDK that runs both (Adoptium's published checksums for the exact release)
 TLA = {"version": "1.7.4", "apalache": "0.62.3", "jdk": "jdk-21.0.13.1+2"}
+# Lean 4: the official release archive (GitHub's asset digest); no elan, Lake or Mathlib
+LEAN = {"version": "4.35.0", "assets": {"darwin-arm64": "darwin_aarch64", "linux-x86_64": "linux"}}
 JDK_HOSTS = {"darwin-arm64": ("mac", "aarch64", "/Contents/Home"), "linux-x86_64": ("linux", "x64", "")}
 NDK_INDEX = "https://dl.google.com/android/repository/repository2-3.xml"
 NDK_HOSTS = {"macosx": "darwin-arm64", "linux": "linux-x86_64"}
@@ -259,6 +261,18 @@ def tla_sources() -> tuple[dict, dict, dict]:
         {k: {**ap, "strip_prefix": f"apalache-{TLA['apalache']}"} for k in PLATFORMS},
         jdk,
     )
+
+
+def lean_sources() -> dict[str, dict]:
+    v = LEAN["version"]
+    assets = github_assets("leanprover/lean4", f"v{v}")
+    out = {}
+    for key, plat in LEAN["assets"].items():
+        a = assets.get(f"lean-{v}-{plat}.tar.zst")
+        if not a:
+            raise SystemExit(f"lean {v}: no published digest for {plat}")
+        out[key] = {**a, "strip_prefix": f"lean-{v}-{plat}"}
+    return out
 
 
 def nightly_components(date: str, packages: tuple[str, ...]) -> dict[str, dict]:
@@ -445,6 +459,14 @@ def build(prior: dict, measures: dict) -> dict:
                     "declared_in": {"file": module_file, "pattern": r'apalache_version = "([^"]+)"'},
                     "purl": f"pkg:github/apalache-mc/apalache@v{TLA['apalache']}",
                     "source": ap,
+                }
+                t["lean"] = {
+                    "version": LEAN["version"],
+                    "bazel_managed": True,
+                    "bound_to": "bazel-config",
+                    "declared_in": {"file": module_file, "pattern": r'verify\.lean\(version = "([^"]+)"'},
+                    "purl": f"pkg:github/leanprover/lean4@v{LEAN['version']}",
+                    "source": lean_sources(),
                 }
                 t["jdk"] = {
                     "version": TLA["jdk"].removeprefix("jdk-"),
