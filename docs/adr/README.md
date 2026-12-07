@@ -35,3 +35,4 @@ revision). Superseded records stay in place.
 | [0027](0027-repository-isolation.md) | Repository isolation: one pin file in the project, everything else external | Ratified |
 | [0028](0028-external-bazel-toolchain-delivery.md) | External Bazel toolchain delivery: the project stays root, the launcher enforces | Proposed (candidate; prototype experimental) |
 | [0029](0029-sole-development-environment-authority.md) | Dev Platform as the sole development environment authority | Ratified (owner ruling 2026-12-07; implementation in progress) |
+| [0030](0030-automated-release-qualification.md) | Automated release qualification in Dev Platform CI | Ratified (owner decision 2026-12-08; amends 0029 §3, §8, step 14) |

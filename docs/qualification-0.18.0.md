@@ -1,9 +1,11 @@
-# 0.18.0: the candidate for independent qualification (ADR 0029)
+# 0.18.0: the candidate for qualification (ADR 0029, ADR 0030)
 
-This brief is for whoever qualifies the candidate in `dev-platform-qualification-fixture`. It says what the
-candidate claims and where the implementation evidence is. Implementation evidence is not qualification.
-Qualification is a consumer, independent of the implementation's own fixtures and tests, using a **published
-release** through the documented consumer path. It must not use this repository's checkout.
+This brief states what the candidate claims and where the implementation evidence is. Implementation evidence is
+not qualification. Qualification is a consumer using a **published release** through the documented consumer
+path, never this repository's implementation checkout. Under [ADR 0030](adr/0030-automated-release-qualification.md)
+it runs automatically in this repository's `qualify-release` workflow, against criteria transcribed in
+`qualification/criteria.json` from the table below (and ADR 0029 §8). It supersedes the request in
+`dev-platform-qualification-fixture` issue #2 once 0.18.0 has an automated verdict.
 
 ## What the qualifier starts from
 
@@ -17,9 +19,9 @@ release** through the documented consumer path. It must not use this repository'
   - Homebrew needs no trust step beyond the qualified install.
   - A Linux host needs unprivileged user namespaces for Lean's sandbox
     ([What a Lean check can reach](verification.md#what-a-lean-check-can-reach)).
-- **Not qualified yet.** 0.18.0 is not qualified until the fixture has qualified these released artifacts.
-  Nothing in this repository, including its CI, the verify-toolchains evidence and the unit tests, is
-  qualification.
+- **Not qualified yet.** 0.18.0 is not qualified until a `qualified` verdict for these released artifacts is
+  recorded in `releases/0.18.0/qualification/`. The implementation's CI, the verify-toolchains evidence and the
+  unit tests are not qualification.
 
 ## Acceptance criteria (the owner's ruling) and what qualifies each
 

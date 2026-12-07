@@ -1,7 +1,9 @@
 # 0029 Dev Platform as the sole development environment authority
 
 Status: Ratified (binding owner ruling, 2026-12-07, on the MCP-RE / Parkera rätt build investigation); the
-implementation is in progress, tracked in the plan below, and each part is Proposed until its PR merges.
+implementation is in progress, tracked in the plan below, and each part is Proposed until its PR merges. §3
+(*Independent qualification*), §8 and step 14 are amended by [ADR 0030](0030-automated-release-qualification.md):
+qualification runs automatically in this repository's CI against the published release; the criteria are unchanged.
 
 ## Context
 NGA builds under Design C (ADR 0028): the project stays the Bazel root module and the `dev-platform bazel` launcher
@@ -106,7 +108,7 @@ themselves. MCP-RE's gate reads committed text and cannot see any of these.
    TLA+ tools, and any further verification toolchain a project uses, are release pins with hashes. They are delivered
    like the other toolchains and run only through platform rules. A project declares no toolchain, nightly or tool
    download of its own; a nightly exists only as a platform pin with a stated purpose.
-8. **Qualification is independent and external.** `dev-platform-qualification-fixture` is the consumer that
+8. **Qualification is independent and external** (where and how: amended by ADR 0030). `dev-platform-qualification-fixture` is the consumer that
    qualifies each capability against a release: an independent project with only `dev-platform.toml`, its
    `dependencies.toml` and lock, and application targets. Acceptance requires all of the following from cold caches
    (fresh output base and repository cache), each with a verified run record whose `cargo_invocations` is empty:
@@ -154,4 +156,5 @@ themselves. MCP-RE's gate reads committed text and cannot see any of these.
 11. iOS: targets, Xcode and SDK verification, XCFramework.
 12. UniFFI.
 13. Verification toolchains (Kani, Charon with its nightly, TLA+).
-14. Release qualification in `dev-platform-qualification-fixture`, with NGA requalified.
+14. Release qualification in `dev-platform-qualification-fixture`, with NGA requalified. Amended by ADR 0030:
+    automated release qualification in this repository's CI; NGA requalification needs the owner's authorization.

@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+Decided:
+- [ADR 0030](docs/adr/0030-automated-release-qualification.md): release qualification is an automated CI
+  responsibility of this repository (the `qualify-release` workflow, against the published release through ordinary
+  consumer interfaces), amending ADR 0029 §3, §8 and step 14. The pre-merge `qualify` job is profile conformance,
+  implementation evidence.
+
 Fixed:
 - The generated Homebrew formula's provenance comment is wrapped to pass `brew audit --strict` (line length 118);
   the retained formulas are re-rendered. The formula's content is otherwise unchanged.
