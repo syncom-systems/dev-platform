@@ -31,6 +31,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 MANIFEST = ROOT / "toolchains" / "manifest.json"
 LOCK = ROOT / "src" / "dev_platform" / "bazel" / "python_lock.txt"
+sys.path.insert(0, str(ROOT / "src"))
+from dev_platform import retention  # noqa: E402
 
 VERSIONS = {
     "rust": "1.99.1",
@@ -109,6 +111,41 @@ VERIFY_PROFILES = {"rust-aarch64-none-verify-bazel-9.3"}
 TLA = {"version": "1.7.4", "apalache": "0.62.3", "jdk": "jdk-21.0.13.1+2"}
 # Lean 4: the official release archive (GitHub's asset digest); no elan, Lake or Mathlib
 LEAN = {"version": "4.35.0", "assets": {"darwin-arm64": "darwin_aarch64", "linux-x86_64": "linux"}}
+# A second Lean, pinned only for the packages that need it: Aeneas's Lean library at the Aeneas release
+# (backends/lean/lean-toolchain) and the Mathlib it requires are built for 4.31.0
+LEAN_COMPAT = {"version": "4.31.0", "tool": "lean-4.31"}
+# Lean packages, built by Bazel module by module (never by Lake) from source archives at pinned commits. GitHub
+# publishes no digest for a commit archive, so admission measures it. (tool, GitHub repository, commit, version,
+# Lake package, library roots, packages whose libraries it imports, Lean options its lakefile sets for them)
+LEAN_PACKAGES = [
+    ("leanpkg-batteries", "leanprover-community/batteries", "fa08db58b30eb033edcdab331bba000827f9f785",
+     "fa08db58b30e", "batteries", ["Batteries", "BatteriesRecycling"], [], []),
+    ("leanpkg-qq", "leanprover-community/quote4", "f46324995fca5f0483b742e4eb4daec7f4ee50d2",
+     "f46324995fca", "Qq", ["Qq"], [], []),
+    ("leanpkg-aesop", "leanprover-community/aesop", "e3cb2f741431ce31bf73549fb52316a57368b06f",
+     "e3cb2f741431", "aesop", ["Aesop"], ["leanpkg-batteries"], []),
+    ("leanpkg-plausible", "leanprover-community/plausible", "63045536fe95024e6c18fc7b48e03f506701c5bc",
+     "63045536fe95", "plausible", ["Plausible"], [], []),
+    # its widgets' JavaScript is committed in the archive: npm is not needed
+    ("leanpkg-proofwidgets", "leanprover-community/ProofWidgets4", "24b0d9dc081c5423f8eec7e866c441e5184f29d9",
+     "v0.0.102", "proofwidgets", ["ProofWidgets"], [], []),
+    ("leanpkg-leansearchclient", "leanprover-community/LeanSearchClient", "c5d5b8fe6e5158def25cd28eb94e4141ad97c843",
+     "c5d5b8fe6e51", "LeanSearchClient", ["LeanSearchClient"], [], []),
+    ("leanpkg-importgraph", "leanprover-community/import-graph", "5c7542ed018c78194f1e2b903eaf6a792b74c03d",
+     "5c7542ed018c", "importGraph", ["ImportGraph"], [], []),
+    ("leanpkg-mathlib", "leanprover-community/mathlib4", "fabf563a7c95a166b8d7b6efca11c8b4dc9d911f",
+     "v4.31.0", "mathlib", ["Mathlib"],
+     ["leanpkg-batteries", "leanpkg-qq", "leanpkg-aesop", "leanpkg-plausible", "leanpkg-proofwidgets",
+      "leanpkg-leansearchclient", "leanpkg-importgraph"],
+     # mathlibLeanOptions without its `weak.` linters (they report; they do not change what is compiled)
+     ["autoImplicit=false", "maxSynthPendingDepth=3", "pp.unicode.fun=true"]),
+    # the library Aeneas's Lean models import: the same commit as the Aeneas release
+    ("leanpkg-aeneas", "AeneasVerif/aeneas", "8d58d14ad655b3d871af1038c203c3f524ab4df9",
+     None, "aeneas", ["Aeneas", "AeneasMeta"], ["leanpkg-mathlib", "leanpkg-batteries"], []),
+]  # fmt: skip
+# Commit archives are generated on request, so each is retained by the release named here, which carries a copy
+# under its licence (docs/artifact-retention.md); a later release keeps naming it while the pin is unchanged
+LEAN_PACKAGE_RETENTION = {"release": "0.18.0", "license": "Apache-2.0"}
 # Verus: the release archive (GitHub's asset digest); its rust_verify links Rust `rustc`'s driver (version.json)
 VERUS = {
     "release": "0.2026.10.18.7d82994",
@@ -277,8 +314,7 @@ def tla_sources() -> tuple[dict, dict, dict]:
     )
 
 
-def lean_sources() -> dict[str, dict]:
-    v = LEAN["version"]
+def lean_sources(v: str = LEAN["version"]) -> dict[str, dict]:
     assets = github_assets("leanprover/lean4", f"v{v}")
     out = {}
     for key, plat in LEAN["assets"].items():
@@ -286,6 +322,39 @@ def lean_sources() -> dict[str, dict]:
         if not a:
             raise SystemExit(f"lean {v}: no published digest for {plat}")
         out[key] = {**a, "strip_prefix": f"lean-{v}-{plat}"}
+    return out
+
+
+def lean_packages(module_file: str) -> dict[str, dict]:
+    out = {}
+    for tool, repo, commit, version, package, libs, deps, options in LEAN_PACKAGES:
+        url = f"https://codeload.github.com/{repo}/tar.gz/{commit}"
+        prefix = f"{repo.split('/')[1]}-{commit}" + ("/backends/lean" if tool == "leanpkg-aeneas" else "")
+        data = get(url)
+        lic = "LICENSE.md" if tool == "leanpkg-aeneas" else "LICENSE"
+        retain = {"license": LEAN_PACKAGE_RETENTION["license"], "license_file": lic,
+                  "release": LEAN_PACKAGE_RETENTION["release"]}  # fmt: skip
+        retention.check_licence(data, {"upstream_url": url, **retain})  # refuses another licence
+        src = {"url": url, "sha256": sha(data), "strip_prefix": prefix, "retain": retain}
+        version = version or CHARON["aeneas"]
+        name = "dp_" + tool.replace("-", "_")
+        out[tool] = {
+            "version": version,
+            "revision": commit,
+            "bazel_managed": True,
+            "bound_to": "bazel-config",
+            "lean": LEAN_COMPAT["version"],
+            "lean_package": package,
+            "lean_libs": libs,
+            "lean_deps": deps,
+            "lean_options": options,
+            "declared_in": {
+                "file": module_file,
+                "pattern": rf'name = "{name}", package = "{package}", version = "([^"]+)"',
+            },
+            "purl": f"pkg:github/{repo}@{commit}",
+            "source": {key: dict(src) for key in PLATFORMS},
+        }
     return out
 
 
@@ -511,6 +580,20 @@ def build(prior: dict, measures: dict) -> dict:
                     "purl": f"pkg:github/leanprover/lean4@v{LEAN['version']}",
                     "source": lean_sources(),
                 }
+                t[LEAN_COMPAT["tool"]] = {
+                    "version": LEAN_COMPAT["version"],
+                    "bazel_managed": True,
+                    "bound_to": "bazel-config",
+                    "purpose": f"Aeneas {CHARON['aeneas']}'s Lean library and the Mathlib it requires are built for "
+                    f"Lean {LEAN_COMPAT['version']}; used only for them and the models they check",
+                    "declared_in": {
+                        "file": module_file,
+                        "pattern": r'repo = "dp_lean_4_31", version = "([^"]+)"',
+                    },
+                    "purl": f"pkg:github/leanprover/lean4@v{LEAN_COMPAT['version']}",
+                    "source": lean_sources(LEAN_COMPAT["version"]),
+                }
+                t.update(lean_packages(module_file))
                 ch, ae = charon_sources()
                 t["charon"] = {
                     "version": CHARON["release"],

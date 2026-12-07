@@ -31,6 +31,7 @@ import re
 import tomllib
 from pathlib import Path
 
+from dev_platform import retention
 from dev_platform.errors import ConfigError
 
 SCHEMA = "dev-platform.generated/v1"
@@ -103,6 +104,100 @@ VERIFY_TOOLS = {
     "aeneas": (),
 }
 XCODE_KEYS = {"version", "build", "sdks"}
+# Lean packages (Mathlib and what it needs, Aeneas's library), each built module by module by Bazel; and Lean
+# toolchains besides the default `lean`, each pinned only for packages that need its version
+LEAN_PACKAGE_PREFIX = "leanpkg-"
+LEAN_EXTRA = re.compile(r"lean-(\d+)\.(\d+)$")
+
+
+def lean_packages(profile: dict) -> list[str]:
+    return sorted(t for t in profile["tools"] if t.startswith(LEAN_PACKAGE_PREFIX))
+
+
+def lean_toolchains(profile: dict) -> list[str]:
+    """The profile's Lean toolchains: `lean` (the default) and the extra ones (lean-<major>.<minor>)."""
+    return [t for t in ("lean",) if t in profile["tools"]] + sorted(
+        t for t in profile["tools"] if LEAN_EXTRA.match(t)
+    )
+
+
+def lean_repo(tool: str) -> str:
+    return "dp_" + tool.replace("-", "_").replace(".", "_")
+
+
+def _lean_repo_for(tools: dict, version: str) -> str | None:
+    for t in [t for t in ("lean",) if t in tools] + sorted(t for t in tools if LEAN_EXTRA.match(t)):
+        if tools[t].get("version") == version:
+            return lean_repo(t)
+    return None
+
+
+def _lean_problems(w: str, tools: dict) -> list[str]:
+    errs: list[str] = []
+    pkgs = sorted(t for t in tools if t.startswith(LEAN_PACKAGE_PREFIX))
+    used = {tools[p].get("lean") for p in pkgs}
+    for t in sorted(t for t in tools if LEAN_EXTRA.match(t)):
+        spec, m = tools[t], LEAN_EXTRA.match(t)
+        if not str(spec.get("version", "")).startswith(f"{m.group(1)}.{m.group(2)}."):
+            errs.append(
+                f"{w}: {t} must pin a Lean {m.group(1)}.{m.group(2)} release, not {spec.get('version')}"
+            )
+        if not spec.get("purpose"):
+            errs.append(f"{w}: tool {t} needs its purpose stated")
+        if spec.get("version") not in used:
+            errs.append(f"{w}: {t} is pinned only with a Lean package that needs it")
+        if "lean" in tools and tools["lean"].get("version") == spec.get("version"):
+            errs.append(f"{w}: {t} pins the default Lean's version again")
+        errs.extend(_bazel_sources(w, t, spec))
+    libs: dict[str, str] = {}
+    for p in pkgs:
+        spec = tools[p]
+        errs.extend(_bazel_sources(w, p, spec))
+        if len({json.dumps(v, sort_keys=True) for v in (spec.get("source") or {}).values()}) > 1:
+            errs.append(f"{w}: Lean package {p} must have one source for every host")
+        if not _lean_repo_for(tools, spec.get("lean")):
+            errs.append(
+                f"{w}: Lean package {p} needs Lean {spec.get('lean')}, which the profile does not pin"
+            )
+        if not spec.get("lean_libs") or not spec.get("lean_package"):
+            errs.append(f"{w}: Lean package {p} needs lean_package and lean_libs")
+        for lib in spec.get("lean_libs") or []:
+            if libs.setdefault(lib, p) != p:
+                errs.append(f"{w}: Lean library {lib} is in two packages ({libs[lib]}, {p})")
+        for d in spec.get("lean_deps") or []:
+            if d not in pkgs:
+                errs.append(f"{w}: Lean package {p} needs {d}, which the profile does not pin")
+            elif tools[d].get("lean") != spec.get("lean"):
+                errs.append(f"{w}: Lean packages {p} and {d} are built for different Lean versions")
+    if "leanpkg-aeneas" in tools:
+        if "aeneas" not in tools:
+            errs.append(
+                f"{w}: leanpkg-aeneas is the library of Aeneas's models; it is pinned only with aeneas"
+            )
+        elif tools["leanpkg-aeneas"].get("version") != (aeneas := tools["aeneas"].get("version")):
+            errs.append(f"{w}: leanpkg-aeneas must be the library of the pinned Aeneas {aeneas}")
+    return errs
+
+
+def _bazel_sources(w: str, name: str, spec: dict) -> list[str]:
+    errs = (
+        [] if spec.get("bound_to") == "bazel-config" else [f"{w}: tool {name} must be bound_to bazel-config"]
+    )
+    for key in PLATFORMS:
+        src = (spec.get("source") or {}).get(key) or {}
+        if not (src.get("url") and src.get("sha256")):
+            errs.append(f"{w}: tool {name} needs url and sha256 for {key}")
+    return errs
+
+
+def _lean_closure(tools: dict, pkg: str) -> list[str]:
+    seen, stack = [], list(tools[pkg].get("lean_deps") or [])
+    while stack:
+        d = stack.pop()
+        if d not in seen:
+            seen.append(d)
+            stack.extend(tools[d].get("lean_deps") or [])
+    return sorted(seen)
 
 
 def platform_decl(triple: str, canonical: bool) -> str:
@@ -171,8 +266,12 @@ def verify_declaration(profile: dict, extension: str) -> str:
             f"charon = {json.dumps(json.dumps(ch['source'], sort_keys=True))}, "
             f"nightly = {json.dumps(json.dumps(nightly, sort_keys=True))}, "
             f'aeneas_version = "{tools["aeneas"]["version"]}", '
-            f"aeneas = {json.dumps(json.dumps(tools['aeneas']['source'], sort_keys=True))})\n"
-            'use_repo(verify, "dp_charon")\n'
+            f"aeneas = {json.dumps(json.dumps(tools['aeneas']['source'], sort_keys=True))}, "
+            f"cargo_stub = {json.dumps(_template('cargo_stub.sh'))})\n"
+            'use_repo(verify, "dp_charon", "dp_charon_toolchains")\n'
+            # Charon's nightly as a Rust toolchain on the `nightly` channel: dp_charon_llbc builds a crate's
+            # dependencies on it, which is the only compiler whose crates Charon's driver can load
+            'register_toolchains("@dp_charon_toolchains//:all")\n'
         )
     if "verus" in tools:
         verus = tools["verus"]
@@ -187,6 +286,26 @@ def verify_declaration(profile: dict, extension: str) -> str:
             f'verify.lean(version = "{lean["version"]}", '
             f"sources = {json.dumps(json.dumps(lean['source'], sort_keys=True))})\n"
             'use_repo(verify, "dp_lean")\n'
+        )
+    for t in lean_toolchains(profile)[("lean" in tools) :]:
+        out += (
+            f'verify.lean(repo = "{lean_repo(t)}", version = "{tools[t]["version"]}", '
+            f"sources = {json.dumps(json.dumps(tools[t]['source'], sort_keys=True))})\n"
+            f'use_repo(verify, "{lean_repo(t)}")\n'
+        )
+    for p in lean_packages(profile):
+        spec = tools[p]
+        src = next(iter(spec["source"].values()))
+        deps = {lib: lean_repo(d) for d in _lean_closure(tools, p) for lib in tools[d]["lean_libs"]}
+        out += (
+            f'verify.lean_package(name = "{lean_repo(p)}", package = "{spec["lean_package"]}", '
+            f'version = "{spec["version"]}", urls = {json.dumps(retention.urls(src))}, '
+            f'sha256 = "{src["sha256"]}", '
+            f'strip_prefix = "{src.get("strip_prefix", "")}", libs = {json.dumps(spec["lean_libs"])}, '
+            f"deps = {json.dumps(json.dumps(deps, sort_keys=True))}, "
+            f"options = {json.dumps(spec.get('lean_options') or [])}, "
+            f'lean = "{_lean_repo_for(tools, spec["lean"])}")\n'
+            f'use_repo(verify, "{lean_repo(p)}")\n'
         )
     return out
 
@@ -346,6 +465,8 @@ def _target_problems(w: str, cfg: dict, tools: dict) -> list[str]:
                 errs.append(f"{w}: tool {NDK_TOOL} must have one strip_prefix for every host")
     elif "android_api" in cfg or NDK_TOOL in tools:
         errs.append(f"{w}: the Android NDK and android_api are only for profiles with Android targets")
+    errs.extend(_lean_problems(w, tools))
+    errs.extend(f"{w}.tools.{e}" for e in retention.problems(tools))
     if ("charon" in tools) != ("aeneas" in tools):
         errs.append(f"{w}: charon and aeneas are pinned as a pair (Aeneas reads the LLBC of its Charon)")
     if "verus" in tools:

@@ -1,0 +1,21 @@
+load("@rules_rust//dev_platform:verify.bzl", "dp_verus_test", "dp_verus_verify")
+load("@rules_rust//rust:defs.bzl", "rust_library")
+
+# the crates are ordinary targets; Verus's vstd and builtin come from the release
+rust_library(name = "arith", srcs = ["arith.rs"], crate_root = "arith.rs", edition = "2021", tags = ["manual"])
+
+rust_library(name = "user", srcs = ["user.rs"], crate_root = "user.rs", edition = "2021", deps = [":arith"], tags = ["manual"])
+
+rust_library(name = "broken", srcs = ["broken.rs"], crate_root = "broken.rs", edition = "2021", tags = ["manual"])
+
+dp_verus_verify(name = "arith_verus", crate = ":arith")
+
+dp_verus_verify(name = "user_verus", crate = ":user", verus_deps = [":arith_verus"])
+
+dp_verus_verify(name = "broken_verus", crate = ":broken")
+
+dp_verus_test(name = "arith_test", verification = ":arith_verus", min_verified = 2)
+
+dp_verus_test(name = "user_test", verification = ":user_verus")
+
+dp_verus_test(name = "broken_rejected", verification = ":broken_verus", must_fail = True)
