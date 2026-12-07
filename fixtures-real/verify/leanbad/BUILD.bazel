@@ -19,3 +19,9 @@ dp_lean_library(
     options = ["warningAsError=false"],
     tags = ["manual"],
 )
+
+# Lake is not part of the release's Lean: its repository holds only Init, Std and Lean
+dp_lean_library(name = "lake", srcs = ["Bad/Lake.lean"], modules = {"Bad.Lake": []}, tags = ["manual"])
+
+# code run while elaborating has no network
+dp_lean_library(name = "network", srcs = ["Bad/Network.lean"], modules = {"Bad.Network": []}, tags = ["manual"])

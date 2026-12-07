@@ -38,6 +38,8 @@ NEGATIVES = [
         r"unknown module prefix 'Bad'|object file \S+ of module Bad\.Clean does not exist",
     ),
     ("lean option weakening the check", "build", "//leanbad:weak_options", r"warningAsError is not allowed"),
+    ("lean importing Lake", "build", "//leanbad:lake", r"unknown module prefix 'Lake'"),
+    ("lean reaching the network", "build", "//leanbad:network", r"no network while checking"),
     ("golden file differs", "test", "//lean:audit_wrong_golden", r"the report differs from its golden file"),
     ("charon user sysroot", "build", "//extract:own_sysroot", r"the sysroot is the release's"),
 ]
@@ -50,7 +52,10 @@ MODEL_TARGETS = [
     "//extract:arith_proofs",
     "//extract:arith_audit_test",
 ]
-MODEL_NEGATIVE = ("a false theorem about a model", "build", "//extract:arith_false", r"unsolved goals")
+MODEL_NEGATIVES = [
+    ("a false theorem about a model", "build", "//extract:arith_false", r"unsolved goals"),
+    ("a package module importing Lake", "build", "//extract:uses_lake", r"Lake is not part of the release's Lean"),
+]
 CARGO_NEGATIVE = ("cargo on charon's nightly", "build", "//extract:tw_llbc", r"Cargo was invoked in this run")
 
 
@@ -161,13 +166,8 @@ def main() -> int:
             True,
             tests=1,  # arith_audit_test; the other targets are builds
         )
-        step(
-            f"negative: {MODEL_NEGATIVE[0]}",
-            [MODEL_NEGATIVE[1], *flags, MODEL_NEGATIVE[2]],
-            "root",
-            False,
-            MODEL_NEGATIVE[3],
-        )
+        for name, cmd, target, pattern in MODEL_NEGATIVES:
+            step(f"negative: {name}", [cmd, *flags, target], "root", False, pattern)
     if a.models != "only":
         for name, cmd, target, pattern in NEGATIVES:
             step(f"negative: {name}", [cmd, *flags, target], "root", False, pattern)

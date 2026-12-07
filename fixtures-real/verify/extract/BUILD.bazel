@@ -107,3 +107,13 @@ dp_lean_library(
     lean = "@dp_lean_4_31//:toolchain",
     tags = ["manual"],
 )
+
+# negative, built on its own: a package module that imports Lake is refused, naming why
+dp_lean_library(
+    name = "uses_lake",
+    srcs = ["UsesLake.lean"],
+    modules = {"UsesLake": []},
+    deps = ["@dp_leanpkg_importgraph//:ImportGraph.Util.CurrentModule"],
+    lean = "@dp_lean_4_31//:toolchain",
+    tags = ["manual"],
+)
