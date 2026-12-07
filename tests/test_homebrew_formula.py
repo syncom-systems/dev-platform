@@ -62,6 +62,13 @@ class Render(unittest.TestCase):
         self.assertEqual(H.main(["--identity", str(ident), "--check", str(out)]), 1)
         self.assertEqual(H.main(["--identity", str(ident), "--version", "1.0.0"]), 2)
 
+    def test_no_line_exceeds_homebrews_audit_limit(self):
+        """`brew audit --strict` refuses lines over 118 characters (the tap's pre-merge runs it)."""
+        for rb in sorted(ROOT.glob("releases/*/homebrew/dev-platform.rb")):
+            text = H.from_identity(rb.parent.parent / "identity.json")
+            long = [n for n, line in enumerate(text.splitlines(), 1) if len(line) > 118]
+            self.assertEqual(long, [], rb)
+
     def test_retained_formulas_equal_the_rendering_of_their_release_identity(self):
         for rb in sorted(ROOT.glob("releases/*/homebrew/dev-platform.rb")):
             ident = rb.parent.parent / "identity.json"

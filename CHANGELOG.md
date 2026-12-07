@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+Fixed:
+- The generated Homebrew formula's provenance comment is wrapped to pass `brew audit --strict` (line length 118);
+  the retained formulas are re-rendered. The formula's content is otherwise unchanged.
 
 ## 0.18.0
 Added (experimental; [ADR 0028](docs/adr/0028-external-bazel-toolchain-delivery.md), not yet used by `check` or workflows):
