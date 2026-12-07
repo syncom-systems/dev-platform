@@ -116,3 +116,298 @@ counterexample (exit 12).
 - **Apalache.** The same invariant holds up to length 6 (`NoError`). A broken next-state relation yields a
   counterexample, exit 12.
 - **No Cargo.** All are verified with no Cargo invocations.
+
+## Lean
+
+| Pin | Version | Pinned by |
+|---|---|---|
+| `lean` | 4.35.0 | GitHub's asset digest for the official release archive (equal to NGA's independent pins) |
+
+Lean runs standalone from the release archive: the `lean` binary, its shared libraries and the compiled core
+library (`Init`, `Std`, `Lean`). There is no elan, no Lake and no package fetch, so a proof depends only on what
+ships in the archive. The section [What a Lean check can reach](#what-a-lean-check-can-reach) states which
+boundaries are enforced, and how.
+
+```starlark
+load("@rules_rust//dev_platform:verify.bzl", "dp_golden_test", "dp_lean_library", "dp_lean_report")
+
+dp_lean_library(
+    name = "order",
+    srcs = ["Order/Basic.lean", "Order/Total.lean"],
+    modules = {                           # module -> the modules of this library it imports
+        "Order.Basic": [],
+        "Order.Total": ["Order.Basic"],
+    },
+    deps = [],                            # other dp_lean_library targets
+)
+
+dp_lean_report(name = "audit", src = "Audit.lean", deps = [":order"])     # e.g. an axiom audit
+dp_golden_test(name = "audit_test", report = ":audit", golden = "register.golden")
+```
+
+- **One action per module.** Each module is checked by its own action, so a change re-checks only that module
+  and what depends on it.
+- **Declared imports only.** An action sees only its declared imports' compiled files, so an undeclared import
+  fails. The sandbox enforces this: the launcher always runs Lean's actions sandboxed, and refuses a project's
+  strategy for them.
+- **Warnings are errors.** A `sorry` therefore fails the build. An option that would turn this off, or skip the
+  kernel's check (`warningAsError`, `debug.*`), is refused in `options`.
+- **The axiom audit is the guarantee.** Source can still change options (`set_option ... in`), so warnings as
+  errors is a first line only. What a proof rests on is shown by its axiom audit: a `dp_lean_report` that runs
+  `#print axioms`, pinned with `dp_golden_test`. A proof whose audit lists `sorryAx`, or any axiom beyond
+  `propext`, `Quot.sound` and `Classical.choice`, is not a proof.
+- **Only the release's Lean.** `dp_lean_toolchain` is accepted only in the release's Lean repositories. A
+  project's own is refused by the authority check and at analysis.
+- **Cargo is trapped.** Lean can run processes while it elaborates, so each Lean action puts a recording `cargo`
+  and `rustup` first on its `PATH` and fails if either ran.
+- **Golden test.** `dp_golden_test` passes only when the report equals its golden file byte for byte.
+
+### What a Lean check can reach
+
+These are the boundaries as enforced, each with the fixture case that shows it.
+
+**Imports.** Lean resolves an import in two places only.
+- **Its core library, at the real directory of its binary.** Lean finds it from its own executable's resolved
+  path, so it reads the core library from the toolchain's repository directly, never through an action's sandbox.
+  Declaring fewer files to Bazel therefore cannot narrow it. What narrows it is the repository's content:
+  - That directory keeps only `Init`, `Std`, `Lean` and the runtime's shared libraries.
+  - The `lake` tool and Lean's other tool libraries (`LeanChecker`, `LeanIR`, `LeanExport`, `Leanc`) are
+    deleted when the repository is made.
+  - Lake's compiled library is moved out of the directory (see below).
+  - An undeclared `import Lake` fails: "unknown module prefix 'Lake'" (`//leanbad:lake`).
+- **`LEAN_PATH`.** It holds only the declared dependencies' output roots, as execroot-relative paths. The launcher
+  runs Lean's actions in the host's real sandbox, so only declared inputs exist at those paths. An undeclared
+  import fails even when its output exists elsewhere in the output base (`//leanbad:undeclared`).
+
+**Lake's library is a declared dependency.**
+- Mathlib (`Mathlib.Tactic.Linter.TextBased`) and ImportGraph (`ImportGraph.Util.CurrentModule`) import
+  modules of Lake's library, such as `Lake.Util.Casing`. Without them, `import Mathlib` and
+  `import Mathlib.Tactic` would fail.
+- So each Lean repository moves Lake's compiled library to `lake/` and offers it as the target
+  `@dp_lean[_M_m]//:Lake`. A module reaches it only by declaring that target, through `LEAN_PATH` and the
+  sandbox, like any package.
+- Package modules that import Lake get the dependency automatically. A project's module declares it in `deps`
+  (`//extract:uses_lake` does both).
+- Lake the build tool never runs: its binary is deleted. Only `dp_lean_toolchain` and `dp_lean_lake` in the
+  release's Lean repositories are accepted; a project's own is refused.
+
+**Network.** Lean runs code while it elaborates (`#eval`, tactics, macros). Its actions carry `block-network`, so
+that code has no network (`//leanbad:network`: `curl` fails inside the check).
+
+**The sandbox is the host's real one.** The launcher runs Lean's actions with `darwin-sandbox` on macOS and
+`linux-sandbox` on Linux, never with Bazel's generic `sandboxed` strategy. Where the real sandbox is missing,
+`sandboxed` falls back to `processwrapper-sandbox`, which lays out only declared inputs but leaves the network
+open. The verify-toolchains run on Ubuntu 24.04 showed this: there `//leanbad:network` reached the network.
+- **Linux prerequisite.** `linux-sandbox` needs unprivileged user namespaces. Ubuntu 24.04 restricts them with
+  AppArmor (`kernel.apparmor_restrict_unprivileged_userns=1`).
+- **Without them, Lean checks are refused.** Bazel finds no usable strategy for the action, so the check is never
+  run with less isolation.
+- **Who enables them.** Enabling them is the machine's provisioning, not something dev-platform does. The CI
+  workflow enables them on its ephemeral runner.
+
+**Cargo.** A recording `cargo` and `rustup` come first on the action's `PATH`, as above.
+
+**Not a boundary: reading files by absolute path.** Bazel's sandboxes on macOS and Linux limit what an action
+can write and which inputs exist in its execroot. They do not stop elaboration-time code from reading a host file
+by absolute path, for example `include_str` of an absolute path or `IO.FS.readFile`. Such a read is outside the
+declared inputs, so the check would not be hermetic. Nothing detects it, and the action cache would not notice
+the file changing. A project's Lean sources are trusted not to do this; a review of the sources is what finds it.
+
+### Evidence for the first release
+
+- **Positive.** A two-module library checks. Its axiom audit (`Lean.collectAxioms`) equals the golden file.
+- **Negatives.**
+  - A `sorry` fails with "declaration uses `sorry`".
+  - An undeclared import fails, because the module's object file is not visible.
+  - A golden file that omitted `Quot.sound` failed the audit test.
+- **No Cargo.** All are verified with no Cargo invocations.
+
+### More than one Lean, and Mathlib
+
+The owner ruled on 2026-12-07 that Lean versions may be pinned side by side when compatibility requires it, with
+4.35.0 as the default. Mathlib is an optional, pinned dependency under platform authority, and Lake may not bypass
+the platform's dependency, hermeticity or reproducibility requirements.
+
+| Pin | Version | Why |
+|---|---|---|
+| `lean-4.31` | 4.31.0 | Aeneas nightly-2026.09.07-8d58d14's Lean library and the Mathlib it requires are built for 4.31.0 (`backends/lean/lean-toolchain`) |
+| `leanpkg-mathlib` | v4.31.0 (`fabf563a`) | required by Aeneas's library (`lake-manifest.json` at the Aeneas commit) |
+| `leanpkg-batteries`, `-qq`, `-aesop`, `-plausible`, `-proofwidgets`, `-leansearchclient`, `-importgraph` | the commits in that manifest | what Mathlib imports |
+| `leanpkg-aeneas` | the pinned Aeneas's commit | the library Aeneas's models import; must be the pinned Aeneas's |
+
+**Admission.** GitHub publishes no digest for a commit archive, so admission measures each package's source
+archive at its pinned commit. Two independent downloads gave the same digests.
+
+**Packages without Lake.** Lake never runs.
+- **One target per module.** Each package is a repository with one target per module (`dp_lean_module`). Its
+  imports are read from the module's header, including the `module`, `public`, `meta` and `import all` forms.
+- **Bazel's cache is the cache.** Each module is compiled by its own action with the package's Lean, so the
+  "Mathlib cache" is Bazel's action cache, filled from pinned sources.
+- **Module system.** A module that uses it writes four files (`.olean`, `.olean.server`, `.olean.private` and
+  `.ir`). All four are declared, because an importer reads them.
+- **Options.** The Lean options a package's lakefile sets for compilation are pinned with it. For Mathlib these
+  are `autoImplicit=false`, `maxSynthPendingDepth=3` and `pp.unicode.fun=true`. Its `weak.` linters report but
+  change nothing, so they are not run.
+- **Package data.** A module that reads package files at elaboration (`include_str`, as ProofWidgets reads its
+  committed JavaScript) gets the package's non-Lean files staged at their package paths. npm is never run.
+- **Same Lean throughout.** Libraries compiled by different Leans cannot be mixed: a dependency compiled by
+  another Lean is refused at analysis.
+- **Validation.** It refuses:
+  - an extra Lean that no package needs, or that has no stated purpose;
+  - a package whose Lean is not pinned;
+  - a library in two packages;
+  - a package with different sources per host;
+  - an Aeneas library that is not the pinned Aeneas's.
+
+A project imports what it uses from the release's extension. It may not declare one:
+
+```starlark
+# MODULE.bazel
+verify = use_extension("@rules_rust//dev_platform:verify.bzl", "verify")
+use_repo(verify, "dp_lean_4_31", "dp_leanpkg_aeneas")    # or dp_leanpkg_mathlib, ...
+
+# BUILD.bazel: an Aeneas model checked by Lean, and a proof over it
+dp_lean_library(name = "arith_check", srcs = [":arith_model"], src_root = "arith_model",
+                modules = {"Arith": []}, deps = ["@dp_leanpkg_aeneas//:Aeneas"],
+                lean = "@dp_lean_4_31//:toolchain")
+dp_lean_library(name = "arith_proofs", srcs = ["ArithProofs.lean"], modules = {"ArithProofs": []},
+                deps = [":arith_check"], lean = "@dp_lean_4_31//:toolchain")
+```
+
+A module of your own that has a `module` header is listed in `module_system`. A module in the module system that
+is not listed fails with a message saying so.
+
+### Evidence for Lean packages
+
+These ran on macOS arm64, with real Bazel through the launcher.
+
+- **Repository generation.** Mathlib's repository has 8,170 module targets. Aeneas's import closure is 1,649
+  modules, of which 1,146 are Mathlib's. That equals an independent count over the same sources.
+- **Models type-check.** `Money.lean` (serde dependency) and `User.lean` (local dependency) type-check against
+  Aeneas's library. That build compiled the whole closure in 1,651 actions, about 7 minutes on 14 cores. The run
+  was verified with no Cargo invocations.
+- **A proof over a model.** `arith::max` returns a value at least as large as both arguments
+  (`ArithProofs.lean`, proved with Aeneas's `scalar_tac`). Its axiom audit is `[propext, Quot.sound]`, so it has
+  no `sorryAx`.
+- **Negative.** A false theorem (`max a b = ok a`) fails with "unsolved goals".
+- **Linux.** `.github/workflows/verify-toolchains.yml` runs all of this through `tools/verify_fixture.py` on
+  ubuntu-24.04 (x86_64) and macos-15 (arm64), on GitHub's runners with empty caches. Run 47829906843 at 3d66624
+  passed on both:
+  - 13 tests;
+  - the models checked, with the proof and its audit;
+  - every negative failing for its stated reason;
+  - Cargo on Charon's nightly not verified, with 2 attempts recorded.
+
+  This is implementation evidence, not qualification.
+
+## Verus
+
+| Pin | Version | Pinned by |
+|---|---|---|
+| `verus` | 0.2026.10.18.7d82994 | GitHub's asset digest for the release archive (equal to MCP-RE's pin) |
+
+`rust_verify` links the `librustc_driver` of the Rust it was built with. Verus therefore runs on the release's
+own Rust toolchain, the one registered with rules_rust, and validation refuses a Verus pin built for another Rust
+version. This release was built for 1.99.1, the profile's stable pin. It runs with no rustup
+(`VERUS_USE_RUSTUP=0`), on the release's Z3, and with Cargo and rustup variables removed.
+
+```starlark
+load("@rules_rust//dev_platform:verify.bzl", "dp_verus_test", "dp_verus_verify")
+
+dp_verus_verify(name = "arith_verus", crate = ":arith")                 # the ordinary rust_library
+dp_verus_verify(name = "user_verus", crate = ":user", verus_deps = [":arith_verus"])
+
+dp_verus_test(name = "arith_test", verification = ":arith_verus", min_verified = 2)
+dp_verus_test(name = "broken_rejected", verification = ":broken_verus", must_fail = True)
+```
+
+- **`dp_verus_verify`.** It reads the crate's sources, root, edition, dependencies (with their aliases) and cfg
+  flags (`crate_features`, `--cfg` in `rustc_flags`) from the Bazel target, so Verus checks the crate Bazel builds.
+  `spec_features` turns on specification features for this run only.
+  - **Environment:** the crate's `rustc_env` (rules_rust's `CARGO_PKG_*` and `CARGO_CFG_*` values among it) is
+    Verus's environment, under the same refusals as Charon's.
+  - **Refused:** `rustc_env_files`, and a crate built for a target other than the host.
+- **Recorded results.** The prover's report, log and exit status are recorded, so a failed proof is a result
+  rather than a build error.
+- **Verified dependencies.** A dependency named in `verus_deps` is replaced by its Verus build and exported
+  specifications. rustc's build of that dependency is never used.
+- **`dp_verus_test`.** It passes on exit 0 with no errors and at least `min_verified` verified functions. With
+  `must_fail`, it passes only when Verus reports an error.
+
+### Evidence for the first release
+
+- **Positive.** A library verifies with 2 functions. A dependent crate verifies against the library's exported
+  specification.
+- **Negative control.** A false postcondition is rejected with "postcondition not satisfied".
+- **No Cargo.** All are verified with no Cargo invocations.
+
+## Charon and Aeneas
+
+| Pin | Version | Pinned by |
+|---|---|---|
+| `charon` | nightly-2026.09.04 | GitHub's asset digest (equal to MCP-RE's pins) |
+| `rust-nightly-charon` | nightly-2026-08-18 (`rustc`, `rust-std`) | the Rust channel manifest of that date |
+| `aeneas` | nightly-2026.09.07-8d58d14 | GitHub's asset digest |
+
+Charon and Aeneas are pinned as a pair: Aeneas reads the LLBC of its own Charon. `rust-nightly-charon` has one
+purpose, stated in the manifest: Charon's driver links its `rustc_driver`, and Charon is the only thing that uses
+it.
+
+```starlark
+load("@rules_rust//dev_platform:verify.bzl", "dp_aeneas_lean", "dp_charon_llbc", "dp_golden_test")
+
+dp_charon_llbc(name = "arith_llbc", crate = ":arith", start_from = [])   # the ordinary rust_library
+dp_aeneas_lean(name = "arith_model", llbc = ":arith_llbc", outs = ["Arith.lean"])
+dp_golden_test(name = "arith_model_test", report = ":arith_model", golden = "Arith.lean.golden")
+```
+
+### How Cargo is kept out
+
+- **No rustup.** Charon runs from its pinned nightly on `PATH` (`CHARON_TOOLCHAIN_IS_IN_PATH`).
+- **No sysroot build.** The sysroot is always rustc's distributed one (`--sysroot=default`), and a `--sysroot`
+  flag is refused. Without it, Charon runs `cargo miri setup` to build a sysroot.
+- **A trap.** A `cargo` that records the attempt and fails is first on the action's `PATH`. If anything tries to
+  run Cargo, the action fails and names the attempt. Aeneas's action has the same trap.
+- **A crate's `rustc_env` cannot replace the trap.** Keys that would (`PATH`, `HOME`, `DYLD_*`, `LD_*`, `CARGO*`,
+  `RUSTUP*`, `RUSTC*`, `CHARON_*`, `VERUS_*`) are refused. The build values rules_rust sets for every crate
+  (`CARGO_PKG_*`, `CARGO_CFG_*`, `CARGO_MANIFEST_*`, `CARGO_CRATE_NAME`) are data and pass.
+- **`outs` is required to check a model.** Without `outs`, the model is a directory, which `dp_lean_library` does
+  not accept.
+
+### Dependencies
+
+Charon's driver can load only crates built by its own nightly. The release registers that nightly as a rules_rust
+toolchain on the `nightly` channel (`@rules_rust//rust/toolchain/channel`). It is the only toolchain there, and
+it is built from the same pinned `rustc` and `rust-std`. `dp_charon_llbc` builds its crate's dependencies through
+a transition to that channel. The dependencies can be other targets, crates from `dependencies.lock`, proc macros,
+or crates with build scripts. Charon is then given each direct dependency (`--extern`) and the search path of the
+rest.
+
+- **Lazy toolchain.** Only the toolchain declarations are read when the stable channel builds. Charon and its
+  nightly are fetched only when an LLBC is built.
+- **Cargo stub.** The toolchain's `cargo` is the release's stub, and the launcher's `cargo` stub stays first on
+  `PATH`. A build script on the nightly that runs `$CARGO` or `cargo` is recorded, and the run is not verified.
+- **Build script on the extracted crate.** Only the crate being extracted may not have one: its outputs are not
+  passed to Charon, so such a crate is refused. A dependency's build script is fine.
+- **Opaque dependencies.** Charon translates the extracted crate. A dependency's functions appear in the model as
+  opaque declarations (`axiom dep.one : Result Std.U32`).
+
+### Evidence for the first release
+
+- **Positive.** A crate is extracted and translated, and `Arith.lean` equals its golden file.
+- **Changed code.** A changed function (`* 2` to `* 3`) fails the golden test.
+- **Refusals at analysis.** A user `--sysroot` is refused.
+- **Trap.** With the forced sysroot removed as an experiment, Charon's
+  `cargo miri setup --target=aarch64-apple-darwin --print-sysroot` hit the trap, and the build failed.
+- **No Cargo.** All are verified with no Cargo invocations.
+
+### Evidence for dependencies
+
+- **Local dependency.** `user` calls `dep::one`. Its model defines `two` over the opaque `dep.one`.
+- **crates.io dependency.** `money` derives `serde::Serialize` and depends on serde 1.0.229 from
+  `dependencies.lock`. That pulls in build scripts (serde, serde_core, proc-macro2) and a proc macro
+  (serde_derive), all built on the nightly. `money::add` is extracted and translated.
+- **Cargo on the nightly.** A dependency's build script that runs `$CARGO metadata` and `cargo --version` is
+  recorded twice: once by the toolchain's stub and once by the stub on `PATH`. The run is not verified.
+- **Stable builds.** A stable build from a fresh output root fetched `dp_charon_toolchains`, but not
+  `dp_charon`.
