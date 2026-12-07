@@ -76,6 +76,8 @@ themselves. MCP-RE's gate reads committed text and cannot see any of these.
    to the release's CPython and passes it with `--override_module=rules_python=...`. It refuses root Python
    toolchains, other versions and version files, and appends the platform's Python toolchains last. Ruff, ty, pytest
    and coverage run as Bazel actions from that tree, and `dev-platform bazel lint` covers Python as it covers Rust.
+   Because overriding rules_python changes the lock digest of its non-reproducible `uv` extension, the platform
+   writes the lock (`dev-platform bazel lock`, through the overlays); every other run verifies it read-only.
 6. **Capabilities are central.** The platform supplies, versions and qualifies:
    - *PyO3:* rules_rust_pyo3 pinned to the platform's rules_rust, and a PyO3 toolchain bound to the release's
      CPython. The project's `pyo3` crate version is a dependency declaration; the platform states which versions and
@@ -94,7 +96,10 @@ themselves. MCP-RE's gate reads committed text and cannot see any of these.
      launcher verifies them (`xcodebuild -version`, `xcrun --show-sdk-version`, and the `DEVELOPER_DIR` it selects) and
      refuses a mismatch. Xcode is machine provisioning: the platform verifies it but does not install it. iOS targets
      build on `darwin-arm64` hosts only.
-   - *Android NDK:* a pinned NDK fetched by sha256 through a platform-supplied rules_android_ndk; no host install.
+   - *Android NDK:* a pinned NDK fetched by sha256 through the platform's own NDK extension in the rules_rust overlay,
+     only when an Android platform is built for; its clang and lld are the cc toolchains; no host install
+     (rules_android_ndk only configures an NDK already on the machine). Mobile targets are built only through the
+     launcher.
    Project-specific use of these (which targets, crate types, module names, bundle and package identifiers, binding
    languages) stays in the project's `BUILD` files.
 7. **Specialized verification toolchains come under platform authority.** Kani, Charon and the Rust nightly it needs,
@@ -141,10 +146,11 @@ themselves. MCP-RE's gate reads committed text and cannot see any of these.
    by the verified run.
 5. Retire the Cargo profiles and the `cargo` adapter.
 6. Design C for Python: derived rules_python tree, launcher delivery, Python lint.
-7. Dependency lifecycle: `dependencies.toml`, the resolver, `dependencies.lock`, `deps lock|update|verify`.
+7. Dependency lifecycle: `dependencies.toml`, the resolver, `dependencies.lock`, `deps lock|update|verify`;
+   crates first, then Python distributions.
 8. Dependency extension: lock-only Bazel repositories for crates and wheels, including build scripts and native C.
 9. PyO3 and wheel packaging.
-10. Android: targets, pinned NDK, jniLibs and AAR.
+10. Android: targets, pinned NDK, jniLibs (an AAR once a Kotlin/Java toolchain is pinned).
 11. iOS: targets, Xcode and SDK verification, XCFramework.
 12. UniFFI.
 13. Verification toolchains (Kani, Charon with its nightly, TLA+).
