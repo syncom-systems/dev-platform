@@ -536,7 +536,9 @@ class PythonOverlayTest(unittest.TestCase):
         self.assertIn("--strategy=DpLeanCheck=sandboxed", rust)
         self.assertIn("--strategy=DpLeanReport=sandboxed", rust)
         full = bl.argv("bazel", "build", ["--spawn_strategy=local", "//..."], Path("/rr"), Path("/rc"))
-        self.assertGreater(full.index("--strategy=DpLeanCheck=sandboxed"), full.index("--spawn_strategy=local"))
+        self.assertGreater(
+            full.index("--strategy=DpLeanCheck=sandboxed"), full.index("--spawn_strategy=local")
+        )
 
     def test_flags_for_python_only_and_both(self):
         py = bl.enforced_flags("lint", {bl.RULES_PYTHON: Path("/rp")})

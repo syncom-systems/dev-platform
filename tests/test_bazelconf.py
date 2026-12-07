@@ -427,7 +427,15 @@ class Materialize(unittest.TestCase):
         line = next(x for x in decl.splitlines() if 'name = "dp_leanpkg_mathlib"' in x)
         self.assertIn('lean = "dp_lean_4_31"', line)
         self.assertIn("maxSynthPendingDepth=3", line)
-        for lib in ("Batteries", "Aesop", "Qq", "ProofWidgets", "Plausible", "ImportGraph", "LeanSearchClient"):
+        for lib in (
+            "Batteries",
+            "Aesop",
+            "Qq",
+            "ProofWidgets",
+            "Plausible",
+            "ImportGraph",
+            "LeanSearchClient",
+        ):
             self.assertIn(f'\\"{lib}\\": \\"dp_leanpkg_', line)
         # Aeneas's library is the pinned Aeneas's
         self.assertEqual(tools["leanpkg-aeneas"]["version"], tools["aeneas"]["version"])
@@ -453,7 +461,10 @@ class Materialize(unittest.TestCase):
             )
         )
         self.assertTrue(
-            any("in two packages" in p for p in problems(lambda t: t["leanpkg-qq"].update(lean_libs=["Aesop"])))
+            any(
+                "in two packages" in p
+                for p in problems(lambda t: t["leanpkg-qq"].update(lean_libs=["Aesop"]))
+            )
         )
         self.assertTrue(any("purpose" in p for p in problems(lambda t: t["lean-4.31"].pop("purpose"))))
         self.assertTrue(

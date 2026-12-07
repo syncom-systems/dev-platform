@@ -48,7 +48,10 @@ class Findings(unittest.TestCase):
         self.assertEqual(kinds("MODULE.bazel", 'register_toolchains("//tc:all")\n'), ["toolchain"])
         # a project's own Lean (the rule also refuses it at analysis, outside the release's Lean repositories)
         self.assertEqual(
-            kinds("lean/BUILD.bazel", 'dp_lean_toolchain(name = "l", lean = ":lean", files = ":f", version = "4.31.0")\n'),
+            kinds(
+                "lean/BUILD.bazel",
+                'dp_lean_toolchain(name = "l", lean = ":lean", files = ":f", version = "4.31.0")\n',
+            ),
             ["toolchain"],
         )
 
