@@ -30,7 +30,12 @@ presented.
      - the documented rollback: `brew extract`, unqualified `unlink`, `uninstall` and `link`.
    - Only the CI-internal taps that load a formula without installing it (`brew audit`, and the checksum
      negative's `brew fetch`) are trusted.
-   - The clean-machine run against the published tap is part of the 0.18.0 candidate's verification.
+   - **Clean-machine evidence against the published tap.** The tap's `weekly` and `post-merge` jobs run
+     `brew install syncom-systems/dev-platform/dev-platform` on fresh macOS 15 and Ubuntu 24.04 runners, with no
+     `brew trust`.
+     - Run 47600254267 (2026-12-06, 0.17.0) installed on both runners, and Homebrew logged "Trusted formula
+       syncom-systems/dev-platform/dev-platform".
+     - The tap's `post-merge` repeats this for 0.18.0 when its formula merges.
 
 ## 1. Xcode
 
