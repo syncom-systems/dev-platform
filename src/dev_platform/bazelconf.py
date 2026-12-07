@@ -171,8 +171,12 @@ def verify_declaration(profile: dict, extension: str) -> str:
             f"charon = {json.dumps(json.dumps(ch['source'], sort_keys=True))}, "
             f"nightly = {json.dumps(json.dumps(nightly, sort_keys=True))}, "
             f'aeneas_version = "{tools["aeneas"]["version"]}", '
-            f"aeneas = {json.dumps(json.dumps(tools['aeneas']['source'], sort_keys=True))})\n"
-            'use_repo(verify, "dp_charon")\n'
+            f"aeneas = {json.dumps(json.dumps(tools['aeneas']['source'], sort_keys=True))}, "
+            f"cargo_stub = {json.dumps(_template('cargo_stub.sh'))})\n"
+            'use_repo(verify, "dp_charon", "dp_charon_toolchains")\n'
+            # Charon's nightly as a Rust toolchain on the `nightly` channel: dp_charon_llbc builds a crate's
+            # dependencies on it, which is the only compiler whose crates Charon's driver can load
+            'register_toolchains("@dp_charon_toolchains//:all")\n'
         )
     if "verus" in tools:
         verus = tools["verus"]

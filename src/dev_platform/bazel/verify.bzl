@@ -169,6 +169,11 @@ def _charon_impl(rctx):
             stripPrefix = "{}/{}".format(c["archive"][:-len(".tar.xz")], c["install"][0]),
             output = "toolchain",
         )
+    # the nightly's LLVM is a shared library beside rustc; its rust-objcopy looks for it in the target's lib directory
+    triple = _RUST_HOSTS[host][0]
+    for f in rctx.path("toolchain/lib").readdir():
+        if f.basename.startswith("libLLVM"):
+            rctx.symlink(f, "toolchain/lib/rustlib/{}/lib/{}".format(triple, f.basename))
     rctx.file("REPO.bazel", "")
     rctx.file("BUILD.bazel", "\n".join([
         "# dev-platform (ADR 0029): Charon {} with Rust {}, Aeneas {}, for {}".format(
@@ -182,7 +187,87 @@ def _charon_impl(rctx):
         'filegroup(name = "charon", srcs = ["charon/charon"], data = ["charon/charon-driver"] + glob(["toolchain/**"], exclude = ["**/* *"]))',
         'filegroup(name = "aeneas", srcs = ["aeneas/aeneas"], data = glob(["aeneas/**"], exclude = ["**/* *"]))',
         "",
-    ]))
+    ] + _nightly_toolchain(host)))
+    # Cargo never executes (ADR 0029): the toolchain's cargo is the release's stub, recording into the launcher's log
+    stub = rctx.attr.cargo_stub.replace("__DP_TRIPWIRE_LOG__", rctx.getenv("DEV_PLATFORM_CARGO_TRIPWIRE") or "")
+    rctx.file("cargo_stub/cargo", stub, executable = True)
+
+# host -> (Rust triple, shared-library extension, the standard library's link flags), as rules_rust's own toolchains
+_RUST_HOSTS = {
+    "darwin-arm64": ("aarch64-apple-darwin", ".dylib", ["-lSystem", "-lresolv"]),
+    "linux-x86_64": ("x86_64-unknown-linux-gnu", ".so", ["-ldl", "-lpthread"]),
+}
+
+def _nightly_toolchain(host):
+    """Charon's nightly as a rules_rust toolchain (rustc and the host's standard library, linked with its rust-lld),
+    so that a crate's dependencies can be built by the compiler whose metadata Charon's driver reads."""
+    triple, dylib, linkflags = _RUST_HOSTS[host]
+    lib = "toolchain/lib/rustlib/{}".format(triple)
+    return [
+        'load("@rules_rust//rust:toolchain.bzl", "rust_stdlib_filegroup", "rust_toolchain")',
+        'filegroup(name = "nightly_rustc", srcs = ["toolchain/bin/rustc"])',
+        'filegroup(name = "nightly_rustdoc", srcs = ["toolchain/bin/rustdoc"])',
+        "filegroup(name = \"nightly_rustc_lib\", srcs = glob({}, allow_empty = True))".format(repr([
+            "toolchain/lib/*.dylib*",
+            "toolchain/lib/*.so*",
+            lib + "/codegen-backends/*",
+            lib + "/lib/*.dylib*",
+            lib + "/lib/*.so*",
+            lib + "/lib/*.rmeta",
+        ])),
+        "filegroup(name = \"nightly_lld\", srcs = [\"{l}/bin/rust-lld\"], data = glob([\"{l}/bin/gcc-ld/*\"], allow_empty = True))".format(l = lib),
+        "rust_stdlib_filegroup(name = \"nightly_std\", srcs = glob({}, exclude = [\"**/libLLVM*\"], allow_empty = True))".format(repr([
+            lib + "/lib/*.rlib",
+            lib + "/lib/*.rmeta",
+            lib + "/lib/*.dylib*",
+            lib + "/lib/*.so*",
+            lib + "/lib/*.a",
+            lib + "/lib/self-contained/**",
+        ])),
+        "rust_toolchain(",
+        '    name = "nightly_toolchain",',
+        '    rustc = ":nightly_rustc",',
+        '    rust_doc = ":nightly_rustdoc",',
+        '    rustc_lib = ":nightly_rustc_lib",',
+        '    rust_std = ":nightly_std",',
+        '    linker = ":nightly_lld",',
+        '    linker_type = "direct",',
+        '    cargo = "cargo_stub/cargo",',
+        '    binary_ext = "",',
+        '    staticlib_ext = ".a",',
+        '    dylib_ext = "{}",'.format(dylib),
+        "    stdlib_linkflags = {},".format(repr(linkflags)),
+        '    exec_triple = "{}",'.format(triple),
+        '    target_triple = "{}",'.format(triple),
+        '    channel = "nightly",',
+        '    version = "nightly",',
+        ")",
+        "",
+    ]
+
+def _charon_toolchains_impl(rctx):
+    # declarations only: resolving them for the stable channel never fetches Charon or its nightly
+    lines = ['package(default_visibility = ["//visibility:public"])', ""]
+    for host in sorted(_RUST_HOSTS):
+        constraints = {
+            "darwin-arm64": ["@platforms//os:macos", "@platforms//cpu:aarch64"],
+            "linux-x86_64": ["@platforms//os:linux", "@platforms//cpu:x86_64"],
+        }[host]
+        lines += [
+            "toolchain(",
+            '    name = "charon_nightly__{}",'.format(host.replace("-", "_")),
+            "    exec_compatible_with = {},".format(repr(constraints)),
+            "    target_compatible_with = {},".format(repr(constraints)),
+            '    target_settings = ["@rules_rust//rust/toolchain/channel:nightly"],',
+            '    toolchain = "@{}//:nightly_toolchain",'.format(rctx.attr.charon),
+            '    toolchain_type = "@rules_rust//rust:toolchain",',
+            ")",
+            "",
+        ]
+    rctx.file("BUILD.bazel", "\n".join(lines))
+    rctx.file("REPO.bazel", "")
+
+_charon_toolchains = repository_rule(implementation = _charon_toolchains_impl, attrs = {"charon": attr.string(mandatory = True)})
 
 _charon = repository_rule(
     implementation = _charon_impl,
@@ -193,6 +278,7 @@ _charon = repository_rule(
         "nightly": attr.string(mandatory = True),
         "aeneas_version": attr.string(mandatory = True),
         "aeneas": attr.string(mandatory = True),
+        "cargo_stub": attr.string(mandatory = True),
     },
 )
 
@@ -215,7 +301,9 @@ def _verify_impl(module_ctx):
             nightly = t.nightly,
             aeneas_version = t.aeneas_version,
             aeneas = t.aeneas,
+            cargo_stub = t.cargo_stub,
         )
+        _charon_toolchains(name = "dp_charon_toolchains", charon = "dp_charon")
     for t in lean:
         _lean(name = "dp_lean", version = t.version, sources = t.sources)
     for t in verus:
@@ -253,6 +341,7 @@ verify = module_extension(
             "nightly": attr.string(mandatory = True),
             "aeneas_version": attr.string(mandatory = True),
             "aeneas": attr.string(mandatory = True),
+            "cargo_stub": attr.string(mandatory = True),
         }),
         "verus": tag_class(attrs = {
             "version": attr.string(mandatory = True),
@@ -849,13 +938,27 @@ rm -rf "$T"
 if [ "$code" -ne 0 ]; then cat "$CHARON_LOG" >&2; exit "$code"; fi
 """
 
+# Charon's driver loads only crates built by its own nightly: the crate's dependencies are built on that nightly
+# (rules_rust's `nightly` channel, whose only toolchain is Charon's), with the cfg flags recorded in CrateInfo.
+_CHANNEL = str(Label("//rust/toolchain/channel:channel"))
+_COLLECT_CFGS = str(Label("//rust/settings:collect_cfgs"))
+
+def _charon_nightly_impl(_settings, _attr):
+    return {_CHANNEL: "nightly", _COLLECT_CFGS: True}
+
+_charon_nightly = transition(implementation = _charon_nightly_impl, inputs = [], outputs = [_CHANNEL, _COLLECT_CFGS])
+
 def _charon_llbc_impl(ctx):
     charon = ctx.attr._charon[DefaultInfo]
     exe = charon.files.to_list()[0]
-    crate = ctx.attr.crate[CrateInfo]
-    if crate.deps.to_list() or crate.proc_macro_deps.to_list():
-        fail(("dp_charon_llbc: {} has dependencies; Charon's driver loads only crates built on its nightly, and the " +
-              "release does not yet build dependencies on it").format(ctx.attr.crate.label))
+    target = ctx.attr.crate[0]
+    crate, dep_info = target[CrateInfo], target[DepInfo]
+    direct = crate.deps.to_list() + crate.proc_macro_deps.to_list()
+    if [d for d in direct if d.build_info]:
+        fail(("dp_charon_llbc: {} has a build script; its outputs are not passed to Charon (a dependency's build " +
+              "script is fine)").format(target.label))
+    if crate.rustc_env_files:
+        fail("dp_charon_llbc: {} reads environment files (rustc_env_files); Charon is not given them".format(target.label))
     for flag in ctx.attr.charon_flags:
         if flag.startswith("--sysroot"):
             fail("dp_charon_llbc: the sysroot is the release's (--sysroot=default); it is not a flag to set")
@@ -864,6 +967,8 @@ def _charon_llbc_impl(ctx):
     log = ctx.actions.declare_file(ctx.label.name + ".charon.log")
     toolchain = exe.dirname.rsplit("/", 1)[0] + "/toolchain"
     args = ctx.actions.args()
+    for k, v in sorted(crate.rustc_env.items()):
+        args.add("{}={}".format(k, v))  # env(1) assignments before the command
     args.add(exe)
     args.add("rustc")
     args.add("--preset=" + ctx.attr.preset)
@@ -877,10 +982,27 @@ def _charon_llbc_impl(ctx):
     args.add("--crate-name=" + crate.name)
     args.add("--crate-type=lib")
     args.add("--edition=" + crate.edition)
+    for cfg in sorted(crate.cfgs or []):
+        args.add("--cfg", cfg)
+    aliases = {t.label: name for t, name in crate.aliases.items()}
+    externs = []
+    for dep in direct:
+        if not dep.crate_info:
+            continue
+        name = aliases.get(dep.crate_info.owner, dep.crate_info.name)
+        args.add("--extern={}={}".format(name, dep.crate_info.output.path))
+        externs.append(dep.crate_info.output)
+    args.add_all(dep_info.transitive_crate_outputs, map_each = _search_path, uniquify = True)
     ctx.actions.run_shell(
         command = _CHARON_RUN,
         arguments = [args],
-        inputs = depset(transitive = [crate.srcs, charon.files, charon.default_runfiles.files]),
+        inputs = depset(externs, transitive = [
+            crate.srcs,
+            crate.compile_data,
+            dep_info.transitive_crate_outputs,
+            charon.files,
+            charon.default_runfiles.files,
+        ]),
         outputs = [llbc, log],
         env = {"CHARON_TOOLCHAIN": toolchain, "CHARON_LOG": log.path},
         mnemonic = "DpCharon",
@@ -891,9 +1013,10 @@ def _charon_llbc_impl(ctx):
 dp_charon_llbc = rule(
     implementation = _charon_llbc_impl,
     doc = """Charon's LLBC for one Rust library crate (the ordinary Bazel target), from the release's Charon on its
-pinned nightly, with no rustup and no Cargo. `start_from` limits extraction to the named items.""",
+pinned nightly, with no rustup and no Cargo. Its dependencies (crates.io crates from dependencies.lock, proc macros,
+other targets) are built on that nightly by rules_rust. `start_from` limits extraction to the named items.""",
     attrs = {
-        "crate": attr.label(mandatory = True, providers = [CrateInfo]),
+        "crate": attr.label(mandatory = True, providers = [CrateInfo], cfg = _charon_nightly),
         "start_from": attr.string_list(),
         "preset": attr.string(default = "aeneas"),
         "charon_flags": attr.string_list(),

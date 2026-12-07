@@ -230,19 +230,40 @@ dp_golden_test(name = "arith_model_test", report = ":arith_model", golden = "Ari
 - **A trap.** A `cargo` that records the attempt and fails is first on the action's `PATH`. If anything tries to
   run Cargo, the action fails and names the attempt.
 
-### Limits of the first release
+### Dependencies
 
-- **Dependencies.** `dp_charon_llbc` extracts crates without dependencies. Charon's driver can load only crates
-  built on its nightly, and the release does not yet build dependencies on it. A crate with dependencies is
-  refused.
-- **Checking the model.** Checking the generated Lean needs the Aeneas Lean library, its Lean version and
-  Mathlib. That waits on the Lean/Mathlib decision; until then a model is pinned by its golden files.
+Charon's driver can load only crates built by its own nightly. The release registers that nightly as a rules_rust
+toolchain on the `nightly` channel (`@rules_rust//rust/toolchain/channel`). It is the only toolchain there, and
+it is built from the same pinned `rustc` and `rust-std`. `dp_charon_llbc` builds its crate's dependencies through
+a transition to that channel. The dependencies can be other targets, crates from `dependencies.lock`, proc macros,
+or crates with build scripts. Charon is then given each direct dependency (`--extern`) and the search path of the
+rest.
+
+- **Lazy toolchain.** Only the toolchain declarations are read when the stable channel builds. Charon and its
+  nightly are fetched only when an LLBC is built.
+- **Cargo stub.** The toolchain's `cargo` is the release's stub, and the launcher's `cargo` stub stays first on
+  `PATH`. A build script on the nightly that runs `$CARGO` or `cargo` is recorded, and the run is not verified.
+- **Build script on the extracted crate.** Only the crate being extracted may not have one: its outputs are not
+  passed to Charon, so such a crate is refused. A dependency's build script is fine.
+- **Opaque dependencies.** Charon translates the extracted crate. A dependency's functions appear in the model as
+  opaque declarations (`axiom dep.one : Result Std.U32`).
 
 ### Evidence for the first release
 
 - **Positive.** A crate is extracted and translated, and `Arith.lean` equals its golden file.
 - **Changed code.** A changed function (`* 2` to `* 3`) fails the golden test.
-- **Refusals at analysis.** A crate with dependencies, and a user `--sysroot`, are refused.
+- **Refusals at analysis.** A user `--sysroot` is refused.
 - **Trap.** With the forced sysroot removed as an experiment, Charon's
   `cargo miri setup --target=aarch64-apple-darwin --print-sysroot` hit the trap, and the build failed.
 - **No Cargo.** All are verified with no Cargo invocations.
+
+### Evidence for dependencies
+
+- **Local dependency.** `user` calls `dep::one`. Its model defines `two` over the opaque `dep.one`.
+- **crates.io dependency.** `money` derives `serde::Serialize` and depends on serde 1.0.229 from
+  `dependencies.lock`. That pulls in build scripts (serde, serde_core, proc-macro2) and a proc macro
+  (serde_derive), all built on the nightly. `money::add` is extracted and translated.
+- **Cargo on the nightly.** A dependency's build script that runs `$CARGO metadata` and `cargo --version` is
+  recorded twice: once by the toolchain's stub and once by the stub on `PATH`. The run is not verified.
+- **Stable builds.** A stable build from a fresh output root fetched `dp_charon_toolchains`, but not
+  `dp_charon`.

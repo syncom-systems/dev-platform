@@ -412,6 +412,15 @@ class Materialize(unittest.TestCase):
         del bad["profiles"][VERIFY]["tools"]["aeneas"]
         self.assertTrue(any("pinned as a pair" in p for p in B.validate_profile(bad, VERIFY)))
 
+    def test_charons_nightly_is_a_toolchain_on_the_nightly_channel_with_the_cargo_stub(self):
+        decl = B.verify_declaration(MANIFEST["profiles"][VERIFY], "//dev_platform:verify.bzl")
+        self.assertIn('register_toolchains("@dp_charon_toolchains//:all")', decl)
+        self.assertIn('"dp_charon_toolchains"', decl)
+        # the stub is the release's own, with its tripwire placeholder for the repository rule to fill
+        stub = B._template("cargo_stub.sh")
+        self.assertIn(f"cargo_stub = {json.dumps(stub)}", decl)
+        self.assertIn("__DP_TRIPWIRE_LOG__", stub)
+
     def test_a_target_without_its_pinned_archive_is_rejected(self):
         bad = json.loads(json.dumps(MANIFEST))
         del bad["profiles"][NONE]["tools"][f"rust-std-{TRIPLE}"]
