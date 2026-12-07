@@ -88,6 +88,12 @@ Added (dependencies without Cargo; [ADR 0029](docs/adr/0029-sole-development-env
   archives at pinned commits, never by Lake. Projects import them with `use_repo` on the release's `verify`
   extension (now a platform extension for the authority check). `dp_lean_library` and `dp_lean_report` take
   `lean` (the default is 4.35.0) and `module_system`. Aeneas's models are type-checked against Aeneas's library.
+- Hardening of the verification rules: only the release's Lean repositories may declare a Lean
+  (`dp_lean_toolchain`, refused in projects); `warningAsError` and `debug.*` are refused in Lean `options`; Lean
+  actions always run sandboxed (`--strategy_regexp` and a project's strategy for them are refused); Lean, Verus and
+  Aeneas actions trap `cargo` and `rustup` on their own `PATH`; a crate's `rustc_env` cannot replace Charon's
+  environment; Verus reads the crate's cfg flags and dependency aliases and refuses `rustc_env` and non-host
+  targets; Charon's nightly links through the C toolchain on Linux; TLC's `Assert` violation (exit 14) counts.
 - `tools/verify_fixture.py` and the `verify-toolchains` workflow run `fixtures-real/verify` through the launcher on
   ubuntu-24.04 and macos-15, positives and negatives: implementation evidence, not qualification.
 - The admission tool sends `GITHUB_TOKEN`, when set, to GitHub's API (rate limit).

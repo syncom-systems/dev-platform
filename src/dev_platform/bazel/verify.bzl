@@ -195,15 +195,18 @@ def _charon_impl(rctx):
     rctx.file("cargo_stub/cargo", stub, executable = True)
 
 # host -> (Rust triple, shared-library extension, the standard library's link flags), as rules_rust's own toolchains
+# triple, dylib extension, stdlib link flags, and whether rust-lld links directly: on Darwin rustc finds the SDK
+# itself; on Linux ld.lld has no default search paths or C startup files, so linking goes through the C toolchain,
+# as for the release's stable toolchain
 _RUST_HOSTS = {
-    "darwin-arm64": ("aarch64-apple-darwin", ".dylib", ["-lSystem", "-lresolv"]),
-    "linux-x86_64": ("x86_64-unknown-linux-gnu", ".so", ["-ldl", "-lpthread"]),
+    "darwin-arm64": ("aarch64-apple-darwin", ".dylib", ["-lSystem", "-lresolv"], True),
+    "linux-x86_64": ("x86_64-unknown-linux-gnu", ".so", ["-ldl", "-lpthread"], False),
 }
 
 def _nightly_toolchain(host):
     """Charon's nightly as a rules_rust toolchain (rustc and the host's standard library, linked with its rust-lld),
     so that a crate's dependencies can be built by the compiler whose metadata Charon's driver reads."""
-    triple, dylib, linkflags = _RUST_HOSTS[host]
+    triple, dylib, linkflags, direct = _RUST_HOSTS[host]
     lib = "toolchain/lib/rustlib/{}".format(triple)
     return [
         'load("@rules_rust//rust:toolchain.bzl", "rust_stdlib_filegroup", "rust_toolchain")',
@@ -232,8 +235,10 @@ def _nightly_toolchain(host):
         '    rust_doc = ":nightly_rustdoc",',
         '    rustc_lib = ":nightly_rustc_lib",',
         '    rust_std = ":nightly_std",',
+    ] + ([
         '    linker = ":nightly_lld",',
         '    linker_type = "direct",',
+    ] if direct else []) + [
         '    cargo = "cargo_stub/cargo",',
         '    binary_ext = "",',
         '    staticlib_ext = ".a",',
@@ -479,9 +484,9 @@ _JAVA = "@dp_tla//:java"
 _TLA2TOOLS = "@dp_tla//:tla2tools"
 _APALACHE = "@dp_tla//:apalache"
 
-# TLC's exit codes for a property violation (assumption, deadlock, safety, liveness); any other non-zero code is an
-# error (parse, semantic, configuration), never accepted as a negative control's success
-_TLC_VIOLATIONS = "10 11 12 13"
+# TLC's exit codes for a property violation (assumption, deadlock, safety, liveness, Assert); any other non-zero code
+# is an error (parse, semantic, configuration), never accepted as a negative control's success
+_TLC_VIOLATIONS = "10 11 12 13 14"
 
 def _repo_dir(f):
     # ../dp_tla+/jdk/bin/java -> ../dp_tla+
@@ -535,7 +540,7 @@ def _tlc_test_impl(ctx):
     if ctx.attr.must_fail:
         lines += [
             'for v in {}; do [ "$code" -eq "$v" ] && {{ echo "dev-platform tlc: violation found as expected (exit $code)"; exit 0; }}; done'.format(_TLC_VIOLATIONS),
-            'echo "dev-platform tlc: expected a property violation (exit 10-13), got exit $code"; exit 1',
+            'echo "dev-platform tlc: expected a property violation (exit 10-14), got exit $code"; exit 1',
         ]
     else:
         lines += [
@@ -654,6 +659,11 @@ LeanToolchainInfo = provider(
 )
 
 def _lean_toolchain_impl(ctx):
+    # the release's Lean repositories only (canonical name "<rules_rust>+verify+dp_lean[_M_m]"): a Lean a project
+    # declared would carry a self-declared version past the same-Lean check
+    repo = ctx.label.workspace_name
+    if not (repo.endswith("+verify+dp_lean") or "+verify+dp_lean_" in repo) or "+verify+dp_leanpkg_" in repo:
+        fail("dev-platform: {} declares a Lean; only the release's Lean repositories may (ADR 0029)".format(ctx.label))
     return [LeanToolchainInfo(lean = ctx.file.lean, files = depset(ctx.files.files), version = ctx.attr.version)]
 
 dp_lean_toolchain = rule(
@@ -672,6 +682,29 @@ _MODULE_PARTS = [".olean", ".olean.server", ".olean.private", ".ir"]
 def _module_path(module):
     return module.replace(".", "/")
 
+# Actions with their own environment do not get the launcher's tripwire PATH: they put a recording `cargo` and
+# `rustup` first on PATH themselves, and fail if either ran (Lean can run processes while elaborating).
+_TRAP_SET = """T_DP="$(mktemp -d)"; mkdir -p "$T_DP/trap"
+for c in cargo rustup; do printf '#!/bin/sh\\necho "$0 $*" >> "%s/cargo-attempted"\\nexit 97\\n' "$T_DP" > "$T_DP/trap/$c"; chmod +x "$T_DP/trap/$c"; done
+export PATH="$T_DP/trap:/usr/bin:/bin"; unset CARGO CARGO_HOME RUSTUP_HOME RUSTUP_TOOLCHAIN
+trap 'rm -rf "$T_DP"' EXIT
+"""
+_TRAP_CHECK = """if [ -e "$T_DP/cargo-attempted" ]; then
+    echo "dev-platform: Cargo execution was attempted and refused:" >&2; cat "$T_DP/cargo-attempted" >&2; exit 1
+fi
+"""
+
+# options that would let a `sorry` through or skip the kernel's check
+_LEAN_DENIED_OPTIONS = ("warningAsError", "debug.")
+
+def _lean_options(label, options):
+    for o in options:
+        name = o.split("=", 1)[0].strip()
+        for d in _LEAN_DENIED_OPTIONS:
+            if name == d or (d.endswith(".") and name.startswith(d)):
+                fail("{}: the Lean option {} is not allowed: it weakens the check (ADR 0029)".format(label, name))
+    return options
+
 def _same_lean(label, lean, deps):
     for d in deps:
         if d[LeanInfo].lean_version != lean.version:
@@ -687,7 +720,7 @@ def _lean_compile(ctx, lean, src, module, module_system, outs, inputs, lean_path
     insists the source lies under its root, which the sandbox's symlinked inputs do not. Only the declared
     imports' compiled files are inputs, so an undeclared import fails."""
     flags = ["-DwarningAsError=true"] if warnings_as_errors else []
-    flags += ["-D" + o for o in options]
+    flags += ["-D" + o for o in options]  # checked by _lean_options
     # a module that is (not) in the module system writes (only) the parts declared for it
     check = ('if [ -e "$O.server" ]; then echo "dev-platform: {} uses the module system; declare it" >&2; exit 1; fi; '
              .format(module)) if not module_system else ""
@@ -695,10 +728,10 @@ def _lean_compile(ctx, lean, src, module, module_system, outs, inputs, lean_path
     root = src.path[:-len(_module_path(module) + ".lean")]
     staged = ["{}={}".format(f.path, f.path[len(root):]) for f in data if f.path.startswith(root)]
     ctx.actions.run_shell(
-        command = 'set -eu; O="$3"; stage="$3.src"; rm -rf "$stage"; mkdir -p "$(dirname "$stage/$4")"; ' +
+        command = _TRAP_SET + 'set -eu; O="$3"; stage="$3.src"; rm -rf "$stage"; mkdir -p "$(dirname "$stage/$4")"; ' +
                   'cp "$2" "$stage/$4"; L="$1"; shift 4; ' +
                   'while [ "$1" != "--" ]; do d="$stage/${1#*=}"; mkdir -p "$(dirname "$d")"; cp "${1%%=*}" "$d"; shift; done; ' +
-                  'shift; "$L" "$@"; rm -rf "$stage"; ' + check,
+                  'shift; "$L" "$@"; rm -rf "$stage"; ' + check + "\n" + _TRAP_CHECK,
         arguments = [lean.lean.path, src.path, outs[0].path, _module_path(module) + ".lean"] + staged + ["--"] + flags +
                     ["--root=" + outs[0].path + ".src", "-o", outs[0].path, outs[0].path + ".src/" + _module_path(module) + ".lean"],
         inputs = depset([src] + data, transitive = [inputs, lean.files]),
@@ -768,7 +801,7 @@ def _lean_library_impl(ctx):
             outs[m],
             depset(imports, transitive = [dep_oleans]),
             [root] + dep_roots.to_list(),
-            ctx.attr.options,
+            _lean_options(ctx.label, ctx.attr.options),
             True,
         )
     files = [f for m in graph for f in outs[m]]
@@ -824,7 +857,7 @@ def _lean_module_impl(ctx):
         outs,
         dep_oleans,
         [root] + dep_roots.to_list(),
-        ctx.attr.options,
+        _lean_options(ctx.label, ctx.attr.options),
         False,
         ctx.files.data,
     )
@@ -857,9 +890,9 @@ def _lean_report_impl(ctx):
     roots = depset(transitive = [d[LeanInfo].roots for d in ctx.attr.deps])
     out = ctx.actions.declare_file(ctx.label.name + ".txt")
     ctx.actions.run_shell(
-        command = 'set -eu; stage="$3.src"; rm -rf "$stage"; mkdir -p "$stage"; cp "$2" "$stage/Check.lean"; ' +
+        command = _TRAP_SET + 'set -eu; stage="$3.src"; rm -rf "$stage"; mkdir -p "$stage"; cp "$2" "$stage/Check.lean"; ' +
                   'if "$1" -DwarningAsError=true --root="$stage" "$stage/Check.lean" > "$3"; then rm -rf "$stage"; ' +
-                  'else cat "$3" >&2; exit 1; fi',
+                  'else cat "$3" >&2; exit 1; fi\n' + _TRAP_CHECK,
         arguments = [lean.lean.path, ctx.file.src.path, out.path],
         inputs = depset([ctx.file.src], transitive = [lean.files, oleans]),
         tools = [lean.lean],
@@ -1048,17 +1081,26 @@ VerusInfo = provider(
 
 _RUST_TOOLCHAIN = str(Label("//rust:toolchain_type"))
 
+# the crate as Bazel builds it, with its cfg flags recorded in CrateInfo (rules_rust's collect_cfgs)
+def _collect_cfgs_impl(_settings, _attr):
+    return {str(Label("//rust/settings:collect_cfgs")): True}
+
+_collect_cfgs = transition(
+    implementation = _collect_cfgs_impl,
+    inputs = [],
+    outputs = [str(Label("//rust/settings:collect_cfgs"))],
+)
+
 # the prover's exit status is recorded, not propagated: a failed proof is a result (dp_verus_test judges it),
 # not a build error that hides the report
-_VERUS_RUN = """set +e
+_VERUS_BODY = """set +e
 export DYLD_LIBRARY_PATH="$PWD/$VERUS_DRIVER_DIR" LD_LIBRARY_PATH="$PWD/$VERUS_DRIVER_DIR"
-unset CARGO CARGO_HOME RUSTUP_HOME RUSTUP_TOOLCHAIN
 "$@" >"$VERUS_REPORT" 2>"$VERUS_LOG"
 echo $? >"$VERUS_STATUS"
 [ -f "$VERUS_RLIB" ] || : >"$VERUS_RLIB"
 [ -f "$VERUS_VIR" ] || : >"$VERUS_VIR"
-exit 0
 """
+_VERUS_RUN = _TRAP_SET + _VERUS_BODY + _TRAP_CHECK + "exit 0\n"
 
 def _search_path(f):
     return "-Ldependency=" + f.dirname
@@ -1069,7 +1111,19 @@ def _verus_verify_impl(ctx):
     if "verus" not in by_path or "z3" not in by_path:
         fail("dev-platform: the Verus release has no verus or z3 binary")
     toolchain = ctx.toolchains[_RUST_TOOLCHAIN]
-    crate, dep_info = ctx.attr.crate[CrateInfo], ctx.attr.crate[DepInfo]
+    target = ctx.attr.crate[0]
+    crate, dep_info = target[CrateInfo], target[DepInfo]
+    built_for = getattr(toolchain.target_triple, "str", None)  # None: a custom target specification
+    if built_for != toolchain.exec_triple.str:
+        fail("dp_verus_verify: Verus checks for the host; {} is built for {} (build it for the host)".format(
+            target.label,
+            built_for,
+        ))
+    # the crate's build-time environment (env!), as rules_rust gives rustc; environment files are not read
+    if crate.rustc_env_files:
+        fail("dp_verus_verify: {} reads environment files (rustc_env_files); Verus is not given them".format(target.label))
+    crate_env = _crate_env("dp_verus_verify", target.label, crate.rustc_env)
+    aliases = {t.label: name for t, name in crate.aliases.items()}
     report = ctx.actions.declare_file(ctx.label.name + ".json")
     log = ctx.actions.declare_file(ctx.label.name + ".log")
     status = ctx.actions.declare_file(ctx.label.name + ".status")
@@ -1084,6 +1138,9 @@ def _verus_verify_impl(ctx):
     args.add("--crate-type=lib")
     args.add("--edition=" + crate.edition)
     args.add("--sysroot=" + toolchain.sysroot)
+    # the crate's own cfg flags (crate_features, rustc_flags' --cfg), as Bazel builds it (collect_cfgs)
+    for cfg in sorted(crate.cfgs or []):
+        args.add("--cfg", cfg)
     for feature in ctx.attr.spec_features:
         args.add("--cfg")
         args.add('feature="{}"'.format(feature))
@@ -1095,7 +1152,8 @@ def _verus_verify_impl(ctx):
     for dep in crate.deps.to_list() + crate.proc_macro_deps.to_list():
         if not dep.crate_info or dep.crate_info.name in replaced:
             continue
-        args.add("--extern={}={}".format(dep.crate_info.name, dep.crate_info.output.path))
+        name = aliases.get(dep.crate_info.owner, dep.crate_info.name)
+        args.add("--extern={}={}".format(name, dep.crate_info.output.path))
         direct.append(dep.crate_info.output)
     for u in upstream:
         args.add("--extern={}={}".format(u.crate_name, u.rlib.path))
@@ -1121,7 +1179,7 @@ def _verus_verify_impl(ctx):
             toolchain.rustc_lib,
         ] + [u.transitive for u in upstream]),
         outputs = [report, log, status, rlib, vir],
-        env = {
+        env = dict(crate_env, **{
             "VERUS_DRIVER_DIR": drivers[0],
             "VERUS_LOG": log.path,
             "VERUS_REPORT": report.path,
@@ -1130,7 +1188,7 @@ def _verus_verify_impl(ctx):
             "VERUS_USE_RUSTUP": "0",
             "VERUS_VIR": vir.path,
             "VERUS_Z3_PATH": by_path["z3"].path,
-        },
+        }),
         mnemonic = "DpVerus",
         progress_message = "Verifying %{label} with the release's Verus",
     )
@@ -1151,7 +1209,7 @@ dp_verus_verify = rule(
 Rust toolchain and without rustup. Outputs `<name>.json` (`--output-json`), `<name>.log` and `<name>.status` (the
 exit status, recorded); `dp_verus_test` judges them. A verified dependency is named in `verus_deps`.""",
     attrs = {
-        "crate": attr.label(mandatory = True, providers = [CrateInfo, DepInfo]),
+        "crate": attr.label(mandatory = True, providers = [CrateInfo, DepInfo], cfg = _collect_cfgs),
         "spec_features": attr.string_list(doc = "the crate's specification features, on for this run only"),
         "verus_deps": attr.label_list(providers = [VerusInfo]),
         "verus_flags": attr.string_list(),
@@ -1233,6 +1291,19 @@ def _charon_nightly_impl(_settings, _attr):
 
 _charon_nightly = transition(implementation = _charon_nightly_impl, inputs = [], outputs = [_CHANNEL, _COLLECT_CFGS])
 
+# a crate's rustc_env is passed to Charon and Verus: none of it may replace the trap or the toolchain's paths.
+# Cargo's build values, which rules_rust sets for every crate (CARGO_PKG_*, CARGO_CFG_*, ...), are data.
+_ENV_DENIED = ("DYLD_", "LD_", "CARGO", "RUSTUP", "CHARON_", "RUSTC", "VERUS_")
+_CARGO_DATA = ("CARGO_PKG_", "CARGO_CFG_", "CARGO_MANIFEST_", "CARGO_CRATE_NAME", "CARGO_BIN_NAME", "CARGO_PRIMARY_PACKAGE")
+
+def _crate_env(rule, label, env):
+    """The crate's rustc_env, refused where a key would replace the action's own environment."""
+    for k in env:
+        data = k.startswith(_CARGO_DATA)
+        if k in ("PATH", "HOME", "TMPDIR") or (not data and k.startswith(_ENV_DENIED)):
+            fail("{}: {} sets {} in rustc_env, which would replace the action's environment".format(rule, label, k))
+    return env
+
 def _charon_llbc_impl(ctx):
     charon = ctx.attr._charon[DefaultInfo]
     exe = charon.files.to_list()[0]
@@ -1252,7 +1323,7 @@ def _charon_llbc_impl(ctx):
     log = ctx.actions.declare_file(ctx.label.name + ".charon.log")
     toolchain = exe.dirname.rsplit("/", 1)[0] + "/toolchain"
     args = ctx.actions.args()
-    for k, v in sorted(crate.rustc_env.items()):
+    for k, v in sorted(_crate_env("dp_charon_llbc", target.label, crate.rustc_env).items()):
         args.add("{}={}".format(k, v))  # env(1) assignments before the command
     args.add(exe)
     args.add("rustc")
@@ -1322,9 +1393,9 @@ def _aeneas_impl(ctx):
         outs = [ctx.actions.declare_directory(ctx.label.name)]
         dest = outs[0].path
     ctx.actions.run_shell(
-        command = ('set -eu; mkdir -p "$3"; L="$(mktemp)"; ' +
-                   'env -i HOME="$(mktemp -d)" PATH=/usr/bin:/bin "$1" -backend "$4" -dest "$3" "${@:5}" "$2" > "$L" 2>&1 ' +
-                   '|| { cat "$L" >&2; exit 1; }; rm -f "$L"'),
+        command = (_TRAP_SET + 'set -eu; mkdir -p "$3" "$T_DP/home"; L="$T_DP/log"; ' +
+                   'env -i HOME="$T_DP/home" PATH="$PATH" "$1" -backend "$4" -dest "$3" "${@:5}" "$2" > "$L" 2>&1 ' +
+                   '|| { cat "$L" >&2; exit 1; }\n' + _TRAP_CHECK),
         arguments = [exe.path, ctx.file.llbc.path, dest, ctx.attr.backend] + ctx.attr.aeneas_flags,
         inputs = depset([ctx.file.llbc], transitive = [aeneas.files, aeneas.default_runfiles.files]),
         outputs = outs,

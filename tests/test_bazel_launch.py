@@ -161,6 +161,9 @@ class ArgumentPolicy(unittest.TestCase):
             "--distdir=/x",
             "--@rules_rust//rust/toolchain/channel=nightly",
             "--@@rules_rust+//rust/toolchain/channel=nightly",
+            "--strategy_regexp=Checking Lean=local",
+            "--strategy=DpLeanCheck=standalone",
+            "--strategy=DpLeanReport=local",
         ):
             self.assertIsNotNone(bl.refusal(arg), arg)
 
@@ -171,6 +174,8 @@ class ArgumentPolicy(unittest.TestCase):
             "--config=lint",
             "--platforms=//platforms:aarch64_none",
             "--test_env=PATH",
+            "--strategy=CppCompile=local",
+            "--spawn_strategy=local",  # the launcher's per-mnemonic strategy wins for Lean's actions
             "--java_runtime_version=remotejdk_21",
             "--@rules_rust//rust/settings:clippy_flags=-A,warnings",  # the launcher's later value wins
             "//crates/...",
@@ -525,6 +530,13 @@ class PythonOverlayTest(unittest.TestCase):
             bl.ensure_overlay(
                 src.manifest(), PY_PROFILE, "r", self.cache, fetch=src.fetch, module=bl.RULES_PYTHON
             )
+
+    def test_leans_actions_always_run_sandboxed(self):
+        rust = bl.enforced_flags("build", Path("/rr"))
+        self.assertIn("--strategy=DpLeanCheck=sandboxed", rust)
+        self.assertIn("--strategy=DpLeanReport=sandboxed", rust)
+        full = bl.argv("bazel", "build", ["--spawn_strategy=local", "//..."], Path("/rr"), Path("/rc"))
+        self.assertGreater(full.index("--strategy=DpLeanCheck=sandboxed"), full.index("--spawn_strategy=local"))
 
     def test_flags_for_python_only_and_both(self):
         py = bl.enforced_flags("lint", {bl.RULES_PYTHON: Path("/rp")})

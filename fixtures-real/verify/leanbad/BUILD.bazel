@@ -10,3 +10,12 @@ dp_lean_library(
     modules = {"Bad.Clean": [], "Bad.Undeclared": []},
     tags = ["manual"],
 )
+
+# an option that would let a `sorry` through is refused at analysis
+dp_lean_library(
+    name = "weak_options",
+    srcs = ["Bad/Sorry.lean"],
+    modules = {"Bad.Sorry": []},
+    options = ["warningAsError=false"],
+    tags = ["manual"],
+)

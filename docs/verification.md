@@ -147,8 +147,18 @@ dp_golden_test(name = "audit_test", report = ":audit", golden = "register.golden
 - **One action per module.** Each module is checked by its own action, so a change re-checks only that module
   and what depends on it.
 - **Declared imports only.** An action sees only its declared imports' compiled files, so an undeclared import
-  fails.
-- **Warnings are errors.** A `sorry` therefore fails the build.
+  fails. The sandbox enforces this: the launcher always runs Lean's actions sandboxed, and refuses a project's
+  strategy for them.
+- **Warnings are errors.** A `sorry` therefore fails the build. An option that would turn this off, or skip the
+  kernel's check (`warningAsError`, `debug.*`), is refused in `options`.
+- **The axiom audit is the guarantee.** Source can still change options (`set_option ... in`), so warnings as
+  errors is a first line only. What a proof rests on is shown by its axiom audit: a `dp_lean_report` that runs
+  `#print axioms`, pinned with `dp_golden_test`. A proof whose audit lists `sorryAx`, or any axiom beyond
+  `propext`, `Quot.sound` and `Classical.choice`, is not a proof.
+- **Only the release's Lean.** `dp_lean_toolchain` is accepted only in the release's Lean repositories. A
+  project's own is refused by the authority check and at analysis.
+- **Cargo is trapped.** Lean can run processes while it elaborates, so each Lean action puts a recording `cargo`
+  and `rustup` first on its `PATH` and fails if either ran.
 - **Golden test.** `dp_golden_test` passes only when the report equals its golden file byte for byte.
 
 ### Evidence for the first release
@@ -228,8 +238,8 @@ These ran on macOS arm64, with real Bazel through the launcher.
   (`ArithProofs.lean`, proved with Aeneas's `scalar_tac`). Its axiom audit is `[propext, Quot.sound]`, so it has
   no `sorryAx`.
 - **Negative.** A false theorem (`max a b = ok a`) fails with "unsolved goals".
-- **Linux and CI.** `.github/workflows/verify-toolchains.yml` runs all of this on ubuntu-24.04 and macos-15
-  through `tools/verify_fixture.py`.
+- **Linux.** Pending. `.github/workflows/verify-toolchains.yml` runs all of this on ubuntu-24.04 and macos-15
+  through `tools/verify_fixture.py`. Linux is evidence only once that workflow has passed there.
 
 ## Verus
 
@@ -252,8 +262,12 @@ dp_verus_test(name = "arith_test", verification = ":arith_verus", min_verified =
 dp_verus_test(name = "broken_rejected", verification = ":broken_verus", must_fail = True)
 ```
 
-- **`dp_verus_verify`.** It reads the crate's sources, root, edition and dependencies from the Bazel target, so
-  Verus checks exactly the crate Bazel builds. `spec_features` turns on specification features for this run only.
+- **`dp_verus_verify`.** It reads the crate's sources, root, edition, dependencies (with their aliases) and cfg
+  flags (`crate_features`, `--cfg` in `rustc_flags`) from the Bazel target, so Verus checks the crate Bazel builds.
+  `spec_features` turns on specification features for this run only.
+  - **Environment:** the crate's `rustc_env` (rules_rust's `CARGO_PKG_*` and `CARGO_CFG_*` values among it) is
+    Verus's environment, under the same refusals as Charon's.
+  - **Refused:** `rustc_env_files`, and a crate built for a target other than the host.
 - **Recorded results.** The prover's report, log and exit status are recorded, so a failed proof is a result
   rather than a build error.
 - **Verified dependencies.** A dependency named in `verus_deps` is replaced by its Verus build and exported
@@ -294,7 +308,12 @@ dp_golden_test(name = "arith_model_test", report = ":arith_model", golden = "Ari
 - **No sysroot build.** The sysroot is always rustc's distributed one (`--sysroot=default`), and a `--sysroot`
   flag is refused. Without it, Charon runs `cargo miri setup` to build a sysroot.
 - **A trap.** A `cargo` that records the attempt and fails is first on the action's `PATH`. If anything tries to
-  run Cargo, the action fails and names the attempt.
+  run Cargo, the action fails and names the attempt. Aeneas's action has the same trap.
+- **A crate's `rustc_env` cannot replace the trap.** Keys that would (`PATH`, `HOME`, `DYLD_*`, `LD_*`, `CARGO*`,
+  `RUSTUP*`, `RUSTC*`, `CHARON_*`, `VERUS_*`) are refused. The build values rules_rust sets for every crate
+  (`CARGO_PKG_*`, `CARGO_CFG_*`, `CARGO_MANIFEST_*`, `CARGO_CRATE_NAME`) are data and pass.
+- **`outs` is required to check a model.** Without `outs`, the model is a directory, which `dp_lean_library` does
+  not accept.
 
 ### Dependencies
 

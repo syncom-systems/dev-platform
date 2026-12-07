@@ -30,10 +30,19 @@ PROFILE = "rust-aarch64-none-verify-bazel-9.3"
 # (name, bazel command, target, what the output must say)
 NEGATIVES = [
     ("lean sorry", "build", "//leanbad:sorry", r"declaration uses [`']sorry"),
-    ("lean undeclared import", "build", "//leanbad:undeclared", r"Bad\.Clean"),
-    ("golden file differs", "test", "//lean:audit_wrong_golden", r"FAILED|differs from its golden file"),
+    # Lean's own error for a module it cannot find (not the progress line naming the module)
+    (
+        "lean undeclared import",
+        "build",
+        "//leanbad:undeclared",
+        r"unknown module prefix 'Bad'|object file \S+ of module Bad\.Clean does not exist",
+    ),
+    ("lean option weakening the check", "build", "//leanbad:weak_options", r"warningAsError is not allowed"),
+    ("golden file differs", "test", "//lean:audit_wrong_golden", r"the report differs from its golden file"),
     ("charon user sysroot", "build", "//extract:own_sysroot", r"the sysroot is the release's"),
 ]
+# tests every positive run must pass: a test silently dropped from the fixture fails the evidence
+POSITIVE_TESTS = 13
 # Aeneas's models type-checked against Aeneas's library (and Mathlib), a proof over one, and its axiom audit
 MODEL_TARGETS = [
     "//extract:money_check",
@@ -100,6 +109,12 @@ def main() -> int:
         raise SystemExit("--work must be outside the checkout (ADR 0027)")
     project = work / "fixture"
     shutil.rmtree(project, ignore_errors=True)
+    # every run starts from fresh output roots and no Cargo ledger: Bazel leaves its outputs read-only, and a root
+    # an earlier Cargo negative poisoned stays refused until both are gone
+    for d in (work / "root", work / "root-cargo", work / "cache" / "bazel" / "cargo-tripwire"):
+        if d.exists():
+            subprocess.run(["chmod", "-R", "u+w", str(d)], check=False)
+            shutil.rmtree(d)
     shutil.copytree(ROOT / "fixtures-real" / "verify", project)
     flags = ["--symlink_prefix=/", "--test_output=errors", *([f"--jobs={a.jobs}"] if a.jobs else [])]
     ev: dict = {
@@ -111,15 +126,23 @@ def main() -> int:
     }
     ok = True
 
-    def step(name: str, args: list[str], root: str, expect_ok: bool, pattern: str | None = None) -> None:
+    def step(
+        name: str,
+        args: list[str],
+        root: str,
+        expect_ok: bool,
+        pattern: str | None = None,
+        tests: int | None = None,
+    ) -> None:
         nonlocal ok
         record = work / f"record-{len(ev['steps'])}.json"
         code, out = launcher(work, project, root, record, args, a.bazel)
         s = {"name": name, "command": args, "exit": code, **summary(record)}
         if expect_ok:
-            s["passed"] = code == 0 and not s.get("cargo_invocations")
-            if code == 0:
-                s["tests_passed"] = len(re.findall(r" PASSED in ", out))
+            s["tests_passed"] = len(re.findall(r" PASSED in ", out))
+            s["tests_expected"] = tests
+            counted = tests is None or s["tests_passed"] == tests
+            s["passed"] = code == 0 and not s.get("cargo_invocations") and counted
         else:
             s["matched"] = bool(pattern and re.search(pattern, out))
             s["passed"] = code != 0 and s["matched"]
@@ -129,13 +152,14 @@ def main() -> int:
         ev["steps"].append(s)
 
     if a.models != "only":
-        step("positive: every test", ["test", *flags, "//..."], "root", True)
+        step("positive: every test", ["test", *flags, "//..."], "root", True, tests=POSITIVE_TESTS)
     if a.models != "no":
         step(
             "models checked by Lean, a proof over one, its axioms",
             ["test", *flags, *MODEL_TARGETS],
             "root",
             True,
+            tests=1,  # arith_audit_test; the other targets are builds
         )
         step(
             f"negative: {MODEL_NEGATIVE[0]}",

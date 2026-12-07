@@ -100,7 +100,11 @@ DENIED = {
     "vendor_dir": "vendored repositories replace the fetched, verified ones",
     "repository_cache": "the repository cache is chosen by the launcher's environment, not the project",
     "distdir": "distdir archives replace downloads",
+    "strategy_regexp": "selects execution strategies over the platform's (Lean's checks run sandboxed)",
 }
+# Lean finds imports through LEAN_PATH (whole output directories): only the sandbox limits a module to its
+# declared imports, so the platform's Lean actions always run sandboxed (verify.bzl)
+SANDBOXED_MNEMONICS = ("DpLeanCheck", "DpLeanReport")
 # boolean options refused only with one value: name -> (refused value, reason)
 DENIED_VALUE = {
     "enable_bzlmod": (False, "the platform's toolchains are delivered through Bzlmod"),
@@ -229,6 +233,8 @@ def refusal(arg: str) -> str | None:
         on = False if negated else (True if value in _TRUE else (False if value in _FALSE else None))
         refused, why = DENIED_VALUE[base]
         return why if on is None or on == refused else None
+    if base == "strategy" and "=" in arg and arg.split("=", 1)[1].startswith(SANDBOXED_MNEMONICS):
+        return "the platform's Lean actions run sandboxed; their strategy is not a project's choice"
     if _TOOLCHAIN_SETTING.match(name):
         return "a rules_rust toolchain setting changes which toolchain matches"
     return None
@@ -857,6 +863,7 @@ def enforced_flags(
     if command in BUILD_COMMANDS or command == "lint":
         if rust:
             tail += [f"--extra_toolchains={TOOLCHAINS}", *policy_flags()]
+            tail += [f"--strategy={m}=sandboxed" for m in SANDBOXED_MNEMONICS]
         if python:
             tail += [f"--extra_toolchains={PY_TOOLCHAINS}", *python_policy_flags()]
         if tripwire is not None:
