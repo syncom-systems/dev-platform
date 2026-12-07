@@ -124,6 +124,13 @@ def build_parser() -> argparse.ArgumentParser:
     rb.add_argument("--src", type=Path, default=None)
     rb.add_argument("--source-uri")
     rb.add_argument("--source-revision")
+    rr = rsub.add_parser(
+        "retain",
+        help="fetch and check the upstream artifacts this release retains, with their provenance record",
+    )
+    rr.add_argument("--version", dest="rversion", required=True)
+    rr.add_argument("--out", type=Path, required=True)
+    rr.add_argument("--toolchains", type=Path, default=Path("toolchains/manifest.json"))
     rp = rsub.add_parser("pack", help="write a deterministic .tar.gz of a release directory")
     rp.add_argument("path", type=Path)
     rp.add_argument("--out", type=Path, required=True)
@@ -1019,6 +1026,13 @@ def cmd_release(args) -> int:
     if args.rcmd == "pack":
         print(f"archive sha256 = {pack.pack(args.path, args.out)}")
         return EXIT_OK
+    if args.rcmd == "retain":
+        from dev_platform import retention
+
+        record = retention.collect(json.loads(args.toolchains.read_text()), args.rversion, args.out)
+        for e in record["artifacts"]:
+            print(f"retained {e['asset']} ({e['license']}) from {e['upstream_url']}")
+        return EXIT_OK
     if args.rcmd == "install":
         dest = pack.install(
             args.archive,
@@ -1899,7 +1913,7 @@ def _write_sinks(args) -> list[tuple[Path | None, str]]:
     if cmd == "check":
         return [(g("result"), "--result")]
     if cmd == "release":
-        if args.rcmd in ("build", "pack"):
+        if args.rcmd in ("build", "pack", "retain"):
             return [(g("out"), "--out")]
         if args.rcmd == "install":
             return [(g("store") or default_store(), "release store")]

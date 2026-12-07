@@ -31,6 +31,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 MANIFEST = ROOT / "toolchains" / "manifest.json"
 LOCK = ROOT / "src" / "dev_platform" / "bazel" / "python_lock.txt"
+sys.path.insert(0, str(ROOT / "src"))
+from dev_platform import retention  # noqa: E402
 
 VERSIONS = {
     "rust": "1.99.1",
@@ -141,6 +143,9 @@ LEAN_PACKAGES = [
     ("leanpkg-aeneas", "AeneasVerif/aeneas", "8d58d14ad655b3d871af1038c203c3f524ab4df9",
      None, "aeneas", ["Aeneas", "AeneasMeta"], ["leanpkg-mathlib", "leanpkg-batteries"], []),
 ]  # fmt: skip
+# Commit archives are generated on request, so each is retained by the release named here, which carries a copy
+# under its licence (docs/artifact-retention.md); a later release keeps naming it while the pin is unchanged
+LEAN_PACKAGE_RETENTION = {"release": "0.18.0", "license": "Apache-2.0"}
 # Verus: the release archive (GitHub's asset digest); its rust_verify links Rust `rustc`'s driver (version.json)
 VERUS = {
     "release": "0.2026.10.18.7d82994",
@@ -325,7 +330,12 @@ def lean_packages(module_file: str) -> dict[str, dict]:
     for tool, repo, commit, version, package, libs, deps, options in LEAN_PACKAGES:
         url = f"https://codeload.github.com/{repo}/tar.gz/{commit}"
         prefix = f"{repo.split('/')[1]}-{commit}" + ("/backends/lean" if tool == "leanpkg-aeneas" else "")
-        src = {"url": url, "sha256": sha(get(url)), "strip_prefix": prefix}
+        data = get(url)
+        lic = "LICENSE.md" if tool == "leanpkg-aeneas" else "LICENSE"
+        retain = {"license": LEAN_PACKAGE_RETENTION["license"], "license_file": lic,
+                  "release": LEAN_PACKAGE_RETENTION["release"]}  # fmt: skip
+        retention.check_licence(data, {"upstream_url": url, **retain})  # refuses another licence
+        src = {"url": url, "sha256": sha(data), "strip_prefix": prefix, "retain": retain}
         version = version or CHARON["aeneas"]
         name = "dp_" + tool.replace("-", "_")
         out[tool] = {
