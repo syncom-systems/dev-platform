@@ -59,6 +59,16 @@ Added (crates in Bazel without Cargo; [ADR 0029](docs/adr/0029-sole-development-
   `@crates//:<name>`. It never resolves; crate_universe stays refused.
 - `dev-platform bazel` refuses to start when `dependencies.lock` does not verify against `dependencies.toml`.
 
+Added (PyO3 and wheels; [ADR 0029](docs/adr/0029-sole-development-environment-authority.md) decision 6,
+[docs/python-native.md](docs/python-native.md)):
+- `@rules_rust//dev_platform:pyo3.bzl` `dp_pyo3_module` builds a CPython extension module from Rust with PyO3.
+  PyO3's build scripts read the platform's interpreter configuration, never a host Python. The module does not
+  link libpython, and the `abi3-py3*` features apply as usual.
+- `@rules_python//dev_platform:wheel.bzl` `dp_py_wheel` builds wheels tagged for the platform's CPython, its
+  stable ABI (`cp39-abi3-…`) or pure Python, for the build platform (`macosx_11_0_arm64`, `linux_x86_64`).
+- The crate extension passes `DEP_<links>_*` from a `links` dependency's build script to its dependents' build
+  scripts (`link_deps`), as Cargo does.
+
 Added (authority check; [ADR 0029](docs/adr/0029-sole-development-environment-authority.md) decision 1):
 - `dev-platform authority [--project P] [--record F]` reads a project's Starlark files (`.bzl`, `BUILD`, `MODULE.bazel`
   and included module files) and reports:

@@ -362,7 +362,7 @@ def policy_files(manifest: dict, profile: str, release: str) -> dict[str, str]:
         for name in bazelconf.RUST_POLICY
     }
     build = head + 'package(default_visibility = ["//visibility:public"])\n\n'
-    build += f"exports_files({json.dumps(sorted(bazelconf.RUST_POLICY))})\n"
+    build += f"exports_files({json.dumps(sorted([*bazelconf.RUST_POLICY, 'pyo3-config.txt']))})\n"
     for triple in bazelconf.extra_targets(prof):
         t = bazelconf.TARGETS[triple]
         build += (
@@ -371,7 +371,27 @@ def policy_files(manifest: dict, profile: str, release: str) -> dict[str, str]:
         )
     out[f"{POLICY_PKG}/BUILD.bazel"] = build
     out[f"{POLICY_PKG}/crates.bzl"] = bazelconf._template("crates.bzl")
+    out[f"{POLICY_PKG}/pyo3.bzl"] = bazelconf._template("pyo3.bzl")
+    out[f"{POLICY_PKG}/pyo3-config.txt"] = pyo3_config(prof)
     return out
+
+
+def pyo3_config(prof: dict) -> str:
+    """PyO3's interpreter configuration (PYO3_CONFIG_FILE) for the profile's CPython, so that PyO3's build
+    scripts never look for an interpreter on the host (ADR 0029). The `abi3-py3*` features still apply."""
+    py = (prof["tools"].get("python") or {}).get("version")
+    if not py:
+        return "dev-platform: this profile has no Python runtime, so PyO3 cannot be built\n"
+    major, minor = py.split(".")[:2]
+    return (
+        "implementation=CPython\n"
+        f"version={major}.{minor}\n"
+        "shared=true\n"
+        "pointer_width=64\n"
+        "build_flags=\n"
+        # extension modules: the interpreter that loads the module provides libpython's symbols
+        "suppress_build_script_link_lines=true\n"
+    )
 
 
 def _edit_once(text: str, anchor: str, replacement: str, where: str) -> str:
@@ -472,6 +492,11 @@ def python_policy_files(manifest: dict, profile: str, release: str) -> dict[str,
         ),
         f"{POLICY_PKG}/python.bzl": (tpl / "python.bzl").read_text(),
         f"{POLICY_PKG}/lint.bzl": (tpl / "lint.bzl").read_text(),
+        f"{POLICY_PKG}/wheel.bzl": bazelconf._sub(
+            (tpl / "wheel.bzl").read_text(),
+            PYTHON_TAG="cp"
+            + "".join(manifest["profiles"][profile]["tools"]["python"]["version"].split(".")[:2]),
+        ),
         f"{POLICY_PKG}/pytest_main.py": (tpl / "pytest_main.py").read_text(),
         f"{POLICY_PKG}/ty_main.py": bazelconf._template("ty_main.py.tmpl"),
     }

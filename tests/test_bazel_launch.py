@@ -314,6 +314,8 @@ class OverlayTest(unittest.TestCase):
         build = (ov.path / "dev_platform" / "BUILD.bazel").read_text()
         self.assertIn('name = "aarch64_none"', build)
         self.assertTrue((ov.path / "dev_platform" / "rustfmt.toml").is_file())
+        self.assertIn("no Python runtime", (ov.path / "dev_platform" / "pyo3-config.txt").read_text())
+        self.assertIn("dp_pyo3_module", (ov.path / "dev_platform" / "pyo3.bzl").read_text())
         crates = (ov.path / "dev_platform" / "crates.bzl").read_text()
         self.assertIn("never\nresolved", crates)
         self.assertIn("download_and_extract", crates)
@@ -441,6 +443,17 @@ class PythonOverlayTest(unittest.TestCase):
         self.assertNotIn("//dev-platform:", (ov.path / "dev_platform" / "lint.bzl").read_text())
         self.assertEqual(ov.module, bl.RULES_PYTHON)
         self.assertTrue(any(u.endswith("/patches/module_dot_bazel_version.patch") for u in src.fetched))
+
+    def test_pyo3_configuration_and_wheel_tags_come_from_the_profile(self):
+        prof = MANIFEST["profiles"]["rust-python-ty-bazel-9.3"]
+        major, minor = prof["tools"]["python"]["version"].split(".")[:2]
+        cfg = dict(line.split("=", 1) for line in bl.pyo3_config(prof).splitlines())
+        self.assertEqual(cfg["version"], f"{major}.{minor}")
+        self.assertEqual(cfg["implementation"], "CPython")
+        self.assertEqual(cfg["suppress_build_script_link_lines"], "true")
+        files = bl.python_policy_files(MANIFEST, PY_PROFILE, "0.17.0")
+        self.assertIn(f'_CPYTHON = "cp{major}{minor}"', files["dev_platform/wheel.bzl"])
+        self.assertIn('name = "darwin_arm64"', files["dev_platform/BUILD.bazel"])
 
     def test_missing_anchor_or_changed_patch_fails_closed(self):
         files = dict(PY_FILES, **{"python/private/python.bzl": "def parse_modules():\n    pass\n"})
