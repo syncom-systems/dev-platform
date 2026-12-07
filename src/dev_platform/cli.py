@@ -1755,15 +1755,32 @@ def cmd_digest(args) -> int:
     return EXIT_OK
 
 
+def running_manifest(explicit: Path | None, root: Path | None = None) -> dict:
+    """The toolchain manifest: `--manifest`, else the running release's. A checkout has it in
+    toolchains/manifest.json; an installed release (store, Homebrew formula) only in its release.json."""
+    if explicit is not None:
+        if not explicit.is_file():
+            raise ConfigError([f"no toolchain manifest at {explicit}"])
+        return toolchain.validate(json.loads(explicit.read_text()))
+    root = root or Path(__file__).resolve().parents[2]
+    checkout = root / "toolchains" / "manifest.json"
+    if checkout.is_file():
+        return toolchain.validate(json.loads(checkout.read_text()))
+    installed = root / "release.json"
+    if installed.is_file():
+        doc = json.loads(installed.read_text())
+        if (doc.get("platform") or {}).get("version") != __version__:
+            raise ConfigError([f"{installed} is not the release that is running ({__version__})"])
+        return toolchain.validate(doc.get("toolchains") or {})
+    raise ConfigError([f"no toolchain manifest in {root} (not a checkout or a release): pass --manifest"])
+
+
 def cmd_bazel(args) -> int:
     """Verified Bazel execution (ADR 0028). Only a run whose record says `verified: true` is one."""
     from dev_platform import bazel_launch, locations
 
     project = args.project.resolve()
-    manifest_path = args.manifest or Path(__file__).resolve().parents[2] / "toolchains" / "manifest.json"
-    if not manifest_path.is_file():
-        raise ConfigError([f"no toolchain manifest at {manifest_path}: pass --manifest"])
-    manifest = toolchain.validate(json.loads(manifest_path.read_text()))
+    manifest = running_manifest(args.manifest)
     profile = args.profile or bazel_launch.project_profile(project)
     if not profile:
         raise ConfigError(["no profile: pass --profile or set [platform].profile in dev-platform.toml"])
@@ -1809,8 +1826,7 @@ def cmd_deps(args) -> int:
     from dev_platform import bazel_launch, deps, locations
 
     project = args.project.resolve()
-    manifest_path = args.manifest or Path(__file__).resolve().parents[2] / "toolchains" / "manifest.json"
-    manifest = toolchain.validate(json.loads(manifest_path.read_text()))
+    manifest = running_manifest(args.manifest)
     profile = args.profile or bazel_launch.project_profile(project)
     if not profile or profile not in manifest["profiles"]:
         raise ConfigError([f"no usable profile ({profile!r}): pass --profile or set [platform].profile"])

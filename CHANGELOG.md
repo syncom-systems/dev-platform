@@ -13,6 +13,9 @@ Added:
   verdict, attestation in its own job) and `tools/release.py qualification` (verify and record a run).
 
 Fixed:
+- `dev-platform bazel` and `dev-platform deps` without `--manifest` work in an installed release (the store or the
+  Homebrew formula), which holds the manifest only in its `release.json`. In 0.18.0 they refused (`bazel`) or failed
+  with a traceback (`deps`) unless run from a checkout. Another release's `release.json` is refused.
 - The generated Homebrew formula's provenance comment is wrapped to pass `brew audit --strict` (line length 118);
   the retained formulas are re-rendered. The formula's content is otherwise unchanged.
 
