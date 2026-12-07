@@ -19,8 +19,8 @@ These steps are exactly what `tools/pilot.py` runs against a real public consume
    you pass `--allow-unaccepted` (its own installer decides).
 3. **Write the pin**: `dev-platform init --platform-version <v> --sha256 <tree digest> --profile <profile>`.
    `init` derives starter checks from build-system markers and a real `tests/` layout, never from stray files.
-4. **Realize the toolchain profile** the release ships for your project (for Rust/Cargo: `rust-cargo-1.99` for
-   current dependency sets, `rust-cargo` for rustc 1.85) with the pinned release's own
+4. **Realize the toolchain profile** the release ships for your project (Rust builds with Bazel: Cargo never
+   executes, ADR 0029) with the pinned release's own
    `DEV_PLATFORM_STORE=./store dev-platform toolchain provision --pinned --verify --project . --profile <profile>
    --dest <dir outside the repository>`, then put its directories on `PATH`; keep `DEV_PLATFORM_STORE=./store` for the commands below. Tool
    identity is verified, not trusted. (`dev-platform setup` does steps 2 and 4 for you.)

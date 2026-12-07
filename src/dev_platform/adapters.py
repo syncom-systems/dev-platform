@@ -33,16 +33,11 @@ def _bazel(check: Check, root: Path) -> Command:
     return Command(("bazel", "test", "--lockfile_mode=error", "--test_output=errors", *check.targets))
 
 
-def _cargo(check: Check, root: Path) -> Command:
-    pkgs = [a for t in check.targets for a in ("-p", t)]
-    return Command(("cargo", "test", "--locked", *pkgs))
-
-
 def _exec(check: Check, root: Path) -> Command:
     return Command(check.argv)
 
 
-_ADAPTERS = {"python": _python, "bazel": _bazel, "cargo": _cargo, "exec": _exec}
+_ADAPTERS = {"python": _python, "bazel": _bazel, "exec": _exec}
 
 
 def command_for(check: Check, root: Path) -> Command:

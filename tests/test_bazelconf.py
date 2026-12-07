@@ -761,8 +761,6 @@ class Existing(unittest.TestCase):
             "dev-platform-release",
             "python",
             "rust-bazel",
-            "rust-cargo",
-            "rust-cargo-1.99",
             "rust-bazel-9",
         ):
             self.assertNotIn("bazel", MANIFEST["profiles"][name], name)

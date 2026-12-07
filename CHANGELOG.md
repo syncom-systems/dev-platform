@@ -164,6 +164,14 @@ Added (static no-Cargo check; [ADR 0029](docs/adr/0029-sole-development-environm
   - command prefixes (`uv run`, `python -m`, `npx`).
 
   The record is `dev-platform.no-cargo/v1`, and `--selftest` proves every rule can fail.
+Removed (breaking; [ADR 0029](docs/adr/0029-sole-development-environment-authority.md): Cargo never executes):
+- The `rust-cargo` and `rust-cargo-1.99` profiles, the `cargo` adapter, the `fixtures-real/rust-cargo` qualification and the
+  `flight` pilot rows. Releases that contain them are unchanged.
+- `adapter = "cargo"` stays valid configuration syntax (config schema v1 is unchanged) but is refused with the reason.
+  An `exec` check whose program is `cargo`, `cargo-*`, `rustup`, `maturin` or `cross` is refused, with or without
+  `bazel_only`.
+- `init` refuses a Cargo-built project instead of proposing `cargo test`. A Bazel workspace with `Cargo.toml` files
+  is configured for Bazel as before.
 
 Added (infrastructure workflow analysis):
 - `pr-check`, `infra check` and `infra validate --workflows` read one guarded `runs-on` shape (same-repository guard,
