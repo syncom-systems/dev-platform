@@ -67,7 +67,7 @@ def install_release(plan: dict, ident: dict, ver: str, work: Path, findings: lis
     files = (
         ("verify_release.py", ["git", "-C", str(ROOT), "show", f"v{ver}:tools/verify_release.py"], trust / "tools"),
         ("policy.json", ["git", "-C", str(ROOT), "show", f"v{ver}:trust/policy.json"], trust),
-        ("install_release.py", ["cat", str(ROOT / "tools" / "install_release.py")], trust / "tools"),
+        ("install_release.py", ["git", "-C", str(ROOT), "show", f"v{ver}:tools/install_release.py"], trust / "tools"),
     )  # fmt: skip
     for name, cmd, dest in files:
         r = run(cmd)

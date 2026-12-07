@@ -40,9 +40,10 @@ jobs:
         run: test "$(git -C pilot-consumer rev-parse HEAD)" = "${{ matrix.commit }}"
       - name: Pilot (install, configure, execute)
         run: |
-          mkdir -p pilot-work
+          # outside the checkout: repository isolation (ADR 0027) refuses a platform store or devenv inside a repository
+          W="$RUNNER_TEMP/pilot-work"; mkdir -p "$W"
           python tools/pilot.py --consumer-id ${{ matrix.consumer }} --consumer-dir pilot-consumer \
-            --work pilot-work --out pilot-result.json --mode ${{ matrix.mode }} --evidence-dir pilot-evidence
+            --work "$W" --out pilot-result.json --mode ${{ matrix.mode }} --evidence-dir pilot-evidence
       - name: Summary
         if: always()
         run: |
