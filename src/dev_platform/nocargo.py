@@ -250,9 +250,11 @@ def python_hits(text: str) -> list[Hit]:
             and isinstance(node.value.value, str)
         ):
             scripts.update({t.id: node.value.value for t in node.targets if isinstance(t, ast.Name)})
+    # what a `for` loop or a comprehension iterates over is a set of items, not a command line
+    iterated = {id(n.iter) for n in ast.walk(tree) if isinstance(n, (ast.For, ast.comprehension))}
     for node in ast.walk(tree):
         line = getattr(node, "lineno", 0)
-        values = _string_list(node)
+        values = _string_list(node) if id(node) not in iterated else None
         if values:
             if is_cargo_word(values[0]):
                 out.append((line, "cargo argv", ast.unparse(node)[:120]))
@@ -557,6 +559,8 @@ CASES: tuple[tuple[str, str, bool], ...] = (
     ("tools/x.py", 'subprocess.run(["cargo"])\n', True),
     ("tools/x.py", 'ROWS = [("cargo", 0), ("cargo", "cargo", False)]\n', False),
     ("tools/x.py", 'paths = ["bin/cargo-clippy"]\n', False),
+    ("tests/t.py", 'for tool in ("/usr/bin/cargo", "cargo-ndk"):\n    check(tool)\n', False),
+    ("tests/t.py", 'names = [n for n in ("cargo", "rustup")]\n', False),
     # rust
     ("x/src/lib.rs", 'let c = Command::new("cargo").arg("build");\n', True),
     ("x/build.rs", 'let c = std::env::var("CARGO").unwrap();\nCommand::new(c).arg("metadata");\n', True),
