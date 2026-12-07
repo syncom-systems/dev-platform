@@ -334,7 +334,7 @@ def _verify_impl(module_ctx):
             name = t.name,
             package = t.package,
             version = t.version,
-            url = t.url,
+            urls = t.urls,
             sha256 = t.sha256,
             strip_prefix = t.strip_prefix,
             libs = t.libs,
@@ -379,7 +379,8 @@ verify = module_extension(
             "name": attr.string(mandatory = True),
             "package": attr.string(mandatory = True),
             "version": attr.string(mandatory = True),
-            "url": attr.string(mandatory = True),
+            # upstream, then the release's retained copy (docs/artifact-retention.md); one digest for both
+            "urls": attr.string_list(mandatory = True),
             "sha256": attr.string(mandatory = True),
             "strip_prefix": attr.string(),
             "libs": attr.string_list(mandatory = True),
@@ -991,7 +992,7 @@ def _lean_header(text):
 
 def _lean_package_impl(rctx):
     rctx.download_and_extract(
-        url = rctx.attr.url,
+        url = rctx.attr.urls,
         sha256 = rctx.attr.sha256,
         stripPrefix = rctx.attr.strip_prefix,
         type = "tar.gz",  # a commit archive's URL has no suffix
@@ -1065,7 +1066,7 @@ _lean_package = repository_rule(
     attrs = {
         "package": attr.string(mandatory = True),
         "version": attr.string(mandatory = True),
-        "url": attr.string(mandatory = True),
+        "urls": attr.string_list(mandatory = True),
         "sha256": attr.string(mandatory = True),
         "strip_prefix": attr.string(),
         "libs": attr.string_list(mandatory = True),

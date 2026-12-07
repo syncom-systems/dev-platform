@@ -125,7 +125,8 @@ counterexample (exit 12).
 
 Lean runs standalone from the release archive: the `lean` binary, its shared libraries and the compiled core
 library (`Init`, `Std`, `Lean`). There is no elan, no Lake and no package fetch, so a proof depends only on what
-ships in the archive.
+ships in the archive. The section [What a Lean check can reach](#what-a-lean-check-can-reach) states which
+boundaries are enforced, and how.
 
 ```starlark
 load("@rules_rust//dev_platform:verify.bzl", "dp_golden_test", "dp_lean_library", "dp_lean_report")
@@ -160,6 +161,39 @@ dp_golden_test(name = "audit_test", report = ":audit", golden = "register.golden
 - **Cargo is trapped.** Lean can run processes while it elaborates, so each Lean action puts a recording `cargo`
   and `rustup` first on its `PATH` and fails if either ran.
 - **Golden test.** `dp_golden_test` passes only when the report equals its golden file byte for byte.
+
+### What a Lean check can reach
+
+These are the boundaries as enforced, each with the fixture negative that shows it.
+
+**Imports.** Lean resolves an import in two places only.
+- **Its core library, at the real directory of its binary.** Lean finds it from its own executable's resolved
+  path, so it reads the core library from the toolchain's repository directly, never through an action's sandbox.
+  Declaring fewer files to Bazel therefore cannot narrow it. What narrows it is the repository's content:
+  - The repository keeps only `Init`, `Std`, `Lean` and the runtime's shared libraries.
+  - Lake, its `lake` binary and Lean's other tool libraries (`LeanChecker`, `LeanIR`, `LeanExport`, `Leanc`) are
+    deleted when the repository is made.
+  - `import Lake` fails: "unknown module prefix 'Lake'" (`//leanbad:lake`).
+- **`LEAN_PATH`.** It holds only the declared dependencies' output roots, as execroot-relative paths. The launcher
+  always runs Lean's actions sandboxed, so only declared inputs exist at those paths. An undeclared import fails
+  even when its output exists elsewhere in the output base (`//leanbad:undeclared`).
+
+**Package modules that import Lake.**
+- A package module that imports Lake becomes a `dp_lean_refused` target, and depending on it fails analysis with
+  the reason (`//extract:uses_lake`). In the pinned packages this is one module,
+  `ImportGraph.Util.CurrentModule`, together with the `ImportGraph` root module that imports it.
+- No Mathlib module needs either of them.
+
+**Network.** Lean runs code while it elaborates (`#eval`, tactics, macros). Its actions carry `block-network`, so
+that code has no network (`//leanbad:network`: `curl` fails inside the check).
+
+**Cargo.** A recording `cargo` and `rustup` come first on the action's `PATH`, as above.
+
+**Not a boundary: reading files by absolute path.** Bazel's sandboxes on macOS and Linux limit what an action
+can write and which inputs exist in its execroot. They do not stop elaboration-time code from reading a host file
+by absolute path, for example `include_str` of an absolute path or `IO.FS.readFile`. Such a read is outside the
+declared inputs, so the check would not be hermetic. Nothing detects it, and the action cache would not notice
+the file changing. A project's Lean sources are trusted not to do this; a review of the sources is what finds it.
 
 ### Evidence for the first release
 

@@ -54,7 +54,12 @@ MODEL_TARGETS = [
 ]
 MODEL_NEGATIVES = [
     ("a false theorem about a model", "build", "//extract:arith_false", r"unsolved goals"),
-    ("a package module importing Lake", "build", "//extract:uses_lake", r"Lake is not part of the release's Lean"),
+    (
+        "a package module importing Lake",
+        "build",
+        "//extract:uses_lake",
+        r"Lake is not part of the release's Lean",
+    ),
 ]
 CARGO_NEGATIVE = ("cargo on charon's nightly", "build", "//extract:tw_llbc", r"Cargo was invoked in this run")
 
