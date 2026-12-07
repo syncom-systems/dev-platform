@@ -274,6 +274,10 @@ class Resolve(unittest.TestCase):
         self.assertIn("unixonly 1.0.0", mac["target"])
         self.assertEqual(sorted(mac["host"]), ["cc 1.0.0", "derive 1.0.0"])
         none = lock["platforms"]["aarch64-unknown-none-softfloat on x86_64-unknown-linux-gnu"]
+        self.assertEqual(
+            (none["target_triple"], none["host_triple"]),
+            ("aarch64-unknown-none-softfloat", "x86_64-unknown-linux-gnu"),
+        )
         self.assertNotIn("unixonly 1.0.0", none["target"])
         self.assertIn("cc 1.0.0", none["host"])
         self.assertEqual(

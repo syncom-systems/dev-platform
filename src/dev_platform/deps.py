@@ -644,8 +644,8 @@ def build_lock(
     platforms = {}
     for t, h in contexts(targets, hosts):
         platforms[t if t == h else f"{t} on {h}"] = {
-            "target": t,
-            "host": h,
+            "target_triple": t,
+            "host_triple": h,
             **platform_view(res, meta, t, h),
         }
     return {
@@ -760,6 +760,8 @@ def verify(decl: Declarations, lock: dict, *, rust_version: str | None = None) -
     for pid in sorted(set(crates) - reach):
         problems.append(f"{pid}: not reachable from a declared dependency")
     for key, p in sorted((lock.get("platforms") or {}).items()):
+        if not isinstance(p.get("target_triple"), str) or not isinstance(p.get("host_triple"), str):
+            problems.append(f"platforms.{key}: no target_triple and host_triple")
         for ctx in ("target", "host"):
             for pid in p.get(ctx, {}):
                 if pid not in crates:

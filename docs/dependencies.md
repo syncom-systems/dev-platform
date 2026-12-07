@@ -74,8 +74,8 @@ Resolution follows Cargo's rules, without Cargo:
   script, edition, `links`. Two crates claiming the same `links` fail resolution.
 
 The lock lists each crate with its source, sha256, metadata and dependency edges. Under `platforms` it gives, for
-each build (`<target>` natively, `<target> on <host>` for a cross build), the features and dependencies of every
-crate in two contexts:
+each build (`<target>` natively, `<target> on <host>` for a cross build; `target_triple`, `host_triple`), the features
+and dependencies of every crate in two contexts:
 
 - `target`: built for the target;
 - `host`: build scripts, their dependencies, proc-macros and theirs.
