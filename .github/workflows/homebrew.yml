@@ -81,8 +81,10 @@ jobs:
           git -C "$T" add -A; git -C "$T" -c user.name=ci -c user.email=ci@localhost commit -qm "dev-platform $A"
           echo "T=$T" >> "$GITHUB_ENV"
           brew tap local/dev-platform "$T"
-          brew help trust >/dev/null 2>&1 && brew trust local/dev-platform  # Homebrew refuses formulae of untrusted taps
-          brew install local/dev-platform/dev-platform
+          # the user's path, on this clean runner: no `brew trust`; the fully qualified install trusts the formula
+          brew install local/dev-platform/dev-platform > "$W/install.txt" 2>&1 || { cat "$W/install.txt"; exit 1; }
+          cat "$W/install.txt"
+          if brew help trust >/dev/null 2>&1; then grep -q "Trusted formula" "$W/install.txt"; fi
           brew test local/dev-platform/dev-platform
           dev-platform --version | tee /dev/stderr | grep -qx "dev-platform $A"
           test "$(dev-platform digest "$(brew --prefix local/dev-platform/dev-platform)/libexec")" = "$TREE_9_8_0"
@@ -172,7 +174,7 @@ jobs:
           cp "$W/formula-$B.rb" "$T/Formula/dev-platform.rb"
           git -C "$T" -c user.name=ci -c user.email=ci@localhost commit -qam "dev-platform $B"
           git -C "$(brew --repository local/dev-platform)" pull -q
-          brew upgrade local/dev-platform/dev-platform
+          brew upgrade dev-platform  # as documented: unqualified, the formula is trusted since the install
           dev-platform --version | grep -qx "dev-platform $B"
           test "$(dev-platform digest "$(brew --prefix local/dev-platform/dev-platform)/libexec")" = "$TREE_9_8_1"
           for v in 0.8.1 0.8.2; do dev-platform digest "$STORE/$v"; done > "$W/store.after"
@@ -196,16 +198,14 @@ jobs:
             and .toolchain.action == "reused"' "$W/setup3.json"
       - name: Roll the CLI back to A (brew extract), then forward again
         run: |
+          # the documented rollback (docs/installation.md), word for word and without `brew trust`
           brew tap-new --no-git local/rollback
-          brew help trust >/dev/null 2>&1 && brew trust local/rollback  # Homebrew refuses formulae of untrusted taps
           brew extract --version="$A" local/dev-platform/dev-platform local/rollback
-          brew unlink local/dev-platform/dev-platform
-          brew install "local/rollback/dev-platform@$A"
+          brew unlink dev-platform && brew install "local/rollback/dev-platform@$A"
           dev-platform --version | grep -qx "dev-platform $A"
           dev-platform setup --project "$P82" --allow-unaccepted --json | jq -e '.ok and .cli.version == env.A
             and .release.action == "present"'
-          brew uninstall "local/rollback/dev-platform@$A"
-          brew link local/dev-platform/dev-platform
+          brew uninstall "dev-platform@$A" && brew link dev-platform
           dev-platform --version | grep -qx "dev-platform $B"
           for v in 0.8.1 0.8.2; do dev-platform digest "$STORE/$v"; done > "$W/store.after2"
           ( cd "$STORE/.records" && cat 0.8.1.verification.json 0.8.2.verification.json ) | shasum -a 256 >> "$W/store.after2"
