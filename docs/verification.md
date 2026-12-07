@@ -238,8 +238,15 @@ These ran on macOS arm64, with real Bazel through the launcher.
   (`ArithProofs.lean`, proved with Aeneas's `scalar_tac`). Its axiom audit is `[propext, Quot.sound]`, so it has
   no `sorryAx`.
 - **Negative.** A false theorem (`max a b = ok a`) fails with "unsolved goals".
-- **Linux.** Pending. `.github/workflows/verify-toolchains.yml` runs all of this on ubuntu-24.04 and macos-15
-  through `tools/verify_fixture.py`. Linux is evidence only once that workflow has passed there.
+- **Linux.** `.github/workflows/verify-toolchains.yml` runs all of this through `tools/verify_fixture.py` on
+  ubuntu-24.04 (x86_64) and macos-15 (arm64), on GitHub's runners with empty caches. Run 47829906843 at 3d66624
+  passed on both:
+  - 13 tests;
+  - the models checked, with the proof and its audit;
+  - every negative failing for its stated reason;
+  - Cargo on Charon's nightly not verified, with 2 attempts recorded.
+
+  This is implementation evidence, not qualification.
 
 ## Verus
 
