@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+## 0.18.0
 Added (experimental; [ADR 0028](docs/adr/0028-external-bazel-toolchain-delivery.md), not yet used by `check` or workflows):
 - `dev-platform bazel <command>` runs Bazel in a project that stays its own root module with the release's verified
   rules_rust supplied from outside the repository (`--override_module`, re-derived from the pinned BCR source on every run,
