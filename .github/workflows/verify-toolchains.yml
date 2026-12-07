@@ -37,6 +37,9 @@ jobs:
         with: {persist-credentials: false}
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with: {python-version: "3.14"}
+      - name: Bazel's linux-sandbox needs unprivileged user namespaces (Ubuntu 24.04 restricts them)
+        if: runner.os == 'Linux'
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0  # this ephemeral runner only
       - name: Run the fixture through the launcher
         env: {MODELS: "${{ matrix.models }}", JOBS: "${{ matrix.jobs }}"}
         run: |

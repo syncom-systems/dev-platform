@@ -564,13 +564,17 @@ class PythonOverlayTest(unittest.TestCase):
                 src.manifest(), PY_PROFILE, "r", self.cache, fetch=src.fetch, module=bl.RULES_PYTHON
             )
 
+    def test_leans_sandbox_is_the_hosts_real_one(self):
+        self.assertEqual(bl.lean_sandbox("darwin"), "darwin-sandbox")
+        self.assertEqual(bl.lean_sandbox("linux"), "linux-sandbox")
+
     def test_leans_actions_always_run_sandboxed(self):
         rust = bl.enforced_flags("build", Path("/rr"))
-        self.assertIn("--strategy=DpLeanCheck=sandboxed", rust)
-        self.assertIn("--strategy=DpLeanReport=sandboxed", rust)
+        self.assertIn(f"--strategy=DpLeanCheck={bl.lean_sandbox()}", rust)
+        self.assertIn(f"--strategy=DpLeanReport={bl.lean_sandbox()}", rust)
         full = bl.argv("bazel", "build", ["--spawn_strategy=local", "//..."], Path("/rr"), Path("/rc"))
         self.assertGreater(
-            full.index("--strategy=DpLeanCheck=sandboxed"), full.index("--spawn_strategy=local")
+            full.index(f"--strategy=DpLeanCheck={bl.lean_sandbox()}"), full.index("--spawn_strategy=local")
         )
 
     def test_flags_for_python_only_and_both(self):

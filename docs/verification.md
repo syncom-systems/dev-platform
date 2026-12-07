@@ -187,6 +187,17 @@ These are the boundaries as enforced, each with the fixture negative that shows 
 **Network.** Lean runs code while it elaborates (`#eval`, tactics, macros). Its actions carry `block-network`, so
 that code has no network (`//leanbad:network`: `curl` fails inside the check).
 
+**The sandbox is the host's real one.** The launcher runs Lean's actions with `darwin-sandbox` on macOS and
+`linux-sandbox` on Linux, never with Bazel's generic `sandboxed` strategy. Where the real sandbox is missing,
+`sandboxed` falls back to `processwrapper-sandbox`, which lays out only declared inputs but leaves the network
+open. The verify-toolchains run on Ubuntu 24.04 showed this: there `//leanbad:network` reached the network.
+- **Linux prerequisite.** `linux-sandbox` needs unprivileged user namespaces. Ubuntu 24.04 restricts them with
+  AppArmor (`kernel.apparmor_restrict_unprivileged_userns=1`).
+- **Without them, Lean checks are refused.** Bazel finds no usable strategy for the action, so the check is never
+  run with less isolation.
+- **Who enables them.** Enabling them is the machine's provisioning, not something dev-platform does. The CI
+  workflow enables them on its ephemeral runner.
+
 **Cargo.** A recording `cargo` and `rustup` come first on the action's `PATH`, as above.
 
 **Not a boundary: reading files by absolute path.** Bazel's sandboxes on macOS and Linux limit what an action

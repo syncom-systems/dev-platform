@@ -37,6 +37,7 @@ import re
 import shlex
 import shutil
 import subprocess
+import sys
 import tempfile
 import tomllib
 from collections import defaultdict
@@ -105,6 +106,17 @@ DENIED = {
 # Lean finds imports through LEAN_PATH (whole output directories): only the sandbox limits a module to its
 # declared imports, so the platform's Lean actions always run sandboxed (verify.bzl)
 SANDBOXED_MNEMONICS = ("DpLeanCheck", "DpLeanReport")
+# The host's real sandbox, never the `sandboxed` fallback: processwrapper-sandbox (taken when Linux has no
+# unprivileged user namespaces) lays out declared inputs but leaves the network open. Where it is unavailable,
+# Bazel refuses the action instead of running it with less isolation.
+HOST_SANDBOX = {"darwin": "darwin-sandbox", "linux": "linux-sandbox"}
+
+
+def lean_sandbox(system: str | None = None) -> str:
+    system = system or sys.platform
+    return HOST_SANDBOX["darwin" if system == "darwin" else "linux"]
+
+
 # boolean options refused only with one value: name -> (refused value, reason)
 DENIED_VALUE = {
     "enable_bzlmod": (False, "the platform's toolchains are delivered through Bzlmod"),
@@ -863,7 +875,7 @@ def enforced_flags(
     if command in BUILD_COMMANDS or command == "lint":
         if rust:
             tail += [f"--extra_toolchains={TOOLCHAINS}", *policy_flags()]
-            tail += [f"--strategy={m}=sandboxed" for m in SANDBOXED_MNEMONICS]
+            tail += [f"--strategy={m}={lean_sandbox()}" for m in SANDBOXED_MNEMONICS]
         if python:
             tail += [f"--extra_toolchains={PY_TOOLCHAINS}", *python_policy_flags()]
         if tripwire is not None:
