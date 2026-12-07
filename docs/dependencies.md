@@ -1,10 +1,9 @@
 # Dependencies without Cargo
 
 [ADR 0029](adr/0029-sole-development-environment-authority.md), decision 4. Resolves the package-management question
-of #190 for crates. Python distributions in `dependencies.toml` come in a later change; until then a `[python]` table
-is refused.
+of #190 for crates and Python distributions.
 
-Cargo never runs. Not for builds and not for resolution. The platform owns the whole lifecycle:
+Cargo, pip and uv never run. Not for builds and not for resolution. The platform owns the whole lifecycle:
 
 | File | Owner | Written by |
 |---|---|---|
@@ -25,6 +24,11 @@ my_rand = { package = "rand", version = "0.8", default-features = false }
 
 [platforms]
 targets = ["aarch64-apple-ios"]                      # beyond the profile's
+
+[python]
+requests = ">=2.31,<3"                               # a PEP 440 specifier; an operator is required
+httpx = { version = ">=0.27", extras = ["http2"] }
+uvloop = { version = ">=0.19", marker = "sys_platform == 'linux'" }
 ```
 
 What a declaration can contain:
@@ -80,7 +84,68 @@ and dependencies of every crate in two contexts:
 - `target`: built for the target;
 - `host`: build scripts, their dependencies, proc-macros and theirs.
 
-This is what the platform's Bazel extension reads (next change). It never resolves.
+This is what the platform's Bazel extension reads. It never resolves.
+
+## In Bazel
+
+```starlark
+crates = use_extension("@rules_rust//dev_platform:crates.bzl", "crates")
+crates.from_lock(lock = "//:dependencies.lock")
+use_repo(crates, "crates")
+```
+
+The extension ships in the platform's verified rules_rust tree; `dev-platform authority` accepts it as a platform
+extension. `dev-platform bazel` verifies the lock against `dependencies.toml` before Bazel starts (offline,
+`deps verify`) and refuses a lock that does not verify. The extension:
+
+- **Fetches.** Every crate's archive, by the lock's sha256 (a different archive fails the fetch).
+- **Declares.** Each crate's targets from the lock:
+  - `lib` (built for the target) and `lib_host` (for build scripts and proc-macros);
+  - `crate_features`, dependencies, proc-macro dependencies and renames per platform (`select` on the approved
+    platforms' constraints; an unlisted platform fails);
+  - a `cargo_build_script` where the crate has a build script, with its build dependencies from the host context
+    and `links`.
+
+  Host-context features are unified over every build on that host, as Cargo unifies them within a build.
+- **Exposes.** `@crates//:<name>` for each declared crate. For a `kind = "build"` or proc-macro crate, that is its
+  host build.
+
+Build scripts run as Bazel actions. `CARGO` is the platform's stub, so a build script that runs Cargo is recorded
+and the run is not verified. Native C code compiled by the `cc` crate uses Bazel's C toolchain for the target.
+External crates are compiled with `--cap-lints=allow` and are not part of `dev-platform bazel lint`.
+
+### Python distributions
+
+One version of each distribution serves every platform environment:
+
+| Environment | Platform | Wheels accepted |
+|---|---|---|
+| `darwin-arm64` | macOS on Apple silicon | `macosx_10_9` to `macosx_15` arm64 and universal2 |
+| `linux-x86_64` | Linux x86_64 | manylinux wheels needing glibc 2.28 or older |
+
+Both use the profile's CPython. Resolution reads the package index's JSON API (PEP 691) and each release's metadata
+(PEP 658, or the wheel's `METADATA`), checking both against the index's sha256. It then:
+
+- evaluates environment markers per environment, including those that depend on extras;
+- leaves out pre-releases unless only a pre-release satisfies;
+- respects `Requires-Python`;
+- chooses for each environment the best-ranked wheel (native before `abi3` before pure).
+
+Only wheels are used: a distribution without a wheel for a needed environment fails resolution, and nothing is built
+from source. The lock's `python` section records each distribution with, per environment, its wheel (file, URL,
+sha256) and its dependencies with their specifiers. `deps verify` checks all of it offline.
+
+In Bazel:
+
+```starlark
+pypi = use_extension("@rules_python//dev_platform:pypi.bzl", "pypi")
+pypi.from_lock(lock = "//:dependencies.lock")
+use_repo(pypi, "pypi")
+```
+
+`@pypi//:<name>` is a declared distribution for the platform being built for. Each wheel is fetched by its sha256
+and declared as a `py_library` with the lock's dependencies for that environment. A project `pip.parse` is not
+used.
 
 ### Compared with a Cargo lockfile
 

@@ -1,0 +1,10 @@
+module(name = "verify_fixture")
+
+bazel_dep(name = "rules_rust", version = "0.74.0")
+
+crates = use_extension("@rules_rust//dev_platform:crates.bzl", "crates")
+crates.from_lock(lock = "//:dependencies.lock")
+use_repo(crates, "crates")
+
+verify = use_extension("@rules_rust//dev_platform:verify.bzl", "verify")
+use_repo(verify, "dp_lean_4_31", "dp_leanpkg_aeneas", "dp_leanpkg_importgraph")

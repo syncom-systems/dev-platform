@@ -48,6 +48,12 @@ DOWNLOAD = "https://static.crates.io/crates/{name}/{name}-{version}.crate"
 _NAME = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 _CRATE_KEYS = {"version", "features", "default-features", "package", "kind", "target", "optional"}
 KINDS = ("normal", "build")
+# crates whose purpose is to run Cargo: never in a lock
+REFUSED_CRATES = {
+    "cargo_metadata": "it runs `cargo metadata`",
+    "escargot": "it runs `cargo build`",
+    "cargo": "it is Cargo",
+}
 MAX_PASSES = 64
 
 
@@ -80,9 +86,12 @@ class Declared:
 class Declarations:
     crates: tuple[Declared, ...]
     extra_targets: tuple[str, ...]
+    python: tuple = ()  # pydeps.DeclaredDist
 
     def digest(self) -> str:
         body = {"crates": [c.canonical() for c in self.crates], "targets": sorted(self.extra_targets)}
+        if self.python:
+            body["python"] = [d.canonical() for d in self.python]
         return hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()
 
 
@@ -94,8 +103,10 @@ def parse_declarations(text: str, where: str = DECLARATIONS) -> Declarations:
     errs: list[str] = []
     for key in sorted(set(data) - {"crates", "platforms", "python"}):
         errs.append(f"{where}: unknown table or key {key!r}")
-    if "python" in data:
-        errs.append(f"{where}: [python] is not supported yet by this release (crates only)")
+    from dev_platform import pydeps
+
+    python, perrs = pydeps.parse_table(data.get("python") or {}, where)
+    errs += perrs
     crates: list[Declared] = []
     for name, spec in sorted((data.get("crates") or {}).items()):
         w = f"{where}: crates.{name}"
@@ -160,7 +171,7 @@ def parse_declarations(text: str, where: str = DECLARATIONS) -> Declarations:
             errs.append(f"{where}: platforms.targets: {t} is not an approved target triple")
     if errs:
         raise ConfigError(errs)
-    return Declarations(tuple(crates), tuple(sorted(set(extra))))
+    return Declarations(tuple(crates), tuple(sorted(set(extra))), tuple(python))
 
 
 # ------------------------------------------------------------------------------------------------------ index
@@ -685,6 +696,46 @@ def lock(
     unlock: set[str] | None = None,
     index: SparseIndex | None = None,
     get: Callable[[str], bytes] = _http_get,
+    python: str | None = None,
+    py_get: Callable[..., bytes] | None = None,
+) -> dict:
+    out = _lock_crates(
+        decl,
+        rust_version=rust_version,
+        targets=targets,
+        hosts=hosts,
+        cache=cache,
+        previous=previous,
+        unlock=unlock,
+        index=index,
+        get=get,
+    )
+    if decl.python:
+        from dev_platform import pydeps
+
+        if not python:
+            raise ConfigError(["Python distributions are declared but the profile has no Python runtime"])
+        prefer: dict[str, set[str]] = defaultdict(set)
+        if previous and unlock != set():
+            for dist in (previous.get("python") or {}).get("distributions", []):
+                if unlock is None or dist["name"] not in unlock:
+                    prefer[dist["name"]].add(dist["version"])
+        idx = pydeps.Index(py_get) if py_get else pydeps.Index()
+        out["python"] = pydeps.Resolver(idx, python, prefer=prefer).resolve(list(decl.python))
+    return out
+
+
+def _lock_crates(
+    decl: Declarations,
+    *,
+    rust_version: str | None,
+    targets: Iterable[str],
+    hosts: Iterable[str],
+    cache: Path,
+    previous: dict | None,
+    unlock: set[str] | None,
+    index: SparseIndex | None,
+    get: Callable[[str], bytes],
 ) -> dict:
     targets, hosts = sorted(set(targets) | set(decl.extra_targets)), sorted(set(hosts))
     idx = index or SparseIndex(get)
@@ -695,6 +746,16 @@ def lock(
         prefer=lock_preferences(previous, unlock),
     )
     res = resolver.resolve(decl)
+    refused = sorted(pkg_id(r) for r in res.selected.values() if r.name in REFUSED_CRATES)
+    if refused:
+        raise ConfigError(
+            [
+                f"refused: {', '.join(refused)}: {REFUSED_CRATES[refused[0].split()[0]]}"
+                " (ADR 0029: Cargo never runs)",
+                "find which declaration enables it (often a default feature, e.g. uniffi's `cargo-metadata`) "
+                "and declare that crate with default-features = false",
+            ]
+        )
     meta = {}
     for rel in res.selected.values():
         meta[pkg_id(rel)] = crate_metadata(fetch_archive(rel, cache, get), rel.name, str(rel.version))
@@ -704,9 +765,15 @@ def lock(
 # ----------------------------------------------------------------------------------------------------- verify
 
 
-def verify(decl: Declarations, lock: dict, *, rust_version: str | None = None) -> list[str]:
+def verify(
+    decl: Declarations, lock: dict, *, rust_version: str | None = None, python: str | None = None
+) -> list[str]:
     """Offline: is `lock` this declaration's lock, complete and consistent? Problems, empty when it is."""
-    problems: list[str] = []
+    from dev_platform import pydeps
+
+    problems: list[str] = (
+        pydeps.verify(list(decl.python), lock.get("python"), python) if isinstance(lock, dict) else []
+    )
     if lock.get("schema") != SCHEMA:
         return [f"{LOCK}: schema {lock.get('schema')!r} is not {SCHEMA}"]
     if lock.get("declarations_sha256") != decl.digest():
@@ -766,7 +833,7 @@ def verify(decl: Declarations, lock: dict, *, rust_version: str | None = None) -
             for pid in p.get(ctx, {}):
                 if pid not in crates:
                     problems.append(f"platforms.{key}.{ctx}: {pid} is not a locked crate")
-    if not lock.get("platforms"):
+    if not lock.get("platforms") and decl.crates:
         problems.append(f"{LOCK}: no platforms")
     return problems
 
@@ -789,13 +856,17 @@ def read_declarations(project: Path) -> Declarations:
 
 
 def diff(old: dict | None, new: dict) -> list[str]:
-    """Human-readable changes in the selected crates."""
-    a = {c["name"]: set() for c in (old or {}).get("crates", [])}
+    """Human-readable changes in the selected crates and Python distributions."""
+    a: dict[str, set[str]] = defaultdict(set)
     for c in (old or {}).get("crates", []):
         a[c["name"]].add(c["version"])
+    for d in ((old or {}).get("python") or {}).get("distributions", []):
+        a["python:" + d["name"]].add(d["version"])
     b: dict[str, set[str]] = defaultdict(set)
     for c in new["crates"]:
         b[c["name"]].add(c["version"])
+    for d in (new.get("python") or {}).get("distributions", []):
+        b["python:" + d["name"]].add(d["version"])
     out = []
     for n in sorted(set(a) | set(b)):
         if a.get(n, set()) != b.get(n, set()):

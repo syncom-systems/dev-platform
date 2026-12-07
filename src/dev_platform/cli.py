@@ -124,6 +124,13 @@ def build_parser() -> argparse.ArgumentParser:
     rb.add_argument("--src", type=Path, default=None)
     rb.add_argument("--source-uri")
     rb.add_argument("--source-revision")
+    rr = rsub.add_parser(
+        "retain",
+        help="fetch and check the upstream artifacts this release retains, with their provenance record",
+    )
+    rr.add_argument("--version", dest="rversion", required=True)
+    rr.add_argument("--out", type=Path, required=True)
+    rr.add_argument("--toolchains", type=Path, default=Path("toolchains/manifest.json"))
     rp = rsub.add_parser("pack", help="write a deterministic .tar.gz of a release directory")
     rp.add_argument("path", type=Path)
     rp.add_argument("--out", type=Path, required=True)
@@ -1019,6 +1026,13 @@ def cmd_release(args) -> int:
     if args.rcmd == "pack":
         print(f"archive sha256 = {pack.pack(args.path, args.out)}")
         return EXIT_OK
+    if args.rcmd == "retain":
+        from dev_platform import retention
+
+        record = retention.collect(json.loads(args.toolchains.read_text()), args.rversion, args.out)
+        for e in record["artifacts"]:
+            print(f"retained {e['asset']} ({e['license']}) from {e['upstream_url']}")
+        return EXIT_OK
     if args.rcmd == "install":
         dest = pack.install(
             args.archive,
@@ -1796,6 +1810,7 @@ def cmd_deps(args) -> int:
     if not profile or profile not in manifest["profiles"]:
         raise ConfigError([f"no usable profile ({profile!r}): pass --profile or set [platform].profile"])
     rust, targets, hosts = deps_context(manifest, profile)
+    python = (manifest["profiles"][profile]["tools"].get("python") or {}).get("version")
     decl = deps.read_declarations(project)
     if decl.crates and rust is None:
         raise ConfigError([f"profile {profile!r} has no Rust toolchain: crates cannot be declared"])
@@ -1805,7 +1820,7 @@ def cmd_deps(args) -> int:
             raise ConfigError(["deps verify takes no crate names and no --write"])
         if previous is None:
             raise ConfigError([f"{project} has no {deps.LOCK}: run `dev-platform deps lock --write`"])
-        problems = deps.verify(decl, previous, rust_version=rust)
+        problems = deps.verify(decl, previous, rust_version=rust, python=python)
         for p in problems:
             print(f"  {p}")
         print(
@@ -1825,6 +1840,7 @@ def cmd_deps(args) -> int:
         cache=Path(cache) / "deps" / "crates",
         previous=previous,
         unlock=unlock,
+        python=python,
     )
     changes = deps.diff(previous, new)
     for c in changes:
@@ -1897,7 +1913,7 @@ def _write_sinks(args) -> list[tuple[Path | None, str]]:
     if cmd == "check":
         return [(g("result"), "--result")]
     if cmd == "release":
-        if args.rcmd in ("build", "pack"):
+        if args.rcmd in ("build", "pack", "retain"):
             return [(g("out"), "--out")]
         if args.rcmd == "install":
             return [(g("store") or default_store(), "release store")]
