@@ -94,7 +94,10 @@ themselves. MCP-RE's gate reads committed text and cannot see any of these.
      launcher verifies them (`xcodebuild -version`, `xcrun --show-sdk-version`, and the `DEVELOPER_DIR` it selects) and
      refuses a mismatch. Xcode is machine provisioning: the platform verifies it but does not install it. iOS targets
      build on `darwin-arm64` hosts only.
-   - *Android NDK:* a pinned NDK fetched by sha256 through a platform-supplied rules_android_ndk; no host install.
+   - *Android NDK:* a pinned NDK fetched by sha256 through the platform's own NDK extension in the rules_rust overlay,
+     only when an Android platform is built for; its clang and lld are the cc toolchains; no host install
+     (rules_android_ndk only configures an NDK already on the machine). Mobile targets are built only through the
+     launcher.
    Project-specific use of these (which targets, crate types, module names, bundle and package identifiers, binding
    languages) stays in the project's `BUILD` files.
 7. **Specialized verification toolchains come under platform authority.** Kani, Charon and the Rust nightly it needs,
@@ -137,10 +140,11 @@ themselves. MCP-RE's gate reads committed text and cannot see any of these.
 3. Static no-Cargo check (port of MCP-RE's gate, extended), and the static check of 1 for project-defined build
    extensions.
 4. Design C for Python: derived rules_python tree, launcher delivery, Python lint.
-5. Dependency lifecycle: `dependencies.toml`, the resolver, `dependencies.lock`, `deps lock|update|verify`.
+5. Dependency lifecycle: `dependencies.toml`, the resolver, `dependencies.lock`, `deps lock|update|verify`;
+   crates first, then Python distributions.
 6. Dependency extension: lock-only Bazel repositories for crates and wheels, including build scripts and native C.
 7. PyO3 and wheel packaging.
-8. Android: targets, pinned NDK, jniLibs and AAR.
+8. Android: targets, pinned NDK, jniLibs (an AAR once a Kotlin/Java toolchain is pinned).
 9. iOS: targets, Xcode and SDK verification, XCFramework.
 10. UniFFI.
 11. Verification toolchains (Kani, Charon with its nightly, TLA+).

@@ -33,7 +33,8 @@ def _impl(target, ctx):
     ty_out = ctx.actions.declare_file(target.label.name + ".dp_ty")
     imports = " ".join(target[PyInfo].imports.to_list())
     ctx.actions.run_shell(
-        inputs = depset([ctx.file._ty_config], transitive = [target[PyInfo].transitive_sources]),
+        # after ruff: the group's one file exists only when both checks passed
+        inputs = depset([ctx.file._ty_config, ruff_out], transitive = [target[PyInfo].transitive_sources]),
         outputs = [ty_out],
         tools = [ctx.executable._ty],
         command = "r=--extra-search-path=.; for i in {i}; do if [ -d external/$i ]; then r=\"$r --extra-search-path=external/$i\"; fi; done; {t} check --no-progress --config-file {c} $r {p} && touch {o}".format(
@@ -46,7 +47,7 @@ def _impl(target, ctx):
         mnemonic = "DpTy",
         progress_message = "ty %s" % target.label,
     )
-    return [OutputGroupInfo(dp_py_checks = depset([ruff_out, ty_out]))]
+    return [OutputGroupInfo(dp_py_checks = depset([ty_out]))]
 
 dp_py_lint_aspect = aspect(
     implementation = _impl,

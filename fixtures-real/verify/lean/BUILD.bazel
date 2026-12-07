@@ -1,0 +1,30 @@
+load("@rules_rust//dev_platform:verify.bzl", "dp_golden_test", "dp_lean_library", "dp_lean_report")
+
+dp_lean_library(
+    name = "order",
+    srcs = ["Order/Basic.lean", "Order/Total.lean"],
+    modules = {
+        "Order.Basic": [],
+        "Order.Total": ["Order.Basic"],
+    },
+)
+
+dp_lean_report(
+    name = "audit",
+    src = "Audit.lean",
+    deps = [":order"],
+)
+
+dp_golden_test(
+    name = "audit_test",
+    golden = "register.golden",
+    report = ":audit",
+)
+
+# negative, built one by one: a report that differs from its golden file fails
+dp_golden_test(
+    name = "audit_wrong_golden",
+    golden = "wrong.golden",
+    report = ":audit",
+    tags = ["manual"],
+)

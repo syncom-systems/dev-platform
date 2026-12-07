@@ -25,3 +25,13 @@ py_binary(
     main = "ty_main.py",
     deps = ["@dp_pytools//ty"],
 )
+
+config_setting(
+    name = "darwin_arm64",
+    constraint_values = ["@platforms//os:macos", "@platforms//cpu:aarch64"],
+)
+
+config_setting(
+    name = "linux_x86_64",
+    constraint_values = ["@platforms//os:linux", "@platforms//cpu:x86_64"],
+)

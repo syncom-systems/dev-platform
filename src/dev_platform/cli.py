@@ -124,6 +124,13 @@ def build_parser() -> argparse.ArgumentParser:
     rb.add_argument("--src", type=Path, default=None)
     rb.add_argument("--source-uri")
     rb.add_argument("--source-revision")
+    rr = rsub.add_parser(
+        "retain",
+        help="fetch and check the upstream artifacts this release retains, with their provenance record",
+    )
+    rr.add_argument("--version", dest="rversion", required=True)
+    rr.add_argument("--out", type=Path, required=True)
+    rr.add_argument("--toolchains", type=Path, default=Path("toolchains/manifest.json"))
     rp = rsub.add_parser("pack", help="write a deterministic .tar.gz of a release directory")
     rp.add_argument("path", type=Path)
     rp.add_argument("--out", type=Path, required=True)
@@ -611,6 +618,17 @@ def build_parser() -> argparse.ArgumentParser:
         choices=["build", "test", "coverage", "run", "cquery", "aquery", "info", "query", "lint", "lock"],
     )
     bz.add_argument("args", nargs=argparse.REMAINDER, help="Bazel arguments and target patterns")
+    dp = sub.add_parser(
+        "deps",
+        help="the project's dependencies without Cargo: lock, update or verify dependencies.lock (ADR 0029)",
+    )
+    dp.add_argument("action", choices=["lock", "update", "verify"])
+    dp.add_argument("crates", nargs="*", help="update: the crates to re-resolve (default: all)")
+    dp.add_argument("--project", type=Path, default=Path("."), help="the project (default: .)")
+    dp.add_argument("--manifest", type=Path, help="toolchain manifest (default: this release's)")
+    dp.add_argument("--profile", help="toolchain profile (default: [platform].profile in dev-platform.toml)")
+    dp.add_argument("--cache", type=Path, help="where crate archives are kept (default: the platform cache)")
+    dp.add_argument("--write", action="store_true", help="lock, update: write dependencies.lock")
     au = sub.add_parser(
         "authority",
         help="report build-system extensions, toolchains and provisioning the project defines (ADR 0029)",
@@ -1007,6 +1025,13 @@ def cmd_release(args) -> int:
         return EXIT_OK
     if args.rcmd == "pack":
         print(f"archive sha256 = {pack.pack(args.path, args.out)}")
+        return EXIT_OK
+    if args.rcmd == "retain":
+        from dev_platform import retention
+
+        record = retention.collect(json.loads(args.toolchains.read_text()), args.rversion, args.out)
+        for e in record["artifacts"]:
+            print(f"retained {e['asset']} ({e['license']}) from {e['upstream_url']}")
         return EXIT_OK
     if args.rcmd == "install":
         dest = pack.install(
@@ -1764,6 +1789,71 @@ def cmd_bazel(args) -> int:
     return code
 
 
+def deps_context(manifest: dict, profile: str) -> tuple[str | None, list[str], list[str]]:
+    """The profile's Rust version, target triples and host triples, which a lock is resolved for."""
+    from dev_platform import bazelconf
+
+    prof = manifest["profiles"][profile]
+    rust = (prof["tools"].get("rust-toolchain") or {}).get("version")
+    hosts = sorted(p["triple"] for p in bazelconf.PLATFORMS.values())
+    return rust, sorted({*hosts, *bazelconf.extra_targets(prof)}), hosts
+
+
+def cmd_deps(args) -> int:
+    """`deps lock|update` resolve without Cargo and write only with --write; `deps verify` checks offline."""
+    from dev_platform import bazel_launch, deps, locations
+
+    project = args.project.resolve()
+    manifest_path = args.manifest or Path(__file__).resolve().parents[2] / "toolchains" / "manifest.json"
+    manifest = toolchain.validate(json.loads(manifest_path.read_text()))
+    profile = args.profile or bazel_launch.project_profile(project)
+    if not profile or profile not in manifest["profiles"]:
+        raise ConfigError([f"no usable profile ({profile!r}): pass --profile or set [platform].profile"])
+    rust, targets, hosts = deps_context(manifest, profile)
+    python = (manifest["profiles"][profile]["tools"].get("python") or {}).get("version")
+    decl = deps.read_declarations(project)
+    if decl.crates and rust is None:
+        raise ConfigError([f"profile {profile!r} has no Rust toolchain: crates cannot be declared"])
+    previous = deps.read_lock(project)
+    if args.action == "verify":
+        if args.crates or args.write:
+            raise ConfigError(["deps verify takes no crate names and no --write"])
+        if previous is None:
+            raise ConfigError([f"{project} has no {deps.LOCK}: run `dev-platform deps lock --write`"])
+        problems = deps.verify(decl, previous, rust_version=rust, python=python)
+        for p in problems:
+            print(f"  {p}")
+        print(
+            f"dev-platform deps verify: {'FAIL' if problems else 'OK'}: "
+            f"{len(previous.get('crates', []))} crates"
+        )
+        return EXIT_UNSATISFIED if problems else EXIT_OK
+    if args.action == "lock" and args.crates:
+        raise ConfigError(["deps lock takes no crate names (deps update does)"])
+    cache = pathguard.guard(args.cache, "--cache", project) or locations.locate(project=project).cache
+    unlock = None if args.action == "lock" else (set(args.crates) or set())
+    new = deps.lock(
+        decl,
+        rust_version=rust,
+        targets=targets,
+        hosts=hosts,
+        cache=Path(cache) / "deps" / "crates",
+        previous=previous,
+        unlock=unlock,
+        python=python,
+    )
+    changes = deps.diff(previous, new)
+    for c in changes:
+        print(f"  {c}")
+    text = deps.render(new)
+    same = previous is not None and deps.render(previous) == text
+    if args.write and not same:
+        (project / deps.LOCK).write_text(text)
+    state = "unchanged" if same else ("written" if args.write else "would change (pass --write)")
+    print(f"dev-platform deps {args.action}: {len(new['crates'])} crates, {deps.LOCK} {state}")
+    return EXIT_OK
+
+
 def cmd_authority(args) -> int:
     """Static authority check (ADR 0029 decision 1): exit 0 with no finding, 1 with any."""
     from dev_platform import authority
@@ -1787,6 +1877,7 @@ def cmd_authority(args) -> int:
 
 _COMMANDS = {
     "authority": cmd_authority,
+    "deps": cmd_deps,
     "init": cmd_init,
     "detect": cmd_detect,
     "doctor": cmd_doctor,
@@ -1822,7 +1913,7 @@ def _write_sinks(args) -> list[tuple[Path | None, str]]:
     if cmd == "check":
         return [(g("result"), "--result")]
     if cmd == "release":
-        if args.rcmd in ("build", "pack"):
+        if args.rcmd in ("build", "pack", "retain"):
             return [(g("out"), "--out")]
         if args.rcmd == "install":
             return [(g("store") or default_store(), "release store")]

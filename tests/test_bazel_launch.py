@@ -20,6 +20,7 @@ from dev_platform.errors import ConfigError
 
 ROOT = Path(__file__).resolve().parents[1]
 PROFILE = "rust-aarch64-none-bazel-9.3"
+MOBILE = "rust-python-ty-mobile-bazel-9.3"
 MANIFEST = toolchain.validate(json.loads((ROOT / "toolchains" / "manifest.json").read_text()))
 
 FAKE_MODULE = 'module(name = "rules_rust", version = "0.74.0")\n\nrust.toolchain(edition = "2021")\n'
@@ -160,6 +161,9 @@ class ArgumentPolicy(unittest.TestCase):
             "--distdir=/x",
             "--@rules_rust//rust/toolchain/channel=nightly",
             "--@@rules_rust+//rust/toolchain/channel=nightly",
+            "--strategy_regexp=Checking Lean=local",
+            "--strategy=DpLeanCheck=standalone",
+            "--strategy=DpLeanReport=local",
         ):
             self.assertIsNotNone(bl.refusal(arg), arg)
 
@@ -170,6 +174,8 @@ class ArgumentPolicy(unittest.TestCase):
             "--config=lint",
             "--platforms=//platforms:aarch64_none",
             "--test_env=PATH",
+            "--strategy=CppCompile=local",
+            "--spawn_strategy=local",  # the launcher's per-mnemonic strategy wins for Lean's actions
             "--java_runtime_version=remotejdk_21",
             "--@rules_rust//rust/settings:clippy_flags=-A,warnings",  # the launcher's later value wins
             "//crates/...",
@@ -314,6 +320,17 @@ class OverlayTest(unittest.TestCase):
         build = (ov.path / "dev_platform" / "BUILD.bazel").read_text()
         self.assertIn('name = "aarch64_none"', build)
         self.assertTrue((ov.path / "dev_platform" / "rustfmt.toml").is_file())
+        self.assertIn("no Python runtime", (ov.path / "dev_platform" / "pyo3-config.txt").read_text())
+        self.assertIn("dp_pyo3_module", (ov.path / "dev_platform" / "pyo3.bzl").read_text())
+        uniffi = (ov.path / "dev_platform" / "uniffi.bzl").read_text()
+        self.assertIn("dp_uniffi_bindings", uniffi)
+        self.assertIn("rustc_env_files", uniffi)
+        main = (ov.path / "dev_platform" / "uniffi_bindgen.rs").read_text()
+        self.assertIn("uniffi_bindgen::bindings::{generate", main)
+        self.assertNotIn("cargo", main.replace("cargo-metadata", "").lower().split("//!", 4)[-1])
+        crates = (ov.path / "dev_platform" / "crates.bzl").read_text()
+        self.assertIn("never\nresolved", crates)
+        self.assertIn("download_and_extract", crates)
         self.assertFalse(ov.repaired)
 
     def test_overlay_has_no_cargo_component_and_refuses_crate_universe(self):
@@ -439,6 +456,102 @@ class PythonOverlayTest(unittest.TestCase):
         self.assertEqual(ov.module, bl.RULES_PYTHON)
         self.assertTrue(any(u.endswith("/patches/module_dot_bazel_version.patch") for u in src.fetched))
 
+    def test_pyo3_configuration_and_wheel_tags_come_from_the_profile(self):
+        prof = MANIFEST["profiles"]["rust-python-ty-bazel-9.3"]
+        major, minor = prof["tools"]["python"]["version"].split(".")[:2]
+        cfg = dict(line.split("=", 1) for line in bl.pyo3_config(prof).splitlines())
+        self.assertEqual(cfg["version"], f"{major}.{minor}")
+        self.assertEqual(cfg["implementation"], "CPython")
+        self.assertEqual(cfg["suppress_build_script_link_lines"], "true")
+        files = bl.python_policy_files(MANIFEST, PY_PROFILE, "0.17.0")
+        self.assertIn(f'_CPYTHON = "cp{major}{minor}"', files["dev_platform/wheel.bzl"])
+        self.assertIn('name = "darwin_arm64"', files["dev_platform/BUILD.bazel"])
+
+    def test_xcode_is_verified_against_the_pin(self):
+        prof = MANIFEST["profiles"][MOBILE]
+        pin = prof["bazel"]["xcode"]
+        sdk_v = pin["sdks"]["iphoneos"]["version"]
+        selected = "/Applications/Xcode.app/Contents/Developer"
+
+        def fake(xcodes, spotlight=("/Applications/Xcode.app",)):
+            """xcodes: developer dir -> (Xcode build, SDK version)"""
+            calls = []
+
+            def run(argv, *, cwd, env, capture=True):
+                calls.append((tuple(argv), env.get("DEVELOPER_DIR")))
+                d = env.get("DEVELOPER_DIR")
+                if tuple(argv) == ("xcode-select", "-p"):
+                    out = selected
+                elif argv[0] == "mdfind":
+                    out = "\n".join(spotlight)
+                elif d not in xcodes:
+                    return subprocess.CompletedProcess(argv, 1, "", "no Xcode")
+                elif argv[0] == "xcodebuild":
+                    out = f"Xcode {pin['version']}\nBuild version {xcodes[d][0]}\n"
+                else:
+                    sdk, what = argv[2], argv[3]
+                    out = xcodes[d][1] if what == "--show-sdk-version" else pin["sdks"][sdk]["build"]
+                return subprocess.CompletedProcess(argv, 0, out, "")
+
+            run.calls = calls
+            return run
+
+        with tempfile.TemporaryDirectory() as apps:
+            env: dict = {}
+            got = bl.verify_xcode(
+                prof, fake({selected: (pin["build"], sdk_v)}), env, Path("."), "darwin-arm64", Path(apps)
+            )
+            self.assertEqual((got["version"], got["build"]), (pin["version"], pin["build"]))
+            self.assertEqual(sorted(got["sdks"]), ["iphoneos", "iphonesimulator"])
+            self.assertEqual(env["DEVELOPER_DIR"], selected)  # this run's selection
+            # the pinned Xcode installed beside a selected other one: found and selected, xcode-select untouched
+            other = Path(apps) / "Xcode-27.2.app"
+            other.mkdir()
+            od = str(other / "Contents" / "Developer")
+            env = {}
+            run = fake({selected: ("00A00", sdk_v), od: (pin["build"], sdk_v)}, spotlight=())
+            got = bl.verify_xcode(prof, run, env, Path("."), "darwin-arm64", Path(apps))
+            self.assertEqual((got["developer_dir"], env["DEVELOPER_DIR"]), (od, od))
+            self.assertFalse([c for c in run.calls if c[0][0] == "xcode-select" and c[0][1:] != ("-p",)])
+            # DEVELOPER_DIR set: the only candidate
+            with self.assertRaises(ConfigError) as e:
+                bl.verify_xcode(prof, run, {"DEVELOPER_DIR": selected}, Path("."), "darwin-arm64", Path(apps))
+            self.assertIn("Xcode build 00A00", "\n".join(e.exception.problems))
+            with self.assertRaises(ConfigError) as e:
+                bl.verify_xcode(
+                    prof, fake({selected: (pin["build"], "1.0")}), {}, Path("."), "darwin-arm64", Path(apps)
+                )
+            text = "\n".join(e.exception.problems)
+            self.assertIn("iphoneos SDK version 1.0", text)
+            self.assertIn("without xcode-select", text)
+        self.assertIn("skipped", bl.verify_xcode(prof, fake({}), {}, Path("."), "linux-x86_64"))
+        # no other profile needs or looks for Xcode
+        run = fake({})
+        self.assertIsNone(bl.verify_xcode(MANIFEST["profiles"][PROFILE], run, {}, Path(".")))
+        self.assertEqual(run.calls, [])
+
+    def test_ios_configs_exist_only_on_macos_and_have_their_own_outputs(self):
+        with tempfile.TemporaryDirectory() as td:
+            mac = bl.platform_rc(MANIFEST, MOBILE, "0.17.0", Path(td), host="darwin-arm64").read_text()
+            linux = bl.platform_rc(MANIFEST, MOBILE, "0.17.0", Path(td), host="linux-x86_64").read_text()
+        self.assertIn("build:dp-ios --platform_suffix=ios_arm64", mac)
+        self.assertIn("build:dp-ios-sim --platforms=", mac)
+        self.assertNotIn("build:dp-ios", linux)
+        files = bl.policy_files(MANIFEST, MOBILE, "0.17.0")
+        build = MANIFEST["profiles"][MOBILE]["bazel"]["xcode"]["build"]  # Bazel's alias of exactly that Xcode
+        self.assertIn(f'_XCODE_VERSION = "{build}"', files["dev_platform/apple.bzl"])
+        self.assertIn(f"build:dp-ios --xcode_version={build}", mac)
+        self.assertIn('"@apple_support//constraints:simulator"', files["dev_platform/BUILD.bazel"])
+        self.assertNotIn("dev_platform/apple.bzl", bl.policy_files(MANIFEST, PROFILE, "0.17.0"))
+        self.assertIn("dp_android_jnilibs", files["dev_platform/android.bzl"])
+        self.assertIn("build:dp-android-x86_64 --platform_suffix=android_x86_64", linux)
+        self.assertIn('"@platforms//os:android"', files["dev_platform/BUILD.bazel"])
+
+    def test_the_verify_profile_ships_kani(self):
+        files = bl.policy_files(MANIFEST, "rust-aarch64-none-verify-bazel-9.3", "0.17.0")
+        self.assertIn("dp_kani_test", files["dev_platform/verify.bzl"])
+        self.assertNotIn("dev_platform/verify.bzl", bl.policy_files(MANIFEST, PROFILE, "0.17.0"))
+
     def test_missing_anchor_or_changed_patch_fails_closed(self):
         files = dict(PY_FILES, **{"python/private/python.bzl": "def parse_modules():\n    pass\n"})
         src = FakePySources(files)
@@ -451,6 +564,19 @@ class PythonOverlayTest(unittest.TestCase):
             bl.ensure_overlay(
                 src.manifest(), PY_PROFILE, "r", self.cache, fetch=src.fetch, module=bl.RULES_PYTHON
             )
+
+    def test_leans_sandbox_is_the_hosts_real_one(self):
+        self.assertEqual(bl.lean_sandbox("darwin"), "darwin-sandbox")
+        self.assertEqual(bl.lean_sandbox("linux"), "linux-sandbox")
+
+    def test_leans_actions_always_run_sandboxed(self):
+        rust = bl.enforced_flags("build", Path("/rr"))
+        self.assertIn(f"--strategy=DpLeanCheck={bl.lean_sandbox()}", rust)
+        self.assertIn(f"--strategy=DpLeanReport={bl.lean_sandbox()}", rust)
+        full = bl.argv("bazel", "build", ["--spawn_strategy=local", "//..."], Path("/rr"), Path("/rc"))
+        self.assertGreater(
+            full.index(f"--strategy=DpLeanCheck={bl.lean_sandbox()}"), full.index("--spawn_strategy=local")
+        )
 
     def test_flags_for_python_only_and_both(self):
         py = bl.enforced_flags("lint", {bl.RULES_PYTHON: Path("/rp")})
@@ -795,6 +921,33 @@ class Execute(unittest.TestCase):
         self.assertEqual((code, rec["verified"]), (1, False))
         self.assertEqual([f["kind"] for f in rec["authority"]["findings"]], ["rule"])
         self.assertTrue(any("one authority" in p for p in rec["problems"]))
+
+    def test_crate_lock_is_verified_before_bazel_runs(self):
+        from dev_platform import deps
+
+        (self.project / "dependencies.toml").write_text("[crates]\n")
+        with self.assertRaises(ConfigError) as e:
+            self._execute()
+        self.assertIn("no dependencies.lock", "\n".join(e.exception.problems))
+        rust = MANIFEST["profiles"][PROFILE]["tools"]["rust-toolchain"]["version"]
+        decl = deps.read_declarations(self.project)
+        lock = deps.lock(
+            decl,
+            rust_version=rust,
+            targets=["aarch64-apple-darwin"],
+            hosts=["aarch64-apple-darwin"],
+            cache=Path(self.td.name) / "c",
+            get=None,
+        )
+        (self.project / "dependencies.lock").write_text(deps.render(lock))
+        _, rec = self._execute()
+        self.assertTrue(rec["verified"], rec["problems"])
+        (self.project / "dependencies.toml").write_text('[crates]\nlibc = "0.2"\n')
+        self.calls.clear()
+        with self.assertRaises(ConfigError) as e:
+            self._execute()
+        self.assertIn("Bazel never resolves", "\n".join(e.exception.problems))
+        self.assertEqual(self.calls, [])
 
     def test_project_must_be_its_own_root_module(self):
         (self.project / "MODULE.bazel").unlink()
