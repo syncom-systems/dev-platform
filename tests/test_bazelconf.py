@@ -331,7 +331,9 @@ class Materialize(unittest.TestCase):
     def test_kani_comes_with_its_nightly_and_only_through_the_launcher(self):
         prof = MANIFEST["profiles"][VERIFY]
         self.assertEqual(B.validate_profile(MANIFEST, VERIFY), [])
-        self.assertEqual(B.verify_tools(prof), ["kani", "tla2tools", "apalache", "lean", "verus"])
+        self.assertEqual(
+            B.verify_tools(prof), ["kani", "tla2tools", "apalache", "lean", "verus", "charon", "aeneas"]
+        )
         decl = B.verify_declaration(prof, "//dev_platform:verify.bzl")
         self.assertRegex(decl, prof["tools"]["kani"]["declared_in"]["pattern"])
         self.assertRegex(decl, prof["tools"]["rust-nightly-kani"]["declared_in"]["pattern"])
@@ -385,6 +387,30 @@ class Materialize(unittest.TestCase):
         bad = json.loads(json.dumps(MANIFEST))
         bad["profiles"][VERIFY]["tools"]["verus"]["rustc"] = "1.98.0"
         self.assertTrue(any("verus is built for Rust 1.98.0" in p for p in B.validate_profile(bad, VERIFY)))
+
+    def test_charon_and_aeneas_are_a_pair_with_charons_nightly(self):
+        prof = MANIFEST["profiles"][VERIFY]
+        tools = prof["tools"]
+        self.assertTrue(tools["rust-nightly-charon"]["purpose"])
+        decl = B.verify_declaration(prof, "//dev_platform:verify.bzl")
+        for name in ("charon", "aeneas", "rust-nightly-charon"):
+            self.assertRegex(decl, tools[name]["declared_in"]["pattern"], name)
+        for name in ("charon", "aeneas"):
+            for src in tools[name]["source"].values():
+                self.assertIn(src["sha256"], decl)
+        for key in ("darwin-arm64", "linux-x86_64"):
+            for c in tools["rust-nightly-charon"]["source"][key]["components"]:
+                self.assertIn(c["sha256"], decl)
+        # the Kani nightly's pattern still finds Kani's nightly, not Charon's
+        import re
+
+        self.assertEqual(
+            re.search(tools["rust-nightly-kani"]["declared_in"]["pattern"], decl).group(1),
+            tools["rust-nightly-kani"]["version"],
+        )
+        bad = json.loads(json.dumps(MANIFEST))
+        del bad["profiles"][VERIFY]["tools"]["aeneas"]
+        self.assertTrue(any("pinned as a pair" in p for p in B.validate_profile(bad, VERIFY)))
 
     def test_a_target_without_its_pinned_archive_is_rejected(self):
         bad = json.loads(json.dumps(MANIFEST))

@@ -201,3 +201,48 @@ dp_verus_test(name = "broken_rejected", verification = ":broken_verus", must_fai
   specification.
 - **Negative control.** A false postcondition is rejected with "postcondition not satisfied".
 - **No Cargo.** All are verified with no Cargo invocations.
+
+## Charon and Aeneas
+
+| Pin | Version | Pinned by |
+|---|---|---|
+| `charon` | nightly-2026.09.04 | GitHub's asset digest (equal to MCP-RE's pins) |
+| `rust-nightly-charon` | nightly-2026-08-18 (`rustc`, `rust-std`) | the Rust channel manifest of that date |
+| `aeneas` | nightly-2026.09.07-8d58d14 | GitHub's asset digest |
+
+Charon and Aeneas are pinned as a pair: Aeneas reads the LLBC of its own Charon. `rust-nightly-charon` has one
+purpose, stated in the manifest: Charon's driver links its `rustc_driver`, and Charon is the only thing that uses
+it.
+
+```starlark
+load("@rules_rust//dev_platform:verify.bzl", "dp_aeneas_lean", "dp_charon_llbc", "dp_golden_test")
+
+dp_charon_llbc(name = "arith_llbc", crate = ":arith", start_from = [])   # the ordinary rust_library
+dp_aeneas_lean(name = "arith_model", llbc = ":arith_llbc", outs = ["Arith.lean"])
+dp_golden_test(name = "arith_model_test", report = ":arith_model", golden = "Arith.lean.golden")
+```
+
+### How Cargo is kept out
+
+- **No rustup.** Charon runs from its pinned nightly on `PATH` (`CHARON_TOOLCHAIN_IS_IN_PATH`).
+- **No sysroot build.** The sysroot is always rustc's distributed one (`--sysroot=default`), and a `--sysroot`
+  flag is refused. Without it, Charon runs `cargo miri setup` to build a sysroot.
+- **A trap.** A `cargo` that records the attempt and fails is first on the action's `PATH`. If anything tries to
+  run Cargo, the action fails and names the attempt.
+
+### Limits of the first release
+
+- **Dependencies.** `dp_charon_llbc` extracts crates without dependencies. Charon's driver can load only crates
+  built on its nightly, and the release does not yet build dependencies on it. A crate with dependencies is
+  refused.
+- **Checking the model.** Checking the generated Lean needs the Aeneas Lean library, its Lean version and
+  Mathlib. That waits on the Lean/Mathlib decision; until then a model is pinned by its golden files.
+
+### Evidence for the first release
+
+- **Positive.** A crate is extracted and translated, and `Arith.lean` equals its golden file.
+- **Changed code.** A changed function (`* 2` to `* 3`) fails the golden test.
+- **Refusals at analysis.** A crate with dependencies, and a user `--sysroot`, are refused.
+- **Trap.** With the forced sysroot removed as an experiment, Charon's
+  `cargo miri setup --target=aarch64-apple-darwin --print-sysroot` hit the trap, and the build failed.
+- **No Cargo.** All are verified with no Cargo invocations.

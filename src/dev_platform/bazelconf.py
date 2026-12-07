@@ -99,6 +99,8 @@ VERIFY_TOOLS = {
     "apalache": ("jdk",),
     "lean": (),
     "verus": (),
+    "charon": ("rust-nightly-charon",),
+    "aeneas": (),
 }
 XCODE_KEYS = {"version", "build", "sdks"}
 
@@ -160,6 +162,17 @@ def verify_declaration(profile: dict, extension: str) -> str:
             f'apalache_version = "{tools["apalache"]["version"]}", apalache = {enc(tools["apalache"])}, '
             f'jdk_version = "{tools["jdk"]["version"]}", jdk = {enc(tools["jdk"])})\n'
             'use_repo(verify, "dp_tla")\n'
+        )
+    if "charon" in tools:
+        ch, night = tools["charon"], tools[VERIFY_TOOLS["charon"][0]]
+        nightly = {k: v["components"] for k, v in sorted(night["source"].items())}
+        out += (
+            f'verify.charon(version = "{ch["version"]}", rust_version = "{night["version"]}", '
+            f"charon = {json.dumps(json.dumps(ch['source'], sort_keys=True))}, "
+            f"nightly = {json.dumps(json.dumps(nightly, sort_keys=True))}, "
+            f'aeneas_version = "{tools["aeneas"]["version"]}", '
+            f"aeneas = {json.dumps(json.dumps(tools['aeneas']['source'], sort_keys=True))})\n"
+            'use_repo(verify, "dp_charon")\n'
         )
     if "verus" in tools:
         verus = tools["verus"]
@@ -333,6 +346,8 @@ def _target_problems(w: str, cfg: dict, tools: dict) -> list[str]:
                 errs.append(f"{w}: tool {NDK_TOOL} must have one strip_prefix for every host")
     elif "android_api" in cfg or NDK_TOOL in tools:
         errs.append(f"{w}: the Android NDK and android_api are only for profiles with Android targets")
+    if ("charon" in tools) != ("aeneas" in tools):
+        errs.append(f"{w}: charon and aeneas are pinned as a pair (Aeneas reads the LLBC of its Charon)")
     if "verus" in tools:
         # rust_verify links the librustc_driver of the Rust it was built with: that must be the release's Rust
         rust = (tools.get("rust-toolchain") or {}).get("version")

@@ -157,20 +157,70 @@ _verus = repository_rule(
     },
 )
 
+def _charon_impl(rctx):
+    host = _host_key(rctx)
+    for name in ("charon", "aeneas"):
+        src = json.decode(getattr(rctx.attr, name))[host]
+        rctx.download_and_extract(url = src["url"], sha256 = src["sha256"], stripPrefix = src["strip_prefix"], output = name)
+    for c in json.decode(rctx.attr.nightly)[host]:
+        rctx.download_and_extract(
+            url = c["url"],
+            sha256 = c["sha256"],
+            stripPrefix = "{}/{}".format(c["archive"][:-len(".tar.xz")], c["install"][0]),
+            output = "toolchain",
+        )
+    rctx.file("REPO.bazel", "")
+    rctx.file("BUILD.bazel", "\n".join([
+        "# dev-platform (ADR 0029): Charon {} with Rust {}, Aeneas {}, for {}".format(
+            rctx.attr.version,
+            rctx.attr.rust_version,
+            rctx.attr.aeneas_version,
+            host,
+        ),
+        'package(default_visibility = ["//visibility:public"])',
+        "",
+        'filegroup(name = "charon", srcs = ["charon/charon"], data = ["charon/charon-driver"] + glob(["toolchain/**"], exclude = ["**/* *"]))',
+        'filegroup(name = "aeneas", srcs = ["aeneas/aeneas"], data = glob(["aeneas/**"], exclude = ["**/* *"]))',
+        "",
+    ]))
+
+_charon = repository_rule(
+    implementation = _charon_impl,
+    attrs = {
+        "version": attr.string(mandatory = True),
+        "rust_version": attr.string(mandatory = True),
+        "charon": attr.string(mandatory = True),
+        "nightly": attr.string(mandatory = True),
+        "aeneas_version": attr.string(mandatory = True),
+        "aeneas": attr.string(mandatory = True),
+    },
+)
+
 def _verify_impl(module_ctx):
-    kani, tla, lean, verus = [], [], [], []
+    kani, tla, lean, verus, charon = [], [], [], [], []
     for mod in module_ctx.modules:
-        if (mod.tags.kani or mod.tags.tla or mod.tags.lean or mod.tags.verus) and mod.name != "rules_rust":
+        if (mod.tags.kani or mod.tags.tla or mod.tags.lean or mod.tags.verus or mod.tags.charon) and mod.name != "rules_rust":
             fail("dev-platform: verification toolchains are the release's; module {} may not declare one".format(mod.name))
         kani += mod.tags.kani
         tla += mod.tags.tla
         lean += mod.tags.lean
         verus += mod.tags.verus
+        charon += mod.tags.charon
+    for t in charon:
+        _charon(
+            name = "dp_charon",
+            version = t.version,
+            rust_version = t.rust_version,
+            charon = t.charon,
+            nightly = t.nightly,
+            aeneas_version = t.aeneas_version,
+            aeneas = t.aeneas,
+        )
     for t in lean:
         _lean(name = "dp_lean", version = t.version, sources = t.sources)
     for t in verus:
         _verus(name = "dp_verus", version = t.version, rustc = t.rustc, sources = t.sources)
-    if len(kani) > 1 or len(tla) > 1 or len(lean) > 1 or len(verus) > 1:
+    if len(kani) > 1 or len(tla) > 1 or len(lean) > 1 or len(verus) > 1 or len(charon) > 1:
         fail("dev-platform: one declaration of each verification toolchain (the release's)")
     for t in kani:
         _kani(name = "dp_kani", version = t.version, nightly_version = t.nightly_version, bundle = t.bundle, nightly = t.nightly)
@@ -196,6 +246,14 @@ verify = module_extension(
             "nightly": attr.string(mandatory = True),
         }),
         "lean": tag_class(attrs = {"version": attr.string(mandatory = True), "sources": attr.string(mandatory = True)}),
+        "charon": tag_class(attrs = {
+            "version": attr.string(mandatory = True),
+            "rust_version": attr.string(mandatory = True),
+            "charon": attr.string(mandatory = True),
+            "nightly": attr.string(mandatory = True),
+            "aeneas_version": attr.string(mandatory = True),
+            "aeneas": attr.string(mandatory = True),
+        }),
         "verus": tag_class(attrs = {
             "version": attr.string(mandatory = True),
             "rustc": attr.string(mandatory = True),
@@ -766,5 +824,116 @@ functions verified; `must_fail`: a negative control, Verus must report an error.
         "verification": attr.label(mandatory = True, providers = [VerusInfo]),
         "min_verified": attr.int(default = 1),
         "must_fail": attr.bool(),
+    },
+)
+
+# ------------------------------------------------------------------------------------------- Charon, Aeneas
+
+# Charon runs on its pinned nightly from PATH (CHARON_TOOLCHAIN_IS_IN_PATH: no rustup) over rustc's distributed
+# sysroot (--sysroot=default: without it Charon would run `cargo miri setup` to build one). A `cargo` that fails
+# and leaves a mark is first on PATH: if anything ever tries Cargo, the action fails.
+_CHARON_RUN = """set -u
+N="$PWD/$CHARON_TOOLCHAIN"
+T="$(mktemp -d)"
+mkdir -p "$T/trap" "$T/home"
+printf '#!/bin/sh\\necho "$0 $*" >> "%s/cargo-attempted"\\nexit 97\\n' "$T" > "$T/trap/cargo"
+chmod +x "$T/trap/cargo"
+env -i HOME="$T/home" TMPDIR="$T" CHARON_TOOLCHAIN_IS_IN_PATH=1 PATH="$T/trap:$N/bin:/usr/bin:/bin" \\
+    DYLD_LIBRARY_PATH="$N/lib" LD_LIBRARY_PATH="$N/lib" "$@" > "$CHARON_LOG" 2>&1
+code=$?
+if [ -e "$T/cargo-attempted" ]; then
+    echo "dev-platform charon: Cargo execution was attempted and refused:" >&2; cat "$T/cargo-attempted" >&2
+    rm -rf "$T"; exit 1
+fi
+rm -rf "$T"
+if [ "$code" -ne 0 ]; then cat "$CHARON_LOG" >&2; exit "$code"; fi
+"""
+
+def _charon_llbc_impl(ctx):
+    charon = ctx.attr._charon[DefaultInfo]
+    exe = charon.files.to_list()[0]
+    crate = ctx.attr.crate[CrateInfo]
+    if crate.deps.to_list() or crate.proc_macro_deps.to_list():
+        fail(("dp_charon_llbc: {} has dependencies; Charon's driver loads only crates built on its nightly, and the " +
+              "release does not yet build dependencies on it").format(ctx.attr.crate.label))
+    for flag in ctx.attr.charon_flags:
+        if flag.startswith("--sysroot"):
+            fail("dp_charon_llbc: the sysroot is the release's (--sysroot=default); it is not a flag to set")
+    # named for the crate: Aeneas names the model after the LLBC file (arith.llbc -> Arith.lean)
+    llbc = ctx.actions.declare_file("{}/{}.llbc".format(ctx.label.name, crate.name))
+    log = ctx.actions.declare_file(ctx.label.name + ".charon.log")
+    toolchain = exe.dirname.rsplit("/", 1)[0] + "/toolchain"
+    args = ctx.actions.args()
+    args.add(exe)
+    args.add("rustc")
+    args.add("--preset=" + ctx.attr.preset)
+    args.add("--sysroot=default")
+    for symbol in ctx.attr.start_from:
+        args.add("--start-from", symbol)
+    args.add_all(ctx.attr.charon_flags)
+    args.add("--dest-file", llbc)
+    args.add("--")
+    args.add(crate.root)
+    args.add("--crate-name=" + crate.name)
+    args.add("--crate-type=lib")
+    args.add("--edition=" + crate.edition)
+    ctx.actions.run_shell(
+        command = _CHARON_RUN,
+        arguments = [args],
+        inputs = depset(transitive = [crate.srcs, charon.files, charon.default_runfiles.files]),
+        outputs = [llbc, log],
+        env = {"CHARON_TOOLCHAIN": toolchain, "CHARON_LOG": log.path},
+        mnemonic = "DpCharon",
+        progress_message = "Extracting %{label} with the release's Charon",
+    )
+    return [DefaultInfo(files = depset([llbc]))]
+
+dp_charon_llbc = rule(
+    implementation = _charon_llbc_impl,
+    doc = """Charon's LLBC for one Rust library crate (the ordinary Bazel target), from the release's Charon on its
+pinned nightly, with no rustup and no Cargo. `start_from` limits extraction to the named items.""",
+    attrs = {
+        "crate": attr.label(mandatory = True, providers = [CrateInfo]),
+        "start_from": attr.string_list(),
+        "preset": attr.string(default = "aeneas"),
+        "charon_flags": attr.string_list(),
+        "_charon": attr.label(default = "@dp_charon//:charon"),
+    },
+)
+
+def _aeneas_impl(ctx):
+    aeneas = ctx.attr._aeneas[DefaultInfo]
+    exe = aeneas.files.to_list()[0]
+    for o in ctx.attr.outs:
+        if "/" in o:
+            fail("dp_aeneas_lean: outs are file names in the model's directory, not {}".format(o))
+    if ctx.attr.outs:
+        outs = [ctx.actions.declare_file("{}/{}".format(ctx.label.name, o)) for o in ctx.attr.outs]
+        dest = outs[0].dirname
+    else:
+        outs = [ctx.actions.declare_directory(ctx.label.name)]
+        dest = outs[0].path
+    ctx.actions.run_shell(
+        command = ('set -eu; mkdir -p "$3"; L="$(mktemp)"; ' +
+                   'env -i HOME="$(mktemp -d)" PATH=/usr/bin:/bin "$1" -backend "$4" -dest "$3" "${@:5}" "$2" > "$L" 2>&1 ' +
+                   '|| { cat "$L" >&2; exit 1; }; rm -f "$L"'),
+        arguments = [exe.path, ctx.file.llbc.path, dest, ctx.attr.backend] + ctx.attr.aeneas_flags,
+        inputs = depset([ctx.file.llbc], transitive = [aeneas.files, aeneas.default_runfiles.files]),
+        outputs = outs,
+        mnemonic = "DpAeneas",
+        progress_message = "Translating %{label} with the release's Aeneas",
+    )
+    return [DefaultInfo(files = depset(outs))]
+
+dp_aeneas_lean = rule(
+    implementation = _aeneas_impl,
+    doc = """The model the release's Aeneas writes for one dp_charon_llbc output: a directory, or the files named in
+`outs` (e.g. ["Arith.lean"]) so each can be pinned with dp_golden_test.""",
+    attrs = {
+        "llbc": attr.label(mandatory = True, allow_single_file = [".llbc"]),
+        "outs": attr.string_list(),
+        "backend": attr.string(default = "lean", values = ["lean", "coq", "fstar", "hol4"]),
+        "aeneas_flags": attr.string_list(),
+        "_aeneas": attr.label(default = "@dp_charon//:aeneas"),
     },
 )

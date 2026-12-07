@@ -2556,6 +2556,28 @@
     },
     "rust-aarch64-none-verify-bazel-9.3": {
       "tools": {
+        "aeneas": {
+          "version": "nightly-2026.09.07-8d58d14",
+          "bazel_managed": true,
+          "bound_to": "bazel-config",
+          "declared_in": {
+            "file": "dev-platform/toolchains.MODULE.bazel",
+            "pattern": "aeneas_version = \"([^\"]+)\""
+          },
+          "purl": "pkg:github/AeneasVerif/aeneas@nightly-2026.09.07-8d58d14",
+          "source": {
+            "darwin-arm64": {
+              "url": "https://github.com/AeneasVerif/aeneas/releases/download/nightly-2026.09.07-8d58d14/aeneas-macos-aarch64.tar.gz",
+              "sha256": "da237949ca7bc9b653c23381f68d9a1565cd9d74d2dd892fb968f92031fb074e",
+              "strip_prefix": ""
+            },
+            "linux-x86_64": {
+              "url": "https://github.com/AeneasVerif/aeneas/releases/download/nightly-2026.09.07-8d58d14/aeneas-linux-x86_64.tar.gz",
+              "sha256": "a39d9b3d4123b255e4faad428c3ca0f43af79a5f6587625568f7a286d8bc1040",
+              "strip_prefix": ""
+            }
+          }
+        },
         "apalache": {
           "version": "0.62.3",
           "bazel_managed": true,
@@ -2627,6 +2649,28 @@
               "sha256": "a248ae2b2b62b5baebb748f6fba7203bff1a27e5d01b55399a8406744cb539e8",
               "type": "binary",
               "as": "bazel"
+            }
+          }
+        },
+        "charon": {
+          "version": "nightly-2026.09.04",
+          "bazel_managed": true,
+          "bound_to": "bazel-config",
+          "declared_in": {
+            "file": "dev-platform/toolchains.MODULE.bazel",
+            "pattern": "verify\\.charon\\(version = \"([^\"]+)\""
+          },
+          "purl": "pkg:github/AeneasVerif/charon@nightly-2026.09.04",
+          "source": {
+            "darwin-arm64": {
+              "url": "https://github.com/AeneasVerif/charon/releases/download/nightly-2026.09.04/charon-macos-aarch64.tar.gz",
+              "sha256": "4ebc67563431733c4a7bb16707371ca86a7774d96b6a79703cc8e9568aa88648",
+              "strip_prefix": ""
+            },
+            "linux-x86_64": {
+              "url": "https://github.com/AeneasVerif/charon/releases/download/nightly-2026.09.04/charon-linux-x86_64.tar.gz",
+              "sha256": "27363b6a748645995e7bfd8a9ceb90a687cefee88156dd5a2410d9c67aef27d9",
+              "strip_prefix": ""
             }
           }
         },
@@ -2861,6 +2905,65 @@
                   "archive": "llvm-tools-1.99.1-x86_64-unknown-linux-gnu.tar.xz",
                   "url": "https://static.rust-lang.org/dist/2026-10-15/llvm-tools-1.99.1-x86_64-unknown-linux-gnu.tar.xz",
                   "sha256": "8429c5117debfb45c22cf2f97712ef00e0e94976c96cf92f661974a458ca7e84",
+                  "bazel_only": true
+                }
+              ]
+            }
+          }
+        },
+        "rust-nightly-charon": {
+          "version": "nightly-2026-08-18",
+          "bazel_managed": true,
+          "bound_to": "bazel-config",
+          "purpose": "Charon nightly-2026.09.04's driver links this nightly's rustc_driver; used only by Charon",
+          "declared_in": {
+            "file": "dev-platform/toolchains.MODULE.bazel",
+            "pattern": "rust_version = \"(nightly-[0-9-]+)\""
+          },
+          "purl": "pkg:generic/rust@nightly-2026-08-18",
+          "source": {
+            "darwin-arm64": {
+              "type": "rust-components",
+              "components": [
+                {
+                  "archive": "rustc-nightly-aarch64-apple-darwin.tar.xz",
+                  "url": "https://static.rust-lang.org/dist/2026-08-18/rustc-nightly-aarch64-apple-darwin.tar.xz",
+                  "sha256": "919397ba2d0fafdb54cc3a15d7bd44c2477eee35b078d091e83d700a4aee915b",
+                  "install": [
+                    "rustc"
+                  ],
+                  "bazel_only": true
+                },
+                {
+                  "archive": "rust-std-nightly-aarch64-apple-darwin.tar.xz",
+                  "url": "https://static.rust-lang.org/dist/2026-08-18/rust-std-nightly-aarch64-apple-darwin.tar.xz",
+                  "sha256": "614a2334957a9a3d7ab9d66944d0a82375d1818714d1133454c38965c933e848",
+                  "install": [
+                    "rust-std-aarch64-apple-darwin"
+                  ],
+                  "bazel_only": true
+                }
+              ]
+            },
+            "linux-x86_64": {
+              "type": "rust-components",
+              "components": [
+                {
+                  "archive": "rustc-nightly-x86_64-unknown-linux-gnu.tar.xz",
+                  "url": "https://static.rust-lang.org/dist/2026-08-18/rustc-nightly-x86_64-unknown-linux-gnu.tar.xz",
+                  "sha256": "d363d6d9d78e0a65c91763866f54baa2a9d59f4f48fae07697c450b715326685",
+                  "install": [
+                    "rustc"
+                  ],
+                  "bazel_only": true
+                },
+                {
+                  "archive": "rust-std-nightly-x86_64-unknown-linux-gnu.tar.xz",
+                  "url": "https://static.rust-lang.org/dist/2026-08-18/rust-std-nightly-x86_64-unknown-linux-gnu.tar.xz",
+                  "sha256": "ebb658d0826d4c749216330ab6b871564c1940fd3031da59bf34af7b216f95f5",
+                  "install": [
+                    "rust-std-x86_64-unknown-linux-gnu"
+                  ],
                   "bazel_only": true
                 }
               ]

@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import sys
 import tarfile
@@ -114,6 +115,10 @@ VERUS = {
     "rustc": "1.99.1",
     "assets": {"darwin-arm64": "arm64-macos", "linux-x86_64": "x86-linux"},
 }
+# Charon and Aeneas move as a pair (Aeneas's charon-pin); Charon's driver links the nightly its release names in
+# its rust-toolchain file. Release archives by GitHub's asset digests; the archives have no top directory.
+CHARON = {"release": "nightly-2026.09.04", "nightly": "2026-08-18", "aeneas": "nightly-2026.09.07-8d58d14"}
+CHARON_ASSETS = {"darwin-arm64": "macos-aarch64", "linux-x86_64": "linux-x86_64"}
 JDK_HOSTS = {"darwin-arm64": ("mac", "aarch64", "/Contents/Home"), "linux-x86_64": ("linux", "x64", "")}
 NDK_INDEX = "https://dl.google.com/android/repository/repository2-3.xml"
 NDK_HOSTS = {"macosx": "darwin-arm64", "linux": "linux-x86_64"}
@@ -137,7 +142,10 @@ def get(url: str) -> bytes:
     if not url.startswith("https://"):
         raise SystemExit(f"refusing non-https {url}")
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": "dev-platform-admission"})
+        headers = {"User-Agent": "dev-platform-admission"}
+        if url.startswith("https://api.github.com/") and os.environ.get("GITHUB_TOKEN"):
+            headers["Authorization"] = f"Bearer {os.environ['GITHUB_TOKEN']}"  # GitHub's API rate limit only
+        req = urllib.request.Request(url, headers=headers)
         with urllib.request.urlopen(req, timeout=300) as r:
             return r.read()
     except OSError as e:
@@ -291,6 +299,23 @@ def verus_sources() -> dict[str, dict]:
             raise SystemExit(f"verus {r}: no published digest for {plat}")
         out[key] = {**a, "strip_prefix": f"verus-{plat}"}
     return out
+
+
+def charon_sources() -> tuple[dict, dict]:
+    out = []
+    for repo, tag, stem in (
+        ("AeneasVerif/charon", CHARON["release"], "charon"),
+        ("AeneasVerif/aeneas", CHARON["aeneas"], "aeneas"),
+    ):
+        assets = github_assets(repo, tag)
+        got = {}
+        for key, plat in CHARON_ASSETS.items():
+            a = assets.get(f"{stem}-{plat}.tar.gz")
+            if not a:
+                raise SystemExit(f"{stem} {tag}: no published digest for {plat}")
+            got[key] = {**a, "strip_prefix": ""}
+        out.append(got)
+    return out[0], out[1]
 
 
 def nightly_components(date: str, packages: tuple[str, ...]) -> dict[str, dict]:
@@ -485,6 +510,32 @@ def build(prior: dict, measures: dict) -> dict:
                     "declared_in": {"file": module_file, "pattern": r'verify\.lean\(version = "([^"]+)"'},
                     "purl": f"pkg:github/leanprover/lean4@v{LEAN['version']}",
                     "source": lean_sources(),
+                }
+                ch, ae = charon_sources()
+                t["charon"] = {
+                    "version": CHARON["release"],
+                    "bazel_managed": True,
+                    "bound_to": "bazel-config",
+                    "declared_in": {"file": module_file, "pattern": r'verify\.charon\(version = "([^"]+)"'},
+                    "purl": f"pkg:github/AeneasVerif/charon@{CHARON['release']}",
+                    "source": ch,
+                }
+                t["rust-nightly-charon"] = {
+                    "version": f"nightly-{CHARON['nightly']}",
+                    "bazel_managed": True,
+                    "bound_to": "bazel-config",
+                    "purpose": f"Charon {CHARON['release']}'s driver links this nightly's rustc_driver; used only by Charon",
+                    "declared_in": {"file": module_file, "pattern": r'rust_version = "(nightly-[0-9-]+)"'},
+                    "purl": f"pkg:generic/rust@nightly-{CHARON['nightly']}",
+                    "source": nightly_components(CHARON["nightly"], ("rustc", "rust-std")),
+                }
+                t["aeneas"] = {
+                    "version": CHARON["aeneas"],
+                    "bazel_managed": True,
+                    "bound_to": "bazel-config",
+                    "declared_in": {"file": module_file, "pattern": r'aeneas_version = "([^"]+)"'},
+                    "purl": f"pkg:github/AeneasVerif/aeneas@{CHARON['aeneas']}",
+                    "source": ae,
                 }
                 t["verus"] = {
                     "version": VERUS["release"],

@@ -77,6 +77,10 @@ Added (dependencies without Cargo; [ADR 0029](docs/adr/0029-sole-development-env
   one action each with warnings as errors; `dp_lean_report` and `dp_golden_test` run and pin audits.
 - Verus: the verify profile pins Verus 0.2026.10.18.7d82994, which runs on the release's Rust (validated equal).
   `dp_verus_verify` verifies an ordinary crate (with verified dependencies); `dp_verus_test` judges the result.
+- Charon and Aeneas: the verify profile pins Charon nightly-2026.09.04 with its Rust nightly-2026-08-18 and Aeneas
+  nightly-2026.09.07-8d58d14. `dp_charon_llbc` runs Charon with no rustup and a Cargo trap; `dp_aeneas_lean`
+  writes the model.
+- The admission tool sends `GITHUB_TOKEN`, when set, to GitHub's API (rate limit).
 - The crate extension gives an un-renamed dependency its own lib name (`weedle2` is `weedle`); only a dependency
   renamed in its dependent's manifest gets an alias.
 
