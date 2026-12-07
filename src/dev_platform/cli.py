@@ -1796,6 +1796,7 @@ def cmd_deps(args) -> int:
     if not profile or profile not in manifest["profiles"]:
         raise ConfigError([f"no usable profile ({profile!r}): pass --profile or set [platform].profile"])
     rust, targets, hosts = deps_context(manifest, profile)
+    python = (manifest["profiles"][profile]["tools"].get("python") or {}).get("version")
     decl = deps.read_declarations(project)
     if decl.crates and rust is None:
         raise ConfigError([f"profile {profile!r} has no Rust toolchain: crates cannot be declared"])
@@ -1805,7 +1806,7 @@ def cmd_deps(args) -> int:
             raise ConfigError(["deps verify takes no crate names and no --write"])
         if previous is None:
             raise ConfigError([f"{project} has no {deps.LOCK}: run `dev-platform deps lock --write`"])
-        problems = deps.verify(decl, previous, rust_version=rust)
+        problems = deps.verify(decl, previous, rust_version=rust, python=python)
         for p in problems:
             print(f"  {p}")
         print(
@@ -1825,6 +1826,7 @@ def cmd_deps(args) -> int:
         cache=Path(cache) / "deps" / "crates",
         previous=previous,
         unlock=unlock,
+        python=python,
     )
     changes = deps.diff(previous, new)
     for c in changes:

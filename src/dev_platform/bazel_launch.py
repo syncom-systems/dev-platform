@@ -492,6 +492,7 @@ def python_policy_files(manifest: dict, profile: str, release: str) -> dict[str,
         ),
         f"{POLICY_PKG}/python.bzl": (tpl / "python.bzl").read_text(),
         f"{POLICY_PKG}/lint.bzl": (tpl / "lint.bzl").read_text(),
+        f"{POLICY_PKG}/pypi.bzl": (tpl / "pypi.bzl").read_text(),
         f"{POLICY_PKG}/wheel.bzl": bazelconf._sub(
             (tpl / "wheel.bzl").read_text(),
             PYTHON_TAG="cp"
@@ -1137,7 +1138,10 @@ def execute(
             raise ConfigError(
                 [f"{project} has {deps.DECLARATIONS}, no {deps.LOCK}: run `dev-platform deps lock --write`"]
             )
-        stale = deps.verify(deps.read_declarations(project), lock_data, rust_version=rust_version)
+        py_version = (manifest["profiles"][profile]["tools"].get("python") or {}).get("version")
+        stale = deps.verify(
+            deps.read_declarations(project), lock_data, rust_version=rust_version, python=py_version
+        )
         if stale:
             raise ConfigError(
                 [f"refused: {deps.LOCK} does not verify (ADR 0029: Bazel never resolves)", *stale]

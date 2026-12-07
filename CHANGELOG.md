@@ -50,7 +50,12 @@ Added (dependencies without Cargo; [ADR 0029](docs/adr/0029-sole-development-env
   version, and yanked releases. It verifies every archive against the index's sha256 and reads (never executes) its
   `Cargo.toml`. It writes `dependencies.lock` only with `--write`: every crate with its source, sha256, metadata and
   edges, plus per build (native and cross) the features and dependencies of each crate for the target and the
-  host. `deps verify` checks the lock offline against the declarations. Python distributions follow.
+  host. `deps verify` checks the lock offline against the declarations.
+- `[python]` in `dependencies.toml` declares Python distributions (PEP 440 specifiers, extras, markers). `deps lock`
+  resolves them without pip or uv: one version for `darwin-arm64` and `linux-x86_64` on the profile's CPython,
+  wheels only, from the index's JSON API with metadata checked by sha256. `@rules_python//dev_platform:pypi.bzl`
+  fetches the locked wheels by sha256 and exposes `@pypi//:<name>`.
+- The Python lint aspect reports a target `checked` only when ruff and ty both passed.
 
 Added (crates in Bazel without Cargo; [ADR 0029](docs/adr/0029-sole-development-environment-authority.md) decision 4):
 - `@rules_rust//dev_platform:crates.bzl` (in the verified rules_rust tree) builds the crates of `dependencies.lock`.

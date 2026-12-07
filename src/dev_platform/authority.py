@@ -29,6 +29,7 @@ PLATFORM_EXTENSIONS = frozenset(
         ("@rules_rust//rust:extensions.bzl", "rust"),
         ("@rules_python//python/extensions:python.bzl", "python"),
         ("@rules_rust//dev_platform:crates.bzl", "crates"),
+        ("@rules_python//dev_platform:pypi.bzl", "pypi"),
     }
 )
 
