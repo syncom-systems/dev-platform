@@ -20,6 +20,8 @@ Bazel only when a Kani test runs. Kani runs standalone (never `cargo kani`): no 
     )
 """
 
+load("//rust:rust_common.bzl", "CrateInfo", "DepInfo")
+
 _KANI = "@dp_kani//:kani"
 
 # ----------------------------------------------------------------------------------------------- repositories
@@ -103,22 +105,38 @@ _tla = repository_rule(
     },
 )
 
-def _lean_impl(rctx):
+def _lean_impl(rctx):  # _LEAN_CORE is defined with the Lean packages below
     host = _host_key(rctx)
     src = json.decode(rctx.attr.sources)[host]
     rctx.download_and_extract(url = src["url"], sha256 = src["sha256"], stripPrefix = src["strip_prefix"], output = "lean")
     rctx.file("REPO.bazel", "")
-    # the checker needs the binary, its shared libraries and the compiled core library (Init, Std, Lean); the C
-    # toolchain, headers, sources and Lake are not used
+    # Lean reads its core library from the real directory of its binary, never through an action's sandbox, so
+    # what that directory holds is what an import can reach: only Init, Std and Lean and the runtime's shared
+    # libraries stay. Lake's compiled library moves out to lake/, a declared dependency (:Lake) reached only
+    # through LEAN_PATH and the sandbox; the lake tool and Lean's other tool libraries are removed.
+    for p in rctx.path("lean/lib/lean").readdir():
+        top = p.basename.split(".")[0]
+        shared = top.startswith("lib") and not top.startswith("libLake") and (".dylib" in p.basename or ".so" in p.basename)
+        if top == "Lake":
+            rctx.rename(p, "lake/" + p.basename)
+        elif top not in _LEAN_CORE and not shared:
+            rctx.delete(p)
+    rctx.delete("lean/bin/lake")
+    # the checker needs the binary, its shared libraries and the compiled core library; the C toolchain, headers
+    # and sources are not used (.ilean files are editor indexes, never read by `lean`)
     rctx.file("BUILD.bazel", "\n".join([
         "# dev-platform (ADR 0029): Lean {} for {}".format(rctx.attr.version, host),
         'package(default_visibility = ["//visibility:public"])',
         "",
         "filegroup(",
         '    name = "lean",',
-        '    srcs = ["lean/bin/lean"] + glob(["lean/lib/lean/**"], exclude = ["lean/lib/lean/**/*.a", "lean/lib/lean/**/*.ilean", "lean/lib/lean/Lake/**", "lean/lib/lean/Lake*", "lean/lib/lean/libLake*"]),',
+        '    srcs = ["lean/bin/lean"] + glob(["lean/lib/lean/**"], exclude = ["lean/lib/lean/**/*.ilean"]),',
         ")",
         'exports_files(["lean/bin/lean"])',
+        'load("@rules_rust//dev_platform:verify.bzl", "dp_lean_lake", "dp_lean_toolchain")',
+        'dp_lean_toolchain(name = "toolchain", lean = "lean/bin/lean", files = ":lean", version = "{}")'.format(rctx.attr.version),
+        "# Lake's library (never the lake tool): a module that imports it declares this target",
+        'dp_lean_lake(name = "Lake", srcs = glob(["lake/**"], exclude = ["lake/**/*.ilean"]), version = "{}")'.format(rctx.attr.version),
         "",
     ]))
 
@@ -127,17 +145,212 @@ _lean = repository_rule(
     attrs = {"version": attr.string(mandatory = True), "sources": attr.string(mandatory = True)},
 )
 
+def _verus_impl(rctx):
+    host = _host_key(rctx)
+    src = json.decode(rctx.attr.sources)[host]
+    rctx.download_and_extract(url = src["url"], sha256 = src["sha256"], stripPrefix = src["strip_prefix"], output = "verus")
+    rctx.file("REPO.bazel", "")
+    # the release's build residue (.fingerprint, dep files) is not part of the prover
+    rctx.file("BUILD.bazel", "\n".join([
+        "# dev-platform (ADR 0029): Verus {} for {}; runs on the release's Rust {}".format(
+            rctx.attr.version,
+            host,
+            rctx.attr.rustc,
+        ),
+        'package(default_visibility = ["//visibility:public"])',
+        "",
+        'filegroup(name = "verus", srcs = glob(["verus/**"], exclude = ["verus/.fingerprint/**", "verus/**/*.d", "**/* *"]))',
+        'exports_files(["verus/verus", "verus/z3"])',
+        "",
+    ]))
+
+_verus = repository_rule(
+    implementation = _verus_impl,
+    attrs = {
+        "version": attr.string(mandatory = True),
+        "rustc": attr.string(mandatory = True),
+        "sources": attr.string(mandatory = True),
+    },
+)
+
+def _charon_impl(rctx):
+    host = _host_key(rctx)
+    for name in ("charon", "aeneas"):
+        src = json.decode(getattr(rctx.attr, name))[host]
+        rctx.download_and_extract(url = src["url"], sha256 = src["sha256"], stripPrefix = src["strip_prefix"], output = name)
+    for c in json.decode(rctx.attr.nightly)[host]:
+        rctx.download_and_extract(
+            url = c["url"],
+            sha256 = c["sha256"],
+            stripPrefix = "{}/{}".format(c["archive"][:-len(".tar.xz")], c["install"][0]),
+            output = "toolchain",
+        )
+    # the nightly's LLVM is a shared library beside rustc; its rust-objcopy looks for it in the target's lib directory
+    triple = _RUST_HOSTS[host][0]
+    for f in rctx.path("toolchain/lib").readdir():
+        if f.basename.startswith("libLLVM"):
+            rctx.symlink(f, "toolchain/lib/rustlib/{}/lib/{}".format(triple, f.basename))
+    rctx.file("REPO.bazel", "")
+    rctx.file("BUILD.bazel", "\n".join([
+        "# dev-platform (ADR 0029): Charon {} with Rust {}, Aeneas {}, for {}".format(
+            rctx.attr.version,
+            rctx.attr.rust_version,
+            rctx.attr.aeneas_version,
+            host,
+        ),
+        'package(default_visibility = ["//visibility:public"])',
+        "",
+        'filegroup(name = "charon", srcs = ["charon/charon"], data = ["charon/charon-driver"] + glob(["toolchain/**"], exclude = ["**/* *"]))',
+        'filegroup(name = "aeneas", srcs = ["aeneas/aeneas"], data = glob(["aeneas/**"], exclude = ["**/* *"]))',
+        "",
+    ] + _nightly_toolchain(host)))
+    # Cargo never executes (ADR 0029): the toolchain's cargo is the release's stub, recording into the launcher's log
+    stub = rctx.attr.cargo_stub.replace("__DP_TRIPWIRE_LOG__", rctx.getenv("DEV_PLATFORM_CARGO_TRIPWIRE") or "")
+    rctx.file("cargo_stub/cargo", stub, executable = True)
+
+# host -> (Rust triple, shared-library extension, the standard library's link flags), as rules_rust's own toolchains
+# triple, dylib extension, stdlib link flags, and whether rust-lld links directly: on Darwin rustc finds the SDK
+# itself; on Linux ld.lld has no default search paths or C startup files, so linking goes through the C toolchain,
+# as for the release's stable toolchain
+_RUST_HOSTS = {
+    "darwin-arm64": ("aarch64-apple-darwin", ".dylib", ["-lSystem", "-lresolv"], True),
+    "linux-x86_64": ("x86_64-unknown-linux-gnu", ".so", ["-ldl", "-lpthread"], False),
+}
+
+def _nightly_toolchain(host):
+    """Charon's nightly as a rules_rust toolchain (rustc and the host's standard library, linked with its rust-lld),
+    so that a crate's dependencies can be built by the compiler whose metadata Charon's driver reads."""
+    triple, dylib, linkflags, direct = _RUST_HOSTS[host]
+    lib = "toolchain/lib/rustlib/{}".format(triple)
+    return [
+        'load("@rules_rust//rust:toolchain.bzl", "rust_stdlib_filegroup", "rust_toolchain")',
+        'filegroup(name = "nightly_rustc", srcs = ["toolchain/bin/rustc"])',
+        'filegroup(name = "nightly_rustdoc", srcs = ["toolchain/bin/rustdoc"])',
+        "filegroup(name = \"nightly_rustc_lib\", srcs = glob({}, allow_empty = True))".format(repr([
+            "toolchain/lib/*.dylib*",
+            "toolchain/lib/*.so*",
+            lib + "/codegen-backends/*",
+            lib + "/lib/*.dylib*",
+            lib + "/lib/*.so*",
+            lib + "/lib/*.rmeta",
+        ])),
+        "filegroup(name = \"nightly_lld\", srcs = [\"{l}/bin/rust-lld\"], data = glob([\"{l}/bin/gcc-ld/*\"], allow_empty = True))".format(l = lib),
+        "rust_stdlib_filegroup(name = \"nightly_std\", srcs = glob({}, exclude = [\"**/libLLVM*\"], allow_empty = True))".format(repr([
+            lib + "/lib/*.rlib",
+            lib + "/lib/*.rmeta",
+            lib + "/lib/*.dylib*",
+            lib + "/lib/*.so*",
+            lib + "/lib/*.a",
+            lib + "/lib/self-contained/**",
+        ])),
+        "rust_toolchain(",
+        '    name = "nightly_toolchain",',
+        '    rustc = ":nightly_rustc",',
+        '    rust_doc = ":nightly_rustdoc",',
+        '    rustc_lib = ":nightly_rustc_lib",',
+        '    rust_std = ":nightly_std",',
+    ] + ([
+        '    linker = ":nightly_lld",',
+        '    linker_type = "direct",',
+    ] if direct else []) + [
+        '    cargo = "cargo_stub/cargo",',
+        '    binary_ext = "",',
+        '    staticlib_ext = ".a",',
+        '    dylib_ext = "{}",'.format(dylib),
+        "    stdlib_linkflags = {},".format(repr(linkflags)),
+        '    exec_triple = "{}",'.format(triple),
+        '    target_triple = "{}",'.format(triple),
+        '    channel = "nightly",',
+        '    version = "nightly",',
+        ")",
+        "",
+    ]
+
+def _charon_toolchains_impl(rctx):
+    # declarations only: resolving them for the stable channel never fetches Charon or its nightly
+    lines = ['package(default_visibility = ["//visibility:public"])', ""]
+    for host in sorted(_RUST_HOSTS):
+        constraints = {
+            "darwin-arm64": ["@platforms//os:macos", "@platforms//cpu:aarch64"],
+            "linux-x86_64": ["@platforms//os:linux", "@platforms//cpu:x86_64"],
+        }[host]
+        lines += [
+            "toolchain(",
+            '    name = "charon_nightly__{}",'.format(host.replace("-", "_")),
+            "    exec_compatible_with = {},".format(repr(constraints)),
+            "    target_compatible_with = {},".format(repr(constraints)),
+            '    target_settings = ["@rules_rust//rust/toolchain/channel:nightly"],',
+            '    toolchain = "@{}//:nightly_toolchain",'.format(rctx.attr.charon),
+            '    toolchain_type = "@rules_rust//rust:toolchain",',
+            ")",
+            "",
+        ]
+    rctx.file("BUILD.bazel", "\n".join(lines))
+    rctx.file("REPO.bazel", "")
+
+_charon_toolchains = repository_rule(implementation = _charon_toolchains_impl, attrs = {"charon": attr.string(mandatory = True)})
+
+_charon = repository_rule(
+    implementation = _charon_impl,
+    attrs = {
+        "version": attr.string(mandatory = True),
+        "rust_version": attr.string(mandatory = True),
+        "charon": attr.string(mandatory = True),
+        "nightly": attr.string(mandatory = True),
+        "aeneas_version": attr.string(mandatory = True),
+        "aeneas": attr.string(mandatory = True),
+        "cargo_stub": attr.string(mandatory = True),
+    },
+)
+
 def _verify_impl(module_ctx):
-    kani, tla, lean = [], [], []
+    kani, tla, lean, verus, charon, lean_package = [], [], [], [], [], []
     for mod in module_ctx.modules:
-        if (mod.tags.kani or mod.tags.tla or mod.tags.lean) and mod.name != "rules_rust":
+        if (mod.tags.kani or mod.tags.tla or mod.tags.lean or mod.tags.lean_package or mod.tags.verus or mod.tags.charon) and mod.name != "rules_rust":
             fail("dev-platform: verification toolchains are the release's; module {} may not declare one".format(mod.name))
         kani += mod.tags.kani
         tla += mod.tags.tla
         lean += mod.tags.lean
+        lean_package += mod.tags.lean_package
+        verus += mod.tags.verus
+        charon += mod.tags.charon
+    for t in charon:
+        _charon(
+            name = "dp_charon",
+            version = t.version,
+            rust_version = t.rust_version,
+            charon = t.charon,
+            nightly = t.nightly,
+            aeneas_version = t.aeneas_version,
+            aeneas = t.aeneas,
+            cargo_stub = t.cargo_stub,
+        )
+        _charon_toolchains(name = "dp_charon_toolchains", charon = "dp_charon")
+    repos = {}
     for t in lean:
-        _lean(name = "dp_lean", version = t.version, sources = t.sources)
-    if len(kani) > 1 or len(tla) > 1 or len(lean) > 1:
+        if t.repo in repos:
+            fail("dev-platform: two Lean toolchains named {}".format(t.repo))
+        repos[t.repo] = t.version
+        _lean(name = t.repo, version = t.version, sources = t.sources)
+    for t in lean_package:
+        if t.lean not in repos:
+            fail("dev-platform: Lean package {} needs the Lean {}, which the release does not declare".format(t.name, t.lean))
+        _lean_package(
+            name = t.name,
+            package = t.package,
+            version = t.version,
+            urls = t.urls,
+            sha256 = t.sha256,
+            strip_prefix = t.strip_prefix,
+            libs = t.libs,
+            deps = t.deps,
+            options = t.options,
+            lean = t.lean,
+            lean_version = repos[t.lean],
+        )
+    for t in verus:
+        _verus(name = "dp_verus", version = t.version, rustc = t.rustc, sources = t.sources)
+    if len(kani) > 1 or len(tla) > 1 or len(verus) > 1 or len(charon) > 1:
         fail("dev-platform: one declaration of each verification toolchain (the release's)")
     for t in kani:
         _kani(name = "dp_kani", version = t.version, nightly_version = t.nightly_version, bundle = t.bundle, nightly = t.nightly)
@@ -162,7 +375,38 @@ verify = module_extension(
             "bundle": attr.string(mandatory = True),
             "nightly": attr.string(mandatory = True),
         }),
-        "lean": tag_class(attrs = {"version": attr.string(mandatory = True), "sources": attr.string(mandatory = True)}),
+        "lean": tag_class(attrs = {
+            "version": attr.string(mandatory = True),
+            "sources": attr.string(mandatory = True),
+            "repo": attr.string(default = "dp_lean"),
+        }),
+        "lean_package": tag_class(attrs = {
+            "name": attr.string(mandatory = True),
+            "package": attr.string(mandatory = True),
+            "version": attr.string(mandatory = True),
+            # upstream, then the release's retained copy (docs/artifact-retention.md); one digest for both
+            "urls": attr.string_list(mandatory = True),
+            "sha256": attr.string(mandatory = True),
+            "strip_prefix": attr.string(),
+            "libs": attr.string_list(mandatory = True),
+            "deps": attr.string(mandatory = True),
+            "options": attr.string_list(),
+            "lean": attr.string(mandatory = True),
+        }),
+        "charon": tag_class(attrs = {
+            "version": attr.string(mandatory = True),
+            "rust_version": attr.string(mandatory = True),
+            "charon": attr.string(mandatory = True),
+            "nightly": attr.string(mandatory = True),
+            "aeneas_version": attr.string(mandatory = True),
+            "aeneas": attr.string(mandatory = True),
+            "cargo_stub": attr.string(mandatory = True),
+        }),
+        "verus": tag_class(attrs = {
+            "version": attr.string(mandatory = True),
+            "rustc": attr.string(mandatory = True),
+            "sources": attr.string(mandatory = True),
+        }),
         "tla": tag_class(attrs = {
             "version": attr.string(mandatory = True),
             "tla2tools": attr.string(mandatory = True),
@@ -255,9 +499,9 @@ _JAVA = "@dp_tla//:java"
 _TLA2TOOLS = "@dp_tla//:tla2tools"
 _APALACHE = "@dp_tla//:apalache"
 
-# TLC's exit codes for a property violation (assumption, deadlock, safety, liveness); any other non-zero code is an
-# error (parse, semantic, configuration), never accepted as a negative control's success
-_TLC_VIOLATIONS = "10 11 12 13"
+# TLC's exit codes for a property violation (assumption, deadlock, safety, liveness, Assert); any other non-zero code
+# is an error (parse, semantic, configuration), never accepted as a negative control's success
+_TLC_VIOLATIONS = "10 11 12 13 14"
 
 def _repo_dir(f):
     # ../dp_tla+/jdk/bin/java -> ../dp_tla+
@@ -311,7 +555,7 @@ def _tlc_test_impl(ctx):
     if ctx.attr.must_fail:
         lines += [
             'for v in {}; do [ "$code" -eq "$v" ] && {{ echo "dev-platform tlc: violation found as expected (exit $code)"; exit 0; }}; done'.format(_TLC_VIOLATIONS),
-            'echo "dev-platform tlc: expected a property violation (exit 10-13), got exit $code"; exit 1',
+            'echo "dev-platform tlc: expected a property violation (exit 10-14), got exit $code"; exit 1',
         ]
     else:
         lines += [
@@ -417,17 +661,113 @@ dp_tla_tool = rule(
 LeanInfo = provider(
     doc = "Compiled Lean modules of one library and its dependencies.",
     fields = {
-        "oleans": "depset of every compiled module (.olean) of the library and its deps",
+        "oleans": "depset of every compiled module's files (.olean and, for the module system, its parts)",
         "roots": "depset of LEAN_PATH roots (exec paths) holding them",
         "modules": "the module names this library defines",
+        "lean_version": "the version of the Lean that compiled them",
     },
 )
 
-_LEAN_BIN = "@dp_lean//:lean/bin/lean"
-_LEAN_FILES = "@dp_lean//:lean"
+LeanToolchainInfo = provider(
+    doc = "One of the release's pinned Lean toolchains.",
+    fields = {"lean": "the lean binary", "files": "depset of its files", "version": "its version"},
+)
+
+def _release_lean_repo(label, what):
+    # the release's Lean repositories only (canonical name "<rules_rust>+verify+dp_lean[_M_m]"): a Lean a project
+    # declared would carry a self-declared version past the same-Lean check
+    repo = label.workspace_name
+    if not (repo.endswith("+verify+dp_lean") or "+verify+dp_lean_" in repo) or "+verify+dp_leanpkg_" in repo:
+        fail("dev-platform: {} {}; only the release's Lean repositories may (ADR 0029)".format(label, what))
+
+def _lean_toolchain_impl(ctx):
+    _release_lean_repo(ctx.label, "declares a Lean")
+    return [LeanToolchainInfo(lean = ctx.file.lean, files = depset(ctx.files.files), version = ctx.attr.version)]
+
+dp_lean_toolchain = rule(
+    implementation = _lean_toolchain_impl,
+    doc = "Declared by the release's Lean repositories (@dp_lean, @dp_lean_<major>_<minor>); not for projects.",
+    attrs = {
+        "lean": attr.label(allow_single_file = True, mandatory = True),
+        "files": attr.label(mandatory = True),
+        "version": attr.string(mandatory = True),
+    },
+)
+
+# a module of the module system (`module` header) compiles to these parts, all of which an importer may read
+_MODULE_PARTS = [".olean", ".olean.server", ".olean.private", ".ir"]
 
 def _module_path(module):
     return module.replace(".", "/")
+
+# Actions with their own environment do not get the launcher's tripwire PATH: they put a recording `cargo` and
+# `rustup` first on PATH themselves, and fail if either ran (Lean can run processes while elaborating).
+_TRAP_SET = """T_DP="$(mktemp -d)"; mkdir -p "$T_DP/trap"
+for c in cargo rustup; do printf '#!/bin/sh\\necho "$0 $*" >> "%s/cargo-attempted"\\nexit 97\\n' "$T_DP" > "$T_DP/trap/$c"; chmod +x "$T_DP/trap/$c"; done
+export PATH="$T_DP/trap:/usr/bin:/bin"; unset CARGO CARGO_HOME RUSTUP_HOME RUSTUP_TOOLCHAIN
+trap 'rm -rf "$T_DP"' EXIT
+"""
+_TRAP_CHECK = """if [ -e "$T_DP/cargo-attempted" ]; then
+    echo "dev-platform: Cargo execution was attempted and refused:" >&2; cat "$T_DP/cargo-attempted" >&2; exit 1
+fi
+"""
+
+# Lean runs code while it elaborates (#eval, tactics, macros): its actions have no network, and the launcher runs
+# them sandboxed (only declared inputs at their exec paths, which is all LEAN_PATH names)
+_LEAN_EXEC = {"block-network": ""}
+
+# options that would let a `sorry` through or skip the kernel's check
+_LEAN_DENIED_OPTIONS = ("warningAsError", "debug.")
+
+def _lean_options(label, options):
+    for o in options:
+        name = o.split("=", 1)[0].strip()
+        for d in _LEAN_DENIED_OPTIONS:
+            if name == d or (d.endswith(".") and name.startswith(d)):
+                fail("{}: the Lean option {} is not allowed: it weakens the check (ADR 0029)".format(label, name))
+    return options
+
+def _same_lean(label, lean, deps):
+    for d in deps:
+        if d[LeanInfo].lean_version != lean.version:
+            fail("{}: {} was compiled by Lean {}, this target uses Lean {}".format(
+                label,
+                d.label,
+                d[LeanInfo].lean_version,
+                lean.version,
+            ))
+
+def _lean_compile(ctx, lean, src, module, module_system, outs, inputs, lean_path, options, warnings_as_errors, data = []):
+    """One module, checked by `lean` from a private copy laid out by module name: Lean resolves symlinks and
+    insists the source lies under its root, which the sandbox's symlinked inputs do not. Only the declared
+    imports' compiled files are inputs, so an undeclared import fails."""
+    flags = ["-DwarningAsError=true"] if warnings_as_errors else []
+    flags += ["-D" + o for o in options]  # checked by _lean_options
+    # a module that is (not) in the module system writes (only) the parts declared for it
+    check = ('if [ -e "$O.server" ]; then echo "dev-platform: {} uses the module system; declare it" >&2; exit 1; fi; '
+             .format(module)) if not module_system else ""
+    # files the module reads at elaboration (include_str), laid out as in its package: "<copy>=<path in package>"
+    root = src.path[:-len(_module_path(module) + ".lean")]
+    staged = ["{}={}".format(f.path, f.path[len(root):]) for f in data if f.path.startswith(root)]
+    ctx.actions.run_shell(
+        command = _TRAP_SET + 'set -eu; O="$3"; stage="$3.src"; rm -rf "$stage"; mkdir -p "$(dirname "$stage/$4")"; ' +
+                  'cp "$2" "$stage/$4"; L="$1"; shift 4; ' +
+                  'while [ "$1" != "--" ]; do d="$stage/${1#*=}"; mkdir -p "$(dirname "$d")"; cp "${1%%=*}" "$d"; shift; done; ' +
+                  'shift; "$L" "$@"; rm -rf "$stage"; ' + check + "\n" + _TRAP_CHECK,
+        arguments = [lean.lean.path, src.path, outs[0].path, _module_path(module) + ".lean"] + staged + ["--"] + flags +
+                    ["--root=" + outs[0].path + ".src", "-o", outs[0].path, outs[0].path + ".src/" + _module_path(module) + ".lean"],
+        inputs = depset([src] + data, transitive = [inputs, lean.files]),
+        tools = [lean.lean],
+        outputs = outs,
+        env = {"LEAN_PATH": ":".join(lean_path)},
+        execution_requirements = _LEAN_EXEC,
+        mnemonic = "DpLeanCheck",
+        progress_message = "Checking Lean module {} (Lean {})".format(module, lean.version),
+    )
+
+def _module_outputs(ctx, prefix, module, module_system):
+    base = "{}/{}".format(prefix, _module_path(module))
+    return [ctx.actions.declare_file(base + ext) for ext in (_MODULE_PARTS if module_system else [".olean"])]
 
 def _closure(module, graph, memo):
     # transitive imports within the library, iteratively (Starlark has no recursion)
@@ -446,7 +786,8 @@ def _closure(module, graph, memo):
     return memo[module]
 
 def _lean_library_impl(ctx):
-    lean, toolchain, graph = ctx.file._lean, ctx.files._toolchain, ctx.attr.modules
+    lean, graph = ctx.attr.lean[LeanToolchainInfo], ctx.attr.modules
+    _same_lean(ctx.label, lean, ctx.attr.deps)
     base = ctx.label.package + "/" if ctx.label.package else ""
     prefix = base + ctx.attr.src_root + "/" if ctx.attr.src_root else base
     srcs = {}
@@ -463,69 +804,124 @@ def _lean_library_impl(ctx):
     for m in srcs:
         if m not in graph:
             fail("the source of module {} is not listed in modules".format(m))
+    for m in ctx.attr.module_system:
+        if m not in graph:
+            fail("module_system names {}, which is not a module of this library".format(m))
     dep_oleans = depset(transitive = [d[LeanInfo].oleans for d in ctx.attr.deps])
     dep_roots = depset(transitive = [d[LeanInfo].roots for d in ctx.attr.deps])
-    oleans = {m: ctx.actions.declare_file("_lean/{}/{}.olean".format(ctx.label.name, _module_path(m))) for m in graph}
+    outs = {m: _module_outputs(ctx, "_lean/" + ctx.label.name, m, m in ctx.attr.module_system) for m in graph}
     root, memo = None, {}
     for m in graph:
-        out = oleans[m]
         if root == None:
-            root = out.path[:-len(_module_path(m) + ".olean")].rstrip("/")
-        imports = [oleans[d] for d in _closure(m, graph, memo)]
-        # Lean resolves symlinks and insists the source lies under its root, which the sandbox's symlinked
-        # inputs do not: each module is checked from a private copy laid out by module name. Only the declared
-        # imports' compiled files are inputs, so an undeclared import fails.
-        ctx.actions.run_shell(
-            command = 'set -eu; stage="$4.src"; rm -rf "$stage"; mkdir -p "$(dirname "$stage/$5")"; ' +
-                      'cp "$2" "$stage/$5"; "$1" -DwarningAsError=true --root="$stage" -o "$3" "$stage/$5"; rm -rf "$stage"',
-            arguments = [lean.path, srcs[m].path, out.path, out.path, _module_path(m) + ".lean"],
-            inputs = depset([srcs[m]] + imports + toolchain, transitive = [dep_oleans]),
-            tools = [lean],
-            outputs = [out],
-            env = {"LEAN_PATH": ":".join([root] + dep_roots.to_list())},
-            mnemonic = "DpLeanCheck",
-            progress_message = "Checking Lean module {}".format(m),
+            root = outs[m][0].path[:-len(_module_path(m) + ".olean")].rstrip("/")
+        imports = [f for d in _closure(m, graph, memo) for f in outs[d]]
+        _lean_compile(
+            ctx,
+            lean,
+            srcs[m],
+            m,
+            m in ctx.attr.module_system,
+            outs[m],
+            depset(imports, transitive = [dep_oleans]),
+            [root] + dep_roots.to_list(),
+            _lean_options(ctx.label, ctx.attr.options),
+            True,
         )
+    files = [f for m in graph for f in outs[m]]
     return [
-        DefaultInfo(files = depset(oleans.values())),
+        DefaultInfo(files = depset(files)),
         LeanInfo(
-            oleans = depset(oleans.values(), transitive = [dep_oleans]),
+            oleans = depset(files, transitive = [dep_oleans]),
             roots = depset([root] if root else [], transitive = [dep_roots]),
             modules = graph.keys(),
+            lean_version = lean.version,
         ),
     ]
 
-_LEAN_ATTRS = {
-    "_lean": attr.label(default = _LEAN_BIN, allow_single_file = True, cfg = "exec"),
-    "_toolchain": attr.label(default = _LEAN_FILES, cfg = "exec"),
+_LEAN_ATTR = {
+    "lean": attr.label(
+        default = "@dp_lean//:toolchain",
+        providers = [LeanToolchainInfo],
+        cfg = "exec",
+        doc = "the release's Lean to use: @dp_lean//:toolchain (the default) or another pinned one",
+    ),
 }
 
 dp_lean_library = rule(
     implementation = _lean_library_impl,
     doc = """Checks Lean modules with the release's Lean, one action per module, warnings as errors (a `sorry` fails).
-`modules` maps each module name to the modules of this library it imports.""",
+`modules` maps each module name to the modules of this library it imports; `module_system` names the modules
+with a `module` header. Dependencies (other libraries, the release's Lean packages such as
+`@dp_leanpkg_mathlib//:Mathlib`) must be compiled by the same Lean.""",
     attrs = dict({
         "srcs": attr.label_list(allow_files = [".lean"], mandatory = True),
         "src_root": attr.string(doc = "directory, relative to the package, that module names are relative to"),
         "modules": attr.string_list_dict(mandatory = True),
+        "module_system": attr.string_list(),
+        "options": attr.string_list(doc = "Lean options, `name=value`"),
         "deps": attr.label_list(providers = [LeanInfo]),
-    }, **_LEAN_ATTRS),
+    }, **_LEAN_ATTR),
+)
+
+def _lean_module_impl(ctx):
+    lean = ctx.attr.lean[LeanToolchainInfo]
+    _same_lean(ctx.label, lean, ctx.attr.deps)
+    module = ctx.label.name
+    outs = _module_outputs(ctx, "lib", module, ctx.attr.module_system)
+    root = outs[0].path[:-len(_module_path(module) + ".olean")].rstrip("/")
+    dep_oleans = depset(transitive = [d[LeanInfo].oleans for d in ctx.attr.deps])
+    dep_roots = depset(transitive = [d[LeanInfo].roots for d in ctx.attr.deps])
+    _lean_compile(
+        ctx,
+        lean,
+        ctx.file.src,
+        module,
+        ctx.attr.module_system,
+        outs,
+        dep_oleans,
+        [root] + dep_roots.to_list(),
+        _lean_options(ctx.label, ctx.attr.options),
+        False,
+        ctx.files.data,
+    )
+    return [
+        DefaultInfo(files = depset(outs)),
+        LeanInfo(
+            oleans = depset(outs, transitive = [dep_oleans]),
+            roots = depset([root], transitive = [dep_roots]),
+            modules = [module],
+            lean_version = lean.version,
+        ),
+    ]
+
+dp_lean_module = rule(
+    implementation = _lean_module_impl,
+    doc = "One module of a release-pinned Lean package; generated by the package's repository, not written by hand.",
+    attrs = dict({
+        "src": attr.label(allow_single_file = [".lean"], mandatory = True),
+        "data": attr.label_list(allow_files = True, doc = "files of the package the module reads (include_str)"),
+        "module_system": attr.bool(),
+        "options": attr.string_list(),
+        "deps": attr.label_list(providers = [LeanInfo]),
+    }, **_LEAN_ATTR),
 )
 
 def _lean_report_impl(ctx):
-    lean = ctx.file._lean
+    lean = ctx.attr.lean[LeanToolchainInfo]
+    _same_lean(ctx.label, lean, ctx.attr.deps)
     oleans = depset(transitive = [d[LeanInfo].oleans for d in ctx.attr.deps])
     roots = depset(transitive = [d[LeanInfo].roots for d in ctx.attr.deps])
     out = ctx.actions.declare_file(ctx.label.name + ".txt")
     ctx.actions.run_shell(
-        command = 'set -eu; stage="$3.src"; rm -rf "$stage"; mkdir -p "$stage"; cp "$2" "$stage/Check.lean"; ' +
+        command = _TRAP_SET + 'set -eu; stage="$3.src"; rm -rf "$stage"; mkdir -p "$stage"; cp "$2" "$stage/Check.lean"; ' +
                   'if "$1" -DwarningAsError=true --root="$stage" "$stage/Check.lean" > "$3"; then rm -rf "$stage"; ' +
-                  'else cat "$3" >&2; exit 1; fi',
-        arguments = [lean.path, ctx.file.src.path, out.path],
-        inputs = depset([ctx.file.src] + ctx.files._toolchain, transitive = [oleans]),
-        tools = [lean],
+                  'else cat "$3" >&2; exit 1; fi\n' + _TRAP_CHECK,
+        arguments = [lean.lean.path, ctx.file.src.path, out.path],
+        inputs = depset([ctx.file.src], transitive = [lean.files, oleans]),
+        tools = [lean.lean],
         outputs = [out],
         env = {"LEAN_PATH": ":".join(roots.to_list())},
+        execution_requirements = _LEAN_EXEC,
         mnemonic = "DpLeanReport",
         progress_message = "Running Lean check %{label}",
     )
@@ -537,7 +933,160 @@ dp_lean_report = rule(
     attrs = dict({
         "src": attr.label(allow_single_file = [".lean"], mandatory = True),
         "deps": attr.label_list(providers = [LeanInfo], mandatory = True),
-    }, **_LEAN_ATTRS),
+    }, **_LEAN_ATTR),
+)
+
+def _lean_lake_impl(ctx):
+    _release_lean_repo(ctx.label, "declares Lake's library")
+    return [
+        DefaultInfo(files = depset(ctx.files.srcs)),
+        LeanInfo(
+            oleans = depset(ctx.files.srcs),
+            roots = depset([ctx.label.workspace_root + "/lake"]),
+            modules = ["Lake"],
+            lean_version = ctx.attr.version,
+        ),
+    ]
+
+dp_lean_lake = rule(
+    implementation = _lean_lake_impl,
+    doc = "Lake's compiled library from the release's Lean (@dp_lean[_M_m]//:Lake), for modules that import it.",
+    attrs = {"srcs": attr.label_list(allow_files = True, mandatory = True), "version": attr.string(mandatory = True)},
+    provides = [LeanInfo],
+)
+
+# ------------------------------------------------------------------------------------------- Lean packages
+
+# Lean's own library, the only one its core directory keeps: imports of these are the toolchain's, never a
+# package's. Lake is not part of it: a module importing Lake depends on the Lean repository's :Lake target.
+_LEAN_CORE = ["Init", "Std", "Lean"]
+
+def _lean_header(text):
+    """(module system?, imported modules) from a Lean file's header: `module`, `prelude`, then `[public] [meta]
+    import [all] M` lines, with (nested) comments anywhere between them."""
+    i, n, words = 0, len(text), []
+    for _ in range(n + 1):
+        if i >= n:
+            break
+        c = text[i]
+        if c in " \t\r\n":
+            i += 1
+        elif text.startswith("/-", i):
+            depth, i = 1, i + 2
+            for _ in range(n):
+                o, e = text.find("/-", i), text.find("-/", i)
+                if e < 0:
+                    i = n
+                    break
+                if o >= 0 and o < e:
+                    depth, i = depth + 1, o + 2
+                else:
+                    depth, i = depth - 1, e + 2
+                    if depth == 0:
+                        break
+        elif text.startswith("--", i):
+            e = text.find("\n", i)
+            i = n if e < 0 else e
+        else:
+            j = i
+            for _ in range(n):
+                if j >= n or text[j] in " \t\r\n":
+                    break
+                j += 1
+            word = text[i:j]
+            i = j
+            if word in ("module", "prelude", "public", "meta", "all", "import") or (words and words[-1] in ("import", "all")):
+                words.append(word)
+            else:
+                break
+    imports, module_system = [], False
+    for k, w in enumerate(words):
+        if w == "module" and k == 0:
+            module_system = True
+        elif w not in ("prelude", "public", "meta", "all", "import") and k > 0 and words[k - 1] in ("import", "all"):
+            imports.append(w)
+    return module_system, imports
+
+def _lean_package_impl(rctx):
+    rctx.download_and_extract(
+        url = rctx.attr.urls,
+        sha256 = rctx.attr.sha256,
+        stripPrefix = rctx.attr.strip_prefix,
+        type = "tar.gz",  # a commit archive's URL has no suffix
+        output = "src",
+    )
+    deps = json.decode(rctx.attr.deps)  # library root -> the release's repository providing it
+    files, dirs = [], []
+    for lib in rctx.attr.libs:
+        if rctx.path("src/{}.lean".format(lib)).exists:
+            files.append("{}.lean".format(lib))
+        if rctx.path("src/" + lib).exists:
+            dirs.append(lib)
+    for _ in range(1000000):
+        if not dirs:
+            break
+        d = dirs.pop()
+        for p in rctx.path("src/" + d).readdir():
+            rel = d + "/" + p.basename
+            if p.is_dir:
+                dirs.append(rel)
+            elif p.basename.endswith(".lean"):
+                files.append(rel)
+    lines = [
+        "# dev-platform (ADR 0029): Lean package {} {} for Lean {}, one target per module".format(
+            rctx.attr.package,
+            rctx.attr.version,
+            rctx.attr.lean_version,
+        ),
+        'load("@rules_rust//dev_platform:verify.bzl", "dp_lean_module")',
+        'package(default_visibility = ["//visibility:public"])',
+        "",
+        "# what a module may read at elaboration (include_str): the package's files other than its Lean sources",
+        'filegroup(name = "package_data", srcs = glob(["src/**"], exclude = ["src/**/*.lean", "src/**/* *", "src/.*/**"]))',
+        "",
+    ]
+    options = repr(rctx.attr.options)
+    for f in sorted(files):
+        module = f[:-len(".lean")].replace("/", ".")
+        text = rctx.read("src/" + f)
+        module_system, imports = _lean_header(text)
+        labels = []
+        for m in imports:
+            top = m.split(".")[0]
+            if top in rctx.attr.libs:
+                labels.append(":" + m)
+            elif top in deps:
+                labels.append("@{}//:{}".format(deps[top], m))
+            elif top == "Lake":
+                labels.append("@{}//:Lake".format(rctx.attr.lean))
+            elif top not in _LEAN_CORE:
+                fail("dev-platform: {} {} imports {}, from no package the release pins for it".format(rctx.attr.package, module, m))
+        lines.append("dp_lean_module(name = {}, src = {}, data = {}, module_system = {}, options = {}, lean = {}, deps = {})".format(
+            repr(module),
+            repr("src/" + f),
+            '[":package_data"]' if "include_str" in text else "[]",
+            module_system,
+            options,
+            repr("@{}//:toolchain".format(rctx.attr.lean)),
+            repr(sorted({l: None for l in labels}.keys())),
+        ))
+    rctx.file("BUILD.bazel", "\n".join(lines) + "\n")
+    rctx.file("REPO.bazel", "")
+
+_lean_package = repository_rule(
+    implementation = _lean_package_impl,
+    attrs = {
+        "package": attr.string(mandatory = True),
+        "version": attr.string(mandatory = True),
+        "urls": attr.string_list(mandatory = True),
+        "sha256": attr.string(mandatory = True),
+        "strip_prefix": attr.string(),
+        "libs": attr.string_list(mandatory = True),
+        "deps": attr.string(mandatory = True),
+        "options": attr.string_list(),
+        "lean": attr.string(mandatory = True),
+        "lean_version": attr.string(mandatory = True),
+    },
 )
 
 def _golden_test_impl(ctx):
@@ -561,5 +1110,355 @@ dp_golden_test = rule(
     attrs = {
         "report": attr.label(allow_single_file = True, mandatory = True),
         "golden": attr.label(allow_single_file = True, mandatory = True),
+    },
+)
+
+# ---------------------------------------------------------------------------------------------------- Verus
+
+VerusInfo = provider(
+    doc = "A crate compiled and exported by Verus, for a dependent's verification.",
+    fields = {
+        "crate_name": "the crate name dependents import",
+        "rlib": "the Verus-compiled library",
+        "vir": "the exported Verus metadata",
+        "transitive": "depset of every upstream VerusInfo's rlib and vir",
+    },
+)
+
+_RUST_TOOLCHAIN = str(Label("//rust:toolchain_type"))
+
+# the crate as Bazel builds it, with its cfg flags recorded in CrateInfo (rules_rust's collect_cfgs)
+def _collect_cfgs_impl(_settings, _attr):
+    return {str(Label("//rust/settings:collect_cfgs")): True}
+
+_collect_cfgs = transition(
+    implementation = _collect_cfgs_impl,
+    inputs = [],
+    outputs = [str(Label("//rust/settings:collect_cfgs"))],
+)
+
+# the prover's exit status is recorded, not propagated: a failed proof is a result (dp_verus_test judges it),
+# not a build error that hides the report
+_VERUS_BODY = """set +e
+export DYLD_LIBRARY_PATH="$PWD/$VERUS_DRIVER_DIR" LD_LIBRARY_PATH="$PWD/$VERUS_DRIVER_DIR"
+"$@" >"$VERUS_REPORT" 2>"$VERUS_LOG"
+echo $? >"$VERUS_STATUS"
+[ -f "$VERUS_RLIB" ] || : >"$VERUS_RLIB"
+[ -f "$VERUS_VIR" ] || : >"$VERUS_VIR"
+"""
+_VERUS_RUN = _TRAP_SET + _VERUS_BODY + _TRAP_CHECK + "exit 0\n"
+
+def _search_path(f):
+    return "-Ldependency=" + f.dirname
+
+def _verus_verify_impl(ctx):
+    install = ctx.files._verus
+    by_path = {f.short_path.split("/verus/", 1)[-1]: f for f in install}
+    if "verus" not in by_path or "z3" not in by_path:
+        fail("dev-platform: the Verus release has no verus or z3 binary")
+    toolchain = ctx.toolchains[_RUST_TOOLCHAIN]
+    target = ctx.attr.crate[0]
+    crate, dep_info = target[CrateInfo], target[DepInfo]
+    built_for = getattr(toolchain.target_triple, "str", None)  # None: a custom target specification
+    if built_for != toolchain.exec_triple.str:
+        fail("dp_verus_verify: Verus checks for the host; {} is built for {} (build it for the host)".format(
+            target.label,
+            built_for,
+        ))
+    # the crate's build-time environment (env!), as rules_rust gives rustc; environment files are not read
+    if crate.rustc_env_files:
+        fail("dp_verus_verify: {} reads environment files (rustc_env_files); Verus is not given them".format(target.label))
+    crate_env = _crate_env("dp_verus_verify", target.label, crate.rustc_env)
+    aliases = {t.label: name for t, name in crate.aliases.items()}
+    report = ctx.actions.declare_file(ctx.label.name + ".json")
+    log = ctx.actions.declare_file(ctx.label.name + ".log")
+    status = ctx.actions.declare_file(ctx.label.name + ".status")
+    rlib = ctx.actions.declare_file("{}_verus/lib{}.rlib".format(ctx.label.name, crate.name))
+    vir = ctx.actions.declare_file("{}_verus/{}.vir".format(ctx.label.name, crate.name))
+    upstream = [d[VerusInfo] for d in ctx.attr.verus_deps]
+    replaced = {u.crate_name: u for u in upstream}
+    args = ctx.actions.args()
+    args.add(by_path["verus"])
+    args.add(crate.root)
+    args.add("--crate-name=" + crate.name)
+    args.add("--crate-type=lib")
+    args.add("--edition=" + crate.edition)
+    args.add("--sysroot=" + toolchain.sysroot)
+    # the crate's own cfg flags (crate_features, rustc_flags' --cfg), as Bazel builds it (collect_cfgs)
+    for cfg in sorted(crate.cfgs or []):
+        args.add("--cfg", cfg)
+    for feature in ctx.attr.spec_features:
+        args.add("--cfg")
+        args.add('feature="{}"'.format(feature))
+    args.add("--compile")
+    args.add("--output-json")
+    args.add("--export", vir)
+    args.add("-o", rlib)
+    direct = []
+    for dep in crate.deps.to_list() + crate.proc_macro_deps.to_list():
+        if not dep.crate_info or dep.crate_info.name in replaced:
+            continue
+        name = aliases.get(dep.crate_info.owner, dep.crate_info.name)
+        args.add("--extern={}={}".format(name, dep.crate_info.output.path))
+        direct.append(dep.crate_info.output)
+    for u in upstream:
+        args.add("--extern={}={}".format(u.crate_name, u.rlib.path))
+        args.add("--import", "{}={}".format(u.crate_name, u.vir.path))
+        args.add("-Ldependency=" + u.rlib.dirname)
+    # a dependency verified upstream is the prover's build of it, never rustc's (which cannot compile Verus code)
+    others = [
+        f
+        for f in dep_info.transitive_crate_outputs.to_list()
+        if not [n for n in replaced if f.basename.startswith("lib{}-".format(n)) or f.basename.startswith("lib{}.".format(n))]
+    ]
+    args.add_all(others, map_each = _search_path, uniquify = True)
+    args.add_all(ctx.attr.verus_flags)
+    drivers = sorted({f.dirname: None for f in toolchain.rustc_lib.to_list() if "librustc_driver" in f.basename})
+    if len(drivers) != 1:
+        fail("dev-platform: the Rust toolchain has {} librustc_driver directories; Verus needs one".format(len(drivers)))
+    ctx.actions.run_shell(
+        command = _VERUS_RUN,
+        arguments = [args],
+        inputs = depset(install + direct + others, transitive = [
+            crate.srcs,
+            toolchain.all_files,
+            toolchain.rustc_lib,
+        ] + [u.transitive for u in upstream]),
+        outputs = [report, log, status, rlib, vir],
+        env = dict(crate_env, **{
+            "VERUS_DRIVER_DIR": drivers[0],
+            "VERUS_LOG": log.path,
+            "VERUS_REPORT": report.path,
+            "VERUS_RLIB": rlib.path,
+            "VERUS_STATUS": status.path,
+            "VERUS_USE_RUSTUP": "0",
+            "VERUS_VIR": vir.path,
+            "VERUS_Z3_PATH": by_path["z3"].path,
+        }),
+        mnemonic = "DpVerus",
+        progress_message = "Verifying %{label} with the release's Verus",
+    )
+    return [
+        DefaultInfo(files = depset([report, log, status])),
+        OutputGroupInfo(verus_report = depset([report]), verus_log = depset([log]), verus_status = depset([status])),
+        VerusInfo(
+            crate_name = crate.name,
+            rlib = rlib,
+            vir = vir,
+            transitive = depset([rlib, vir], transitive = [u.transitive for u in upstream]),
+        ),
+    ]
+
+dp_verus_verify = rule(
+    implementation = _verus_verify_impl,
+    doc = """Verifies one Rust library crate (the ordinary Bazel target) with the release's Verus, on the release's
+Rust toolchain and without rustup. Outputs `<name>.json` (`--output-json`), `<name>.log` and `<name>.status` (the
+exit status, recorded); `dp_verus_test` judges them. A verified dependency is named in `verus_deps`.""",
+    attrs = {
+        "crate": attr.label(mandatory = True, providers = [CrateInfo, DepInfo], cfg = _collect_cfgs),
+        "spec_features": attr.string_list(doc = "the crate's specification features, on for this run only"),
+        "verus_deps": attr.label_list(providers = [VerusInfo]),
+        "verus_flags": attr.string_list(),
+        "_verus": attr.label(default = "@dp_verus//:verus"),
+    },
+    toolchains = [_RUST_TOOLCHAIN],
+)
+
+def _verus_test_impl(ctx):
+    v = ctx.attr.verification[OutputGroupInfo]
+    report, log, status = [g.to_list()[0] for g in (v.verus_report, v.verus_log, v.verus_status)]
+    lines = [
+        "#!/bin/bash",
+        "set -uo pipefail",
+        'R="${RUNFILES_DIR:-$0.runfiles}/_main"',
+        'code=$(cat "$R/{}"); cat "$R/{}" "$R/{}"'.format(status.short_path, log.short_path, report.short_path),
+        # the report's summary: "verified": N, "errors": M
+        'verified=$(grep -oE \'"verified": *[0-9]+\' "$R/{r}" | grep -oE "[0-9]+$" | head -1)'.format(r = report.short_path),
+        'errors=$(grep -oE \'"errors": *[0-9]+\' "$R/{r}" | grep -oE "[0-9]+$" | head -1)'.format(r = report.short_path),
+        'echo "dev-platform verus: exit $code, verified ${verified:-?}, errors ${errors:-?}"',
+    ]
+    if ctx.attr.must_fail:
+        lines += [
+            'if [ "$code" -ne 0 ] && [ "${errors:-0}" -gt 0 ]; then echo "dev-platform verus: rejected as expected"; exit 0; fi',
+            'echo "dev-platform verus: expected a verification error"; exit 1',
+        ]
+    else:
+        lines += [
+            'if [ "$code" -eq 0 ] && [ "${errors:-1}" -eq 0 ] && [ "${verified:-0}" -ge ' + str(ctx.attr.min_verified) + " ]; then",
+            '  echo "dev-platform verus: verified"; exit 0',
+            "fi",
+            'echo "dev-platform verus: NOT verified (need at least {} verified functions)"; exit 1'.format(ctx.attr.min_verified),
+        ]
+    script = ctx.actions.declare_file(ctx.label.name + ".sh")
+    ctx.actions.write(script, "\n".join(lines) + "\n", is_executable = True)
+    return [DefaultInfo(executable = script, runfiles = ctx.runfiles(files = [report, log, status]))]
+
+dp_verus_test = rule(
+    implementation = _verus_test_impl,
+    test = True,
+    doc = """Passes when `verification` (a dp_verus_verify) succeeded with no errors and at least `min_verified`
+functions verified; `must_fail`: a negative control, Verus must report an error.""",
+    attrs = {
+        "verification": attr.label(mandatory = True, providers = [VerusInfo]),
+        "min_verified": attr.int(default = 1),
+        "must_fail": attr.bool(),
+    },
+)
+
+# ------------------------------------------------------------------------------------------- Charon, Aeneas
+
+# Charon runs on its pinned nightly from PATH (CHARON_TOOLCHAIN_IS_IN_PATH: no rustup) over rustc's distributed
+# sysroot (--sysroot=default: without it Charon would run `cargo miri setup` to build one). A `cargo` that fails
+# and leaves a mark is first on PATH: if anything ever tries Cargo, the action fails.
+_CHARON_RUN = """set -u
+N="$PWD/$CHARON_TOOLCHAIN"
+T="$(mktemp -d)"
+mkdir -p "$T/trap" "$T/home"
+printf '#!/bin/sh\\necho "$0 $*" >> "%s/cargo-attempted"\\nexit 97\\n' "$T" > "$T/trap/cargo"
+chmod +x "$T/trap/cargo"
+env -i HOME="$T/home" TMPDIR="$T" CHARON_TOOLCHAIN_IS_IN_PATH=1 PATH="$T/trap:$N/bin:/usr/bin:/bin" \\
+    DYLD_LIBRARY_PATH="$N/lib" LD_LIBRARY_PATH="$N/lib" "$@" > "$CHARON_LOG" 2>&1
+code=$?
+if [ -e "$T/cargo-attempted" ]; then
+    echo "dev-platform charon: Cargo execution was attempted and refused:" >&2; cat "$T/cargo-attempted" >&2
+    rm -rf "$T"; exit 1
+fi
+rm -rf "$T"
+if [ "$code" -ne 0 ]; then cat "$CHARON_LOG" >&2; exit "$code"; fi
+"""
+
+# Charon's driver loads only crates built by its own nightly: the crate's dependencies are built on that nightly
+# (rules_rust's `nightly` channel, whose only toolchain is Charon's), with the cfg flags recorded in CrateInfo.
+_CHANNEL = str(Label("//rust/toolchain/channel:channel"))
+_COLLECT_CFGS = str(Label("//rust/settings:collect_cfgs"))
+
+def _charon_nightly_impl(_settings, _attr):
+    return {_CHANNEL: "nightly", _COLLECT_CFGS: True}
+
+_charon_nightly = transition(implementation = _charon_nightly_impl, inputs = [], outputs = [_CHANNEL, _COLLECT_CFGS])
+
+# a crate's rustc_env is passed to Charon and Verus: none of it may replace the trap or the toolchain's paths.
+# Cargo's build values, which rules_rust sets for every crate (CARGO_PKG_*, CARGO_CFG_*, ...), are data.
+_ENV_DENIED = ("DYLD_", "LD_", "CARGO", "RUSTUP", "CHARON_", "RUSTC", "VERUS_")
+_CARGO_DATA = ("CARGO_PKG_", "CARGO_CFG_", "CARGO_MANIFEST_", "CARGO_CRATE_NAME", "CARGO_BIN_NAME", "CARGO_PRIMARY_PACKAGE")
+
+def _crate_env(rule, label, env):
+    """The crate's rustc_env, refused where a key would replace the action's own environment."""
+    for k in env:
+        data = k.startswith(_CARGO_DATA)
+        if k in ("PATH", "HOME", "TMPDIR") or (not data and k.startswith(_ENV_DENIED)):
+            fail("{}: {} sets {} in rustc_env, which would replace the action's environment".format(rule, label, k))
+    return env
+
+def _charon_llbc_impl(ctx):
+    charon = ctx.attr._charon[DefaultInfo]
+    exe = charon.files.to_list()[0]
+    target = ctx.attr.crate[0]
+    crate, dep_info = target[CrateInfo], target[DepInfo]
+    direct = crate.deps.to_list() + crate.proc_macro_deps.to_list()
+    if [d for d in direct if d.build_info]:
+        fail(("dp_charon_llbc: {} has a build script; its outputs are not passed to Charon (a dependency's build " +
+              "script is fine)").format(target.label))
+    if crate.rustc_env_files:
+        fail("dp_charon_llbc: {} reads environment files (rustc_env_files); Charon is not given them".format(target.label))
+    for flag in ctx.attr.charon_flags:
+        if flag.startswith("--sysroot"):
+            fail("dp_charon_llbc: the sysroot is the release's (--sysroot=default); it is not a flag to set")
+    # named for the crate: Aeneas names the model after the LLBC file (arith.llbc -> Arith.lean)
+    llbc = ctx.actions.declare_file("{}/{}.llbc".format(ctx.label.name, crate.name))
+    log = ctx.actions.declare_file(ctx.label.name + ".charon.log")
+    toolchain = exe.dirname.rsplit("/", 1)[0] + "/toolchain"
+    args = ctx.actions.args()
+    for k, v in sorted(_crate_env("dp_charon_llbc", target.label, crate.rustc_env).items()):
+        args.add("{}={}".format(k, v))  # env(1) assignments before the command
+    args.add(exe)
+    args.add("rustc")
+    args.add("--preset=" + ctx.attr.preset)
+    args.add("--sysroot=default")
+    for symbol in ctx.attr.start_from:
+        args.add("--start-from", symbol)
+    args.add_all(ctx.attr.charon_flags)
+    args.add("--dest-file", llbc)
+    args.add("--")
+    args.add(crate.root)
+    args.add("--crate-name=" + crate.name)
+    args.add("--crate-type=lib")
+    args.add("--edition=" + crate.edition)
+    for cfg in sorted(crate.cfgs or []):
+        args.add("--cfg", cfg)
+    aliases = {t.label: name for t, name in crate.aliases.items()}
+    externs = []
+    for dep in direct:
+        if not dep.crate_info:
+            continue
+        name = aliases.get(dep.crate_info.owner, dep.crate_info.name)
+        args.add("--extern={}={}".format(name, dep.crate_info.output.path))
+        externs.append(dep.crate_info.output)
+    args.add_all(dep_info.transitive_crate_outputs, map_each = _search_path, uniquify = True)
+    ctx.actions.run_shell(
+        command = _CHARON_RUN,
+        arguments = [args],
+        inputs = depset(externs, transitive = [
+            crate.srcs,
+            crate.compile_data,
+            dep_info.transitive_crate_outputs,
+            charon.files,
+            charon.default_runfiles.files,
+        ]),
+        outputs = [llbc, log],
+        env = {"CHARON_TOOLCHAIN": toolchain, "CHARON_LOG": log.path},
+        mnemonic = "DpCharon",
+        progress_message = "Extracting %{label} with the release's Charon",
+    )
+    return [DefaultInfo(files = depset([llbc]))]
+
+dp_charon_llbc = rule(
+    implementation = _charon_llbc_impl,
+    doc = """Charon's LLBC for one Rust library crate (the ordinary Bazel target), from the release's Charon on its
+pinned nightly, with no rustup and no Cargo. Its dependencies (crates.io crates from dependencies.lock, proc macros,
+other targets) are built on that nightly by rules_rust. `start_from` limits extraction to the named items.""",
+    attrs = {
+        "crate": attr.label(mandatory = True, providers = [CrateInfo], cfg = _charon_nightly),
+        "start_from": attr.string_list(),
+        "preset": attr.string(default = "aeneas"),
+        "charon_flags": attr.string_list(),
+        "_charon": attr.label(default = "@dp_charon//:charon"),
+    },
+)
+
+def _aeneas_impl(ctx):
+    aeneas = ctx.attr._aeneas[DefaultInfo]
+    exe = aeneas.files.to_list()[0]
+    for o in ctx.attr.outs:
+        if "/" in o:
+            fail("dp_aeneas_lean: outs are file names in the model's directory, not {}".format(o))
+    if ctx.attr.outs:
+        outs = [ctx.actions.declare_file("{}/{}".format(ctx.label.name, o)) for o in ctx.attr.outs]
+        dest = outs[0].dirname
+    else:
+        outs = [ctx.actions.declare_directory(ctx.label.name)]
+        dest = outs[0].path
+    ctx.actions.run_shell(
+        command = (_TRAP_SET + 'set -eu; mkdir -p "$3" "$T_DP/home"; L="$T_DP/log"; ' +
+                   'env -i HOME="$T_DP/home" PATH="$PATH" "$1" -backend "$4" -dest "$3" "${@:5}" "$2" > "$L" 2>&1 ' +
+                   '|| { cat "$L" >&2; exit 1; }\n' + _TRAP_CHECK),
+        arguments = [exe.path, ctx.file.llbc.path, dest, ctx.attr.backend] + ctx.attr.aeneas_flags,
+        inputs = depset([ctx.file.llbc], transitive = [aeneas.files, aeneas.default_runfiles.files]),
+        outputs = outs,
+        mnemonic = "DpAeneas",
+        progress_message = "Translating %{label} with the release's Aeneas",
+    )
+    return [DefaultInfo(files = depset(outs))]
+
+dp_aeneas_lean = rule(
+    implementation = _aeneas_impl,
+    doc = """The model the release's Aeneas writes for one dp_charon_llbc output: a directory, or the files named in
+`outs` (e.g. ["Arith.lean"]) so each can be pinned with dp_golden_test.""",
+    attrs = {
+        "llbc": attr.label(mandatory = True, allow_single_file = [".llbc"]),
+        "outs": attr.string_list(),
+        "backend": attr.string(default = "lean", values = ["lean", "coq", "fstar", "hol4"]),
+        "aeneas_flags": attr.string_list(),
+        "_aeneas": attr.label(default = "@dp_charon//:aeneas"),
     },
 )
