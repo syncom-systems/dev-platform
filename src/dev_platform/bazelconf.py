@@ -31,6 +31,7 @@ import re
 import tomllib
 from pathlib import Path
 
+from dev_platform import retention
 from dev_platform.errors import ConfigError
 
 SCHEMA = "dev-platform.generated/v1"
@@ -298,7 +299,8 @@ def verify_declaration(profile: dict, extension: str) -> str:
         deps = {lib: lean_repo(d) for d in _lean_closure(tools, p) for lib in tools[d]["lean_libs"]}
         out += (
             f'verify.lean_package(name = "{lean_repo(p)}", package = "{spec["lean_package"]}", '
-            f'version = "{spec["version"]}", url = "{src["url"]}", sha256 = "{src["sha256"]}", '
+            f'version = "{spec["version"]}", urls = {json.dumps(retention.urls(src))}, '
+            f'sha256 = "{src["sha256"]}", '
             f'strip_prefix = "{src.get("strip_prefix", "")}", libs = {json.dumps(spec["lean_libs"])}, '
             f"deps = {json.dumps(json.dumps(deps, sort_keys=True))}, "
             f"options = {json.dumps(spec.get('lean_options') or [])}, "
@@ -464,6 +466,7 @@ def _target_problems(w: str, cfg: dict, tools: dict) -> list[str]:
     elif "android_api" in cfg or NDK_TOOL in tools:
         errs.append(f"{w}: the Android NDK and android_api are only for profiles with Android targets")
     errs.extend(_lean_problems(w, tools))
+    errs.extend(f"{w}.tools.{e}" for e in retention.problems(tools))
     if ("charon" in tools) != ("aeneas" in tools):
         errs.append(f"{w}: charon and aeneas are pinned as a pair (Aeneas reads the LLBC of its Charon)")
     if "verus" in tools:

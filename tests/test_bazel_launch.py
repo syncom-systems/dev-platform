@@ -470,32 +470,65 @@ class PythonOverlayTest(unittest.TestCase):
     def test_xcode_is_verified_against_the_pin(self):
         prof = MANIFEST["profiles"][MOBILE]
         pin = prof["bazel"]["xcode"]
+        sdk_v = pin["sdks"]["iphoneos"]["version"]
+        selected = "/Applications/Xcode.app/Contents/Developer"
 
-        def fake(xcode_build, sdk_version):
+        def fake(xcodes, spotlight=("/Applications/Xcode.app",)):
+            """xcodes: developer dir -> (Xcode build, SDK version)"""
+            calls = []
+
             def run(argv, *, cwd, env, capture=True):
-                out = {
-                    ("xcode-select", "-p"): "/Applications/Xcode.app/Contents/Developer",
-                    ("xcodebuild", "-version"): f"Xcode {pin['version']}\nBuild version {xcode_build}\n",
-                }.get(tuple(argv))
-                if out is None and argv[0] == "xcrun":
+                calls.append((tuple(argv), env.get("DEVELOPER_DIR")))
+                d = env.get("DEVELOPER_DIR")
+                if tuple(argv) == ("xcode-select", "-p"):
+                    out = selected
+                elif argv[0] == "mdfind":
+                    out = "\n".join(spotlight)
+                elif d not in xcodes:
+                    return subprocess.CompletedProcess(argv, 1, "", "no Xcode")
+                elif argv[0] == "xcodebuild":
+                    out = f"Xcode {pin['version']}\nBuild version {xcodes[d][0]}\n"
+                else:
                     sdk, what = argv[2], argv[3]
-                    p = pin["sdks"][sdk]
-                    out = sdk_version if what == "--show-sdk-version" else p["build"]
+                    out = xcodes[d][1] if what == "--show-sdk-version" else pin["sdks"][sdk]["build"]
                 return subprocess.CompletedProcess(argv, 0, out, "")
 
+            run.calls = calls
             return run
 
-        got = bl.verify_xcode(
-            prof, fake(pin["build"], pin["sdks"]["iphoneos"]["version"]), {}, Path("."), "darwin-arm64"
-        )
-        self.assertEqual((got["version"], got["build"]), (pin["version"], pin["build"]))
-        self.assertEqual(sorted(got["sdks"]), ["iphoneos", "iphonesimulator"])
-        with self.assertRaises(ConfigError) as e:
-            bl.verify_xcode(prof, fake("00A00", "1.0"), {}, Path("."), "darwin-arm64")
-        self.assertIn("Xcode build: 00A00", "\n".join(e.exception.problems))
-        self.assertIn("iphoneos SDK version: 1.0", "\n".join(e.exception.problems))
-        self.assertIn("skipped", bl.verify_xcode(prof, fake("x", "y"), {}, Path("."), "linux-x86_64"))
-        self.assertIsNone(bl.verify_xcode(MANIFEST["profiles"][PROFILE], fake("x", "y"), {}, Path(".")))
+        with tempfile.TemporaryDirectory() as apps:
+            env: dict = {}
+            got = bl.verify_xcode(
+                prof, fake({selected: (pin["build"], sdk_v)}), env, Path("."), "darwin-arm64", Path(apps)
+            )
+            self.assertEqual((got["version"], got["build"]), (pin["version"], pin["build"]))
+            self.assertEqual(sorted(got["sdks"]), ["iphoneos", "iphonesimulator"])
+            self.assertEqual(env["DEVELOPER_DIR"], selected)  # this run's selection
+            # the pinned Xcode installed beside a selected other one: found and selected, xcode-select untouched
+            other = Path(apps) / "Xcode-27.2.app"
+            other.mkdir()
+            od = str(other / "Contents" / "Developer")
+            env = {}
+            run = fake({selected: ("00A00", sdk_v), od: (pin["build"], sdk_v)}, spotlight=())
+            got = bl.verify_xcode(prof, run, env, Path("."), "darwin-arm64", Path(apps))
+            self.assertEqual((got["developer_dir"], env["DEVELOPER_DIR"]), (od, od))
+            self.assertFalse([c for c in run.calls if c[0][0] == "xcode-select" and c[0][1:] != ("-p",)])
+            # DEVELOPER_DIR set: the only candidate
+            with self.assertRaises(ConfigError) as e:
+                bl.verify_xcode(prof, run, {"DEVELOPER_DIR": selected}, Path("."), "darwin-arm64", Path(apps))
+            self.assertIn("Xcode build 00A00", "\n".join(e.exception.problems))
+            with self.assertRaises(ConfigError) as e:
+                bl.verify_xcode(
+                    prof, fake({selected: (pin["build"], "1.0")}), {}, Path("."), "darwin-arm64", Path(apps)
+                )
+            text = "\n".join(e.exception.problems)
+            self.assertIn("iphoneos SDK version 1.0", text)
+            self.assertIn("without xcode-select", text)
+        self.assertIn("skipped", bl.verify_xcode(prof, fake({}), {}, Path("."), "linux-x86_64"))
+        # no other profile needs or looks for Xcode
+        run = fake({})
+        self.assertIsNone(bl.verify_xcode(MANIFEST["profiles"][PROFILE], run, {}, Path(".")))
+        self.assertEqual(run.calls, [])
 
     def test_ios_configs_exist_only_on_macos_and_have_their_own_outputs(self):
         with tempfile.TemporaryDirectory() as td:
@@ -505,8 +538,9 @@ class PythonOverlayTest(unittest.TestCase):
         self.assertIn("build:dp-ios-sim --platforms=", mac)
         self.assertNotIn("build:dp-ios", linux)
         files = bl.policy_files(MANIFEST, MOBILE, "0.17.0")
-        version = MANIFEST["profiles"][MOBILE]["bazel"]["xcode"]["version"]
-        self.assertIn(f'_XCODE_VERSION = "{version}"', files["dev_platform/apple.bzl"])
+        build = MANIFEST["profiles"][MOBILE]["bazel"]["xcode"]["build"]  # Bazel's alias of exactly that Xcode
+        self.assertIn(f'_XCODE_VERSION = "{build}"', files["dev_platform/apple.bzl"])
+        self.assertIn(f"build:dp-ios --xcode_version={build}", mac)
         self.assertIn('"@apple_support//constraints:simulator"', files["dev_platform/BUILD.bazel"])
         self.assertNotIn("dev_platform/apple.bzl", bl.policy_files(MANIFEST, PROFILE, "0.17.0"))
         self.assertIn("dp_android_jnilibs", files["dev_platform/android.bzl"])
@@ -531,13 +565,17 @@ class PythonOverlayTest(unittest.TestCase):
                 src.manifest(), PY_PROFILE, "r", self.cache, fetch=src.fetch, module=bl.RULES_PYTHON
             )
 
+    def test_leans_sandbox_is_the_hosts_real_one(self):
+        self.assertEqual(bl.lean_sandbox("darwin"), "darwin-sandbox")
+        self.assertEqual(bl.lean_sandbox("linux"), "linux-sandbox")
+
     def test_leans_actions_always_run_sandboxed(self):
         rust = bl.enforced_flags("build", Path("/rr"))
-        self.assertIn("--strategy=DpLeanCheck=sandboxed", rust)
-        self.assertIn("--strategy=DpLeanReport=sandboxed", rust)
+        self.assertIn(f"--strategy=DpLeanCheck={bl.lean_sandbox()}", rust)
+        self.assertIn(f"--strategy=DpLeanReport={bl.lean_sandbox()}", rust)
         full = bl.argv("bazel", "build", ["--spawn_strategy=local", "//..."], Path("/rr"), Path("/rc"))
         self.assertGreater(
-            full.index("--strategy=DpLeanCheck=sandboxed"), full.index("--spawn_strategy=local")
+            full.index(f"--strategy=DpLeanCheck={bl.lean_sandbox()}"), full.index("--spawn_strategy=local")
         )
 
     def test_flags_for_python_only_and_both(self):

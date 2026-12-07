@@ -1,8 +1,41 @@
-# Open decisions under ADR 0029: Xcode, the Android NDK, `brew trust`
+# Decisions under ADR 0029: Xcode, the Android NDK, `brew trust`
 
-These are three separate decisions for the owner. None is made here, and the implementation does not presume
-them. Each has the evidence gathered so far, the options, and a recommendation. A recommendation is not a
-decision.
+These were three separate decisions for the owner. The owner decided all three on 2026-12-07. Each section
+starts with the decision and what implements it. The evidence and options it was decided on follow, as they were
+presented.
+
+## Decisions (owner, 2026-12-07)
+
+1. **Xcode is a managed host prerequisite.**
+   - Dev Platform owns version selection and validation, including the required build and SDKs. Machine
+     provisioning owns installation.
+   - Dev Platform modifies no global machine setting, and no profile without Apple targets requires or looks
+     for Xcode.
+   - **Implemented** (`bazel_launch.verify_xcode`):
+     - With `DEVELOPER_DIR` set, that Xcode is the only candidate.
+     - Otherwise every installed Xcode is measured: the one `xcode-select -p` names, those Spotlight finds (as
+       Bazel's own Xcode locator does), and any `/Applications/Xcode*.app`.
+     - The first whose version, build and SDK versions and builds equal the pin is selected for that run only,
+       by `DEVELOPER_DIR` in the launcher's environment. Its path is in the run record (`xcode`).
+     - If none matches, the run is refused with every measured difference. The message says to install the
+       pinned Xcode; it never says to run `xcode-select -s`, which changes a machine-wide setting.
+     - A profile without Apple targets returns before any Xcode command runs. The unit tests assert that no
+       command is run.
+2. **The NDK stays pinned, downloaded, verified and cached through Bazel**, as implemented in #209.
+3. **No additional Homebrew trust step, subject to clean-machine verification.**
+   - **Implemented** (#202): the `homebrew` workflow runs on fresh GitHub macOS 15 and Ubuntu 24.04 runners. The
+     user's path is the documented commands with no `brew trust`:
+     - a fully qualified install, which must log "Trusted formula";
+     - an unqualified `brew upgrade`;
+     - the documented rollback: `brew extract`, unqualified `unlink`, `uninstall` and `link`.
+   - Only the CI-internal taps that load a formula without installing it (`brew audit`, and the checksum
+     negative's `brew fetch`) are trusted.
+   - **Clean-machine evidence against the published tap.** The tap's `weekly` and `post-merge` jobs run
+     `brew install syncom-systems/dev-platform/dev-platform` on fresh macOS 15 and Ubuntu 24.04 runners, with no
+     `brew trust`.
+     - Run 47600254267 (2026-12-06, 0.17.0) installed on both runners, and Homebrew logged "Trusted formula
+       syncom-systems/dev-platform/dev-platform".
+     - The tap's `post-merge` repeats this for 0.18.0 when its formula merges.
 
 ## 1. Xcode
 
@@ -40,7 +73,7 @@ decision.
 - **C. An internal mirror of the `.xip`, verified by digest.** Whether this is permitted needs a licence reading.
   Installation would still be system-wide.
 
-**Recommendation: A.** Keep the pin as the authority and the installation as the machine owner's documented act.
+**Recommendation (as presented): A.** Keep the pin as the authority and the installation as the machine owner's documented act.
 - Add the CI evidence that is missing: one macOS job that selects the pinned Xcode, if the runner image has it,
   and otherwise records that it is absent.
 - Revisit B or C only if the owner wants the platform to own machines.
@@ -76,7 +109,7 @@ decision.
 - **Separately, later:** the Android SDK, emulator and AAR toolchain. These are real machine or toolchain
   decisions (an emulator needs system images and virtualisation), and none is implemented.
 
-**Recommendation: A.** Approve the Bazel-managed NDK as it stands. Add a Linux run of the mobile profile's
+**Recommendation (as presented): A.** Approve the Bazel-managed NDK as it stands. Add a Linux run of the mobile profile's
 Android targets to CI as the evidence still missing. Keep the emulator, SDK and AAR toolchain as their own
 decision.
 
@@ -116,6 +149,6 @@ decision.
 - **C. The CLI runs `brew trust` for the user.** This changes the user's trust store without asking: machine
   state, and not recommended.
 
-**Recommendation: A.** It needs no change to the user's machine beyond what Homebrew records when the user
+**Recommendation (as presented): A.** It needs no change to the user's machine beyond what Homebrew records when the user
 installs, and the trust stays scoped to the one formula. The CI step is the evidence still missing for the
 rollback path. If Homebrew later stops recording trust on qualified installs, this becomes B.

@@ -53,6 +53,7 @@ TOOLCHAIN_CALLS = {
     "toolchain": "a project-defined toolchain",
     "toolchain_type": "a project-defined toolchain type",
     "dp_lean_toolchain": "a project-defined Lean",
+    "dp_lean_lake": "a project-defined Lake library",
 }
 OVERRIDES = (
     "single_version_override",

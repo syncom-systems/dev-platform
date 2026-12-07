@@ -37,12 +37,28 @@ jobs:
         with: {persist-credentials: false}
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with: {python-version: "3.14"}
+      - name: Bazel's linux-sandbox needs unprivileged user namespaces (Ubuntu 24.04 restricts them)
+        if: runner.os == 'Linux'
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0  # this ephemeral runner only
       - name: Run the fixture through the launcher
         env: {MODELS: "${{ matrix.models }}", JOBS: "${{ matrix.jobs }}"}
         run: |
           bazel --version
           # shellcheck disable=SC2086 # JOBS is empty or one flag
           python tools/verify_fixture.py --work "$RUNNER_TEMP/vf" --out verify-evidence.json --models "$MODELS" $JOBS
+      - name: Without user namespaces a Lean check is refused, never run without network isolation
+        if: runner.os == 'Linux' && matrix.scope == 'tools'
+        run: |
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=1
+          V="$RUNNER_TEMP/vf"
+          if PYTHONPATH=src python -m dev_platform bazel --project "$V/fixture" --manifest toolchains/manifest.json \
+              --cache "$V/cache" --output-user-root "$V/root-nosandbox" --repository-cache "$V/repository-cache" \
+              build --symlink_prefix=/ //leanbad:network > nosandbox.txt 2>&1; then
+            cat nosandbox.txt; exit 1
+          fi
+          cat nosandbox.txt
+          if grep -q "network was reachable" nosandbox.txt; then exit 1; fi
+          grep -qiE "linux-sandbox" nosandbox.txt
       - name: Summary
         if: always()
         run: |

@@ -94,6 +94,28 @@ Added (dependencies without Cargo; [ADR 0029](docs/adr/0029-sole-development-env
   Aeneas actions trap `cargo` and `rustup` on their own `PATH`; a crate's `rustc_env` cannot replace Charon's
   environment; Verus reads the crate's cfg flags and dependency aliases and refuses `rustc_env` and non-host
   targets; Charon's nightly links through the C toolchain on Linux; TLC's `Assert` violation (exit 14) counts.
+- Lean's enforced boundaries ([What a Lean check can reach](docs/verification.md#what-a-lean-check-can-reach)):
+  - Lean reads its core library from its binary's real directory, not through the sandbox. So that directory
+    now keeps only `Init`, `Std` and `Lean`, and the `lake` tool and Lean's tool libraries are deleted.
+  - Lake's library moves to its own target, `@dp_lean[_M_m]//:Lake`. A module, or a package module, that imports
+    Lake declares it and reaches it through `LEAN_PATH` like any dependency. This is what lets Mathlib's linter
+    and ImportGraph import Lake. An undeclared `import Lake` fails.
+  - Lean actions carry `block-network` and run in the host's real sandbox (`darwin-sandbox`, `linux-sandbox`):
+    the generic `sandboxed` fallback on Linux left the network open. A Linux host needs unprivileged user
+    namespaces, or its Lean checks are refused.
+  - `--xcode_version` is the pinned Xcode build, which Bazel resolves to exactly the verified Xcode.
+  - New fixture cases cover each of these.
+- Retention of upstream artifacts ([policy](docs/artifact-retention.md)):
+  - A pinned commit archive must carry a `retain` record (licence, licence file, the release holding the
+    copy). Today these are the nine Lean package sources.
+  - `dev-platform release retain` fetches each by its digest and checks its licence file. `release.yml` publishes
+    the copies and `dev-platform-<version>.retained.json` with the release, and attests the record.
+  - Bazel tries upstream first, then the release's copy, under one digest.
+  - `tools/release.py` checks the copies before tagging and after publishing.
+- Xcode, a managed host prerequisite ([decisions](docs/decisions-adr-0029.md)):
+  - The launcher measures the installed Xcodes and selects the one equal to the pin, its build and SDKs
+    included, for its own run (`DEVELOPER_DIR`). It never needs or suggests `xcode-select -s`.
+  - Profiles without Apple targets run no Xcode command.
 - `tools/verify_fixture.py` and the `verify-toolchains` workflow run `fixtures-real/verify` through the launcher on
   ubuntu-24.04 and macos-15, positives and negatives: implementation evidence, not qualification.
 - The admission tool sends `GITHUB_TOKEN`, when set, to GitHub's API (rate limit).

@@ -2789,12 +2789,22 @@
             "darwin-arm64": {
               "url": "https://codeload.github.com/AeneasVerif/aeneas/tar.gz/8d58d14ad655b3d871af1038c203c3f524ab4df9",
               "sha256": "1387e02c20564996fed14a8428d1cf90a7424d3f3e4daf03d6209ba7ddbf54a9",
-              "strip_prefix": "aeneas-8d58d14ad655b3d871af1038c203c3f524ab4df9/backends/lean"
+              "strip_prefix": "aeneas-8d58d14ad655b3d871af1038c203c3f524ab4df9/backends/lean",
+              "retain": {
+                "license": "Apache-2.0",
+                "license_file": "LICENSE.md",
+                "release": "0.18.0"
+              }
             },
             "linux-x86_64": {
               "url": "https://codeload.github.com/AeneasVerif/aeneas/tar.gz/8d58d14ad655b3d871af1038c203c3f524ab4df9",
               "sha256": "1387e02c20564996fed14a8428d1cf90a7424d3f3e4daf03d6209ba7ddbf54a9",
-              "strip_prefix": "aeneas-8d58d14ad655b3d871af1038c203c3f524ab4df9/backends/lean"
+              "strip_prefix": "aeneas-8d58d14ad655b3d871af1038c203c3f524ab4df9/backends/lean",
+              "retain": {
+                "license": "Apache-2.0",
+                "license_file": "LICENSE.md",
+                "release": "0.18.0"
+              }
             }
           }
         },
@@ -2821,12 +2831,22 @@
             "darwin-arm64": {
               "url": "https://codeload.github.com/leanprover-community/aesop/tar.gz/e3cb2f741431ce31bf73549fb52316a57368b06f",
               "sha256": "7e100b5b73a90bbcc24ec48bb7807b4fed4af56ac23dd5f58cf8dbea5f033b83",
-              "strip_prefix": "aesop-e3cb2f741431ce31bf73549fb52316a57368b06f"
+              "strip_prefix": "aesop-e3cb2f741431ce31bf73549fb52316a57368b06f",
+              "retain": {
+                "license": "Apache-2.0",
+                "license_file": "LICENSE",
+                "release": "0.18.0"
+              }
             },
             "linux-x86_64": {
               "url": "https://codeload.github.com/leanprover-community/aesop/tar.gz/e3cb2f741431ce31bf73549fb52316a57368b06f",
               "sha256": "7e100b5b73a90bbcc24ec48bb7807b4fed4af56ac23dd5f58cf8dbea5f033b83",
-              "strip_prefix": "aesop-e3cb2f741431ce31bf73549fb52316a57368b06f"
+              "strip_prefix": "aesop-e3cb2f741431ce31bf73549fb52316a57368b06f",
+              "retain": {
+                "license": "Apache-2.0",
+                "license_file": "LICENSE",
+                "release": "0.18.0"
+              }
             }
           }
         },
@@ -2852,12 +2872,22 @@
             "darwin-arm64": {
               "url": "https://codeload.github.com/leanprover-community/batteries/tar.gz/fa08db58b30eb033edcdab331bba000827f9f785",
               "sha256": "dbac2d432c568b050b2f5a010ee7442da59094a227971f365c1f9e3bdb7fd473",
-              "strip_prefix": "batteries-fa08db58b30eb033edcdab331bba000827f9f785"
+              "strip_prefix": "batteries-fa08db58b30eb033edcdab331bba000827f9f785",
+              "retain": {
+                "license": "Apache-2.0",
+                "license_file": "LICENSE",
+                "release": "0.18.0"
+              }
             },
             "linux-x86_64": {
               "url": "https://codeload.github.com/leanprover-community/batteries/tar.gz/fa08db58b30eb033edcdab331bba000827f9f785",
               "sha256": "dbac2d432c568b050b2f5a010ee7442da59094a227971f365c1f9e3bdb7fd473",
-              "strip_prefix": "batteries-fa08db58b30eb033edcdab331bba000827f9f785"
+              "strip_prefix": "batteries-fa08db58b30eb033edcdab331bba000827f9f785",
+              "retain": {
+                "license": "Apache-2.0",
+                "license_file": "LICENSE",
+                "release": "0.18.0"
+              }
             }
           }
         },
@@ -2882,12 +2912,22 @@
             "darwin-arm64": {
               "url": "https://codeload.github.com/leanprover-community/import-graph/tar.gz/5c7542ed018c78194f1e2b903eaf6a792b74c03d",
               "sha256": "9ff744b0a923a8c899afa22a054a071f19a5bc2ee7119cebdc0d99f51f750763",
-              "strip_prefix": "import-graph-5c7542ed018c78194f1e2b903eaf6a792b74c03d"
+              "strip_prefix": "import-graph-5c7542ed018c78194f1e2b903eaf6a792b74c03d",
+              "retain": {
+                "license": "Apache-2.0",
+                "license_file": "LICENSE",
+                "release": "0.18.0"
+              }
             },
             "linux-x86_64": {
               "url": "https://codeload.github.com/leanprover-community/import-graph/tar.gz/5c7542ed018c78194f1e2b903eaf6a792b74c03d",
               "sha256": "9ff744b0a923a8c899afa22a054a071f19a5bc2ee7119cebdc0d99f51f750763",
-              "strip_prefix": "import-graph-5c7542ed018c78194f1e2b903eaf6a792b74c03d"
+              "strip_prefix": "import-graph-5c7542ed018c78194f1e2b903eaf6a792b74c03d",
+              "retain": {
+                "license": "Apache-2.0",
+                "license_file": "LICENSE",
+                "release": "0.18.0"
+              }
             }
           }
         },
@@ -2912,12 +2952,22 @@
             "darwin-arm64": {
               "url": "https://codeload.github.com/leanprover-community/LeanSearchClient/tar.gz/c5d5b8fe6e5158def25cd28eb94e4141ad97c843",
               "sha256": "1a86db89a695849ce06590284e6b89c5f2353e3972e60b89b9fb4127e0cfff31",
-              "strip_prefix": "LeanSearchClient-c5d5b8fe6e5158def25cd28eb94e4141ad97c843"
+              "strip_prefix": "LeanSearchClient-c5d5b8fe6e5158def25cd28eb94e4141ad97c843",
+              "retain": {
+                "license": "Apache-2.0",
+                "license_file": "LICENSE",
+                "release": "0.18.0"
+              }
             },
             "linux-x86_64": {
               "url": "https://codeload.github.com/leanprover-community/LeanSearchClient/tar.gz/c5d5b8fe6e5158def25cd28eb94e4141ad97c843",
               "sha256": "1a86db89a695849ce06590284e6b89c5f2353e3972e60b89b9fb4127e0cfff31",
-              "strip_prefix": "LeanSearchClient-c5d5b8fe6e5158def25cd28eb94e4141ad97c843"
+              "strip_prefix": "LeanSearchClient-c5d5b8fe6e5158def25cd28eb94e4141ad97c843",
+              "retain": {
+                "license": "Apache-2.0",
+                "license_file": "LICENSE",
+                "release": "0.18.0"
+              }
             }
           }
         },
@@ -2954,12 +3004,22 @@
             "darwin-arm64": {
               "url": "https://codeload.github.com/leanprover-community/mathlib4/tar.gz/fabf563a7c95a166b8d7b6efca11c8b4dc9d911f",
               "sha256": "baa09f7b1d758cb027ae06a3e5d8c5a73ae5fa1ed8e5e357f9f6a0ff2181ea95",
-              "strip_prefix": "mathlib4-fabf563a7c95a166b8d7b6efca11c8b4dc9d911f"
+              "strip_prefix": "mathlib4-fabf563a7c95a166b8d7b6efca11c8b4dc9d911f",
+              "retain": {
+                "license": "Apache-2.0",
+                "license_file": "LICENSE",
+                "release": "0.18.0"
+              }
             },
             "linux-x86_64": {
               "url": "https://codeload.github.com/leanprover-community/mathlib4/tar.gz/fabf563a7c95a166b8d7b6efca11c8b4dc9d911f",
               "sha256": "baa09f7b1d758cb027ae06a3e5d8c5a73ae5fa1ed8e5e357f9f6a0ff2181ea95",
-              "strip_prefix": "mathlib4-fabf563a7c95a166b8d7b6efca11c8b4dc9d911f"
+              "strip_prefix": "mathlib4-fabf563a7c95a166b8d7b6efca11c8b4dc9d911f",
+              "retain": {
+                "license": "Apache-2.0",
+                "license_file": "LICENSE",
+                "release": "0.18.0"
+              }
             }
           }
         },
@@ -2984,12 +3044,22 @@
             "darwin-arm64": {
               "url": "https://codeload.github.com/leanprover-community/plausible/tar.gz/63045536fe95024e6c18fc7b48e03f506701c5bc",
               "sha256": "66e3eec62d52d47223692de862db597861dd65db72a901c80b41eb684f7906e7",
-              "strip_prefix": "plausible-63045536fe95024e6c18fc7b48e03f506701c5bc"
+              "strip_prefix": "plausible-63045536fe95024e6c18fc7b48e03f506701c5bc",
+              "retain": {
+                "license": "Apache-2.0",
+                "license_file": "LICENSE",
+                "release": "0.18.0"
+              }
             },
             "linux-x86_64": {
               "url": "https://codeload.github.com/leanprover-community/plausible/tar.gz/63045536fe95024e6c18fc7b48e03f506701c5bc",
               "sha256": "66e3eec62d52d47223692de862db597861dd65db72a901c80b41eb684f7906e7",
-              "strip_prefix": "plausible-63045536fe95024e6c18fc7b48e03f506701c5bc"
+              "strip_prefix": "plausible-63045536fe95024e6c18fc7b48e03f506701c5bc",
+              "retain": {
+                "license": "Apache-2.0",
+                "license_file": "LICENSE",
+                "release": "0.18.0"
+              }
             }
           }
         },
@@ -3014,12 +3084,22 @@
             "darwin-arm64": {
               "url": "https://codeload.github.com/leanprover-community/ProofWidgets4/tar.gz/24b0d9dc081c5423f8eec7e866c441e5184f29d9",
               "sha256": "d729479fd1dff20156969bd03cb90f3e9d1cfcd8996f365e960ce3eba30d122b",
-              "strip_prefix": "ProofWidgets4-24b0d9dc081c5423f8eec7e866c441e5184f29d9"
+              "strip_prefix": "ProofWidgets4-24b0d9dc081c5423f8eec7e866c441e5184f29d9",
+              "retain": {
+                "license": "Apache-2.0",
+                "license_file": "LICENSE",
+                "release": "0.18.0"
+              }
             },
             "linux-x86_64": {
               "url": "https://codeload.github.com/leanprover-community/ProofWidgets4/tar.gz/24b0d9dc081c5423f8eec7e866c441e5184f29d9",
               "sha256": "d729479fd1dff20156969bd03cb90f3e9d1cfcd8996f365e960ce3eba30d122b",
-              "strip_prefix": "ProofWidgets4-24b0d9dc081c5423f8eec7e866c441e5184f29d9"
+              "strip_prefix": "ProofWidgets4-24b0d9dc081c5423f8eec7e866c441e5184f29d9",
+              "retain": {
+                "license": "Apache-2.0",
+                "license_file": "LICENSE",
+                "release": "0.18.0"
+              }
             }
           }
         },
@@ -3044,12 +3124,22 @@
             "darwin-arm64": {
               "url": "https://codeload.github.com/leanprover-community/quote4/tar.gz/f46324995fca5f0483b742e4eb4daec7f4ee50d2",
               "sha256": "fbb864d84f9ffd1c25f0817e5cf83cd49b8d7fc6c577fb0da6d1018d70452380",
-              "strip_prefix": "quote4-f46324995fca5f0483b742e4eb4daec7f4ee50d2"
+              "strip_prefix": "quote4-f46324995fca5f0483b742e4eb4daec7f4ee50d2",
+              "retain": {
+                "license": "Apache-2.0",
+                "license_file": "LICENSE",
+                "release": "0.18.0"
+              }
             },
             "linux-x86_64": {
               "url": "https://codeload.github.com/leanprover-community/quote4/tar.gz/f46324995fca5f0483b742e4eb4daec7f4ee50d2",
               "sha256": "fbb864d84f9ffd1c25f0817e5cf83cd49b8d7fc6c577fb0da6d1018d70452380",
-              "strip_prefix": "quote4-f46324995fca5f0483b742e4eb4daec7f4ee50d2"
+              "strip_prefix": "quote4-f46324995fca5f0483b742e4eb4daec7f4ee50d2",
+              "retain": {
+                "license": "Apache-2.0",
+                "license_file": "LICENSE",
+                "release": "0.18.0"
+              }
             }
           }
         },
