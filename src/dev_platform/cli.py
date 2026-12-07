@@ -720,11 +720,18 @@ def starter_config(root: Path, platform_lines: list[str]) -> tuple[str, bool]:
     # Checks come from build-system markers and real test layout, never from stray files with a language
     # extension (pilot finding: a Rust workspace with an incidental .py file got a python.unittest check).
     cargo = bool(facts["build_systems"].get("cargo")) and not bazel
+    if cargo:
+        raise ConfigError(
+            [
+                "a Rust project built with Cargo: Cargo never executes in a Dev Platform project (ADR 0029); "
+                "the project needs a Bazel build (a Bazel profile) before it can be configured"
+            ]
+        )
     py_tests = (root / "tests").is_dir() and any((root / "tests").rglob("test_*.py"))
     python = "python" in facts["languages"] and py_tests and not bazel
     langs = sorted(
         ({"python"} if python or (bazel and "python" in facts["languages"]) else set())
-        | ({"rust"} if cargo or (bazel and "rust" in facts["languages"]) else set())
+        | ({"rust"} if bazel and "rust" in facts["languages"] else set())
     )
     lines = [
         f"schema_version = {SCHEMA_VERSION}",
@@ -799,17 +806,7 @@ def starter_config(root: Path, platform_lines: list[str]) -> tuple[str, bool]:
             'inputs = ["**/*.py"]',
             "",
         ]
-    if cargo:
-        lines += [
-            "[[check]]",
-            'id = "cargo.test"',
-            'adapter = "cargo"',
-            'stages = ["pre-merge", "full"]',
-            'obligation = "change"',
-            'inputs = ["**/*.rs", "**/Cargo.toml", "Cargo.lock"]',
-            "",
-        ]
-    if not (bazel or python or cargo):
+    if not (bazel or python):
         raise ConfigError(
             ["no supported build system or test layout detected; write dev-platform.toml by hand"]
         )

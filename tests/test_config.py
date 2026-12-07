@@ -65,14 +65,21 @@ class ConfigTest(unittest.TestCase):
     def test_duplicate_ids_rejected(self):
         self.assertIn("duplicate", problems(cfg_text([FAST, FAST])))
 
-    def test_bazel_only_forbids_cargo(self):
+    def test_cargo_is_refused(self):
         extra = ""
         text = cfg_text([], extra=extra).replace('name = "t"', 'name = "t"\nbazel_only = true') + (
             '\n[[check]]\nid = "c"\nadapter = "cargo"\nstages = ["pre-merge"]\ninputs = ["**"]\n'
         )
-        self.assertIn("cargo adapter is prohibited", problems(text))
-        text = text.replace('adapter = "cargo"', 'adapter = "exec"\nargv = ["/usr/bin/cargo", "test"]')
-        self.assertIn("invoking cargo directly", problems(text))
+        self.assertIn("the cargo adapter was retired: Cargo never executes", problems(text))
+        # with or without bazel_only (ADR 0029)
+        self.assertIn(
+            "the cargo adapter was retired", problems(text.replace("bazel_only = true", "bazel_only = false"))
+        )
+        for tool in ("/usr/bin/cargo", "cargo-ndk", "maturin", "rustup"):
+            exec_text = text.replace('adapter = "cargo"', f'adapter = "exec"\nargv = ["{tool}", "x"]')
+            self.assertIn("Cargo never executes", problems(exec_text), tool)
+        ok = text.replace('adapter = "cargo"', 'adapter = "exec"\nargv = ["bazel", "test", "//..."]')
+        load(ok)  # no error
 
     def test_runner_requirements_are_logical(self):
         extra = '\n[runner.x]\nos = "linux"\nlabels = ["self-hosted"]\n'

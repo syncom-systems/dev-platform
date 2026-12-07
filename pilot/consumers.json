@@ -7,97 +7,6 @@
   },
   "consumers": [
     {
-      "id": "flight",
-      "repo": "syncom-systems/flight",
-      "commit": "a7e3765df73dab120ea240f70cc39cdc4354141c",
-      "profile": "rust-cargo",
-      "platforms": [
-        "linux-x86_64",
-        "darwin-arm64"
-      ],
-      "expect": {
-        "release": {
-          "installed": true,
-          "init_exit": 0,
-          "config_valid": true,
-          "generated_checks": [
-            "cargo.test"
-          ],
-          "provision_exit": 0,
-          "check_exit": 1,
-          "certified": false,
-          "app_release": "refused"
-        },
-        "head": {
-          "installed": true,
-          "init_exit": 0,
-          "config_valid": true,
-          "generated_checks": [
-            "cargo.test"
-          ],
-          "provision_exit": 0,
-          "check_exit": 1,
-          "certified": false,
-          "app_release": "refused"
-        }
-      }
-    },
-    {
-      "id": "flight-rust199",
-      "repo": "syncom-systems/flight",
-      "commit": "a7e3765df73dab120ea240f70cc39cdc4354141c",
-      "profile": "rust-cargo-1.99",
-      "platforms": [
-        "linux-x86_64",
-        "darwin-arm64"
-      ],
-      "expect": {
-        "release": {
-          "installed": true,
-          "config_valid": true,
-          "generated_checks": [
-            "cargo.test"
-          ],
-          "provision_exit": 0
-        },
-        "head": {
-          "installed": true,
-          "config_valid": true,
-          "generated_checks": [
-            "cargo.test"
-          ],
-          "provision_exit": 0
-        },
-        "head@linux-x86_64": {
-          "check_exit": 0,
-          "admission": "admitted",
-          "certified": true,
-          "app_release": "assembled",
-          "app_release_state": "unapproved",
-          "app_release_forged_state": "unapproved"
-        },
-        "head@darwin-arm64": {
-          "check_exit": 1,
-          "certified": false,
-          "app_release": "refused"
-        },
-        "release@linux-x86_64": {
-          "check_exit": 0,
-          "admission": "admitted",
-          "certified": true,
-          "app_release": "assembled",
-          "app_release_state": "unapproved",
-          "app_release_forged_state": "unapproved"
-        },
-        "release@darwin-arm64": {
-          "check_exit": 1,
-          "certified": false,
-          "app_release": "refused"
-        }
-      },
-      "config_append": "[[host]]\nname = \"tmux\"\nargv = [\"tmux\", \"-V\"]\npattern = \"tmux (\\\\S+)\"\n"
-    },
-    {
       "id": "reference-bazel",
       "fixture": "fixtures-real/rust-bazel-9",
       "profile": "rust-bazel-9",
@@ -152,6 +61,7 @@
     "F1 (fixed in 0.2.1): published 0.1.2 `init` proposed python.unittest for a Rust workspace with an incidental .py file.",
     "F2: flight's locked dependencies require rustc >= 1.88; the rust-cargo profile pins 1.85.0, so `flight` (rust-cargo) cannot build; `flight-rust199` (rust-cargo-1.99) does. A toolchain change is a new profile in a new release.",
     "F3: macOS runners have no tmux; flight's TUI test needs it. Declared as a host requirement, it is reported as 'host tool tmux unavailable' (not an obscure test timeout). linux observes tmux 3.4.",
-    "F4: the trusted installer at the 0.2.0 tag could not supply the continuity record; fixed in 0.2.1."
+    "F4: the trusted installer at the 0.2.0 tag could not supply the continuity record; fixed in 0.2.1.",
+    "F5: ADR 0029 (2026-12-07): Cargo never executes; the rust-cargo profiles and the cargo adapter are retired, so `flight` and `flight-rust199` left the pilot. flight re-enters once it builds with Bazel."
   ]
 }

@@ -105,11 +105,6 @@ def _bazel_cases(other_bazel: str, rust: str, other_rust: str, dep: str, dep_ver
 # profile -> [(name, mutation, what must be true afterwards)]. Each must end NOT certified.
 NEGATIVE = {
     "rust-bazel": None,  # built by _bazel_cases below
-    "rust-cargo": [
-        ("failing test", lambda c: _sub(c / "src/lib.rs", "assert_eq!(super::add(2, 3), 5)", "assert_eq!(super::add(2, 3), 6)"), "check"),
-        ("lock file out of date (--locked)", lambda c: _sub(c / "Cargo.toml", 'edition = "2021"', 'edition = "2021"\n\n[dependencies]\nsmallvec = "1"'), "check"),
-    ],
-    "rust-cargo-1.99": None,  # same cases as rust-cargo, set below
     "python": [
         ("failing test", lambda c: _sub(c / "app.py", "a + b", "a - b"), "check"),
     ],
@@ -194,7 +189,6 @@ BASELINE_TARGETS = {
 }
 for _p, (_r, _py) in BASELINE.items():
     NEGATIVE[_p] = _baseline_cases(_r, _py, BASELINE_TARGETS.get(_p, ()))
-NEGATIVE["rust-cargo-1.99"] = NEGATIVE["rust-cargo"]
 NEGATIVE["rust-bazel"] = _bazel_cases("8.4.1", "1.85.0", "1.84.0", "abseil-cpp", "20250127.1")
 NEGATIVE["rust-bazel-9"] = _bazel_cases("9.1.0", "1.99.1", "1.99.0", "yaml-cpp", "0.8.0")
 

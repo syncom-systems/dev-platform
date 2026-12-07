@@ -12,6 +12,15 @@ Added (experimental; [ADR 0028](docs/adr/0028-external-bazel-toolchain-delivery.
   the version of every rustc the actions name; `--record` writes a `dev-platform.bazel-run/v1` record, and only a record with
   `verified: true` is verified Dev Platform execution.
 
+Removed (breaking; [ADR 0029](docs/adr/0029-sole-development-environment-authority.md): Cargo never executes):
+- The `rust-cargo` and `rust-cargo-1.99` profiles, the `cargo` adapter, the `fixtures-real/rust-cargo` qualification and the
+  `flight` pilot rows. Releases that contain them are unchanged.
+- `adapter = "cargo"` stays valid configuration syntax (config schema v1 is unchanged) but is refused with the reason.
+  An `exec` check whose program is `cargo`, `cargo-*`, `rustup`, `maturin` or `cross` is refused, with or without
+  `bazel_only`.
+- `init` refuses a Cargo-built project instead of proposing `cargo test`. A Bazel workspace with `Cargo.toml` files
+  is configured for Bazel as before.
+
 Added (infrastructure workflow analysis):
 - `pr-check`, `infra check` and `infra validate --workflows` read one guarded `runs-on` shape (same-repository guard,
   fallback or unreachable sentinel) by proving which events reach each branch; they do not evaluate expressions. The
