@@ -47,8 +47,10 @@ themselves. MCP-RE's gate reads committed text and cannot see any of these.
      refuses `--repo_env`, `--action_env`, `--host_action_env`, `--test_env` and `--define` values that name `CARGO*`
      or `RUSTUP*`, and `CARGO_BAZEL_*`. crate_universe is never loaded: the platform's dependency extension (4)
      replaces it, and a project `crate.*` tag fails closed.
-   - *Detection.* The run record (`dev-platform.bazel-run/v1`) carries `cargo_invocations`. A run is verified only
-     when the stub recorded nothing. A static `dev-platform` check, ported from MCP-RE's
+   - *Detection.* The run record (`dev-platform.bazel-run/v1`) carries `cargo_invocations`. The stubs record into a
+     ledger kept per Bazel output root, because an action that ran Cargo and ignored its failure is cached and never
+     executed again. A run is verified only while that ledger is empty. Clearing it takes removing the output base
+     and the ledger. A static `dev-platform` check, ported from MCP-RE's
      `no_cargo_execution_gate.py` (Apache-2.0, attributed) and extended to `.bzl`, `BUILD`, `MODULE.bazel`, rc files,
      shell, Python, `build.rs` and CI workflows, reports Cargo invocations and the tools known to run Cargo: maturin,
      cargo-ndk, `napi build`, cargo-* subcommands, and UniFFI bindgen without an explicit configuration.
@@ -122,6 +124,8 @@ themselves. MCP-RE's gate reads committed text and cannot see any of these.
 - ADR 0025's statement that crate_universe is outside the platform's decision is replaced by 3 and 4.
 - Every release carries more pins (NDK, Xcode and SDK versions, PyO3 and UniFFI tooling, verification toolchains)
   and qualifies each against the fixture. A rules_rust or rules_python bump re-qualifies the anchors of both trees.
+- The platform's own Cargo profiles (`rust-cargo`, `rust-cargo-1.99`) and its `cargo` adapter (`cargo test
+  --locked`) contradict 3 and are retired.
 - Projects lose freedom they have today: their own rules_rust or rules_python version, a nightly toolchain, custom
   repository rules and extensions, crate_universe, and maturin. This is intended.
 - The resolver is platform code and is qualified like the toolchains. It must reproduce Cargo's feature unification
@@ -132,14 +136,16 @@ themselves. MCP-RE's gate reads committed text and cannot see any of these.
 1. This ADR.
 2. Cargo tripwire: stub component in the derived rules_rust tree, environment scrub, option refusals,
    `cargo_invocations` in the run record.
-3. Static no-Cargo check (port of MCP-RE's gate, extended), and the static check of 1 for project-defined build
-   extensions.
-4. Design C for Python: derived rules_python tree, launcher delivery, Python lint.
-5. Dependency lifecycle: `dependencies.toml`, the resolver, `dependencies.lock`, `deps lock|update|verify`.
-6. Dependency extension: lock-only Bazel repositories for crates and wheels, including build scripts and native C.
-7. PyO3 and wheel packaging.
-8. Android: targets, pinned NDK, jniLibs and AAR.
-9. iOS: targets, Xcode and SDK verification, XCFramework.
-10. UniFFI.
-11. Verification toolchains (Kani, Charon with its nightly, TLA+).
-12. Release qualification in `dev-platform-qualification-fixture`, with NGA requalified.
+3. Static no-Cargo check (port of MCP-RE's gate, extended).
+4. Static authority check of 1 (project-defined rules, aspects, repository rules, extensions, toolchains), refused
+   by the verified run.
+5. Retire the Cargo profiles and the `cargo` adapter.
+6. Design C for Python: derived rules_python tree, launcher delivery, Python lint.
+7. Dependency lifecycle: `dependencies.toml`, the resolver, `dependencies.lock`, `deps lock|update|verify`.
+8. Dependency extension: lock-only Bazel repositories for crates and wheels, including build scripts and native C.
+9. PyO3 and wheel packaging.
+10. Android: targets, pinned NDK, jniLibs and AAR.
+11. iOS: targets, Xcode and SDK verification, XCFramework.
+12. UniFFI.
+13. Verification toolchains (Kani, Charon with its nightly, TLA+).
+14. Release qualification in `dev-platform-qualification-fixture`, with NGA requalified.
