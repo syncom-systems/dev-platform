@@ -1,0 +1,58 @@
+load("@rules_python//dev_platform:python.bzl", "dp_py_test")
+load("@rules_rust//dev_platform:android.bzl", "dp_android_jnilibs")
+load("@rules_rust//dev_platform:apple.bzl", "dp_apple_xcframework")
+load("@rules_rust//dev_platform:uniffi.bzl", "dp_uniffi_bindings", "dp_uniffi_library")
+load("@rules_rust//rust:defs.bzl", "rust_static_library")
+
+# a UniFFI component and its bindings, generated without Cargo
+dp_uniffi_library(
+    name = "arith",
+    srcs = ["lib.rs"],
+    deps = ["@crates//:uniffi"],
+)
+
+[dp_uniffi_bindings(
+    name = "arith_" + lang,
+    bindgen = ["@crates//:uniffi_bindgen"],
+    language = lang,
+    library = ":arith",
+    namespace = "arith",
+) for lang in ("python", "swift", "kotlin")]
+
+# the Python bindings load the library
+dp_py_test(
+    name = "arith_test",
+    srcs = ["test_arith.py"],
+    data = [":arith", ":arith_python"],
+)
+
+# iOS: device and simulator slices in an XCFramework
+rust_static_library(
+    name = "arith_static",
+    srcs = ["lib.rs"],
+    compile_data = [":arith_uniffi_manifest_file"],
+    crate_name = "arith",
+    edition = "2021",
+    rustc_env_files = [":arith_uniffi_env"],
+    deps = ["@crates//:uniffi"],
+)
+
+dp_apple_xcframework(
+    name = "Arith",
+    headers = [":arith_swift"],
+    library = ":arith_static",
+)
+
+# Android: the component as a JNI library for every ABI
+dp_uniffi_library(
+    name = "arith_android",
+    srcs = ["lib.rs"],
+    crate_name = "arith",
+    deps = ["@crates//:uniffi"],
+)
+
+dp_android_jnilibs(
+    name = "jniLibs",
+    library = ":arith_android",
+    soname = "libarith.so",
+)

@@ -19,6 +19,9 @@ jobs:
         with: {version: "0.13.4"}
       - name: Full-stage self verification
         run: PYTHONPATH=src python -m dev_platform check --stage full --result result.json
+      - name: Qualification criteria under ratified authority (ADR 0030)
+        env: {BASE: "${{ github.event.pull_request.base.sha || github.event.before || 'HEAD~1' }}"}
+        run: python3 -I qualification/check_criteria.py --base "$BASE"
       - name: Oldest supported Python (3.11) unit tests
         run: |
           uv run --python 3.11 --no-project env PYTHONPATH=src python -m unittest discover -s tests

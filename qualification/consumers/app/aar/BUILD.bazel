@@ -1,0 +1,9 @@
+# ADR 0029 §8: Android libraries "and an AAR". The platform's Android rules are named dp_android_*; an AAR is
+# packaged from the same JNI library the jniLibs case builds.
+load("@rules_rust//dev_platform:android.bzl", "dp_android_aar")
+
+dp_android_aar(
+    name = "arith_aar",
+    jni_libs = "//arith:jniLibs",
+    manifest_package = "dev.qualification.arith",
+)

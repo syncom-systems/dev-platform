@@ -76,6 +76,10 @@ class Checker(unittest.TestCase):
         self.assertIn("public default", r["policy_source"])
         self.assertIn("not a proof of safety", r["note"])
 
+    def test_hosted_xcode_image_is_ok_under_default(self):
+        r = run(WF.replace("ubuntu-24.04", "xcode-27"))
+        self.assertEqual((r["admission"], r["policy_violations"]), ("ok", []))
+
     def test_self_hosted_from_pr_is_a_violation(self):
         r = run(WF.replace("ubuntu-24.04", "[self-hosted, linux]"))
         self.assertEqual(r["admission"], "failed")

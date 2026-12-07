@@ -1,0 +1,523 @@
+{
+  "schema": "dev-platform.qualification-criteria/v1",
+  "authority": "docs/adr/0030-automated-release-qualification.md#ratified-criteria",
+  "hosts": {
+    "macos": {"runs_on": "xcode-27", "system": "Darwin", "machine": "arm64"},
+    "linux": {"runs_on": "ubuntu-24.04", "system": "Linux", "machine": "x86_64"}
+  },
+  "criteria": [
+    {"id": "cold-cache", "hosts": ["macos", "linux"]},
+    {"id": "deps-update", "hosts": ["macos", "linux"]},
+    {"id": "native-c", "hosts": ["macos", "linux"]},
+    {"id": "bindings", "hosts": ["macos", "linux"]},
+    {"id": "mobile", "hosts": ["macos", "linux"]},
+    {"id": "no-cargo", "hosts": ["macos", "linux"]},
+    {"id": "verification-toolchains", "hosts": ["macos", "linux"]},
+    {"id": "lean-boundaries", "hosts": ["macos", "linux"]},
+    {"id": "retention", "hosts": ["macos", "linux"]},
+    {"id": "host-prerequisites", "hosts": ["macos", "linux"]},
+    {"id": "isolation", "hosts": ["macos", "linux"]}
+  ],
+  "consumers": {
+    "app": {"profile": "rust-python-ty-mobile-bazel-9.3"},
+    "cargo": {"profile": "rust-bazel-9.3"},
+    "cargo-cu": {"profile": "rust-bazel-9.3"},
+    "cargo-rr": {"profile": "rust-bazel-9.3"},
+    "verify": {"profile": "rust-aarch64-none-verify-bazel-9.3"},
+    "own-toolchain": {"profile": "rust-aarch64-none-verify-bazel-9.3"}
+  },
+  "groups": {
+    "app": {"timeout_minutes": 150, "consumers": ["app"]},
+    "cargo": {"timeout_minutes": 90, "consumers": ["cargo", "cargo-cu", "cargo-rr"]},
+    "verify": {"timeout_minutes": 180, "consumers": ["verify", "own-toolchain"], "user_namespaces": true},
+    "models": {"timeout_minutes": 330, "consumers": ["verify"], "user_namespaces": true, "jobs_macos": 2}
+  },
+  "every_cell": [
+    {
+      "id": "tap-install",
+      "criteria": ["host-prerequisites"],
+      "summary": "the release's formula from the tap installs on a clean runner without `brew trust`; the CLI is the release (version, tree digest)"
+    },
+    {
+      "id": "isolation",
+      "criteria": ["isolation"],
+      "summary": "after setup and every case, no file in a consumer that the platform wrote except dev-platform.toml and the committed locks"
+    }
+  ],
+  "cases": [
+    {
+      "id": "app-host-tests",
+      "group": "app",
+      "consumer": "app",
+      "hosts": ["macos", "linux"],
+      "criteria": ["cold-cache", "native-c", "bindings"],
+      "summary": "from empty caches: crates, ring's C, a PyO3 extension imported by a py_test, its abi3 wheel installed and imported, UniFFI Python bindings loaded",
+      "steps": [
+        {
+          "name": "host tests",
+          "do": "bazel",
+          "args": ["test", "--test_output=errors", "//crates/...", "//fm/...", "//arith:arith_test"],
+          "expect": {"exit": 0, "verified": true, "cargo_invocations": 0, "tests_passed": 5}
+        }
+      ]
+    },
+    {
+      "id": "android-native",
+      "group": "app",
+      "consumer": "app",
+      "hosts": ["macos", "linux"],
+      "criteria": ["native-c", "mobile"],
+      "summary": "ring's C for Android arm64-v8a and x86_64: ELF machine and 16 KB pages",
+      "steps": [
+        {
+          "name": "arm64-v8a",
+          "do": "bazel",
+          "args": ["build", "--config=dp-android-arm64", "//native:native_so"],
+          "expect": {"exit": 0, "verified": true, "cargo_invocations": 0}
+        },
+        {
+          "name": "arm64-v8a inspected",
+          "do": "inspect",
+          "kind": "elf",
+          "target": "//native:native_so",
+          "args": ["--config=dp-android-arm64"],
+          "expect": {"files": 1, "machine": "aarch64", "page_size": 16384}
+        },
+        {
+          "name": "x86_64",
+          "do": "bazel",
+          "args": ["build", "--config=dp-android-x86_64", "//native:native_so"],
+          "expect": {"exit": 0, "verified": true, "cargo_invocations": 0}
+        },
+        {
+          "name": "x86_64 inspected",
+          "do": "inspect",
+          "kind": "elf",
+          "target": "//native:native_so",
+          "args": ["--config=dp-android-x86_64"],
+          "expect": {"files": 1, "machine": "x86_64", "page_size": 16384}
+        }
+      ]
+    },
+    {
+      "id": "android-jnilibs",
+      "group": "app",
+      "consumer": "app",
+      "hosts": ["macos", "linux"],
+      "criteria": ["mobile", "bindings"],
+      "summary": "the UniFFI component as jniLibs for arm64-v8a and x86_64, each ELF checked",
+      "steps": [
+        {
+          "name": "jniLibs",
+          "do": "bazel",
+          "args": ["build", "//arith:jniLibs"],
+          "expect": {"exit": 0, "verified": true, "cargo_invocations": 0}
+        },
+        {
+          "name": "jniLibs inspected",
+          "do": "inspect",
+          "kind": "jnilibs",
+          "target": "//arith:jniLibs",
+          "args": [],
+          "expect": {"abis": {"arm64-v8a": "aarch64", "x86_64": "x86_64"}, "soname": "libarith.so", "page_size": 16384}
+        }
+      ]
+    },
+    {
+      "id": "android-aar",
+      "group": "app",
+      "consumer": "app",
+      "hosts": ["macos", "linux"],
+      "criteria": ["mobile"],
+      "summary": "an AAR holding the JNI library for arm64-v8a and x86_64 (ADR 0029 §8)",
+      "steps": [
+        {
+          "name": "aar",
+          "do": "bazel",
+          "args": ["build", "//aar:arith_aar"],
+          "expect": {"exit": 0, "verified": true, "cargo_invocations": 0}
+        },
+        {
+          "name": "aar inspected",
+          "do": "inspect",
+          "kind": "aar",
+          "target": "//aar:arith_aar",
+          "args": [],
+          "expect": {"entries": ["AndroidManifest.xml", "jni/arm64-v8a/libarith.so", "jni/x86_64/libarith.so"]}
+        }
+      ]
+    },
+    {
+      "id": "ios",
+      "group": "app",
+      "consumer": "app",
+      "hosts": ["macos"],
+      "criteria": ["native-c", "mobile", "bindings", "host-prerequisites"],
+      "summary": "ring's C for iOS device and simulator (Mach-O platforms 2 and 7) and an XCFramework of the UniFFI component, with the pinned Xcode selected beside another without changing xcode-select",
+      "steps": [
+        {"name": "xcode before", "do": "xcode", "expect": {"installed_min": 2, "pinned_installed": true}},
+        {
+          "name": "device",
+          "do": "bazel",
+          "args": ["build", "--config=dp-ios", "//native:native"],
+          "expect": {"exit": 0, "verified": true, "cargo_invocations": 0, "xcode_pinned": true}
+        },
+        {
+          "name": "device inspected",
+          "do": "inspect",
+          "kind": "macho",
+          "target": "//native:native",
+          "args": ["--config=dp-ios"],
+          "expect": {"files": 1, "platform": 2}
+        },
+        {
+          "name": "simulator",
+          "do": "bazel",
+          "args": ["build", "--config=dp-ios-sim", "//native:native"],
+          "expect": {"exit": 0, "verified": true, "cargo_invocations": 0, "xcode_pinned": true}
+        },
+        {
+          "name": "simulator inspected",
+          "do": "inspect",
+          "kind": "macho",
+          "target": "//native:native",
+          "args": ["--config=dp-ios-sim"],
+          "expect": {"files": 1, "platform": 7}
+        },
+        {
+          "name": "xcframework",
+          "do": "bazel",
+          "args": ["build", "//arith:Arith"],
+          "expect": {"exit": 0, "verified": true, "cargo_invocations": 0, "xcode_pinned": true}
+        },
+        {
+          "name": "xcframework inspected",
+          "do": "inspect",
+          "kind": "xcframework",
+          "target": "//arith:Arith",
+          "args": [],
+          "expect": {"slices": {"ios-arm64": 2, "ios-arm64-simulator": 7}}
+        },
+        {"name": "xcode after", "do": "xcode", "expect": {"selection_unchanged": true}}
+      ]
+    },
+    {
+      "id": "deps-update",
+      "group": "app",
+      "consumer": "app",
+      "hosts": ["macos", "linux"],
+      "criteria": ["deps-update"],
+      "summary": "add a crate and re-lock, update one crate, the build follows the lock, a hand-edited lock is refused",
+      "steps": [
+        {"name": "the project adds itoa", "do": "edit", "append": ["dependencies.toml", "itoa = \"1\"\n"]},
+        {"name": "and a target using it", "do": "edit", "copy": ["deps/BUILD.bazel.added", "deps/BUILD.bazel"]},
+        {
+          "name": "re-lock",
+          "do": "dp",
+          "args": ["deps", "lock", "--write"],
+          "expect": {"exit": 0, "lock_mentions": "itoa"}
+        },
+        {
+          "name": "update one crate",
+          "do": "dp",
+          "args": ["deps", "update", "itoa", "--write"],
+          "expect": {"exit": 0, "lock_mentions": "itoa"}
+        },
+        {"name": "the lock verifies", "do": "dp", "args": ["deps", "verify"], "expect": {"exit": 0}},
+        {
+          "name": "the build follows the lock",
+          "do": "bazel",
+          "args": ["test", "--test_output=errors", "//deps:itoa_test"],
+          "expect": {"exit": 0, "verified": true, "cargo_invocations": 0, "tests_passed": 1}
+        },
+        {
+          "name": "the lock is edited by hand",
+          "do": "edit",
+          "corrupt_lock": "itoa"
+        },
+        {
+          "name": "a hand-edited lock is refused by deps verify",
+          "do": "dp",
+          "args": ["deps", "verify"],
+          "expect": {"exit": "nonzero"}
+        },
+        {
+          "name": "a hand-edited lock is refused by the build",
+          "do": "bazel",
+          "args": ["build", "//deps:itoa_test"],
+          "expect": {"exit": "nonzero", "verified": false, "output": "dependencies\\.lock does not verify"}
+        },
+        {"name": "the project reverts its edits", "do": "edit", "revert": ["dependencies.toml", "dependencies.lock", "deps/BUILD.bazel"]}
+      ]
+    },
+    {
+      "id": "cargo-build-script",
+      "group": "cargo",
+      "consumer": "cargo",
+      "hosts": ["macos", "linux"],
+      "criteria": ["no-cargo"],
+      "summary": "a build script running $CARGO and `cargo`: the run is not verified and both attempts are recorded",
+      "steps": [
+        {
+          "name": "build script",
+          "do": "bazel",
+          "root": "build-script",
+          "args": ["build", "//:lib"],
+          "expect": {"verified": false, "cargo_invocations": {"min": 2}, "output": "Cargo was invoked in this run"}
+        }
+      ]
+    },
+    {
+      "id": "cargo-genrule",
+      "group": "cargo",
+      "consumer": "cargo",
+      "hosts": ["macos", "linux"],
+      "criteria": ["no-cargo"],
+      "summary": "a genrule running `cargo`: the run is not verified and the attempt is recorded",
+      "steps": [
+        {
+          "name": "genrule",
+          "do": "bazel",
+          "root": "genrule",
+          "args": ["build", "//:gen"],
+          "expect": {"verified": false, "cargo_invocations": {"min": 1}, "output": "Cargo was invoked in this run"}
+        }
+      ]
+    },
+    {
+      "id": "cargo-first-on-path",
+      "group": "cargo",
+      "consumer": "cargo",
+      "hosts": ["macos", "linux"],
+      "criteria": ["no-cargo"],
+      "summary": "a `cargo` first on PATH is never reached: the stub records the attempt and the run is not verified",
+      "steps": [
+        {
+          "name": "cargo first on PATH",
+          "do": "bazel",
+          "root": "path",
+          "path_cargo": true,
+          "args": ["build", "//:lib"],
+          "expect": {"verified": false, "cargo_invocations": {"min": 1}, "output": "Cargo was invoked in this run", "path_cargo_ran": false}
+        }
+      ]
+    },
+    {
+      "id": "cargo-repo-env",
+      "group": "cargo",
+      "consumer": "cargo",
+      "hosts": ["macos", "linux"],
+      "criteria": ["no-cargo"],
+      "summary": "--repo_env=CARGO=... is refused",
+      "steps": [
+        {
+          "name": "repo_env",
+          "do": "bazel",
+          "root": "repo-env",
+          "args": ["build", "--repo_env=CARGO=/usr/bin/true", "//:plain"],
+          "expect": {"exit": "nonzero", "output": "--repo_env=CARGO: Cargo and rustup configuration is not permitted"}
+        }
+      ]
+    },
+    {
+      "id": "cargo-control",
+      "group": "cargo",
+      "consumer": "cargo",
+      "hosts": ["macos", "linux"],
+      "criteria": ["no-cargo", "cold-cache"],
+      "summary": "the control: the same project's target that runs no Cargo is verified",
+      "steps": [
+        {
+          "name": "plain",
+          "do": "bazel",
+          "root": "control",
+          "args": ["build", "//:plain"],
+          "expect": {"exit": 0, "verified": true, "cargo_invocations": 0}
+        }
+      ]
+    },
+    {
+      "id": "crate-universe",
+      "group": "cargo",
+      "consumer": "cargo-cu",
+      "hosts": ["macos", "linux"],
+      "criteria": ["no-cargo"],
+      "summary": "a crate_universe extension is refused",
+      "steps": [
+        {
+          "name": "crate_universe",
+          "do": "bazel",
+          "root": "crate-universe",
+          "args": ["build", "//:uses"],
+          "expect": {"exit": "nonzero", "verified": false, "output": "crate_universe is not permitted"}
+        }
+      ]
+    },
+    {
+      "id": "repository-rule-cargo",
+      "group": "cargo",
+      "consumer": "cargo-rr",
+      "hosts": ["macos", "linux"],
+      "criteria": ["no-cargo"],
+      "summary": "a repository rule of the project's own that runs `cargo`: refused, the run not verified",
+      "steps": [
+        {
+          "name": "repository rule",
+          "do": "bazel",
+          "root": "repository-rule",
+          "args": ["build", "//:needs_cr"],
+          "expect": {"verified": false, "output": "one authority"}
+        }
+      ]
+    },
+    {
+      "id": "no-cargo-static",
+      "group": "cargo",
+      "consumer": "cargo",
+      "hosts": ["macos", "linux"],
+      "criteria": ["no-cargo"],
+      "summary": "`dev-platform no-cargo` flags the Cargo invocations written in the project's source",
+      "steps": [
+        {
+          "name": "no-cargo",
+          "do": "dp",
+          "args": ["no-cargo", "--project", "{consumer}"],
+          "expect": {"exit": "nonzero", "output": "build\\.rs"}
+        }
+      ]
+    },
+    {
+      "id": "verification-positives",
+      "group": "verify",
+      "consumer": "verify",
+      "hosts": ["macos", "linux"],
+      "criteria": ["verification-toolchains", "cold-cache"],
+      "summary": "Kani, TLC and Apalache, Lean 4.35 and 4.31, Verus, Charon and Aeneas: every positive test",
+      "steps": [
+        {
+          "name": "every test",
+          "do": "bazel",
+          "args": ["test", "--test_output=errors", "//..."],
+          "expect": {"exit": 0, "verified": true, "cargo_invocations": 0, "tests_passed": 13}
+        }
+      ]
+    },
+    {
+      "id": "verification-negatives",
+      "group": "verify",
+      "consumer": "verify",
+      "hosts": ["macos", "linux"],
+      "criteria": ["verification-toolchains"],
+      "summary": "each tool's negative fails for its stated reason",
+      "steps": [
+        {"name": "lean sorry", "do": "bazel", "args": ["build", "//leanbad:sorry"], "expect": {"exit": "nonzero", "output": "declaration uses [`']sorry"}},
+        {"name": "lean option weakening the check", "do": "bazel", "args": ["build", "//leanbad:weak_options"], "expect": {"exit": "nonzero", "output": "warningAsError is not allowed"}},
+        {"name": "golden file differs", "do": "bazel", "args": ["test", "//lean:audit_wrong_golden"], "expect": {"exit": "nonzero", "output": "the report differs from its golden file"}},
+        {"name": "charon user sysroot", "do": "bazel", "args": ["build", "//extract:own_sysroot"], "expect": {"exit": "nonzero", "output": "the sysroot is the release's"}}
+      ]
+    },
+    {
+      "id": "verification-own-toolchain",
+      "group": "verify",
+      "consumer": "own-toolchain",
+      "hosts": ["macos", "linux"],
+      "criteria": ["verification-toolchains"],
+      "summary": "a project's own declaration of a verification toolchain is refused",
+      "steps": [
+        {
+          "name": "own Lean toolchain",
+          "do": "bazel",
+          "root": "own-toolchain",
+          "args": ["build", "//:plain"],
+          "expect": {"verified": false, "output": "a project-defined Lean"}
+        },
+        {
+          "name": "authority reports it",
+          "do": "dp",
+          "args": ["authority", "--project", "{consumer}"],
+          "expect": {"output": "a project-defined Lean"}
+        }
+      ]
+    },
+    {
+      "id": "charon-cargo",
+      "group": "verify",
+      "consumer": "verify",
+      "hosts": ["macos", "linux"],
+      "criteria": ["no-cargo"],
+      "summary": "Cargo on Charon's nightly: the run is not verified and both attempts are recorded",
+      "steps": [
+        {
+          "name": "cargo on charon's nightly",
+          "do": "bazel",
+          "root": "charon-cargo",
+          "args": ["build", "//extract:tw_llbc"],
+          "expect": {"verified": false, "cargo_invocations": {"min": 2}, "output": "Cargo was invoked in this run"}
+        }
+      ]
+    },
+    {
+      "id": "lean-boundaries",
+      "group": "verify",
+      "consumer": "verify",
+      "hosts": ["macos", "linux"],
+      "criteria": ["lean-boundaries"],
+      "summary": "an undeclared import and `import Lake` fail; elaboration-time network fails while the host reaches it",
+      "steps": [
+        {"name": "lean undeclared import", "do": "bazel", "args": ["build", "//leanbad:undeclared"], "expect": {"exit": "nonzero", "output": "unknown module prefix 'Bad'|object file \\S+ of module Bad\\.Clean does not exist"}},
+        {"name": "lean importing Lake", "do": "bazel", "args": ["build", "//leanbad:lake"], "expect": {"exit": "nonzero", "output": "unknown module prefix 'Lake'"}},
+        {"name": "the host reaches the network", "do": "reach", "url": "https://github.com", "expect": {"reachable": true}},
+        {"name": "lean reaching the network", "do": "bazel", "args": ["build", "//leanbad:network"], "expect": {"exit": "nonzero", "output": "no network while checking"}}
+      ]
+    },
+    {
+      "id": "lean-without-user-namespaces",
+      "group": "verify",
+      "consumer": "verify",
+      "hosts": ["linux"],
+      "criteria": ["lean-boundaries"],
+      "summary": "without unprivileged user namespaces a Lean check is refused, never run without network isolation",
+      "steps": [
+        {"name": "user namespaces off", "do": "host", "sudo": true, "argv": ["sysctl", "-w", "kernel.apparmor_restrict_unprivileged_userns=1"]},
+        {
+          "name": "lean check without the sandbox",
+          "do": "bazel",
+          "root": "no-sandbox",
+          "args": ["build", "//leanbad:network"],
+          "expect": {"exit": "nonzero", "output": "(?i)linux-sandbox", "not_output": "network was reachable"}
+        },
+        {"name": "user namespaces on", "do": "host", "sudo": true, "argv": ["sysctl", "-w", "kernel.apparmor_restrict_unprivileged_userns=0"]}
+      ]
+    },
+    {
+      "id": "retained-assets",
+      "group": "models",
+      "consumer": "verify",
+      "hosts": ["macos", "linux"],
+      "criteria": ["retention"],
+      "summary": "the release's retained assets equal the manifest's pins and licences, with attested provenance",
+      "steps": [
+        {"name": "retained assets", "do": "retained", "expect": {"min_artifacts": 1}}
+      ]
+    },
+    {
+      "id": "models-upstream-unreachable",
+      "group": "models",
+      "consumer": "verify",
+      "hosts": ["macos", "linux"],
+      "criteria": ["retention", "verification-toolchains", "cold-cache"],
+      "summary": "with commit-archive upstreams unreachable, Aeneas's models are checked by Lean against Aeneas's library and Mathlib fetched from the release's copies; a false theorem fails",
+      "steps": [
+        {"name": "upstream unreachable", "do": "block", "hosts": ["codeload.github.com"]},
+        {"name": "upstream is unreachable", "do": "reach", "url": "https://codeload.github.com", "expect": {"reachable": false}},
+        {
+          "name": "models, a proof over one, its axioms, Lake's library as a declared dependency",
+          "do": "bazel",
+          "args": ["test", "--test_output=errors", "//extract:money_check", "//extract:user_check", "//extract:arith_proofs", "//extract:arith_audit_test", "//extract:uses_lake"],
+          "expect": {"exit": 0, "verified": true, "cargo_invocations": 0, "tests_passed": 1}
+        },
+        {"name": "a false theorem about a model", "do": "bazel", "args": ["build", "//extract:arith_false"], "expect": {"exit": "nonzero", "output": "unsolved goals"}}
+      ]
+    }
+  ]
+}

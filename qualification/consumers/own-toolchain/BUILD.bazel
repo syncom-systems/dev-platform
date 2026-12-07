@@ -1,0 +1,12 @@
+load("@rules_rust//dev_platform:verify.bzl", "dp_lean_toolchain")
+load("@rules_rust//rust:defs.bzl", "rust_library")
+
+# a verification toolchain the project declares for itself: refused (ADR 0029 §7)
+dp_lean_toolchain(
+    name = "own_lean",
+)
+
+rust_library(
+    name = "plain",
+    srcs = ["plain.rs"],
+)

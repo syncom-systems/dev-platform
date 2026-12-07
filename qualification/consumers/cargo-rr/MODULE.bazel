@@ -1,0 +1,8 @@
+module(name = "qualification_cargo_rr")
+
+bazel_dep(name = "rules_rust", version = "0.74.0")
+
+# a repository rule of the project's own that runs `cargo`
+cargo_repo = use_repo_rule("//rr:defs.bzl", "cargo_repo")
+
+cargo_repo(name = "cr")

@@ -1,0 +1,17 @@
+load("@rules_rust//rust:defs.bzl", "rust_test")
+
+# host Rust with crate dependencies from the lock
+rust_test(
+    name = "serde_test",
+    srcs = ["serde_test.rs"],
+    edition = "2021",
+    deps = ["@crates//:libc", "@crates//:serde", "@crates//:serde_json"],
+)
+
+# a native C dependency: ring's C and assembly through its build script (cc-rs), with tokio and rustls
+rust_test(
+    name = "ring_test",
+    srcs = ["ring_test.rs"],
+    edition = "2021",
+    deps = ["@crates//:ring", "@crates//:rustls", "@crates//:tokio"],
+)

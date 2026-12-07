@@ -1,0 +1,27 @@
+load("@rules_rust//cargo:defs.bzl", "cargo_build_script")
+load("@rules_rust//rust:defs.bzl", "rust_library")
+
+# a build script that runs $CARGO and `cargo`, ignoring the outcome
+cargo_build_script(
+    name = "bs",
+    srcs = ["build.rs"],
+)
+
+rust_library(
+    name = "lib",
+    srcs = ["lib.rs"],
+    deps = [":bs"],
+)
+
+# a genrule that runs `cargo`, ignoring the outcome
+genrule(
+    name = "gen",
+    outs = ["gen.txt"],
+    cmd = "(cargo --version || true) > $@",
+)
+
+# runs no Cargo: the control
+rust_library(
+    name = "plain",
+    srcs = ["plain.rs"],
+)
