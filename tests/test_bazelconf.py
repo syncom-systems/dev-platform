@@ -280,17 +280,18 @@ class Materialize(unittest.TestCase):
         problems = B.validate_profile(bad, NONE)
         self.assertTrue(any("not an approved target" in p for p in problems), problems)
 
-    def test_ios_targets_have_their_platforms_and_need_the_pinned_xcode(self):
-        files = B.render(MANIFEST, MOBILE, VERSION)
-        rc, build = files["dev-platform/bazel.bazelrc"], files["dev-platform/BUILD.bazel"]
+    def test_mobile_profiles_are_built_only_through_the_launcher(self):
+        with self.assertRaises(ConfigError) as e:
+            B.render(MANIFEST, MOBILE, VERSION)
+        self.assertIn("dev-platform bazel", e.exception.problems[0])
+        self.assertEqual(B.validate_profile(MANIFEST, MOBILE), [])
+        self.assertIn(
+            '"@apple_support//constraints:device"', B.platform_decl("aarch64-apple-ios", canonical=False)
+        )
+        self.assertIn('"@platforms//os:android"', B.platform_decl("aarch64-linux-android", canonical=False))
+
+    def test_the_pinned_xcode_is_required_for_apple_targets_only(self):
         xcode = MANIFEST["profiles"][MOBILE]["bazel"]["xcode"]
-        for config, platform, env in (
-            ("dp-ios", "ios_arm64", "device"),
-            ("dp-ios-sim", "ios_sim_arm64", "simulator"),
-        ):
-            self.assertIn(f"build:{config} --platforms=//dev-platform:{platform}", rc)
-            self.assertIn(f"build:{config} --xcode_version={xcode['version']}", rc)
-            self.assertIn(f'"@@apple_support+//constraints:{env}"', build)
         bad = json.loads(json.dumps(MANIFEST))
         del bad["profiles"][MOBILE]["bazel"]["xcode"]["sdks"]["iphonesimulator"]
         self.assertTrue(any("iphonesimulator" in p for p in B.validate_profile(bad, MOBILE)))
@@ -302,6 +303,29 @@ class Materialize(unittest.TestCase):
         self.assertTrue(
             any("only for profiles with Apple targets" in p for p in B.validate_profile(bad, NONE))
         )
+
+    def test_android_targets_need_the_pinned_ndk(self):
+        prof = MANIFEST["profiles"][MOBILE]
+        ndk = prof["tools"]["android-ndk"]
+        module = B.ndk_declaration(prof, "//dev_platform:android.bzl")
+        self.assertIn('ndk = use_extension("//dev_platform:android.bzl", "ndk")', module)
+        self.assertIn(
+            f'ndk.toolchain(version = "{ndk["version"]}", api = {prof["bazel"]["android_api"]}', module
+        )
+        for key, src in ndk["source"].items():
+            self.assertIn(src["sha256"], module, key)
+        self.assertIn('register_toolchains("@dp_android_toolchains//:all")', module)
+        self.assertRegex(module, ndk["declared_in"]["pattern"])
+        self.assertEqual(B.ndk_declaration(MANIFEST["profiles"][NONE], "x"), "")
+        bad = json.loads(json.dumps(MANIFEST))
+        del bad["profiles"][MOBILE]["bazel"]["android_api"]
+        self.assertTrue(any("android_api" in p for p in B.validate_profile(bad, MOBILE)))
+        bad = json.loads(json.dumps(MANIFEST))
+        del bad["profiles"][MOBILE]["tools"]["android-ndk"]["source"]["linux-x86_64"]["sha256"]
+        self.assertTrue(any("linux-x86_64" in p for p in B.validate_profile(bad, MOBILE)))
+        bad = json.loads(json.dumps(MANIFEST))
+        bad["profiles"][NONE]["tools"]["android-ndk"] = ndk
+        self.assertTrue(any("only for profiles with Android" in p for p in B.validate_profile(bad, NONE)))
 
     def test_a_target_without_its_pinned_archive_is_rejected(self):
         bad = json.loads(json.dumps(MANIFEST))

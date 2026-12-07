@@ -75,14 +75,29 @@ TARGETS = {
         "sdk": "iphonesimulator",
         "hosts": ["darwin-arm64"],
     },
+    "aarch64-linux-android": {
+        "config": "dp-android-arm64",
+        "platform": "android_arm64",
+        "cpu": "aarch64",
+        "os": "android",
+        "ndk": True,
+    },
+    "x86_64-linux-android": {
+        "config": "dp-android-x86_64",
+        "platform": "android_x86_64",
+        "cpu": "x86_64",
+        "os": "android",
+        "ndk": True,
+    },
 }
+NDK_TOOL = "android-ndk"
 XCODE_KEYS = {"version", "build", "sdks"}
 
 
 def platform_decl(triple: str, canonical: bool) -> str:
     """The `platform` a target's config selects: canonical labels in the project's generated package (the
-    platforms and apple_support modules are in every graph that has rules_rust), apparent ones in the
-    overlay."""
+    platforms module is in every graph that has rules_rust; mobile targets are never generated there),
+    apparent ones in the overlay."""
     t = TARGETS[triple]
     at = "@@" if canonical else "@"
     cons = [f"{at}platforms//cpu:{t['cpu']}", f"{at}platforms//os:{t['os']}"]
@@ -94,6 +109,34 @@ def platform_decl(triple: str, canonical: bool) -> str:
 
 def apple_targets(profile: dict) -> list[str]:
     return [t for t in extra_targets(profile) if TARGETS.get(t, {}).get("sdk")]
+
+
+def android_targets(profile: dict) -> list[str]:
+    return [t for t in extra_targets(profile) if TARGETS.get(t, {}).get("ndk")]
+
+
+def own_outputs(triple: str) -> bool:
+    """Mobile targets get their own output tree (`--platform_suffix`): Bazel 9 does not put the platform in
+    output paths, so builds for two of them would replace each other's outputs."""
+    t = TARGETS[triple]
+    return bool(t.get("sdk") or t.get("ndk"))
+
+
+def ndk_declaration(profile: dict, extension: str) -> str:
+    """The release's Android NDK as MODULE.bazel statements: toolchains for the profile's Android targets."""
+    if not android_targets(profile):
+        return ""
+    ndk = profile["tools"][NDK_TOOL]
+    sources = {k: {"url": v["url"], "sha256": v["sha256"]} for k, v in sorted(ndk["source"].items())}
+    strip = json.dumps(next(iter(ndk["source"].values()))["strip_prefix"])
+    encoded = json.dumps(json.dumps(sources, sort_keys=True))
+    return (
+        f'\nndk = use_extension("{extension}", "ndk")\n'
+        f'ndk.toolchain(version = "{ndk["version"]}", api = {profile["bazel"]["android_api"]}, '
+        f"strip_prefix = {strip}, sources = {encoded})\n"
+        'use_repo(ndk, "dp_android_toolchains")\n'
+        'register_toolchains("@dp_android_toolchains//:all")\n'
+    )
 
 
 RUST_POLICY = ("rustfmt.toml", "clippy.toml")
@@ -216,6 +259,24 @@ def _target_problems(w: str, cfg: dict, tools: dict) -> list[str]:
                     errs.append(f"{w}.xcode.sdks.{sdk}: version and build are required")
     elif xcode is not None:
         errs.append(f"{w}.xcode: only for profiles with Apple targets")
+    if any(TARGETS.get(t, {}).get("ndk") for t in triples):
+        ndk = tools.get(NDK_TOOL)
+        api = cfg.get("android_api")
+        if not isinstance(api, int) or isinstance(api, bool) or api < 21:
+            errs.append(f"{w}.android_api: the minimum Android API level (21 or later) is required")
+        if not ndk or ndk.get("bound_to") != "bazel-config":
+            errs.append(f"{w}: Android targets need the tool {NDK_TOOL}, bound_to bazel-config")
+        else:
+            prefixes = set()
+            for key in PLATFORMS:
+                src = (ndk.get("source") or {}).get(key) or {}
+                if not (src.get("url") and src.get("sha256") and src.get("strip_prefix")):
+                    errs.append(f"{w}: tool {NDK_TOOL} needs url, sha256 and strip_prefix for {key}")
+                prefixes.add(src.get("strip_prefix"))
+            if len(prefixes) > 1:
+                errs.append(f"{w}: tool {NDK_TOOL} must have one strip_prefix for every host")
+    elif "android_api" in cfg or NDK_TOOL in tools:
+        errs.append(f"{w}: the Android NDK and android_api are only for profiles with Android targets")
     return errs
 
 
@@ -319,6 +380,15 @@ def render(manifest: dict, profile: str, version: str) -> dict[str, str]:
     problems = validate_profile(manifest, profile)
     if problems:
         raise ConfigError(problems)
+    mobile = [t for t in extra_targets(prof) if own_outputs(t)]
+    if mobile:
+        raise ConfigError(
+            [
+                f"profile {profile!r} builds for {mobile}: mobile targets are built only through "
+                "`dev-platform bazel` (Design C, ADR 0028), whose verified overlays carry the pinned Xcode "
+                "check and Android NDK; generated project files cannot"
+            ]
+        )
     langs, tools = languages(prof), prof["tools"]
     head = f"{MARK}{version} for profile {profile}; do not edit (edits fail conformance)\n"
     out: dict[str, str] = {}
@@ -347,9 +417,7 @@ def render(manifest: dict, profile: str, version: str) -> dict[str, str]:
             t = TARGETS[triple]
             rc += f"# Cross-compile for {triple}: build --config={t['config']} //...\n"
             rc += f"build:{t['config']} --platforms=//{OUT_DIR}:{t['platform']}\n"
-            if t.get("sdk"):
-                rc += f"build:{t['config']} --xcode_version={prof['bazel']['xcode']['version']}\n"
-                rc += f"build:{t['config']} --platform_suffix={t['platform']}\n"
+
         for name in RUST_POLICY:
             text = _sub(_template(name), RUST_VERSION=rust_version, EDITION=edition)
             put(name, text)

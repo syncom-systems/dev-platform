@@ -76,8 +76,28 @@ PROFILES = {
 TARGETS = {
     "rust-aarch64-none-bazel-9.3": ["aarch64-unknown-none-softfloat"],
     "rust-python-ty-aarch64-none-bazel-9.3": ["aarch64-unknown-none-softfloat"],
-    "rust-python-ty-mobile-bazel-9.3": ["aarch64-apple-ios", "aarch64-apple-ios-sim"],
+    "rust-python-ty-mobile-bazel-9.3": [
+        "aarch64-apple-ios",
+        "aarch64-apple-ios-sim",
+        "aarch64-linux-android",
+        "x86_64-linux-android",
+    ],
 }
+# The Android NDK of profiles with Android targets (ADR 0029 decision 7). Google's repository index publishes each
+# archive's url and SHA-1; the SHA-256 Bazel verifies was measured once by downloading the archive and checking it
+# against that SHA-1 (admission re-checks the url and SHA-1 against the index every time).
+NDK = {
+    "package": "ndk;30.0.16248370",
+    "release": "r30",
+    "api": 24,
+    "sha256": {
+        "darwin-arm64": "d125634de97b26deb1e1bb1a562f9d839aa5803d1784a1e414485f5ccbe6739f",
+        "linux-x86_64": "753611f410d002cfcd3f3dc2ef49aad532089d3180b436c060a90bf0fcb64df2",
+    },
+}
+NDK_INDEX = "https://dl.google.com/android/repository/repository2-3.xml"
+NDK_HOSTS = {"macosx": "darwin-arm64", "linux": "linux-x86_64"}
+NDK_PROFILES = {"rust-python-ty-mobile-bazel-9.3"}
 # The Xcode a profile with Apple targets is built with (ADR 0029 decision 7). Xcode is not downloadable by the
 # platform: the launcher verifies the selected one against this pin and refuses another.
 XCODE = {
@@ -154,6 +174,33 @@ def target_std(version: str, triple: str) -> dict[str, dict]:
         raise SystemExit(f"rust {version}: rust-std is not available for {triple}")
     comp = {"archive": pkg["xz_url"].rsplit("/", 1)[1], "url": pkg["xz_url"], "sha256": pkg["xz_hash"]}
     return {k: {"type": "rust-components", "components": [{**comp, "bazel_only": True}]} for k in PLATFORMS}
+
+
+def ndk_sources() -> dict[str, dict]:
+    """Per platform key: the NDK archive's url and the publisher's SHA-1 from Google's index, with the measured
+    SHA-256."""
+    import xml.etree.ElementTree as ET
+
+    root = ET.fromstring(get(NDK_INDEX))
+    found = [p for p in root.iter() if p.tag.endswith("remotePackage") and p.get("path") == NDK["package"]]
+    if len(found) != 1:
+        raise SystemExit(f"{NDK['package']}: not published in {NDK_INDEX}")
+    out = {}
+    for a in found[0].iter():
+        host = a.find("host-os") if a.tag == "archive" else None
+        if host is None or host.text not in NDK_HOSTS:
+            continue
+        key = NDK_HOSTS[host.text]
+        url = "https://dl.google.com/android/repository/" + a.find("complete/url").text
+        out[key] = {
+            "url": url,
+            "sha1": a.find("complete/checksum").text,
+            "sha256": NDK["sha256"][key],
+            "strip_prefix": f"android-ndk-{NDK['release']}",
+        }
+    if set(out) != set(PLATFORMS):
+        raise SystemExit(f"{NDK['package']}: archives for {sorted(out)}, need {sorted(PLATFORMS)}")
+    return out
 
 
 def python_sources(version: str, build: str) -> dict[str, dict]:
@@ -270,6 +317,16 @@ def build(prior: dict, measures: dict) -> dict:
                     "purl": f"pkg:generic/rust-std@{rv}?target={triple}",
                     "source": target_std(rv, triple),
                 }
+            if profile in NDK_PROFILES:
+                version = NDK["package"].split(";")[1]
+                t["android-ndk"] = {
+                    "version": version,
+                    "bazel_managed": True,
+                    "bound_to": "bazel-config",
+                    "declared_in": {"file": module_file, "pattern": r'ndk\.toolchain\(version = "([^"]+)"'},
+                    "purl": f"pkg:generic/android-ndk@{version}?release={NDK['release']}",
+                    "source": ndk_sources(),
+                }
             t["rust-toolchain"] = {
                 "version": rv,
                 "bazel_managed": True,
@@ -336,6 +393,8 @@ def build(prior: dict, measures: dict) -> dict:
             bazel["extra_target_triples"] = TARGETS[name]
         if name in XCODE:
             bazel["xcode"] = XCODE[name]
+        if name in NDK_PROFILES:
+            bazel["android_api"] = NDK["api"]
         profiles[name] = {"tools": tools_for(name, langs), "bazel": bazel}
     return profiles
 

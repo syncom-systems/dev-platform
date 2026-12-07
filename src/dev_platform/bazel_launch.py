@@ -372,6 +372,8 @@ def policy_files(manifest: dict, profile: str, release: str) -> dict[str, str]:
     out[f"{POLICY_PKG}/uniffi.bzl"] = bazelconf._template("uniffi.bzl")
     out[f"{POLICY_PKG}/uniffi_bindgen.rs"] = bazelconf._template("uniffi_bindgen.rs")
     out[f"{POLICY_PKG}/pyo3-config.txt"] = pyo3_config(prof)
+    if bazelconf.android_targets(prof):
+        out[f"{POLICY_PKG}/android.bzl"] = bazelconf._template("android.bzl")
     if bazelconf.apple_targets(prof):
         out[f"{POLICY_PKG}/apple.bzl"] = bazelconf._template("apple.bzl").replace(
             "@@XCODE_VERSION@@", prof["bazel"]["xcode"]["version"]
@@ -442,7 +444,8 @@ def derive(src: Path, manifest: dict, profile: str, release: str) -> None:
             mod.read_text(),
             _ANCHOR_TAG,
             f"# dev-platform {release} ({profile}): the verified Rust toolchain (ADR 0028)\n"
-            + toolchain_tag(manifest, profile),
+            + toolchain_tag(manifest, profile)
+            + bazelconf.ndk_declaration(manifest["profiles"][profile], "//dev_platform:android.bzl"),
             "MODULE.bazel",
         )
     )
@@ -725,7 +728,7 @@ def platform_rc(manifest: dict, profile: str, release: str, cache: Path, host: s
         text += f"build:{t['config']} --platforms={RULES_RUST_REPO}//{POLICY_PKG}:{t['platform']}\n"
         if t.get("sdk"):
             text += f"build:{t['config']} --xcode_version={prof['bazel']['xcode']['version']}\n"
-            # its own output tree, so device and simulator builds do not replace each other's outputs
+        if bazelconf.own_outputs(triple):
             text += f"build:{t['config']} --platform_suffix={t['platform']}\n"
     path = Path(cache) / "bazel" / f"platform-{hashlib.sha256(text.encode()).hexdigest()[:16]}.bazelrc"
     path.parent.mkdir(parents=True, exist_ok=True)
