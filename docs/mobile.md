@@ -100,8 +100,21 @@ Android SDK and any NDK on the machine are not used, and nothing is installed.
 
 Rust links Android shared libraries with them, and build scripts (cc-rs) compile C code with them.
 
-A UniFFI component built as `dp_uniffi_library` for an Android config is the JNI library UniFFI's Kotlin bindings
-load (see [UniFFI bindings](uniffi.md)).
+### jniLibs
+
+```starlark
+load("@rules_rust//dev_platform:android.bzl", "dp_android_jnilibs")
+
+dp_android_jnilibs(
+    name = "jniLibs",
+    library = ":arith_android",          # a rust_shared_library, e.g. a dp_uniffi_library
+    soname = "libarith.so",              # what UniFFI's Kotlin bindings load: lib<namespace>.so
+)
+```
+
+One `bazel build` builds the library for every ABI through a transition and lays it out as an Android project's
+`src/main/jniLibs`: `arm64-v8a/libarith.so` and `x86_64/libarith.so`. Packaging an AAR needs a Kotlin/Java
+toolchain, which the platform does not pin yet.
 
 ### Evidence for the first release
 
@@ -112,6 +125,7 @@ load (see [UniFFI bindings](uniffi.md)).
   - list only bionic's `libc.so` and `libdl.so` as `NEEDED`;
   - carry the Android note (API 24, NDK `r30`, build `16248370`);
   - export the UniFFI function.
+- **jniLibs.** `dp_android_jnilibs` lays out both ABIs under the name the generated Kotlin bindings load.
 - **ring's C and assembly.** All 23 objects (AArch64 assembly included) were compiled by the NDK's clang 21.0.0.
 - **The NDK stays lazy.** A host build in a fresh output root fetched the toolchain declarations, not the NDK.
 - **No Cargo.** The tripwire recorded no Cargo invocations.

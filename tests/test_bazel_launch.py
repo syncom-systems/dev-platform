@@ -504,7 +504,7 @@ class PythonOverlayTest(unittest.TestCase):
         self.assertIn(f'_XCODE_VERSION = "{version}"', files["dev_platform/apple.bzl"])
         self.assertIn('"@apple_support//constraints:simulator"', files["dev_platform/BUILD.bazel"])
         self.assertNotIn("dev_platform/apple.bzl", bl.policy_files(MANIFEST, PROFILE, "0.17.0"))
-        self.assertIn("dev_platform/android.bzl", files)
+        self.assertIn("dp_android_jnilibs", files["dev_platform/android.bzl"])
         self.assertIn("build:dp-android-x86_64 --platform_suffix=android_x86_64", linux)
         self.assertIn('"@platforms//os:android"', files["dev_platform/BUILD.bazel"])
 

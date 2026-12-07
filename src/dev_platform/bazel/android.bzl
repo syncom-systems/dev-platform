@@ -230,3 +230,54 @@ ndk = module_extension(
         "sources": attr.string(mandatory = True),
     })},
 )
+
+# ---------------------------------------------------------------------------------------------- packaging
+
+# Android ABI directory -> the platform it is built for
+_JNI_ABIS = {
+    "arm64-v8a": "@rules_rust//dev_platform:android_arm64",
+    "x86_64": "@rules_rust//dev_platform:android_x86_64",
+}
+
+def _jni_split_impl(_settings, _attr):
+    return {abi: {"//command_line_option:platforms": [str(Label(p))]} for abi, p in _JNI_ABIS.items()}
+
+_jni_split = transition(
+    implementation = _jni_split_impl,
+    inputs = [],
+    outputs = ["//command_line_option:platforms"],
+)
+
+def _jnilibs_impl(ctx):
+    out = ctx.actions.declare_directory(ctx.label.name)
+    inputs, script = [], ['set -eu', 'out="$1"']
+    for abi in sorted(_JNI_ABIS):
+        libs = [f for f in ctx.split_attr.library[abi][DefaultInfo].files.to_list() if f.extension == "so"]
+        if len(libs) != 1:
+            fail("dp_android_jnilibs: {} must build exactly one shared library".format(ctx.attr.library.label))
+        inputs.append(libs[0])
+        name = ctx.attr.soname or libs[0].basename
+        script += [
+            'mkdir -p "$out/{}"'.format(abi),
+            'cp "{}" "$out/{}/{}"'.format(libs[0].path, abi, name),
+        ]
+    ctx.actions.run_shell(
+        command = "\n".join(script),
+        arguments = [out.path],
+        inputs = inputs,
+        outputs = [out],
+        mnemonic = "DpJniLibs",
+        progress_message = "jniLibs %{label}",
+    )
+    return [DefaultInfo(files = depset([out]))]
+
+dp_android_jnilibs = rule(
+    implementation = _jnilibs_impl,
+    doc = """`<name>/<abi>/lib….so` for every Android ABI the release builds (arm64-v8a, x86_64): the layout of
+an Android project's `src/main/jniLibs`. `soname` renames the file (UniFFI's Kotlin bindings load
+`lib<namespace>.so`).""",
+    attrs = {
+        "library": attr.label(mandatory = True, cfg = _jni_split),
+        "soname": attr.string(),
+    },
+)

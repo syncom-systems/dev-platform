@@ -66,7 +66,8 @@ Added (dependencies without Cargo; [ADR 0029](docs/adr/0029-sole-development-env
 - Android: the mobile profile also builds `aarch64-linux-android` (`--config=dp-android-arm64`) and
   `x86_64-linux-android` (`--config=dp-android-x86_64`) with the pinned Android NDK r30 (API 24). Bazel fetches
   the NDK by sha256 only when an Android platform is built for, and its clang and lld become the cc toolchains.
-  Mobile targets are built only through `dev-platform bazel`; generated project files refuse them.
+  `dp_android_jnilibs` lays out a shared library for every ABI as `jniLibs`. Mobile targets are built only through
+  `dev-platform bazel`; generated project files refuse them.
 - The crate extension gives an un-renamed dependency its own lib name (`weedle2` is `weedle`); only a dependency
   renamed in its dependent's manifest gets an alias.
 
