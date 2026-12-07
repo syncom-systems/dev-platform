@@ -12,6 +12,19 @@ Added (experimental; [ADR 0028](docs/adr/0028-external-bazel-toolchain-delivery.
   the version of every rustc the actions name; `--record` writes a `dev-platform.bazel-run/v1` record, and only a record with
   `verified: true` is verified Dev Platform execution.
 
+Added (Cargo never executes; [ADR 0029](docs/adr/0029-sole-development-environment-authority.md)):
+- Under `dev-platform bazel`, the derived rules_rust has no cargo component. Its toolchain `cargo` (CARGO for build
+  scripts, `$(CARGO)`) is a platform stub that records the attempt and exits 97, and crate_universe fails closed. The
+  same stub comes first on `PATH` for Bazel and its repository rules, and on the action and host-action `PATH`
+  (`<stubs>:/bin:/usr/bin:/usr/local/bin`). `CARGO*` and `RUSTUP*` are removed from Bazel's environment, and
+  `--repo_env`, `--action_env`, `--host_action_env`, `--test_env` and `--define` are refused when they set `CARGO*`,
+  `RUSTUP*` or an explicit `PATH`.
+- The run record gains `cargo_tripwire` and `cargo_invocations`. The stubs record into a ledger kept per Bazel output
+  root, because an action that ran Cargo is cached and not executed again. A run is not verified, even when Bazel exits
+  0, while the ledger holds any attempt, from this run or an earlier one. Clearing it means removing the output base and
+  the ledger. The ledger's stub path is part of every action's `PATH` and of the toolchain's `cargo`, so cached results
+  are never shared across ledgers.
+
 Added (infrastructure workflow analysis):
 - `pr-check`, `infra check` and `infra validate --workflows` read one guarded `runs-on` shape (same-repository guard,
   fallback or unreachable sentinel) by proving which events reach each branch; they do not evaluate expressions. The

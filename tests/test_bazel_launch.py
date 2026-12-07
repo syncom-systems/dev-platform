@@ -32,6 +32,15 @@ FAKE_EXT = (
     "        )\n"
 )
 
+FAKE_UTILS = "def load_cargo(ctx, iso_date, target_triple, version):\n" + bl._ANCHOR_LOAD_CARGO
+FAKE_CRATE = "def _crate_impl(module_ctx):\n    pass\n"
+FAKE_FILES = {
+    "MODULE.bazel": FAKE_MODULE,
+    "rust/extensions.bzl": FAKE_EXT,
+    "rust/private/repository_utils.bzl": FAKE_UTILS,
+    "crate_universe/extensions.bzl": FAKE_CRATE,
+}
+
 
 def _tarball(files: dict[str, str]) -> bytes:
     buf = io.BytesIO()
@@ -48,7 +57,7 @@ class FakeSources:
     """BCR source.json and the archive it names, served by a fetch that verifies like provision.fetch."""
 
     def __init__(self, files: dict[str, str] | None = None, extra: dict | None = None):
-        self.archive = _tarball(files or {"MODULE.bazel": FAKE_MODULE, "rust/extensions.bzl": FAKE_EXT})
+        self.archive = _tarball(files or FAKE_FILES)
         sri = "sha256-" + base64.b64encode(hashlib.sha256(self.archive).digest()).decode()
         self.source = json.dumps(
             {"integrity": sri, "strip_prefix": "", "url": "https://x/rr.tar.gz", **(extra or {})}
@@ -108,6 +117,23 @@ class ArgumentPolicy(unittest.TestCase):
         ):
             self.assertIsNone(bl.refusal(arg), arg)
 
+    def test_cargo_configuration_and_explicit_path_are_refused_in_every_env_option(self):
+        for arg in (
+            "--repo_env=CARGO_BAZEL_REPIN=1",
+            "--repo_env=CARGO=/usr/bin/cargo",
+            "--action_env=CARGO_HOME=/x",
+            "--host_action_env=RUSTUP_TOOLCHAIN=nightly",
+            "--test_env=CARGO",
+            "--define=CARGO=/x",
+            "--repo_env=PATH=/opt/cargo/bin",
+            "--test_env=PATH=/x",
+        ):
+            self.assertIsNotNone(bl.refusal(arg), arg)
+        self.assertEqual(len(bl.scan_args(["--action_env", "CARGO=/x", "//..."])), 1)
+        self.assertEqual(len(bl.scan_args(["--test_env", "PATH", "//..."])), 0)
+        for arg in ("--action_env=LANG=C", "--repo_env=CC=clang", "--define=PATH=x", "--test_env=PATH"):
+            self.assertIsNone(bl.refusal(arg), arg)
+
     def test_run_program_arguments_after_double_dash_are_not_bazel_options(self):
         self.assertEqual(bl.scan_args(["//x:y", "--", "--override_repository=a=b"]), [])
         self.assertEqual(len(bl.scan_args(["--override_repository=a=b", "//x"])), 1)
@@ -146,6 +172,12 @@ class RcScan(unittest.TestCase):
                 ("user.bazelrc", 1, "--extra_toolchains"),
             ],
         )
+
+    def test_separate_value_env_option_in_rc(self):
+        (self.p / ".bazelrc").write_text("build --repo_env CARGO_BAZEL_REPIN=true\n")
+        _, findings = bl.scan_rc(self.p)
+        self.assertEqual(len(findings), 1)
+        self.assertIn("Cargo never executes", findings[0]["reason"])
 
     def test_no_rc_file(self):
         self.assertEqual(bl.scan_rc(self.p), ([], []))
@@ -223,6 +255,25 @@ class OverlayTest(unittest.TestCase):
         self.assertIn('name = "aarch64_none"', build)
         self.assertTrue((ov.path / "dev_platform" / "rustfmt.toml").is_file())
         self.assertFalse(ov.repaired)
+
+    def test_overlay_has_no_cargo_component_and_refuses_crate_universe(self):
+        src = FakeSources()
+        ov = bl.ensure_overlay(src.manifest(), PROFILE, "0.17.0", self.cache, fetch=src.fetch)
+        utils = (ov.path / "rust" / "private" / "repository_utils.bzl").read_text()
+        self.assertNotIn('tool_name = "cargo"', utils)
+        self.assertIn(f'ctx.getenv("{bl.TRIPWIRE_ENV}")', utils)
+        self.assertIn("exit 97", utils)
+        self.assertIn("return BUILD_for_cargo(target_triple), {}", utils)
+        crate = (ov.path / "crate_universe" / "extensions.bzl").read_text()
+        self.assertIn('fail("dev-platform 0.17.0: crate_universe is not permitted', crate)
+
+    def test_rules_rust_without_the_cargo_anchor_fails_closed(self):
+        files = dict(FAKE_FILES)
+        files["rust/private/repository_utils.bzl"] = "def load_cargo(ctx):\n    pass\n"
+        src = FakeSources(files)
+        with self.assertRaises(ConfigError) as e:
+            bl.ensure_overlay(src.manifest(), PROFILE, "0.17.0", self.cache, fetch=src.fetch)
+        self.assertIn("repository_utils.bzl", str(e.exception.problems))
 
     def test_cache_is_reused_only_while_it_equals_a_fresh_derivation(self):
         src = FakeSources()
@@ -438,6 +489,72 @@ class Execute(unittest.TestCase):
         self.assertTrue(rec["verified"])
         self.assertEqual(rec["lockfile"]["sha256_before"], rec["lockfile"]["sha256_after"])
         self.assertIn(f"--extra_toolchains={bl.TOOLCHAINS}", rec["argv"])
+
+    def test_tripwire_environment_and_flags(self):
+        seen = {}
+
+        def run(argv, *, cwd, env, capture=True):
+            seen.setdefault("env", env)
+            return self._run(argv, cwd=cwd, env=env, capture=capture)
+
+        bl_env = {"PATH": "/opt/homebrew/bin:/bin", "CARGO_HOME": "/c", "RUSTUP_HOME": "/r", "HOME": "/h"}
+        _, rec = bl.execute(
+            project=self.project,
+            command="build",
+            args=["//..."],
+            manifest=self.src.manifest(),
+            profile=PROFILE,
+            release="0.17.0",
+            cache=self.cache,
+            run=run,
+            fetch=self.src.fetch,
+            base_env=bl_env,
+        )
+        self.assertTrue(rec["verified"])
+        self.assertEqual(rec["cargo_invocations"], [])
+        env = seen["env"]
+        stubs = Path(rec["cargo_tripwire"]["path_stubs"])
+        log = Path(rec["cargo_tripwire"]["log"])
+        self.assertNotIn("CARGO_HOME", env)
+        self.assertNotIn("RUSTUP_HOME", env)
+        self.assertEqual(env["PATH"].split(":")[0], str(stubs))
+        self.assertEqual(env[bl.TRIPWIRE_ENV], str(log))
+        self.assertIn(f"--action_env=PATH={stubs}:{bl.STRICT_PATH}", rec["argv"])
+        self.assertIn(f"--host_action_env=PATH={stubs}:{bl.STRICT_PATH}", rec["argv"])
+        self.assertIn(f"--repo_env={bl.TRIPWIRE_ENV}={log}", rec["argv"])
+        self.assertIn(f"--sandbox_writable_path={log}", rec["argv"])
+        for tool in bl.SHIM_TOOLS:
+            self.assertTrue(((stubs / tool).stat().st_mode & 0o111) != 0, tool)
+        self.assertFalse(str(log).startswith(str(self.project)))
+
+    def test_cargo_called_through_the_stub_is_recorded_and_not_verified(self):
+        def run(argv, *, cwd, env, capture=True):
+            if argv[-1] == "--version":
+                return _cp(0, f"bazel {env['USE_BAZEL_VERSION']}\n")
+            # a build script or repository rule that finds `cargo` on PATH and ignores its failure
+            r = subprocess.run(
+                ["cargo", "metadata", "--format-version", "1"], env=env, capture_output=True, text=True
+            )
+            self.assertEqual(r.returncode, 97)
+            self.assertIn("Cargo execution refused", r.stderr)
+            return _cp(0, "")
+
+        code, rec = self._execute(run=run)
+        self.assertEqual(code, 1)
+        self.assertFalse(rec["verified"])
+        [inv] = rec["cargo_invocations"]
+        self.assertEqual(inv["args"], ["metadata", "--format-version", "1"])
+        self.assertTrue(inv["tool"].endswith("/cargo"))
+        self.assertTrue(any("Cargo was invoked" in p for p in rec["problems"]))
+        self.assertTrue(inv["this_run"])
+        # the action that ran Cargo is cached and not executed again: the ledger keeps the next run unverified
+        code, rec = self._execute()
+        self.assertEqual((code, rec["verified"]), (1, False))
+        self.assertFalse(rec["cargo_invocations"][0]["this_run"])
+        self.assertTrue(any("bazel clean --expunge" in p for p in rec["problems"]))
+        # another output root has its own ledger
+        code, rec = self._execute(places=bl.Places(output_user_root=self.cache / "other-root"))
+        self.assertEqual((code, rec["verified"], rec["cargo_invocations"]), (0, True, []))
 
     def test_refusals_happen_before_bazel_runs(self):
         (self.project / ".bazelrc").write_text(

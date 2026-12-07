@@ -15,7 +15,12 @@ it. The platform supplies, from outside the repository:
    first, the lint policy settings win over any earlier value), `--lockfile_mode=error` verifies the
    committed lock without writing it, user and system rc files are not read, and Bazelisk is held to the
    release's Bazel version and binary digest with the project's `tools/bazel` wrapper skipped;
-3. **evidence**: `lint` proves from the Build Event Protocol that clippy and rustfmt produced a result for
+3. **no Cargo** (ADR 0029): the overlay's toolchain has no cargo component but a stub that records the attempt
+   and fails (rules_rust hands it to build scripts as CARGO and to rules as $(CARGO)), crate_universe fails
+   closed, the same stub comes first on PATH for Bazel, its repository rules and every action, Cargo and
+   rustup environment variables are removed, and options that set them are refused; the run record lists
+   every recorded attempt (`cargo_invocations`), and a run with any is not verified;
+4. **evidence**: `lint` proves from the Build Event Protocol that clippy and rustfmt produced a result for
    every applicable Rust target (or names why not), `--audit` checks the version of every rustc the actions
    name, and `--record` writes the run record. Only a run whose record says `verified: true` is verified Dev
    Platform execution; plain `bazel` in the same repository is the project's own and never is.
@@ -88,11 +93,34 @@ DENIED_VALUE = {
     "enable_bzlmod": (False, "the platform's toolchains are delivered through Bzlmod"),
     "enable_workspace": (True, "WORKSPACE repositories bypass the module graph the lockfile verifies"),
 }
+# options that set an environment variable for repository rules, actions, tests or make variables
+ENV_OPTIONS = ("repo_env", "action_env", "host_action_env", "test_env", "define")
+_ENV_DENIED_PREFIXES = ("CARGO", "RUSTUP")
 _TRUE, _FALSE = {"", "1", "true", "yes"}, {"0", "false", "no"}
 _TOOLCHAIN_SETTING = re.compile(r"^@@?rules_rust\+?//rust/toolchain")
 _SRI = re.compile(r"^sha256-([A-Za-z0-9+/=]+)$")
 
 _ANCHOR_TAG = 'rust.toolchain(edition = "2021")\n'
+# rules_rust 0.74.0 rust/private/repository_utils.bzl: the one place the cargo component is fetched (the
+# toolchain's `cargo`, hence CARGO for build scripts and $(CARGO), and crate_universe's host cargo)
+_ANCHOR_LOAD_CARGO = """    sha256 = load_arbitrary_tool(
+        ctx,
+        iso_date = iso_date,
+        target_triple = target_triple,
+        tool_name = "cargo",
+        tool_subdirectories = ["cargo"],
+        version = version,
+    )
+
+    return BUILD_for_cargo(target_triple), sha256
+"""
+# rules_rust 0.74.0 crate_universe/extensions.bzl: crate_universe resolves and renders with Cargo
+_ANCHOR_CRATE_IMPL = "def _crate_impl(module_ctx):\n"
+TRIPWIRE_ENV = "DEV_PLATFORM_CARGO_TRIPWIRE"
+STUB_LOG = "__DP_TRIPWIRE_LOG__"
+SHIM_TOOLS = ("cargo", "cargo-clippy", "cargo-fmt", "rustup")
+# the action PATH: the stub directory, then Bazel's own --incompatible_strict_action_env default
+STRICT_PATH = "/bin:/usr/bin:/usr/local/bin"
 _ANCHOR_TOOLCHAINS = "    toolchains = root.tags.toolchain or rules_rust.tags.toolchain\n"
 _ANCHOR_EDITION = "                edition = toolchain.edition,\n"
 
@@ -121,11 +149,44 @@ def option_name(arg: str) -> str | None:
     return arg[2:].split("=", 1)[0]
 
 
+def env_refusal(option: str, value: str) -> str | None:
+    """Why an environment-setting option's value is not allowed: Cargo or rustup configuration (ADR 0029:
+    Cargo never executes, and CARGO_BAZEL_* drives crate_universe), or an explicit PATH, which the launcher
+    sets so that its Cargo stub comes first."""
+    var = value.split("=", 1)[0]
+    if var.startswith(_ENV_DENIED_PREFIXES):
+        return (
+            f"--{option}={var}: Cargo and rustup configuration is not permitted "
+            "(ADR 0029: Cargo never executes)"
+        )
+    if var == "PATH" and "=" in value and option != "define":
+        return f"--{option}=PATH=...: the launcher sets PATH so that the Cargo stub comes first (ADR 0029)"
+    return None
+
+
+def refusals(tokens: list[str]) -> list[tuple[str, str]]:
+    """(argument, reason) for every refused option among `tokens`, reading the separate-value form
+    (`--action_env CARGO=x`) of the environment-setting options as well."""
+    out = []
+    for i, tok in enumerate(tokens):
+        name = option_name(tok)
+        if name in ENV_OPTIONS and "=" not in tok:
+            value = tokens[i + 1] if i + 1 < len(tokens) else ""
+            if why := env_refusal(name, value):
+                out.append((f"{tok} {value}", why))
+            continue
+        if why := refusal(tok):
+            out.append((tok, why))
+    return out
+
+
 def refusal(arg: str) -> str | None:
     """Why an option is not allowed in a verified run (None: allowed)."""
     name = option_name(arg)
     if name is None:
         return None
+    if name in ENV_OPTIONS and "=" in arg:
+        return env_refusal(name, arg.split("=", 1)[1])
     negated = name.startswith("no") and (name[2:] in DENIED or name[2:] in DENIED_VALUE)
     base = name[2:] if negated else name
     if base in DENIED:
@@ -184,9 +245,8 @@ def scan_rc(project: Path) -> tuple[list[str], list[dict]]:
                     target = Path(toks[1].replace("%workspace%", str(project)))
                     visit(target if target.is_absolute() else project / target)
                 continue
-            for tok in toks[1:]:
-                if why := refusal(tok):
-                    findings.append({"file": str(real), "line": n, "option": tok, "reason": why})
+            for tok, why in refusals(toks[1:]):
+                findings.append({"file": str(real), "line": n, "option": tok, "reason": why})
 
     visit(project / ".bazelrc")
     return files, findings
@@ -196,7 +256,7 @@ def scan_args(args: list[str]) -> list[dict]:
     """Refusals among the user's options (before `--`; after it come target patterns, or for `run` the
     program's own arguments)."""
     pre, _ = split_args(args)
-    return [{"argument": a, "reason": why} for a in pre if (why := refusal(a))]
+    return [{"argument": a, "reason": why} for a, why in refusals(pre)]
 
 
 def split_args(args: list[str]) -> tuple[list[str], list[str] | None]:
@@ -279,6 +339,31 @@ def _edit_once(text: str, anchor: str, replacement: str, where: str) -> str:
     return text.replace(anchor, replacement)
 
 
+def stub_script(log: str) -> str:
+    """The Cargo stub (ADR 0029) recording into `log` ('' for none)."""
+    return bazelconf._template("cargo_stub.sh").replace(STUB_LOG, log)
+
+
+def cargo_stub_starlark(release: str) -> str:
+    """The body of rules_rust's `load_cargo` in the overlay: instead of the cargo component, the stub,
+    recording into the directory the launcher names in DEV_PLATFORM_CARGO_TRIPWIRE when the repository is
+    made."""
+    script = bazelconf._template("cargo_stub.sh")
+    if '"""' in script:
+        raise ConfigError(["cargo_stub.sh must not contain a triple quote"])
+    return (
+        f"    # dev-platform {release} (ADR 0029): no cargo component; the stub records the attempt\n"
+        f'    stub = r"""{script}"""\n'
+        f'    log = ctx.getenv("{TRIPWIRE_ENV}") or ""\n'
+        "    ctx.file(\n"
+        '        "bin/cargo" + system_to_binary_ext(target_triple.system),\n'
+        f'        stub.replace("{STUB_LOG}", log),\n'
+        "        executable = True,\n"
+        "    )\n"
+        "    return BUILD_for_cargo(target_triple), {}\n"
+    )
+
+
 def derive(src: Path, manifest: dict, profile: str, release: str) -> None:
     """Apply the platform's changes to an extracted rules_rust tree, in place."""
     mod = src / "MODULE.bazel"
@@ -301,6 +386,26 @@ def derive(src: Path, manifest: dict, profile: str, release: str) -> None:
         "rust/extensions.bzl",
     )
     ext.write_text(text)
+    utils = src / "rust" / "private" / "repository_utils.bzl"
+    utils.write_text(
+        _edit_once(
+            utils.read_text(),
+            _ANCHOR_LOAD_CARGO,
+            cargo_stub_starlark(release),
+            "rust/private/repository_utils.bzl",
+        )
+    )
+    crate = src / "crate_universe" / "extensions.bzl"
+    crate.write_text(
+        _edit_once(
+            crate.read_text(),
+            _ANCHOR_CRATE_IMPL,
+            _ANCHOR_CRATE_IMPL
+            + f'    fail("dev-platform {release}: crate_universe is not permitted: it resolves and renders '
+            + 'dependencies with Cargo (ADR 0029)")\n',
+            "crate_universe/extensions.bzl",
+        )
+    )
     for rel, body in policy_files(manifest, profile, release).items():
         p = src / rel
         p.parent.mkdir(parents=True, exist_ok=True)
@@ -397,17 +502,6 @@ def platform_rc(manifest: dict, profile: str, release: str, cache: Path) -> Path
     return path
 
 
-# --------------------------------------------------------------------------------------- effective arguments
-
-
-def policy_flags() -> list[str]:
-    return [
-        f"--{RULES_RUST_REPO}//rust/settings:rustfmt.toml={RULES_RUST_REPO}//{POLICY_PKG}:rustfmt.toml",
-        f"--{RULES_RUST_REPO}//rust/settings:clippy.toml={RULES_RUST_REPO}//{POLICY_PKG}:clippy.toml",
-        f"--{RULES_RUST_REPO}//rust/settings:clippy_flags=-D,warnings",
-    ]
-
-
 @dataclass(frozen=True)
 class Places:
     """Where Bazel keeps its state, chosen by the launcher's caller (never by the project): None is Bazel's
@@ -420,6 +514,73 @@ class Places:
 DEFAULT_PLACES = Places()
 
 
+@dataclass(frozen=True)
+class Tripwire:
+    """Where the Cargo stubs record (`log`) and the stub directory put first on PATH (`bin`), under the
+    launcher's cache, outside the project (ADR 0029). There is one per Bazel output root: the log is a
+    ledger for everything built there, because an action that ran Cargo is cached and is not executed
+    (or recorded) again."""
+
+    log: Path
+    bin: Path
+    output_root: str
+
+    def record(self) -> dict:
+        return {
+            "log": str(self.log),
+            "path_stubs": str(self.bin),
+            "tools": list(SHIM_TOOLS),
+            "output_user_root": self.output_root,
+        }
+
+
+def ensure_tripwire(cache: Path, places: Places = DEFAULT_PLACES) -> Tripwire:
+    root = str(places.output_user_root.resolve()) if places.output_user_root else "(bazel default)"
+    key = hashlib.sha256(root.encode()).hexdigest()[:16]
+    base = Path(cache) / "bazel" / "cargo-tripwire" / key
+    tw = Tripwire(base / "log", base / "bin", root)
+    tw.log.mkdir(parents=True, exist_ok=True)
+    tw.bin.mkdir(parents=True, exist_ok=True)
+    script = stub_script(str(tw.log))
+    for tool in SHIM_TOOLS:
+        f = tw.bin / tool
+        if not f.is_file() or f.read_text() != script:
+            f.write_text(script)
+        f.chmod(0o755)
+    return tw
+
+
+def tripwire_entries(tw: Tripwire) -> set[str]:
+    return {f.name for f in tw.log.iterdir() if f.is_file() and not f.name.endswith(".tmp")}
+
+
+def cargo_invocations(tw: Tripwire, before: set[str]) -> list[dict]:
+    """Every attempt in the ledger, each marked `this_run` when it was recorded during this run (not in
+    `before`). Earlier attempts count too: their actions' results stay in Bazel's caches."""
+    out = []
+    for name in sorted(tripwire_entries(tw)):
+        row: dict = {"entry": name, "this_run": name not in before, "tool": None, "cwd": None, "args": []}
+        for line in (tw.log / name).read_text(errors="replace").splitlines():
+            key, _, value = line.partition("\t")
+            if key == "arg":
+                row["args"].append(value)
+            elif key in ("tool", "cwd"):
+                row[key] = value
+        out.append(row)
+    return out
+
+
+# --------------------------------------------------------------------------------------- effective arguments
+
+
+def policy_flags() -> list[str]:
+    return [
+        f"--{RULES_RUST_REPO}//rust/settings:rustfmt.toml={RULES_RUST_REPO}//{POLICY_PKG}:rustfmt.toml",
+        f"--{RULES_RUST_REPO}//rust/settings:clippy.toml={RULES_RUST_REPO}//{POLICY_PKG}:clippy.toml",
+        f"--{RULES_RUST_REPO}//rust/settings:clippy_flags=-D,warnings",
+    ]
+
+
 def startup_flags(rc: Path, places: Places = DEFAULT_PLACES) -> list[str]:
     out = ["--nohome_rc", "--nosystem_rc", f"--bazelrc={rc}"]
     if places.output_user_root:
@@ -428,14 +589,28 @@ def startup_flags(rc: Path, places: Places = DEFAULT_PLACES) -> list[str]:
 
 
 def enforced_flags(
-    command: str, overlay: Path, *, bep: Path | None = None, places: Places = DEFAULT_PLACES
+    command: str,
+    overlay: Path,
+    *,
+    bep: Path | None = None,
+    places: Places = DEFAULT_PLACES,
+    tripwire: Tripwire | None = None,
 ) -> list[str]:
     """The launcher's options, placed after the user's so that each wins over any earlier value."""
     tail = [f"--override_module={RULES_RUST}={overlay}", "--lockfile_mode=error"]
     if places.repository_cache:
         tail.append(f"--repository_cache={places.repository_cache}")
+    if tripwire is not None:
+        tail.append(f"--repo_env={TRIPWIRE_ENV}={tripwire.log}")
     if command in BUILD_COMMANDS or command == "lint":
         tail += [f"--extra_toolchains={TOOLCHAINS}", *policy_flags()]
+        if tripwire is not None:
+            path = f"PATH={tripwire.bin}:{STRICT_PATH}"
+            tail += [
+                f"--action_env={path}",
+                f"--host_action_env={path}",
+                f"--sandbox_writable_path={tripwire.log}",
+            ]
     if command == "lint":
         tail += [f"--aspects={','.join(ASPECTS)}", f"--output_groups={','.join(sorted(LINT_GROUPS))}"]
     if bep is not None:
@@ -452,21 +627,30 @@ def argv(
     *,
     bep: Path | None = None,
     places: Places = DEFAULT_PLACES,
+    tripwire: Tripwire | None = None,
 ) -> list[str]:
     pre, post = split_args(args)
     verb = "build" if command == "lint" else command
-    tail = enforced_flags(command, overlay, bep=bep, places=places)
+    tail = enforced_flags(command, overlay, bep=bep, places=places, tripwire=tripwire)
     out = [bazel, *startup_flags(rc, places), verb, *pre, *tail]
     return out + (["--", *post] if post is not None else [])
 
 
-def bazel_env(manifest: dict, profile: str, base: dict | None = None) -> dict[str, str]:
+def bazel_env(
+    manifest: dict, profile: str, base: dict | None = None, tripwire: Tripwire | None = None
+) -> dict[str, str]:
     """Bazelisk runs the release's Bazel version and verifies its binary digest; the project's
     `tools/bazel` wrapper (which could rewrite the arguments) is skipped. These override `.bazelversion`
-    and `.bazeliskrc`."""
+    and `.bazeliskrc`. With a tripwire (ADR 0029), Cargo and rustup configuration is removed and the Cargo
+    stubs come first on PATH, for Bazel, its repository rules and every action that inherits PATH."""
     from dev_platform.toolchain import runtime_env
 
     env = dict(os.environ if base is None else base)
+    if tripwire is not None:
+        env = {k: v for k, v in env.items() if not k.startswith(_ENV_DENIED_PREFIXES)}
+        rest = [d for d in env.get("PATH", "").split(os.pathsep) if d and d != str(tripwire.bin)]
+        env["PATH"] = os.pathsep.join([str(tripwire.bin), *rest])
+        env[TRIPWIRE_ENV] = str(tripwire.log)
     env.update(runtime_env(manifest, profile))
     env["USE_BAZEL_VERSION"] = manifest["profiles"][profile]["tools"]["bazel"]["version"]
     env["BAZELISK_SKIP_WRAPPER"] = "true"
@@ -671,9 +855,7 @@ def execute(
     if rc_findings or arg_findings:
         lines = [f"{f['file']}:{f['line']}: {f['option']}: {f['reason']}" for f in rc_findings]
         lines += [f"argument {f['argument']}: {f['reason']}" for f in arg_findings]
-        raise ConfigError(
-            ["refused: these options could replace platform-owned modules or toolchains", *lines]
-        )
+        raise ConfigError(["refused: these options are not permitted in a verified run", *lines])
     lock = project / LOCKFILE
     if not lock.is_file():
         raise ConfigError(
@@ -686,7 +868,8 @@ def execute(
     lock_before = _sha256(lock)
     overlay = ensure_overlay(manifest, profile, release, cache, fetch=fetch)
     rc = platform_rc(manifest, profile, release, cache)
-    env = bazel_env(manifest, profile, base_env)
+    tripwire = ensure_tripwire(cache, places)
+    env = bazel_env(manifest, profile, base_env, tripwire)
     want_bazel = manifest["profiles"][profile]["tools"]["bazel"]["version"]
     ver = run([bazel, "--version"], cwd=project, env=env)
     got_bazel = (ver.stdout or "").strip().removeprefix("bazel ").strip()
@@ -710,10 +893,12 @@ def execute(
         "overlay": overlay.record(),
         "rc": {"project_files": rc_files, "platform_file": str(rc)},
         "lockfile": {"path": str(lock), "sha256_before": lock_before, "mode": "error"},
+        "cargo_tripwire": tripwire.record(),
     }
+    tripwire_before = tripwire_entries(tripwire)
     with tempfile.TemporaryDirectory(prefix="dp-bazel-", dir=Path(cache) / "bazel") as td:
         bep = Path(td) / "bep.json" if command == "lint" else None
-        full = argv(bazel, command, args, overlay.path, rc, bep=bep, places=places)
+        full = argv(bazel, command, args, overlay.path, rc, bep=bep, places=places, tripwire=tripwire)
         record["argv"] = full
         code = run(full, cwd=project, env=env, capture=False).returncode
         record["exit"] = code
@@ -727,7 +912,7 @@ def execute(
                     *startup_flags(rc, places),
                     verb,
                     *rest,
-                    *enforced_flags(verb, overlay.path, places=places),
+                    *enforced_flags(verb, overlay.path, places=places, tripwire=tripwire),
                 ],
                 cwd=project,
                 env=env,
@@ -763,6 +948,18 @@ def execute(
     record["lockfile"]["sha256_after"] = lock_after
     if lock_after != lock_before:
         problems.append(f"{LOCKFILE} changed during the run")
+    record["cargo_invocations"] = cargo_invocations(tripwire, tripwire_before)
+    for inv in record["cargo_invocations"]:
+        when = "in this run" if inv["this_run"] else "by an earlier run with this output root"
+        problems.append(
+            f"Cargo was invoked {when} ({inv['tool']} {' '.join(inv['args'])}); "
+            "Cargo never executes (ADR 0029)"
+        )
+    if any(not inv["this_run"] for inv in record["cargo_invocations"]):
+        problems.append(
+            "results of actions that ran Cargo stay in Bazel's caches: remove the output base "
+            f"(bazel clean --expunge) and the ledger {tripwire.log} before a run can be verified again"
+        )
     record["problems"] = problems
     record["verified"] = code == 0 and not problems
     return (code if code != 0 else (EXIT_UNSATISFIED if problems else EXIT_OK)), record
