@@ -66,6 +66,7 @@ jobs:
           "$PY" tools/homebrew_formula.py --version "$v" --archive-sha256 "$(printf 'a%.0s' $(seq 64))" \
             --tree-sha256 "$(printf 'b%.0s' $(seq 64))" --out "$W/audit.rb"
           brew tap-new --no-git local/audit
+          brew help trust >/dev/null 2>&1 && brew trust local/audit  # Homebrew refuses formulae of untrusted taps
           cp "$W/audit.rb" "$(brew --repository local/audit)/Formula/dev-platform.rb"
           brew audit --strict --formula local/audit/dev-platform
           brew untap local/audit  # one dev-platform formula per tap set, as a user has
@@ -80,6 +81,7 @@ jobs:
           git -C "$T" add -A; git -C "$T" -c user.name=ci -c user.email=ci@localhost commit -qm "dev-platform $A"
           echo "T=$T" >> "$GITHUB_ENV"
           brew tap local/dev-platform "$T"
+          brew help trust >/dev/null 2>&1 && brew trust local/dev-platform  # Homebrew refuses formulae of untrusted taps
           brew install local/dev-platform/dev-platform
           brew test local/dev-platform/dev-platform
           dev-platform --version | tee /dev/stderr | grep -qx "dev-platform $A"
@@ -195,6 +197,7 @@ jobs:
       - name: Roll the CLI back to A (brew extract), then forward again
         run: |
           brew tap-new --no-git local/rollback
+          brew help trust >/dev/null 2>&1 && brew trust local/rollback  # Homebrew refuses formulae of untrusted taps
           brew extract --version="$A" local/dev-platform/dev-platform local/rollback
           brew unlink local/dev-platform/dev-platform
           brew install "local/rollback/dev-platform@$A"
@@ -210,6 +213,7 @@ jobs:
       - name: Refused - a formula whose checksum is not the archive's
         run: |
           brew tap-new --no-git local/bad
+          brew help trust >/dev/null 2>&1 && brew trust local/bad  # Homebrew refuses formulae of untrusted taps
           sed -E 's/sha256 "[0-9a-f]{64}"/sha256 "'"$(printf '0%.0s' $(seq 64))"'"/' "$W/formula-$B.rb" \
             > "$(brew --repository local/bad)/Formula/dev-platform.rb"
           if brew fetch --formula local/bad/dev-platform > "$W/fetch.txt" 2>&1; then cat "$W/fetch.txt"; exit 1; fi
