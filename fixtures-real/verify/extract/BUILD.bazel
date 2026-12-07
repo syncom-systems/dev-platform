@@ -1,0 +1,109 @@
+load("@rules_rust//cargo:defs.bzl", "cargo_build_script")
+load("@rules_rust//dev_platform:verify.bzl", "dp_aeneas_lean", "dp_charon_llbc", "dp_golden_test", "dp_lean_library", "dp_lean_report")
+load("@rules_rust//rust:defs.bzl", "rust_library")
+
+# Rust -> Charon (LLBC) -> Aeneas (Lean model) -> Lean 4.31 against Aeneas's library: no rustup, no Cargo, no Lake
+
+rust_library(name = "arith", srcs = ["arith.rs"], crate_root = "arith.rs", edition = "2021")
+
+dp_charon_llbc(name = "arith_llbc", crate = ":arith")
+
+dp_aeneas_lean(name = "arith_model", llbc = ":arith_llbc", outs = ["Arith.lean"])
+
+dp_golden_test(name = "arith_model_test", golden = "Arith.lean.golden", report = ":arith_model")
+
+# a local dependency, built on Charon's nightly
+rust_library(name = "dep", srcs = ["dep.rs"], crate_root = "dep.rs", edition = "2021")
+
+rust_library(name = "user", srcs = ["user.rs"], crate_root = "user.rs", edition = "2021", deps = [":dep"])
+
+dp_charon_llbc(name = "user_llbc", crate = ":user")
+
+dp_aeneas_lean(name = "user_model", llbc = ":user_llbc", outs = ["User.lean"])
+
+dp_golden_test(name = "user_model_test", golden = "User.lean.golden", report = ":user_model")
+
+# a crates.io dependency (dependencies.lock) with build scripts and a proc macro (serde_derive)
+rust_library(name = "money", srcs = ["money.rs"], crate_root = "money.rs", edition = "2021", deps = ["@crates//:serde"])
+
+dp_charon_llbc(name = "money_llbc", crate = ":money", start_from = ["money::add"])
+
+dp_aeneas_lean(name = "money_model", llbc = ":money_llbc", outs = ["Money.lean"])
+
+dp_golden_test(name = "money_model_test", golden = "Money.lean.golden", report = ":money_model")
+
+# the models checked by Lean: this builds Aeneas's library and the Mathlib it needs (its own CI job)
+dp_lean_library(
+    name = "money_check",
+    srcs = [":money_model"],
+    src_root = "money_model",
+    modules = {"Money": []},
+    deps = ["@dp_leanpkg_aeneas//:Aeneas"],
+    lean = "@dp_lean_4_31//:toolchain",
+    tags = ["manual"],
+)
+
+dp_lean_library(
+    name = "user_check",
+    srcs = [":user_model"],
+    src_root = "user_model",
+    modules = {"User": []},
+    deps = ["@dp_leanpkg_aeneas//:Aeneas"],
+    lean = "@dp_lean_4_31//:toolchain",
+    tags = ["manual"],
+)
+
+# negatives, built one by one (tools/verify_fixture.py)
+
+# a sysroot of the project's choosing is refused at analysis
+dp_charon_llbc(name = "own_sysroot", crate = ":arith", charon_flags = ["--sysroot=/elsewhere"], tags = ["manual"])
+
+# a dependency's build script that runs Cargo, on Charon's nightly: recorded, the run is not verified
+cargo_build_script(name = "tw_bs", srcs = ["tw_build.rs"], crate_root = "tw_build.rs", edition = "2021", tags = ["manual"])
+
+rust_library(name = "tw", srcs = ["tw.rs"], crate_root = "tw.rs", edition = "2021", deps = [":tw_bs"], tags = ["manual"])
+
+rust_library(name = "tw_user", srcs = ["tw_user.rs"], crate_root = "tw_user.rs", edition = "2021", deps = [":tw"], tags = ["manual"])
+
+dp_charon_llbc(name = "tw_llbc", crate = ":tw_user", tags = ["manual"])
+
+# a proof about the Rust code, over its model: arith::max returns the larger argument
+dp_lean_library(
+    name = "arith_check",
+    srcs = [":arith_model"],
+    src_root = "arith_model",
+    modules = {"Arith": []},
+    deps = ["@dp_leanpkg_aeneas//:Aeneas"],
+    lean = "@dp_lean_4_31//:toolchain",
+    tags = ["manual"],
+)
+
+dp_lean_library(
+    name = "arith_proofs",
+    srcs = ["ArithProofs.lean"],
+    modules = {"ArithProofs": []},
+    deps = [":arith_check"],
+    lean = "@dp_lean_4_31//:toolchain",
+    tags = ["manual"],
+)
+
+# the proof rests on Lean's standard axioms only (no sorryAx)
+dp_lean_report(
+    name = "arith_audit",
+    src = "ArithAudit.lean",
+    deps = [":arith_proofs"],
+    lean = "@dp_lean_4_31//:toolchain",
+    tags = ["manual"],
+)
+
+dp_golden_test(name = "arith_audit_test", golden = "arith_audit.golden", report = ":arith_audit", tags = ["manual"])
+
+# negative, built on its own: a false statement about the model is rejected
+dp_lean_library(
+    name = "arith_false",
+    srcs = ["ArithFalse.lean"],
+    modules = {"ArithFalse": []},
+    deps = [":arith_check"],
+    lean = "@dp_lean_4_31//:toolchain",
+    tags = ["manual"],
+)

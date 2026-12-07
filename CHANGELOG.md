@@ -83,6 +83,13 @@ Added (dependencies without Cargo; [ADR 0029](docs/adr/0029-sole-development-env
 - Charon with dependencies: Charon's nightly is a rules_rust toolchain on the `nightly` channel (cargo is the
   release's stub), and `dp_charon_llbc` builds its crate's dependencies on it (targets, locked crates, proc
   macros, build scripts). A stable build fetches only the toolchain declarations.
+- A second Lean, `lean-4.31` (4.31.0), pinned for Aeneas's Lean library and Mathlib v4.31.0. Lean packages
+  (`leanpkg-*`: Mathlib, what it imports, Aeneas's library) are built by Bazel module by module from source
+  archives at pinned commits, never by Lake. Projects import them with `use_repo` on the release's `verify`
+  extension (now a platform extension for the authority check). `dp_lean_library` and `dp_lean_report` take
+  `lean` (the default is 4.35.0) and `module_system`. Aeneas's models are type-checked against Aeneas's library.
+- `tools/verify_fixture.py` and the `verify-toolchains` workflow run `fixtures-real/verify` through the launcher on
+  ubuntu-24.04 and macos-15, positives and negatives: implementation evidence, not qualification.
 - The admission tool sends `GITHUB_TOKEN`, when set, to GitHub's API (rate limit).
 - The crate extension gives an un-renamed dependency its own lib name (`weedle2` is `weedle`); only a dependency
   renamed in its dependent's manifest gets an alias.

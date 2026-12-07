@@ -1,0 +1,24 @@
+load("@rules_rust//dev_platform:verify.bzl", "dp_kani_test")
+
+dp_kani_test(
+    name = "order_proofs",
+    srcs = ["lib.rs", "order.rs"],
+    crate_root = "lib.rs",
+    edition = "2024",
+    harnesses = ["antisymmetric", "total"],
+)
+
+genrule(
+    name = "mutant_crate",
+    srcs = ["lib.rs", "order_mutant.rs"],
+    outs = ["mutant/lib.rs", "mutant/order.rs"],
+    cmd = "cp $(location lib.rs) $(location mutant/lib.rs) && cp $(location order_mutant.rs) $(location mutant/order.rs)",
+)
+
+dp_kani_test(
+    name = "order_mutant_rejected",
+    srcs = [":mutant_crate"],
+    crate_root = "mutant/lib.rs",
+    edition = "2024",
+    must_fail = True,
+)

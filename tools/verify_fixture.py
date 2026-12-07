@@ -1,0 +1,163 @@
+#!/usr/bin/env python3
+"""Run the verification toolchains of the verify profile on fixtures-real/verify, by REAL execution, and record
+what happened: every positive target through the launcher (`dev-platform bazel test //...`), optionally the
+Lean check of Aeneas's models (`--models`: builds Aeneas's library and the Mathlib it needs), then each negative,
+which must fail for its stated reason. The Cargo negative runs last, in its own output root: a run in which Cargo
+was attempted leaves that output root unverifiable by design.
+
+    python tools/verify_fixture.py --out verify-evidence.json [--models also|only]
+
+This is implementation evidence on the host it runs on. It is not qualification: qualification is independent,
+in dev-platform-qualification-fixture, against a release.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import platform
+import re
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+PROFILE = "rust-aarch64-none-verify-bazel-9.3"
+
+# (name, bazel command, target, what the output must say)
+NEGATIVES = [
+    ("lean sorry", "build", "//leanbad:sorry", r"declaration uses [`']sorry"),
+    ("lean undeclared import", "build", "//leanbad:undeclared", r"Bad\.Clean"),
+    ("golden file differs", "test", "//lean:audit_wrong_golden", r"FAILED|differs from its golden file"),
+    ("charon user sysroot", "build", "//extract:own_sysroot", r"the sysroot is the release's"),
+]
+# Aeneas's models type-checked against Aeneas's library (and Mathlib), a proof over one, and its axiom audit
+MODEL_TARGETS = [
+    "//extract:money_check",
+    "//extract:user_check",
+    "//extract:arith_proofs",
+    "//extract:arith_audit_test",
+]
+MODEL_NEGATIVE = ("a false theorem about a model", "build", "//extract:arith_false", r"unsolved goals")
+CARGO_NEGATIVE = ("cargo on charon's nightly", "build", "//extract:tw_llbc", r"Cargo was invoked in this run")
+
+
+def launcher(
+    work: Path, project: Path, root: str, record: Path, args: list[str], bazel: str
+) -> tuple[int, str]:
+    argv = [
+        sys.executable, "-m", "dev_platform", "bazel", "--project", str(project),
+        "--manifest", str(ROOT / "toolchains" / "manifest.json"), "--bazel", bazel,
+        "--cache", str(work / "cache"), "--output-user-root", str(work / root),
+        "--repository-cache", str(work / "repository-cache"), "--record", str(record), *args,
+    ]  # fmt: skip
+    env = {**os.environ, "PYTHONPATH": str(ROOT / "src")}
+    start = time.monotonic()
+    r = subprocess.run(argv, cwd=ROOT, env=env, text=True, capture_output=True)
+    out = r.stdout + r.stderr
+    sys.stderr.write(f"[{time.monotonic() - start:7.1f}s] exit {r.returncode}: {' '.join(args)}\n")
+    return r.returncode, out
+
+
+def summary(record: Path) -> dict:
+    if not record.exists():
+        return {"record": None}
+    rec = json.loads(record.read_text())
+    return {
+        "verified": rec.get("verified"),
+        "cargo_invocations": [
+            {"tool": Path(c.get("tool", "")).name, "args": c.get("args")}
+            for c in rec.get("cargo_invocations") or []
+        ],
+    }
+
+
+def tail(text: str, n: int = 40) -> str:
+    return "\n".join(text.strip().splitlines()[-n:])
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
+    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument(
+        "--work", type=Path, help="scratch directory outside the checkout (default: in the platform cache)"
+    )
+    ap.add_argument("--bazel", default="bazel", help="the Bazelisk launcher (default: bazel on PATH)")
+    ap.add_argument(
+        "--models",
+        choices=["no", "also", "only"],
+        default="no",
+        help="check Aeneas's models with Lean: this builds Aeneas's library and the Mathlib it needs (slow)",
+    )
+    ap.add_argument("--jobs", type=int, help="Bazel's --jobs (Mathlib modules take gigabytes of memory each)")
+    a = ap.parse_args()
+    cache = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "dev-platform"
+    work = (a.work or cache / "verify-fixture").resolve()
+    if work == ROOT or ROOT in work.parents:
+        raise SystemExit("--work must be outside the checkout (ADR 0027)")
+    project = work / "fixture"
+    shutil.rmtree(project, ignore_errors=True)
+    shutil.copytree(ROOT / "fixtures-real" / "verify", project)
+    flags = ["--symlink_prefix=/", "--test_output=errors", *([f"--jobs={a.jobs}"] if a.jobs else [])]
+    ev: dict = {
+        "schema": "dev-platform.verify-fixture/v1",
+        "profile": PROFILE,
+        "host": {"system": platform.system(), "machine": platform.machine(), "release": platform.release()},
+        "claims": "implementation evidence on this host; not qualification",
+        "steps": [],
+    }
+    ok = True
+
+    def step(name: str, args: list[str], root: str, expect_ok: bool, pattern: str | None = None) -> None:
+        nonlocal ok
+        record = work / f"record-{len(ev['steps'])}.json"
+        code, out = launcher(work, project, root, record, args, a.bazel)
+        s = {"name": name, "command": args, "exit": code, **summary(record)}
+        if expect_ok:
+            s["passed"] = code == 0 and not s.get("cargo_invocations")
+            if code == 0:
+                s["tests_passed"] = len(re.findall(r" PASSED in ", out))
+        else:
+            s["matched"] = bool(pattern and re.search(pattern, out))
+            s["passed"] = code != 0 and s["matched"]
+        if not s["passed"]:
+            s["output"] = tail(out)
+        ok = ok and s["passed"]
+        ev["steps"].append(s)
+
+    if a.models != "only":
+        step("positive: every test", ["test", *flags, "//..."], "root", True)
+    if a.models != "no":
+        step(
+            "models checked by Lean, a proof over one, its axioms",
+            ["test", *flags, *MODEL_TARGETS],
+            "root",
+            True,
+        )
+        step(
+            f"negative: {MODEL_NEGATIVE[0]}",
+            [MODEL_NEGATIVE[1], *flags, MODEL_NEGATIVE[2]],
+            "root",
+            False,
+            MODEL_NEGATIVE[3],
+        )
+    if a.models != "only":
+        for name, cmd, target, pattern in NEGATIVES:
+            step(f"negative: {name}", [cmd, *flags, target], "root", False, pattern)
+        name, cmd, target, pattern = CARGO_NEGATIVE
+        step(f"negative: {name}", [cmd, *flags, target], "root-cargo", False, pattern)
+        cargo = ev["steps"][-1]
+        # both stubs record the build script's attempts: the nightly toolchain's $CARGO and the one first on PATH
+        cargo["passed"] = cargo["passed"] and len(cargo.get("cargo_invocations") or []) >= 2
+        ok = ok and cargo["passed"]
+    ev["passed"] = ok
+    a.out.write_text(json.dumps(ev, indent=2) + "\n")
+    print(json.dumps({"passed": ok, "steps": [(s["name"], s["passed"]) for s in ev["steps"]]}, indent=1))
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

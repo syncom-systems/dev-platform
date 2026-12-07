@@ -30,6 +30,8 @@ PLATFORM_EXTENSIONS = frozenset(
         ("@rules_python//python/extensions:python.bzl", "python"),
         ("@rules_rust//dev_platform:crates.bzl", "crates"),
         ("@rules_python//dev_platform:pypi.bzl", "pypi"),
+        # a project imports the release's Lean toolchains and packages (use_repo); declaring them is refused
+        ("@rules_rust//dev_platform:verify.bzl", "verify"),
     }
 )
 

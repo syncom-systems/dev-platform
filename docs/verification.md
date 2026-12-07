@@ -160,10 +160,76 @@ dp_golden_test(name = "audit_test", report = ":audit", golden = "register.golden
   - A golden file that omitted `Quot.sound` failed the audit test.
 - **No Cargo.** All are verified with no Cargo invocations.
 
-### Not yet: Lake and Mathlib
+### More than one Lean, and Mathlib
 
-Lean projects built with Lake against Mathlib, such as MCP-RE's Lean 4.31.0 proofs, need a second Lean version
-and Mathlib's sources and caches under platform authority. That is a separate decision.
+The owner ruled on 2026-12-07 that Lean versions may be pinned side by side when compatibility requires it, with
+4.35.0 as the default. Mathlib is an optional, pinned dependency under platform authority, and Lake may not bypass
+the platform's dependency, hermeticity or reproducibility requirements.
+
+| Pin | Version | Why |
+|---|---|---|
+| `lean-4.31` | 4.31.0 | Aeneas nightly-2026.09.07-8d58d14's Lean library and the Mathlib it requires are built for 4.31.0 (`backends/lean/lean-toolchain`) |
+| `leanpkg-mathlib` | v4.31.0 (`fabf563a`) | required by Aeneas's library (`lake-manifest.json` at the Aeneas commit) |
+| `leanpkg-batteries`, `-qq`, `-aesop`, `-plausible`, `-proofwidgets`, `-leansearchclient`, `-importgraph` | the commits in that manifest | what Mathlib imports |
+| `leanpkg-aeneas` | the pinned Aeneas's commit | the library Aeneas's models import; must be the pinned Aeneas's |
+
+**Admission.** GitHub publishes no digest for a commit archive, so admission measures each package's source
+archive at its pinned commit. Two independent downloads gave the same digests.
+
+**Packages without Lake.** Lake never runs.
+- **One target per module.** Each package is a repository with one target per module (`dp_lean_module`). Its
+  imports are read from the module's header, including the `module`, `public`, `meta` and `import all` forms.
+- **Bazel's cache is the cache.** Each module is compiled by its own action with the package's Lean, so the
+  "Mathlib cache" is Bazel's action cache, filled from pinned sources.
+- **Module system.** A module that uses it writes four files (`.olean`, `.olean.server`, `.olean.private` and
+  `.ir`). All four are declared, because an importer reads them.
+- **Options.** The Lean options a package's lakefile sets for compilation are pinned with it. For Mathlib these
+  are `autoImplicit=false`, `maxSynthPendingDepth=3` and `pp.unicode.fun=true`. Its `weak.` linters report but
+  change nothing, so they are not run.
+- **Package data.** A module that reads package files at elaboration (`include_str`, as ProofWidgets reads its
+  committed JavaScript) gets the package's non-Lean files staged at their package paths. npm is never run.
+- **Same Lean throughout.** Libraries compiled by different Leans cannot be mixed: a dependency compiled by
+  another Lean is refused at analysis.
+- **Validation.** It refuses:
+  - an extra Lean that no package needs, or that has no stated purpose;
+  - a package whose Lean is not pinned;
+  - a library in two packages;
+  - a package with different sources per host;
+  - an Aeneas library that is not the pinned Aeneas's.
+
+A project imports what it uses from the release's extension. It may not declare one:
+
+```starlark
+# MODULE.bazel
+verify = use_extension("@rules_rust//dev_platform:verify.bzl", "verify")
+use_repo(verify, "dp_lean_4_31", "dp_leanpkg_aeneas")    # or dp_leanpkg_mathlib, ...
+
+# BUILD.bazel: an Aeneas model checked by Lean, and a proof over it
+dp_lean_library(name = "arith_check", srcs = [":arith_model"], src_root = "arith_model",
+                modules = {"Arith": []}, deps = ["@dp_leanpkg_aeneas//:Aeneas"],
+                lean = "@dp_lean_4_31//:toolchain")
+dp_lean_library(name = "arith_proofs", srcs = ["ArithProofs.lean"], modules = {"ArithProofs": []},
+                deps = [":arith_check"], lean = "@dp_lean_4_31//:toolchain")
+```
+
+A module of your own that has a `module` header is listed in `module_system`. A module in the module system that
+is not listed fails with a message saying so.
+
+### Evidence for Lean packages
+
+These ran on macOS arm64, with real Bazel through the launcher.
+
+- **Repository generation.** Mathlib's repository has 8,170 module targets. Aeneas's import closure is 1,649
+  modules, of which 1,146 are Mathlib's. That equals an independent count over the same sources.
+- **Models type-check.** `Money.lean` (serde dependency) and `User.lean` (local dependency) type-check against
+  Aeneas's library. That build compiled the whole closure in 1,651 actions, about 7 minutes on 14 cores. The run
+  was verified with no Cargo invocations.
+- **A proof over a model.** `arith::max` returns a value at least as large as both arguments
+  (`ArithProofs.lean`, proved with Aeneas's `scalar_tac`). Its axiom audit is `[propext, Quot.sound]`, so it has
+  no `sorryAx`.
+- **Negative.** A false theorem (`max a b = ok a`) fails with "unsolved goals".
+- **Linux and CI.** `.github/workflows/verify-toolchains.yml` runs all of this on ubuntu-24.04 and macos-15
+  through `tools/verify_fixture.py`.
 
 ## Verus
 
