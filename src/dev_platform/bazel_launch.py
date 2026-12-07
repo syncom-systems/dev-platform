@@ -3,7 +3,8 @@
 The project keeps its `MODULE.bazel`, `.bazelrc` and committed `MODULE.bazel.lock`; nothing is written into
 it. The platform supplies, from outside the repository:
 
-1. **its verified rules_rust** (`--override_module=rules_rust=<overlay>`): the release's pinned rules_rust
+1. **its verified rules_rust and rules_python** (`--override_module=<module>=<overlay>`, ADR 0028 and, for
+   Python, ADR 0029); for rules_rust: the release's pinned rules_rust
    source (BCR `source.json` by the manifest's hash, the archive by the integrity that file names),
    re-derived on every run into the cache with the platform's changes: the Rust toolchain declared in
    rules_rust's own `MODULE.bazel` (the release's version, sha256s and extra targets), a root
@@ -36,6 +37,7 @@ import re
 import shlex
 import shutil
 import subprocess
+import sys
 import tempfile
 import tomllib
 from collections import defaultdict
@@ -43,7 +45,7 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
-from dev_platform import bazelconf, provision
+from dev_platform import bazelconf, closure, provision
 from dev_platform import digest as _digest
 from dev_platform.errors import EXIT_OK, EXIT_UNSATISFIED, ConfigError
 
@@ -52,6 +54,10 @@ BCR = "https://bcr.bazel.build"
 RULES_RUST = "rules_rust"
 RULES_RUST_REPO = "@@rules_rust+"
 TOOLCHAINS = "@@rules_rust++rust+rust_toolchains//:all"
+RULES_PYTHON = "rules_python"
+RULES_PYTHON_REPO = "@@rules_python+"
+PY_TOOLCHAINS = "@@rules_python++python+pythons_hub//:all"
+PLATFORM_MODULES = (RULES_RUST, RULES_PYTHON)
 TOOLCHAIN_REPO_PREFIX = "rules_rust++rust+"
 POLICY_PKG = "dev_platform"
 LOCKFILE = "MODULE.bazel.lock"
@@ -60,6 +66,9 @@ ASPECTS = (
     f"{RULES_RUST_REPO}//rust:defs.bzl%rust_clippy_aspect",
 )
 LINT_GROUPS = ("clippy_checks", "rustfmt_checks")
+PY_GROUP = "dp_py_checks"
+PY_ASPECT = f"{RULES_PYTHON_REPO}//dev_platform:lint.bzl%dp_py_lint_aspect"
+PY_KINDS = {"py_binary", "py_library", "py_test"}
 LINTED_KINDS = {
     "rust_binary",
     "rust_library",
@@ -72,10 +81,15 @@ LINTED_KINDS = {
 OPT_OUT = {
     "clippy_checks": {"no_clippy", "no_lint", "nolint", "noclippy"},
     "rustfmt_checks": {"no_format", "no_rustfmt", "norustfmt"},
+    PY_GROUP: set(),
 }
 BUILD_COMMANDS = ("build", "test", "coverage", "run", "cquery", "aquery", "info")
 LOADING_COMMANDS = ("query",)
-COMMANDS = (*BUILD_COMMANDS, *LOADING_COMMANDS, "lint")
+# `lock` writes MODULE.bazel.lock as the platform's modules resolve it (`bazel mod deps`, update mode): an
+# overridden module's extension usages differ from the registry module's, so a lock Bazel writes without the
+# platform's overlays does not verify under them (ADR 0029: the platform owns lock generation).
+LOCK_COMMAND = "lock"
+COMMANDS = (*BUILD_COMMANDS, *LOADING_COMMANDS, "lint", LOCK_COMMAND)
 
 DENIED = {
     "override_repository": "replaces an external repository, including the platform's toolchain repositories",
@@ -87,7 +101,22 @@ DENIED = {
     "vendor_dir": "vendored repositories replace the fetched, verified ones",
     "repository_cache": "the repository cache is chosen by the launcher's environment, not the project",
     "distdir": "distdir archives replace downloads",
+    "strategy_regexp": "selects execution strategies over the platform's (Lean's checks run sandboxed)",
 }
+# Lean finds imports through LEAN_PATH (whole output directories): only the sandbox limits a module to its
+# declared imports, so the platform's Lean actions always run sandboxed (verify.bzl)
+SANDBOXED_MNEMONICS = ("DpLeanCheck", "DpLeanReport")
+# The host's real sandbox, never the `sandboxed` fallback: processwrapper-sandbox (taken when Linux has no
+# unprivileged user namespaces) lays out declared inputs but leaves the network open. Where it is unavailable,
+# Bazel refuses the action instead of running it with less isolation.
+HOST_SANDBOX = {"darwin": "darwin-sandbox", "linux": "linux-sandbox"}
+
+
+def lean_sandbox(system: str | None = None) -> str:
+    system = system or sys.platform
+    return HOST_SANDBOX["darwin" if system == "darwin" else "linux"]
+
+
 # boolean options refused only with one value: name -> (refused value, reason)
 DENIED_VALUE = {
     "enable_bzlmod": (False, "the platform's toolchains are delivered through Bzlmod"),
@@ -116,6 +145,26 @@ _ANCHOR_LOAD_CARGO = """    sha256 = load_arbitrary_tool(
 """
 # rules_rust 0.74.0 crate_universe/extensions.bzl: crate_universe resolves and renders with Cargo
 _ANCHOR_CRATE_IMPL = "def _crate_impl(module_ctx):\n"
+# rules_python 2.4.5 (after its registry patch): its own default runtime, which the overlay replaces
+_ANCHOR_PY_MODULE = """python.defaults(
+    python_version = "3.14",
+)
+python.toolchain(
+    python_version = "3.14",
+)
+use_repo(
+    python,
+    "python_3_14",
+    "pythons_hub",
+    python = "python_versions",
+)
+"""
+_ANCHOR_PY_PUBLISH = '    hub_name = "rules_python_publish_deps",\n    python_version = "3.14",\n'
+# python/private/python.bzl: toolchain configuration and overrides are read from the root module only
+_ANCHOR_PY_CONFIG = (
+    "    config = _get_toolchain_config(mctx = module_ctx, modules = module_ctx.modules, _fail = _fail)\n"
+)
+_ANCHOR_PY_OVERRIDE = "    if not mod or not mod.is_root:\n        return\n"
 TRIPWIRE_ENV = "DEV_PLATFORM_CARGO_TRIPWIRE"
 STUB_LOG = "__DP_TRIPWIRE_LOG__"
 SHIM_TOOLS = ("cargo", "cargo-clippy", "cargo-fmt", "rustup")
@@ -196,6 +245,8 @@ def refusal(arg: str) -> str | None:
         on = False if negated else (True if value in _TRUE else (False if value in _FALSE else None))
         refused, why = DENIED_VALUE[base]
         return why if on is None or on == refused else None
+    if base == "strategy" and "=" in arg and arg.split("=", 1)[1].startswith(SANDBOXED_MNEMONICS):
+        return "the platform's Lean actions run sandboxed; their strategy is not a project's choice"
     if _TOOLCHAIN_SETTING.match(name):
         return "a rules_rust toolchain setting changes which toolchain matches"
     return None
@@ -275,12 +326,25 @@ def patterns(args: list[str]) -> list[str]:
 # ---------------------------------------------------------------------------------------- rules_rust overlay
 
 
+def module_pin(manifest: dict, profile: str, module: str) -> dict | None:
+    """The release's pin of a platform module (`bazel_module` integrity entry of any tool), or None."""
+    for tool in manifest["profiles"][profile]["tools"].values():
+        for ent in tool.get("integrity", []) if isinstance(tool, dict) else []:
+            if ent.get("kind") == "bazel_module" and ent.get("name") == module:
+                return ent
+    return None
+
+
+def profile_modules(manifest: dict, profile: str) -> list[str]:
+    """The platform modules the profile supplies, in a fixed order."""
+    return [m for m in PLATFORM_MODULES if module_pin(manifest, profile, m)]
+
+
 def rules_rust_pin(manifest: dict, profile: str) -> dict:
-    tool = manifest["profiles"][profile]["tools"].get("rust-toolchain") or {}
-    for ent in tool.get("integrity", []):
-        if ent.get("kind") == "bazel_module" and ent.get("name") == RULES_RUST:
-            return ent
-    raise ConfigError([f"profile {profile!r} pins no rules_rust module (rust-toolchain.integrity)"])
+    pin = module_pin(manifest, profile, RULES_RUST)
+    if pin is None:
+        raise ConfigError([f"profile {profile!r} pins no rules_rust module (rust-toolchain.integrity)"])
+    return pin
 
 
 def toolchain_tag(manifest: dict, profile: str) -> str:
@@ -316,15 +380,43 @@ def policy_files(manifest: dict, profile: str, release: str) -> dict[str, str]:
         for name in bazelconf.RUST_POLICY
     }
     build = head + 'package(default_visibility = ["//visibility:public"])\n\n'
-    build += f"exports_files({json.dumps(sorted(bazelconf.RUST_POLICY))})\n"
+    exported = sorted([*bazelconf.RUST_POLICY, "pyo3-config.txt", "uniffi_bindgen.rs"])
+    build += f"exports_files({json.dumps(exported)})\n"
     for triple in bazelconf.extra_targets(prof):
-        t = bazelconf.TARGETS[triple]
-        build += (
-            f'\nplatform(\n    name = "{t["platform"]}",\n'
-            f'    constraint_values = ["@platforms//cpu:{t["cpu"]}", "@platforms//os:{t["os"]}"],\n)\n'
-        )
+        build += bazelconf.platform_decl(triple, canonical=False)
     out[f"{POLICY_PKG}/BUILD.bazel"] = build
+    out[f"{POLICY_PKG}/crates.bzl"] = bazelconf._template("crates.bzl")
+    out[f"{POLICY_PKG}/pyo3.bzl"] = bazelconf._template("pyo3.bzl")
+    out[f"{POLICY_PKG}/uniffi.bzl"] = bazelconf._template("uniffi.bzl")
+    out[f"{POLICY_PKG}/uniffi_bindgen.rs"] = bazelconf._template("uniffi_bindgen.rs")
+    out[f"{POLICY_PKG}/pyo3-config.txt"] = pyo3_config(prof)
+    if bazelconf.android_targets(prof):
+        out[f"{POLICY_PKG}/android.bzl"] = bazelconf._template("android.bzl")
+    if bazelconf.verify_tools(prof):
+        out[f"{POLICY_PKG}/verify.bzl"] = bazelconf._template("verify.bzl")
+    if bazelconf.apple_targets(prof):
+        out[f"{POLICY_PKG}/apple.bzl"] = bazelconf._template("apple.bzl").replace(
+            "@@XCODE_VERSION@@", prof["bazel"]["xcode"]["build"]
+        )
     return out
+
+
+def pyo3_config(prof: dict) -> str:
+    """PyO3's interpreter configuration (PYO3_CONFIG_FILE) for the profile's CPython, so that PyO3's build
+    scripts never look for an interpreter on the host (ADR 0029). The `abi3-py3*` features still apply."""
+    py = (prof["tools"].get("python") or {}).get("version")
+    if not py:
+        return "dev-platform: this profile has no Python runtime, so PyO3 cannot be built\n"
+    major, minor = py.split(".")[:2]
+    return (
+        "implementation=CPython\n"
+        f"version={major}.{minor}\n"
+        "shared=true\n"
+        "pointer_width=64\n"
+        "build_flags=\n"
+        # extension modules: the interpreter that loads the module provides libpython's symbols
+        "suppress_build_script_link_lines=true\n"
+    )
 
 
 def _edit_once(text: str, anchor: str, replacement: str, where: str) -> str:
@@ -372,7 +464,9 @@ def derive(src: Path, manifest: dict, profile: str, release: str) -> None:
             mod.read_text(),
             _ANCHOR_TAG,
             f"# dev-platform {release} ({profile}): the verified Rust toolchain (ADR 0028)\n"
-            + toolchain_tag(manifest, profile),
+            + toolchain_tag(manifest, profile)
+            + bazelconf.ndk_declaration(manifest["profiles"][profile], "//dev_platform:android.bzl")
+            + bazelconf.verify_declaration(manifest["profiles"][profile], "//dev_platform:verify.bzl"),
             "MODULE.bazel",
         )
     )
@@ -412,6 +506,141 @@ def derive(src: Path, manifest: dict, profile: str, release: str) -> None:
         p.write_text(body)
 
 
+def python_policy_files(manifest: dict, profile: str, release: str) -> dict[str, str]:
+    """`dev_platform/` inside the rules_python overlay: test and lint rules, their tools and policy."""
+    head = f"# dev-platform {release} for profile {profile} (ADR 0029): the verified rules_python overlay\n"
+    tpl = bazelconf.TEMPLATES / "py_overlay"
+    out = {
+        f"{POLICY_PKG}/BUILD.bazel": head
+        + bazelconf._sub(
+            (tpl / "BUILD.bazel.tmpl").read_text(),
+            RUFF_BINARIES=bazelconf._ruff_binaries(),
+            RUFF_SELECT=bazelconf._ruff_select(),
+        ),
+        f"{POLICY_PKG}/python.bzl": (tpl / "python.bzl").read_text(),
+        f"{POLICY_PKG}/lint.bzl": (tpl / "lint.bzl").read_text(),
+        f"{POLICY_PKG}/pypi.bzl": (tpl / "pypi.bzl").read_text(),
+        f"{POLICY_PKG}/wheel.bzl": bazelconf._sub(
+            (tpl / "wheel.bzl").read_text(),
+            PYTHON_TAG="cp"
+            + "".join(manifest["profiles"][profile]["tools"]["python"]["version"].split(".")[:2]),
+        ),
+        f"{POLICY_PKG}/pytest_main.py": (tpl / "pytest_main.py").read_text(),
+        f"{POLICY_PKG}/ty_main.py": bazelconf._template("ty_main.py.tmpl"),
+    }
+    for name in (*bazelconf.PYTHON_POLICY, "coveragerc", "python_lock.txt"):
+        out[f"{POLICY_PKG}/{name}"] = bazelconf._template(name)
+    return out
+
+
+def derive_python(src: Path, manifest: dict, profile: str, release: str) -> None:
+    """Apply the platform's changes to an extracted (and registry-patched) rules_python tree, in place: its
+    own module declares the release's CPython (version, archives, hashes) as the default runtime, carries the
+    pinned test and lint tools, reads overrides from itself instead of the root module, and fails closed on
+    any other module's runtime configuration."""
+    tools = manifest["profiles"][profile]["tools"]
+    version = tools["python"]["version"]
+    name = "python_" + version.replace(".", "_")
+    mod = src / "MODULE.bazel"
+    # Line for line: the lockfile records non-reproducible extensions' tags (rules_python's `uv`) with their
+    # line numbers, so the module keeps its shape and everything the platform adds is appended at the end.
+    text = _edit_once(
+        mod.read_text(),
+        _ANCHOR_PY_MODULE,
+        _ANCHOR_PY_MODULE.replace('"3.14"', f'"{version}"').replace('"python_3_14"', f'"{name}"'),
+        "MODULE.bazel",
+    )
+    text = _edit_once(
+        text,
+        _ANCHOR_PY_PUBLISH,
+        f'    hub_name = "rules_python_publish_deps",\n    python_version = "{version}",\n',
+        "MODULE.bazel",
+    )
+    text += (
+        f"\n# dev-platform {release} ({profile}): the verified Python runtime's archives (ADR 0029)\n"
+        + bazelconf._python_overrides(tools["python"])
+        + f"\n\n# dev-platform {release} ({profile}): the platform's test, coverage and type tools\n"
+        f'pip.parse(\n    hub_name = "dp_pytools",\n    python_version = "{version}",\n'
+        '    requirements_lock = "//dev_platform:python_lock.txt",\n)\n'
+        'use_repo(pip, "dp_pytools")\n\n'
+        'dp_http_archive = use_repo_rule("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")\n\n'
+        + bazelconf._ruff_archives(tools["ruff"]).replace("http_archive(", "dp_http_archive(")
+        + "\n"
+    )
+    mod.write_text(text)
+    ext = src / "python" / "private" / "python.bzl"
+    text = _edit_once(
+        ext.read_text(),
+        _ANCHOR_PY_CONFIG,
+        "    _dp_fail_closed(module_ctx)\n"
+        "    config = _get_toolchain_config(\n"
+        "        mctx = module_ctx,\n"
+        '        modules = [m for m in module_ctx.modules if m.name == "rules_python"],\n'
+        "        _fail = _fail,\n"
+        "    )\n",
+        "python/private/python.bzl",
+    )
+    text = _edit_once(
+        text,
+        _ANCHOR_PY_OVERRIDE,
+        '    if not mod or mod.name != "rules_python":\n        return\n',
+        "python/private/python.bzl",
+    )
+    text += bazelconf._sub(
+        bazelconf._template("rules_python_enforce.bzl.frag"), RELEASE=release, PYTHON_VERSION=version
+    )
+    ext.write_text(text)
+    for rel, body in python_policy_files(manifest, profile, release).items():
+        p = src / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(body)
+
+
+def apply_patch(root: Path, patch: str, strip: int) -> None:
+    """Apply a unified diff exactly (BCR registry patches): every hunk's context must match where it says;
+    otherwise the source is not the one the registry patched and nothing is guessed."""
+    lines = patch.splitlines(keepends=True)
+    i = 0
+    while i < len(lines):
+        if not lines[i].startswith("--- ") or i + 1 >= len(lines) or not lines[i + 1].startswith("+++ "):
+            i += 1
+            continue
+        name = lines[i + 1][4:].strip().split("\t")[0]
+        rel = "/".join(name.split("/")[strip:])
+        target = root / rel
+        if not target.is_file():
+            raise ConfigError([f"registry patch: {rel} does not exist in the source"])
+        old = target.read_text().splitlines(keepends=True)
+        i += 2
+        out: list[str] = []
+        pos = 0
+        while i < len(lines) and lines[i].startswith("@@"):
+            m = re.match(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@", lines[i])
+            if not m:
+                raise ConfigError([f"registry patch: unreadable hunk header {lines[i].strip()!r}"])
+            start = int(m.group(1)) - (1 if int(m.group(2) or 1) > 0 else 0)
+            out += old[pos:start]
+            pos = start
+            i += 1
+            while i < len(lines) and lines[i][:1] in (" ", "-", "+", "\\"):
+                tag, body = lines[i][:1], lines[i][1:]
+                if tag == "\\":
+                    i += 1
+                    continue
+                if tag in (" ", "-"):
+                    if pos >= len(old) or old[pos] != body:
+                        raise ConfigError([f"registry patch: {rel} does not match at line {pos + 1}"])
+                    pos += 1
+                if tag in (" ", "+"):
+                    out.append(body)
+                i += 1
+        out += old[pos:]
+        target.write_text("".join(out))
+
+
+DERIVE = {RULES_RUST: derive, RULES_PYTHON: derive_python}
+
+
 @dataclass(frozen=True)
 class Overlay:
     path: Path
@@ -420,12 +649,15 @@ class Overlay:
     archive_sha256: str
     source_json_sha256: str
     repaired: bool
+    module: str = RULES_RUST
 
     def record(self) -> dict:
         return {
+            "module": self.module,
             "path": str(self.path),
             "tree_digest": self.digest,
-            "rules_rust": self.version,
+            "version": self.version,
+            self.module: self.version,
             "archive_sha256": self.archive_sha256,
             "source_json_sha256": self.source_json_sha256,
             "repaired": self.repaired,
@@ -434,11 +666,13 @@ class Overlay:
 
 def _sri_hex(integrity: str) -> str:
     m = _SRI.match(integrity or "")
-    if not m:
-        raise ConfigError(
-            [f"rules_rust source.json: unsupported integrity {integrity!r} (sha256 SRI required)"]
-        )
-    return base64.b64decode(m.group(1)).hex()
+    try:
+        raw = base64.b64decode(m.group(1), validate=True) if m else b""
+    except ValueError:
+        raw = b""
+    if len(raw) != 32:
+        raise ConfigError([f"source.json: unsupported integrity {integrity!r} (sha256 SRI required)"])
+    return raw.hex()
 
 
 def ensure_overlay(
@@ -448,53 +682,77 @@ def ensure_overlay(
     cache: Path,
     *,
     fetch: Callable[[str, str, Path], None] = provision.fetch,
+    module: str = RULES_RUST,
 ) -> Overlay:
-    """The verified rules_rust tree under `cache`, re-derived from the pinned sources on every call: the
-    cache is not trusted, so a cached tree is used only when it equals a fresh derivation, and replaced
-    otherwise."""
-    pin = rules_rust_pin(manifest, profile)
+    """The verified tree of a platform module under `cache`, re-derived from the pinned sources on every
+    call: the BCR `source.json` by the manifest's hash, the archive by the integrity it names, its registry
+    patches by theirs (applied exactly), then the platform's changes. The cache is not trusted, so a cached
+    tree is used only when it equals a fresh derivation, and replaced otherwise."""
+    pin = module_pin(manifest, profile, module)
+    if pin is None:
+        raise ConfigError([f"profile {profile!r} pins no {module} module"])
     version, sj_sha = pin["version"], pin["source_json_sha256"]
     base = Path(cache) / "bazel"
     dl = base / "downloads"
     dl.mkdir(parents=True, exist_ok=True)
-    sj = dl / f"rules_rust-{version}.source.json"
+    sj = dl / f"{module}-{version}.source.json"
     if not (sj.is_file() and _sha256(sj) == sj_sha):
-        fetch(f"{BCR}/modules/{RULES_RUST}/{version}/source.json", sj_sha, sj)
+        fetch(f"{BCR}/modules/{module}/{version}/source.json", sj_sha, sj)
     source = json.loads(sj.read_text())
-    extra = sorted(set(source) - {"integrity", "strip_prefix", "url"})
+    extra = sorted(set(source) - {"integrity", "strip_prefix", "url", "patches", "patch_strip"})
     if extra:
-        raise ConfigError([f"rules_rust {version} source.json uses {extra}: not supported by the overlay"])
+        raise ConfigError([f"{module} {version} source.json uses {extra}: not supported by the overlay"])
     arc_sha = _sri_hex(source.get("integrity", ""))
-    arc = dl / f"rules_rust-{version}-{arc_sha[:16]}.tar.gz"
+    arc = dl / f"{module}-{version}-{arc_sha[:16]}.tar.gz"
     if not (arc.is_file() and _sha256(arc) == arc_sha):
         fetch(source["url"], arc_sha, arc)
-    with tempfile.TemporaryDirectory(prefix="rules_rust-", dir=base) as td:
+    patches = []
+    for name, integrity in sorted((source.get("patches") or {}).items()):
+        psha = _sri_hex(integrity)
+        pf = dl / f"{module}-{version}-{name}"
+        if not (pf.is_file() and _sha256(pf) == psha):
+            fetch(f"{BCR}/modules/{module}/{version}/patches/{name}", psha, pf)
+        patches.append(pf)
+    with tempfile.TemporaryDirectory(prefix=f"{module}-", dir=base) as td:
         fresh = Path(td) / "tree"
         fresh.mkdir()
         provision.extract(arc, fresh, source.get("strip_prefix", ""))
-        derive(fresh, manifest, profile, release)
+        for pf in patches:
+            apply_patch(fresh, pf.read_text(), int(source.get("patch_strip", 0)))
+        DERIVE[module](fresh, manifest, profile, release)
         want = _digest.tree_digest(fresh)
-        final = base / f"rules_rust-{version}-{want[:16]}"
+        final = base / f"{module}-{version}-{want[:16]}"
         repaired = False
         if final.exists():
             try:
                 if _digest.tree_digest(final) == want:
-                    return Overlay(final, want, version, arc_sha, sj_sha, False)
+                    return Overlay(final, want, version, arc_sha, sj_sha, False, module)
             except (ValueError, OSError):
                 pass
             shutil.rmtree(final)
             repaired = True
         fresh.rename(final)
-    return Overlay(final, want, version, arc_sha, sj_sha, repaired)
+    return Overlay(final, want, version, arc_sha, sj_sha, repaired, module)
 
 
-def platform_rc(manifest: dict, profile: str, release: str, cache: Path) -> Path:
-    """The platform's rc file (read after the project's): configuration names the platform defines."""
+def platform_rc(manifest: dict, profile: str, release: str, cache: Path, host: str | None = None) -> Path:
+    """The platform's rc file (read after the project's): configuration names the platform defines. A target
+    the host cannot build for (iOS off macOS) has no configuration, so selecting it fails."""
     prof = manifest["profiles"][profile]
+    host = host or closure.platform_key()
     text = f"# dev-platform {release} for profile {profile} (ADR 0028)\ncoverage --combined_report=lcov\n"
     for triple in bazelconf.extra_targets(prof):
         t = bazelconf.TARGETS[triple]
+        if host not in t.get("hosts", [host]):
+            text += f"# {triple}: not built on {host}\n"
+            continue
         text += f"build:{t['config']} --platforms={RULES_RUST_REPO}//{POLICY_PKG}:{t['platform']}\n"
+        if t.get("sdk"):
+            # the build, not the marketing version: Bazel's Xcode locator aliases each installed Xcode by its
+            # build, so it resolves exactly the Xcode the launcher verified (two 27.2 builds stay distinct)
+            text += f"build:{t['config']} --xcode_version={prof['bazel']['xcode']['build']}\n"
+        if bazelconf.own_outputs(triple):
+            text += f"build:{t['config']} --platform_suffix={t['platform']}\n"
     path = Path(cache) / "bazel" / f"platform-{hashlib.sha256(text.encode()).hexdigest()[:16]}.bazelrc"
     path.parent.mkdir(parents=True, exist_ok=True)
     if not path.is_file() or path.read_text() != text:
@@ -517,9 +775,9 @@ DEFAULT_PLACES = Places()
 @dataclass(frozen=True)
 class Tripwire:
     """Where the Cargo stubs record (`log`) and the stub directory put first on PATH (`bin`), under the
-    launcher's cache, outside the project (ADR 0029). There is one per Bazel output root: the log is a
-    ledger for everything built there, because an action that ran Cargo is cached and is not executed
-    (or recorded) again."""
+    launcher's cache, outside the project (ADR 0029). There is one per Bazel output base (output root and
+    project): the log is a ledger for everything built there, because an action that ran Cargo is cached
+    and is not executed (or recorded) again."""
 
     log: Path
     bin: Path
@@ -534,9 +792,10 @@ class Tripwire:
         }
 
 
-def ensure_tripwire(cache: Path, places: Places = DEFAULT_PLACES) -> Tripwire:
+def ensure_tripwire(cache: Path, places: Places = DEFAULT_PLACES, project: Path | None = None) -> Tripwire:
+    """The ledger of one output base: Bazel keeps one per output root and workspace."""
     root = str(places.output_user_root.resolve()) if places.output_user_root else "(bazel default)"
-    key = hashlib.sha256(root.encode()).hexdigest()[:16]
+    key = hashlib.sha256(f"{root}\0{Path(project).resolve() if project else ''}".encode()).hexdigest()[:16]
     base = Path(cache) / "bazel" / "cargo-tripwire" / key
     tw = Tripwire(base / "log", base / "bin", root)
     tw.log.mkdir(parents=True, exist_ok=True)
@@ -573,6 +832,11 @@ def cargo_invocations(tw: Tripwire, before: set[str]) -> list[dict]:
 # --------------------------------------------------------------------------------------- effective arguments
 
 
+def python_policy_flags() -> list[str]:
+    # the test and binary launcher execs the pinned runtime; the default stub runs `/usr/bin/env python3`
+    return [f"--{RULES_PYTHON_REPO}//python/config_settings:bootstrap_impl=script"]
+
+
 def policy_flags() -> list[str]:
     return [
         f"--{RULES_RUST_REPO}//rust/settings:rustfmt.toml={RULES_RUST_REPO}//{POLICY_PKG}:rustfmt.toml",
@@ -588,22 +852,34 @@ def startup_flags(rc: Path, places: Places = DEFAULT_PLACES) -> list[str]:
     return out
 
 
+def _overlays(overlay: Path | dict[str, Path]) -> dict[str, Path]:
+    return dict(overlay) if isinstance(overlay, dict) else {RULES_RUST: overlay}
+
+
 def enforced_flags(
     command: str,
-    overlay: Path,
+    overlay: Path | dict[str, Path],
     *,
     bep: Path | None = None,
     places: Places = DEFAULT_PLACES,
     tripwire: Tripwire | None = None,
 ) -> list[str]:
-    """The launcher's options, placed after the user's so that each wins over any earlier value."""
-    tail = [f"--override_module={RULES_RUST}={overlay}", "--lockfile_mode=error"]
+    """The launcher's options, placed after the user's so that each wins over any earlier value.
+    `overlay` is the rules_rust tree, or {module: tree} for every platform module the profile supplies."""
+    trees = _overlays(overlay)
+    rust, python = RULES_RUST in trees, RULES_PYTHON in trees
+    tail = [f"--override_module={m}={trees[m]}" for m in PLATFORM_MODULES if m in trees]
+    tail.append("--lockfile_mode=update" if command == LOCK_COMMAND else "--lockfile_mode=error")
     if places.repository_cache:
         tail.append(f"--repository_cache={places.repository_cache}")
     if tripwire is not None:
         tail.append(f"--repo_env={TRIPWIRE_ENV}={tripwire.log}")
     if command in BUILD_COMMANDS or command == "lint":
-        tail += [f"--extra_toolchains={TOOLCHAINS}", *policy_flags()]
+        if rust:
+            tail += [f"--extra_toolchains={TOOLCHAINS}", *policy_flags()]
+            tail += [f"--strategy={m}={lean_sandbox()}" for m in SANDBOXED_MNEMONICS]
+        if python:
+            tail += [f"--extra_toolchains={PY_TOOLCHAINS}", *python_policy_flags()]
         if tripwire is not None:
             path = f"PATH={tripwire.bin}:{STRICT_PATH}"
             tail += [
@@ -612,7 +888,9 @@ def enforced_flags(
                 f"--sandbox_writable_path={tripwire.log}",
             ]
     if command == "lint":
-        tail += [f"--aspects={','.join(ASPECTS)}", f"--output_groups={','.join(sorted(LINT_GROUPS))}"]
+        aspects = [*(ASPECTS if rust else ()), *((PY_ASPECT,) if python else ())]
+        groups = [*(LINT_GROUPS if rust else ()), *((PY_GROUP,) if python else ())]
+        tail += [f"--aspects={','.join(aspects)}", f"--output_groups={','.join(sorted(groups))}"]
     if bep is not None:
         tail.append(f"--build_event_json_file={bep}")
     return tail
@@ -622,7 +900,7 @@ def argv(
     bazel: str,
     command: str,
     args: list[str],
-    overlay: Path,
+    overlay: Path | dict[str, Path],
     rc: Path,
     *,
     bep: Path | None = None,
@@ -630,10 +908,104 @@ def argv(
     tripwire: Tripwire | None = None,
 ) -> list[str]:
     pre, post = split_args(args)
-    verb = "build" if command == "lint" else command
+    if command == LOCK_COMMAND:
+        verb, pre, post = "mod", ["deps", *pre], post
+    else:
+        verb = "build" if command == "lint" else command
     tail = enforced_flags(command, overlay, bep=bep, places=places, tripwire=tripwire)
     out = [bazel, *startup_flags(rc, places), verb, *pre, *tail]
     return out + (["--", *post] if post is not None else [])
+
+
+def installed_xcodes(run: Run, env: dict, cwd: Path, apps: Path = Path("/Applications")) -> list[str]:
+    """Developer directories of the installed Xcodes, as Bazel's own Xcode locator finds them (Spotlight), and
+    any `Xcode*.app` in /Applications. Reads only."""
+    found: list[str] = []
+    r = run(["mdfind", "kMDItemCFBundleIdentifier == 'com.apple.dt.Xcode'"], cwd=cwd, env=env)
+    apps_found = (r.stdout or "").split("\n") if r.returncode == 0 else []
+    for app in [*apps_found, *(str(p) for p in sorted(apps.glob("Xcode*.app")))]:
+        d = str(Path(app.strip()) / "Contents" / "Developer") if app.strip() else ""
+        if d and d not in found:
+            found.append(d)
+    return found
+
+
+def verify_xcode(
+    prof: dict, run: Run, env: dict, cwd: Path, host: str | None = None, apps: Path = Path("/Applications")
+) -> dict | None:
+    """Select the release's Xcode and verify it and its SDKs against the profile's pin (ADR 0029 decision 7:
+    Xcode is a managed host prerequisite). With DEVELOPER_DIR set, that Xcode is the only candidate; otherwise
+    the installed Xcodes are measured, the one `xcode-select` names first, and the first matching the pin is
+    selected for this run only: `env` gets its DEVELOPER_DIR. No machine setting is read for writing or
+    changed. None when the profile has no Apple targets: no other profile needs or looks for Xcode."""
+    triples = bazelconf.apple_targets(prof)
+    if not triples:
+        return None
+    host = host or closure.platform_key()
+    if host != "darwin-arm64":
+        return {"skipped": f"Apple targets are built only on darwin-arm64, not {host}"}
+    pin = prof["bazel"]["xcode"]
+    sdks = sorted({bazelconf.TARGETS[t]["sdk"] for t in triples})
+
+    def out(argv: list[str], developer_dir: str) -> str | None:
+        r = run(argv, cwd=cwd, env={**env, "DEVELOPER_DIR": developer_dir})
+        return (r.stdout or "").strip() if r.returncode == 0 else None
+
+    def measure(developer_dir: str) -> tuple[dict, list[str]]:
+        text = out(["xcodebuild", "-version"], developer_dir)
+        m = re.search(r"^Xcode (\S+)\s*$.*^Build version (\S+)\s*$", text or "", re.M | re.S)
+        got = {"developer_dir": developer_dir, "version": m and m[1], "build": m and m[2], "sdks": {}}
+        if not m:
+            return got, [f"{developer_dir}: `xcodebuild -version` failed: not a usable Xcode"]
+        problems = [f"{developer_dir}: Xcode {k} {got[k]}, the release pins {pin[k]}"
+                    for k in ("version", "build") if got[k] != pin[k]]  # fmt: skip
+        if problems:
+            return got, problems
+        for sdk in sdks:
+            have = {
+                "version": out(["xcrun", "--sdk", sdk, "--show-sdk-version"], developer_dir),
+                "build": out(["xcrun", "--sdk", sdk, "--show-sdk-build-version"], developer_dir),
+            }
+            got["sdks"][sdk] = have
+            for k in ("version", "build"):
+                if have[k] != pin["sdks"][sdk][k]:
+                    problems.append(
+                        f"{developer_dir}: {sdk} SDK {k} {have[k]}, the release pins {pin['sdks'][sdk][k]}"
+                    )
+        return got, problems
+
+    if env.get("DEVELOPER_DIR"):
+        candidates, how = [env["DEVELOPER_DIR"]], "DEVELOPER_DIR"
+    else:
+        r = run(["xcode-select", "-p"], cwd=cwd, env=env)
+        selected = (r.stdout or "").strip() if r.returncode == 0 else ""
+        candidates = [d for d in [selected, *installed_xcodes(run, env, cwd, apps)] if d]
+        candidates = list(dict.fromkeys(candidates))
+        how = "installed Xcodes"
+    problems: list[str] = []
+    for d in candidates:
+        got, why = measure(d)
+        if not why:
+            env["DEVELOPER_DIR"] = d  # this run's selection; nothing outside it changes
+            return {**got, "selected_from": how}
+        problems += why
+    want = f"Xcode {pin['version']} ({pin['build']}) with its SDKs"
+    if how == "DEVELOPER_DIR":
+        raise ConfigError(
+            [
+                f"refused: DEVELOPER_DIR is not the release's {want} (ADR 0029)",
+                *problems,
+                "unset DEVELOPER_DIR to let dev-platform find the installed pinned Xcode, or point it there",
+            ]
+        )
+    raise ConfigError(
+        [
+            f"refused: no installed Xcode is the release's {want} (ADR 0029)",
+            *(problems or ["no Xcode is installed"]),
+            f"install Xcode {pin['version']} ({pin['build']}): installing it is machine provisioning, not "
+            "done by dev-platform; dev-platform finds it and selects it for its runs, without xcode-select",
+        ]
+    )
 
 
 def bazel_env(
@@ -660,10 +1032,12 @@ def bazel_env(
 # --------------------------------------------------------------------------------------------- lint evidence
 
 
-def lint_outcome(bep_lines: Iterable[str]) -> dict:
-    """Per applicable Rust target and lint group: `checked` (a result file), `skipped` (not built in this
+def lint_outcome(bep_lines: Iterable[str], python: bool = False) -> dict:
+    """Per applicable target and lint group (Rust targets: clippy and rustfmt; with `python`, py_* targets:
+    the platform's ruff and ty checks): `checked` (a result file), `skipped` (not built in this
     configuration), `opted-out` (a rules_rust skip tag), `failed`, `not-run`, or `empty` (completed with no
-    result: allowed for rustfmt only for a target without a hand-written source, which the caller checks)."""
+    result: allowed for rustfmt and the Python checks only for a target without a hand-written source, which
+    the caller checks)."""
     sets: dict[str, dict] = {}
     kinds: dict[str, str] = {}
     tags: dict[str, set[str]] = defaultdict(set)
@@ -692,7 +1066,11 @@ def lint_outcome(bep_lines: Iterable[str]) -> dict:
             group = (
                 "clippy_checks"
                 if aspect.endswith("%rust_clippy_aspect")
-                else ("rustfmt_checks" if aspect.endswith("%rustfmt_aspect") else None)
+                else (
+                    "rustfmt_checks"
+                    if aspect.endswith("%rustfmt_aspect")
+                    else (PY_GROUP if aspect.endswith("%dp_py_lint_aspect") else None)
+                )
             )
             if group is None:
                 continue
@@ -713,10 +1091,14 @@ def lint_outcome(bep_lines: Iterable[str]) -> dict:
 
     targets: dict[str, dict] = {}
     for label, kind in sorted(kinds.items()):
-        if kind not in LINTED_KINDS:
+        if kind in LINTED_KINDS:
+            row_groups: tuple[str, ...] = LINT_GROUPS
+        elif kind in PY_KINDS and python:
+            row_groups = (PY_GROUP,)
+        else:
             continue
         row = {"kind": kind}
-        for group in LINT_GROUPS:
+        for group in row_groups:
             if label in skipped:
                 row[group] = "skipped"
             elif tags[label] & OPT_OUT[group]:
@@ -733,21 +1115,29 @@ def lint_outcome(bep_lines: Iterable[str]) -> dict:
     return {"targets": targets}
 
 
-def lint_problems(outcome: dict, has_sources: Callable[[str], bool]) -> list[str]:
-    """What makes a lint run unacceptable: no Rust target checked at all, or a target neither checked nor
-    accounted for (skipped, opted out, failed, or for rustfmt only, without a hand-written source)."""
+def _row_groups(row: dict) -> list[str]:
+    return [g for g in (*LINT_GROUPS, PY_GROUP) if g in row]
+
+
+def lint_problems(
+    outcome: dict, has_sources: Callable[[str], bool], expected: tuple[str, ...] = LINT_GROUPS
+) -> list[str]:
+    """What makes a lint run unacceptable: an expected check that checked no target at all, or a target
+    neither checked nor accounted for (skipped, opted out, failed, or for rustfmt and the Python checks,
+    without a hand-written source)."""
     problems = []
     rows = outcome["targets"]
-    for group in LINT_GROUPS:
-        if not any(r[group] == "checked" for r in rows.values()):
+    for group in expected:
+        if not any(r.get(group) == "checked" for r in rows.values()):
+            what = "Python" if group == PY_GROUP else "Rust"
             problems.append(
-                f"{group}: no applicable Rust target was checked (a lint run that checks nothing fails)"
+                f"{group}: no applicable {what} target was checked (a lint run that checks nothing fails)"
             )
     for label, r in rows.items():
-        for group in LINT_GROUPS:
+        for group in _row_groups(r):
             if r[group] != "empty":
                 continue
-            if group == "rustfmt_checks" and not has_sources(label):
+            if group in ("rustfmt_checks", PY_GROUP) and not has_sources(label):
                 r[group] = "no-source"
             else:
                 r[group] = "unchecked"
@@ -757,11 +1147,13 @@ def lint_problems(outcome: dict, has_sources: Callable[[str], bool]) -> list[str
 
 def lint_summary(outcome: dict) -> dict:
     out = {}
-    for group in LINT_GROUPS:
+    for group in (*LINT_GROUPS, PY_GROUP):
         c: dict[str, int] = defaultdict(int)
         for r in outcome["targets"].values():
-            c[r[group]] += 1
-        out[group] = dict(sorted(c.items()))
+            if group in r:
+                c[r[group]] += 1
+        if c:
+            out[group] = dict(sorted(c.items()))
     return out
 
 
@@ -857,19 +1249,45 @@ def execute(
         lines += [f"argument {f['argument']}: {f['reason']}" for f in arg_findings]
         raise ConfigError(["refused: these options are not permitted in a verified run", *lines])
     lock = project / LOCKFILE
-    if not lock.is_file():
+    if command == LOCK_COMMAND and args:
+        raise ConfigError([f"`dev-platform bazel {LOCK_COMMAND}` takes no Bazel arguments"])
+    if command != LOCK_COMMAND and not lock.is_file():
         raise ConfigError(
             [
                 f"{project} has no committed {LOCKFILE}: the launcher verifies it read-only "
-                "(--lockfile_mode=error); the project creates and updates it itself "
-                "(bazel mod deps --lockfile_mode=update) and commits it"
+                f"(--lockfile_mode=error); create or update it with `dev-platform bazel {LOCK_COMMAND}` "
+                "and commit it"
             ]
         )
-    lock_before = _sha256(lock)
-    overlay = ensure_overlay(manifest, profile, release, cache, fetch=fetch)
+    from dev_platform import authority, deps
+
+    if (project / deps.DECLARATIONS).is_file() or (project / deps.LOCK).is_file():
+        rust_version = (manifest["profiles"][profile]["tools"].get("rust-toolchain") or {}).get("version")
+        lock_data = deps.read_lock(project)
+        if lock_data is None:
+            raise ConfigError(
+                [f"{project} has {deps.DECLARATIONS}, no {deps.LOCK}: run `dev-platform deps lock --write`"]
+            )
+        py_version = (manifest["profiles"][profile]["tools"].get("python") or {}).get("version")
+        stale = deps.verify(
+            deps.read_declarations(project), lock_data, rust_version=rust_version, python=py_version
+        )
+        if stale:
+            raise ConfigError(
+                [f"refused: {deps.LOCK} does not verify (ADR 0029: Bazel never resolves)", *stale]
+            )
+    auth = authority.check(project)
+    lock_before = _sha256(lock) if lock.is_file() else None
+    modules = profile_modules(manifest, profile)
+    if not modules:
+        raise ConfigError([f"profile {profile!r} supplies neither rules_rust nor rules_python"])
+    overlays = {m: ensure_overlay(manifest, profile, release, cache, fetch=fetch, module=m) for m in modules}
+    trees = {m: o.path for m, o in overlays.items()}
+    rust, python = RULES_RUST in overlays, RULES_PYTHON in overlays
     rc = platform_rc(manifest, profile, release, cache)
-    tripwire = ensure_tripwire(cache, places)
+    tripwire = ensure_tripwire(cache, places, project)
     env = bazel_env(manifest, profile, base_env, tripwire)
+    xcode = verify_xcode(manifest["profiles"][profile], run, env, project)
     want_bazel = manifest["profiles"][profile]["tools"]["bazel"]["version"]
     ver = run([bazel, "--version"], cwd=project, env=env)
     got_bazel = (ver.stdout or "").strip().removeprefix("bazel ").strip()
@@ -890,15 +1308,23 @@ def execute(
             "version": got_bazel,
             "env": {k: env[k] for k in sorted(env) if k.startswith(("USE_BAZEL", "BAZELISK"))},
         },
-        "overlay": overlay.record(),
+        "overlay": overlays[modules[0]].record(),
+        "overlays": {m: o.record() for m, o in overlays.items()},
         "rc": {"project_files": rc_files, "platform_file": str(rc)},
-        "lockfile": {"path": str(lock), "sha256_before": lock_before, "mode": "error"},
+        "lockfile": {
+            "path": str(lock),
+            "sha256_before": lock_before,
+            "mode": "update" if command == LOCK_COMMAND else "error",
+        },
         "cargo_tripwire": tripwire.record(),
+        "authority": {"schema": auth["schema"], "findings": auth["findings"]},
     }
+    if xcode is not None:
+        record["xcode"] = xcode
     tripwire_before = tripwire_entries(tripwire)
     with tempfile.TemporaryDirectory(prefix="dp-bazel-", dir=Path(cache) / "bazel") as td:
         bep = Path(td) / "bep.json" if command == "lint" else None
-        full = argv(bazel, command, args, overlay.path, rc, bep=bep, places=places, tripwire=tripwire)
+        full = argv(bazel, command, args, trees, rc, bep=bep, places=places, tripwire=tripwire)
         record["argv"] = full
         code = run(full, cwd=project, env=env, capture=False).returncode
         record["exit"] = code
@@ -912,14 +1338,16 @@ def execute(
                     *startup_flags(rc, places),
                     verb,
                     *rest,
-                    *enforced_flags(verb, overlay.path, places=places, tripwire=tripwire),
+                    *enforced_flags(verb, trees, places=places, tripwire=tripwire),
                 ],
                 cwd=project,
                 env=env,
             )
 
         if command == "lint":
-            outcome = lint_outcome(bep.read_text().splitlines() if bep and bep.is_file() else [])
+            outcome = lint_outcome(
+                bep.read_text().splitlines() if bep and bep.is_file() else [], python=python
+            )
 
             def has_sources(label: str) -> bool:
                 q = query(
@@ -930,9 +1358,12 @@ def execute(
                 )
                 return q.returncode != 0 or bool(q.stdout.strip())
 
-            problems += lint_problems(outcome, has_sources)
+            expected = (*(LINT_GROUPS if rust else ()), *((PY_GROUP,) if python else ()))
+            problems += lint_problems(outcome, has_sources, expected)
             record["lint"] = {"summary": lint_summary(outcome), "targets": outcome["targets"]}
-        if audit:
+        if audit and not rust:
+            problems.append("--audit checks rustc; this profile has no Rust toolchain")
+        elif audit:
             if command in ("build", "test", "coverage", "run", "lint"):
                 aud = audit_rustc(
                     query,
@@ -944,10 +1375,15 @@ def execute(
                 problems += aud["problems"]
             else:
                 problems.append(f"--audit applies to build, test, coverage, run and lint, not {command}")
-    lock_after = _sha256(lock)
+    lock_after = _sha256(lock) if lock.is_file() else None
     record["lockfile"]["sha256_after"] = lock_after
-    if lock_after != lock_before:
+    if command == LOCK_COMMAND:
+        if lock_after is None:
+            problems.append(f"{LOCKFILE} was not written")
+    elif lock_after != lock_before:
         problems.append(f"{LOCKFILE} changed during the run")
+    for f in auth["findings"]:
+        problems.append(f"{f['path']}:{f['line']}: {f['kind']}: {f['reason']} (ADR 0029: one authority)")
     record["cargo_invocations"] = cargo_invocations(tripwire, tripwire_before)
     for inv in record["cargo_invocations"]:
         when = "in this run" if inv["this_run"] else "by an earlier run with this output root"
