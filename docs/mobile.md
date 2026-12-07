@@ -29,14 +29,27 @@ The profile pins Xcode and its SDKs (`bazel.xcode` in the manifest):
 | iPhoneOS SDK | 27.2 | 24B8118 |
 | iPhoneSimulator SDK | 27.2 | 24B8118 |
 
-Before Bazel runs, the launcher compares the selected Xcode with the pin: `DEVELOPER_DIR`, else `xcode-select -p`,
-through `xcodebuild -version` and `xcrun --show-sdk-version` / `--show-sdk-build-version`. Any difference refuses
-the run and names it; the run record has the measured values under `xcode`. The iOS configurations also pass
-`--xcode_version`, so Bazel's own Xcode selection matches the verified one.
+Xcode is a managed host prerequisite ([decision](decisions-adr-0029.md)). The platform owns which Xcode and
+SDKs are used and verifies them; the machine's provisioning installs Xcode.
 
-Xcode is not downloadable by the platform. Installing or switching it is machine provisioning, done by the owner of
-the machine; dev-platform only verifies it. Off macOS the iOS configurations are not defined, so selecting one
-fails.
+**How the launcher selects Xcode.** Before Bazel runs:
+1. **Candidates.** With `DEVELOPER_DIR` set, that Xcode is the only candidate. Otherwise every installed Xcode
+   is a candidate: the one `xcode-select -p` names, then those Spotlight finds (as Bazel's own locator does),
+   then any `/Applications/Xcode*.app`.
+2. **Measurement.** Each candidate is measured with `xcodebuild -version` and `xcrun --show-sdk-version` /
+   `--show-sdk-build-version`.
+3. **Selection.** The first candidate equal to the pin is selected for this run only, as the `DEVELOPER_DIR` of
+   Bazel's environment. The run record has its path and measured values under `xcode`.
+4. **Refusal.** If no candidate matches, the run is refused, naming every difference.
+
+The iOS configurations also pass `--xcode_version`, so Bazel's own Xcode selection matches the verified one.
+
+**What the launcher never does.**
+- It never changes `xcode-select`, or any other machine setting.
+- It never downloads or installs Xcode.
+- No profile without Apple targets runs an Xcode command.
+
+Off macOS the iOS configurations are not defined, so selecting one fails.
 
 ### XCFramework
 
