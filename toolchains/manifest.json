@@ -2997,6 +2997,29 @@
               "sha256": "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88"
             }
           }
+        },
+        "verus": {
+          "version": "0.2026.10.18.7d82994",
+          "rustc": "1.99.1",
+          "bazel_managed": true,
+          "bound_to": "bazel-config",
+          "declared_in": {
+            "file": "dev-platform/toolchains.MODULE.bazel",
+            "pattern": "verify\\.verus\\(version = \"([^\"]+)\""
+          },
+          "purl": "pkg:github/verus-lang/verus@release/0.2026.10.18.7d82994",
+          "source": {
+            "darwin-arm64": {
+              "url": "https://github.com/verus-lang/verus/releases/download/release/0.2026.10.18.7d82994/verus-0.2026.10.18.7d82994-arm64-macos.zip",
+              "sha256": "3fc56c58277b5f0999368f7b3a2b07ba4eb9ec2965454ce7a9f2769c0464d32b",
+              "strip_prefix": "verus-arm64-macos"
+            },
+            "linux-x86_64": {
+              "url": "https://github.com/verus-lang/verus/releases/download/release/0.2026.10.18.7d82994/verus-0.2026.10.18.7d82994-x86-linux.zip",
+              "sha256": "e9af03732d4bdd32b93a8fcf471706739c24c1473fa5086618d96c47237845dd",
+              "strip_prefix": "verus-x86-linux"
+            }
+          }
         }
       },
       "bazel": {

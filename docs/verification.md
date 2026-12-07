@@ -164,3 +164,40 @@ dp_golden_test(name = "audit_test", report = ":audit", golden = "register.golden
 
 Lean projects built with Lake against Mathlib, such as MCP-RE's Lean 4.31.0 proofs, need a second Lean version
 and Mathlib's sources and caches under platform authority. That is a separate decision.
+
+## Verus
+
+| Pin | Version | Pinned by |
+|---|---|---|
+| `verus` | 0.2026.10.18.7d82994 | GitHub's asset digest for the release archive (equal to MCP-RE's pin) |
+
+`rust_verify` links the `librustc_driver` of the Rust it was built with. Verus therefore runs on the release's
+own Rust toolchain, the one registered with rules_rust, and validation refuses a Verus pin built for another Rust
+version. This release was built for 1.99.1, the profile's stable pin. It runs with no rustup
+(`VERUS_USE_RUSTUP=0`), on the release's Z3, and with Cargo and rustup variables removed.
+
+```starlark
+load("@rules_rust//dev_platform:verify.bzl", "dp_verus_test", "dp_verus_verify")
+
+dp_verus_verify(name = "arith_verus", crate = ":arith")                 # the ordinary rust_library
+dp_verus_verify(name = "user_verus", crate = ":user", verus_deps = [":arith_verus"])
+
+dp_verus_test(name = "arith_test", verification = ":arith_verus", min_verified = 2)
+dp_verus_test(name = "broken_rejected", verification = ":broken_verus", must_fail = True)
+```
+
+- **`dp_verus_verify`.** It reads the crate's sources, root, edition and dependencies from the Bazel target, so
+  Verus checks exactly the crate Bazel builds. `spec_features` turns on specification features for this run only.
+- **Recorded results.** The prover's report, log and exit status are recorded, so a failed proof is a result
+  rather than a build error.
+- **Verified dependencies.** A dependency named in `verus_deps` is replaced by its Verus build and exported
+  specifications. rustc's build of that dependency is never used.
+- **`dp_verus_test`.** It passes on exit 0 with no errors and at least `min_verified` verified functions. With
+  `must_fail`, it passes only when Verus reports an error.
+
+### Evidence for the first release
+
+- **Positive.** A library verifies with 2 functions. A dependent crate verifies against the library's exported
+  specification.
+- **Negative control.** A false postcondition is rejected with "postcondition not satisfied".
+- **No Cargo.** All are verified with no Cargo invocations.

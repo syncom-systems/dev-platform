@@ -108,6 +108,12 @@ VERIFY_PROFILES = {"rust-aarch64-none-verify-bazel-9.3"}
 TLA = {"version": "1.7.4", "apalache": "0.62.3", "jdk": "jdk-21.0.13.1+2"}
 # Lean 4: the official release archive (GitHub's asset digest); no elan, Lake or Mathlib
 LEAN = {"version": "4.35.0", "assets": {"darwin-arm64": "darwin_aarch64", "linux-x86_64": "linux"}}
+# Verus: the release archive (GitHub's asset digest); its rust_verify links Rust `rustc`'s driver (version.json)
+VERUS = {
+    "release": "0.2026.10.18.7d82994",
+    "rustc": "1.99.1",
+    "assets": {"darwin-arm64": "arm64-macos", "linux-x86_64": "x86-linux"},
+}
 JDK_HOSTS = {"darwin-arm64": ("mac", "aarch64", "/Contents/Home"), "linux-x86_64": ("linux", "x64", "")}
 NDK_INDEX = "https://dl.google.com/android/repository/repository2-3.xml"
 NDK_HOSTS = {"macosx": "darwin-arm64", "linux": "linux-x86_64"}
@@ -272,6 +278,18 @@ def lean_sources() -> dict[str, dict]:
         if not a:
             raise SystemExit(f"lean {v}: no published digest for {plat}")
         out[key] = {**a, "strip_prefix": f"lean-{v}-{plat}"}
+    return out
+
+
+def verus_sources() -> dict[str, dict]:
+    r = VERUS["release"]
+    assets = github_assets("verus-lang/verus", f"release/{r}")
+    out = {}
+    for key, plat in VERUS["assets"].items():
+        a = assets.get(f"verus-{r}-{plat}.zip")
+        if not a:
+            raise SystemExit(f"verus {r}: no published digest for {plat}")
+        out[key] = {**a, "strip_prefix": f"verus-{plat}"}
     return out
 
 
@@ -467,6 +485,15 @@ def build(prior: dict, measures: dict) -> dict:
                     "declared_in": {"file": module_file, "pattern": r'verify\.lean\(version = "([^"]+)"'},
                     "purl": f"pkg:github/leanprover/lean4@v{LEAN['version']}",
                     "source": lean_sources(),
+                }
+                t["verus"] = {
+                    "version": VERUS["release"],
+                    "rustc": VERUS["rustc"],
+                    "bazel_managed": True,
+                    "bound_to": "bazel-config",
+                    "declared_in": {"file": module_file, "pattern": r'verify\.verus\(version = "([^"]+)"'},
+                    "purl": f"pkg:github/verus-lang/verus@release/{VERUS['release']}",
+                    "source": verus_sources(),
                 }
                 t["jdk"] = {
                     "version": TLA["jdk"].removeprefix("jdk-"),

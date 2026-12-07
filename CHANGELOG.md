@@ -75,6 +75,8 @@ Added (dependencies without Cargo; [ADR 0029](docs/adr/0029-sole-development-env
   21.0.13.1+2. `dp_tlc_test`, `dp_apalache_test` (with `must_fail` negative controls) and `dp_tla_tool` run them.
 - Lean: the verify profile pins Lean 4.35.0 (official archive, no elan/Lake). `dp_lean_library` checks modules
   one action each with warnings as errors; `dp_lean_report` and `dp_golden_test` run and pin audits.
+- Verus: the verify profile pins Verus 0.2026.10.18.7d82994, which runs on the release's Rust (validated equal).
+  `dp_verus_verify` verifies an ordinary crate (with verified dependencies); `dp_verus_test` judges the result.
 - The crate extension gives an un-renamed dependency its own lib name (`weedle2` is `weedle`); only a dependency
   renamed in its dependent's manifest gets an alias.
 

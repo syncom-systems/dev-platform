@@ -20,6 +20,8 @@ Bazel only when a Kani test runs. Kani runs standalone (never `cargo kani`): no 
     )
 """
 
+load("//rust:rust_common.bzl", "CrateInfo", "DepInfo")
+
 _KANI = "@dp_kani//:kani"
 
 # ----------------------------------------------------------------------------------------------- repositories
@@ -127,17 +129,48 @@ _lean = repository_rule(
     attrs = {"version": attr.string(mandatory = True), "sources": attr.string(mandatory = True)},
 )
 
+def _verus_impl(rctx):
+    host = _host_key(rctx)
+    src = json.decode(rctx.attr.sources)[host]
+    rctx.download_and_extract(url = src["url"], sha256 = src["sha256"], stripPrefix = src["strip_prefix"], output = "verus")
+    rctx.file("REPO.bazel", "")
+    # the release's build residue (.fingerprint, dep files) is not part of the prover
+    rctx.file("BUILD.bazel", "\n".join([
+        "# dev-platform (ADR 0029): Verus {} for {}; runs on the release's Rust {}".format(
+            rctx.attr.version,
+            host,
+            rctx.attr.rustc,
+        ),
+        'package(default_visibility = ["//visibility:public"])',
+        "",
+        'filegroup(name = "verus", srcs = glob(["verus/**"], exclude = ["verus/.fingerprint/**", "verus/**/*.d", "**/* *"]))',
+        'exports_files(["verus/verus", "verus/z3"])',
+        "",
+    ]))
+
+_verus = repository_rule(
+    implementation = _verus_impl,
+    attrs = {
+        "version": attr.string(mandatory = True),
+        "rustc": attr.string(mandatory = True),
+        "sources": attr.string(mandatory = True),
+    },
+)
+
 def _verify_impl(module_ctx):
-    kani, tla, lean = [], [], []
+    kani, tla, lean, verus = [], [], [], []
     for mod in module_ctx.modules:
-        if (mod.tags.kani or mod.tags.tla or mod.tags.lean) and mod.name != "rules_rust":
+        if (mod.tags.kani or mod.tags.tla or mod.tags.lean or mod.tags.verus) and mod.name != "rules_rust":
             fail("dev-platform: verification toolchains are the release's; module {} may not declare one".format(mod.name))
         kani += mod.tags.kani
         tla += mod.tags.tla
         lean += mod.tags.lean
+        verus += mod.tags.verus
     for t in lean:
         _lean(name = "dp_lean", version = t.version, sources = t.sources)
-    if len(kani) > 1 or len(tla) > 1 or len(lean) > 1:
+    for t in verus:
+        _verus(name = "dp_verus", version = t.version, rustc = t.rustc, sources = t.sources)
+    if len(kani) > 1 or len(tla) > 1 or len(lean) > 1 or len(verus) > 1:
         fail("dev-platform: one declaration of each verification toolchain (the release's)")
     for t in kani:
         _kani(name = "dp_kani", version = t.version, nightly_version = t.nightly_version, bundle = t.bundle, nightly = t.nightly)
@@ -163,6 +196,11 @@ verify = module_extension(
             "nightly": attr.string(mandatory = True),
         }),
         "lean": tag_class(attrs = {"version": attr.string(mandatory = True), "sources": attr.string(mandatory = True)}),
+        "verus": tag_class(attrs = {
+            "version": attr.string(mandatory = True),
+            "rustc": attr.string(mandatory = True),
+            "sources": attr.string(mandatory = True),
+        }),
         "tla": tag_class(attrs = {
             "version": attr.string(mandatory = True),
             "tla2tools": attr.string(mandatory = True),
@@ -561,5 +599,172 @@ dp_golden_test = rule(
     attrs = {
         "report": attr.label(allow_single_file = True, mandatory = True),
         "golden": attr.label(allow_single_file = True, mandatory = True),
+    },
+)
+
+# ---------------------------------------------------------------------------------------------------- Verus
+
+VerusInfo = provider(
+    doc = "A crate compiled and exported by Verus, for a dependent's verification.",
+    fields = {
+        "crate_name": "the crate name dependents import",
+        "rlib": "the Verus-compiled library",
+        "vir": "the exported Verus metadata",
+        "transitive": "depset of every upstream VerusInfo's rlib and vir",
+    },
+)
+
+_RUST_TOOLCHAIN = str(Label("//rust:toolchain_type"))
+
+# the prover's exit status is recorded, not propagated: a failed proof is a result (dp_verus_test judges it),
+# not a build error that hides the report
+_VERUS_RUN = """set +e
+export DYLD_LIBRARY_PATH="$PWD/$VERUS_DRIVER_DIR" LD_LIBRARY_PATH="$PWD/$VERUS_DRIVER_DIR"
+unset CARGO CARGO_HOME RUSTUP_HOME RUSTUP_TOOLCHAIN
+"$@" >"$VERUS_REPORT" 2>"$VERUS_LOG"
+echo $? >"$VERUS_STATUS"
+[ -f "$VERUS_RLIB" ] || : >"$VERUS_RLIB"
+[ -f "$VERUS_VIR" ] || : >"$VERUS_VIR"
+exit 0
+"""
+
+def _search_path(f):
+    return "-Ldependency=" + f.dirname
+
+def _verus_verify_impl(ctx):
+    install = ctx.files._verus
+    by_path = {f.short_path.split("/verus/", 1)[-1]: f for f in install}
+    if "verus" not in by_path or "z3" not in by_path:
+        fail("dev-platform: the Verus release has no verus or z3 binary")
+    toolchain = ctx.toolchains[_RUST_TOOLCHAIN]
+    crate, dep_info = ctx.attr.crate[CrateInfo], ctx.attr.crate[DepInfo]
+    report = ctx.actions.declare_file(ctx.label.name + ".json")
+    log = ctx.actions.declare_file(ctx.label.name + ".log")
+    status = ctx.actions.declare_file(ctx.label.name + ".status")
+    rlib = ctx.actions.declare_file("{}_verus/lib{}.rlib".format(ctx.label.name, crate.name))
+    vir = ctx.actions.declare_file("{}_verus/{}.vir".format(ctx.label.name, crate.name))
+    upstream = [d[VerusInfo] for d in ctx.attr.verus_deps]
+    replaced = {u.crate_name: u for u in upstream}
+    args = ctx.actions.args()
+    args.add(by_path["verus"])
+    args.add(crate.root)
+    args.add("--crate-name=" + crate.name)
+    args.add("--crate-type=lib")
+    args.add("--edition=" + crate.edition)
+    args.add("--sysroot=" + toolchain.sysroot)
+    for feature in ctx.attr.spec_features:
+        args.add("--cfg")
+        args.add('feature="{}"'.format(feature))
+    args.add("--compile")
+    args.add("--output-json")
+    args.add("--export", vir)
+    args.add("-o", rlib)
+    direct = []
+    for dep in crate.deps.to_list() + crate.proc_macro_deps.to_list():
+        if not dep.crate_info or dep.crate_info.name in replaced:
+            continue
+        args.add("--extern={}={}".format(dep.crate_info.name, dep.crate_info.output.path))
+        direct.append(dep.crate_info.output)
+    for u in upstream:
+        args.add("--extern={}={}".format(u.crate_name, u.rlib.path))
+        args.add("--import", "{}={}".format(u.crate_name, u.vir.path))
+        args.add("-Ldependency=" + u.rlib.dirname)
+    # a dependency verified upstream is the prover's build of it, never rustc's (which cannot compile Verus code)
+    others = [
+        f
+        for f in dep_info.transitive_crate_outputs.to_list()
+        if not [n for n in replaced if f.basename.startswith("lib{}-".format(n)) or f.basename.startswith("lib{}.".format(n))]
+    ]
+    args.add_all(others, map_each = _search_path, uniquify = True)
+    args.add_all(ctx.attr.verus_flags)
+    drivers = sorted({f.dirname: None for f in toolchain.rustc_lib.to_list() if "librustc_driver" in f.basename})
+    if len(drivers) != 1:
+        fail("dev-platform: the Rust toolchain has {} librustc_driver directories; Verus needs one".format(len(drivers)))
+    ctx.actions.run_shell(
+        command = _VERUS_RUN,
+        arguments = [args],
+        inputs = depset(install + direct + others, transitive = [
+            crate.srcs,
+            toolchain.all_files,
+            toolchain.rustc_lib,
+        ] + [u.transitive for u in upstream]),
+        outputs = [report, log, status, rlib, vir],
+        env = {
+            "VERUS_DRIVER_DIR": drivers[0],
+            "VERUS_LOG": log.path,
+            "VERUS_REPORT": report.path,
+            "VERUS_RLIB": rlib.path,
+            "VERUS_STATUS": status.path,
+            "VERUS_USE_RUSTUP": "0",
+            "VERUS_VIR": vir.path,
+            "VERUS_Z3_PATH": by_path["z3"].path,
+        },
+        mnemonic = "DpVerus",
+        progress_message = "Verifying %{label} with the release's Verus",
+    )
+    return [
+        DefaultInfo(files = depset([report, log, status])),
+        OutputGroupInfo(verus_report = depset([report]), verus_log = depset([log]), verus_status = depset([status])),
+        VerusInfo(
+            crate_name = crate.name,
+            rlib = rlib,
+            vir = vir,
+            transitive = depset([rlib, vir], transitive = [u.transitive for u in upstream]),
+        ),
+    ]
+
+dp_verus_verify = rule(
+    implementation = _verus_verify_impl,
+    doc = """Verifies one Rust library crate (the ordinary Bazel target) with the release's Verus, on the release's
+Rust toolchain and without rustup. Outputs `<name>.json` (`--output-json`), `<name>.log` and `<name>.status` (the
+exit status, recorded); `dp_verus_test` judges them. A verified dependency is named in `verus_deps`.""",
+    attrs = {
+        "crate": attr.label(mandatory = True, providers = [CrateInfo, DepInfo]),
+        "spec_features": attr.string_list(doc = "the crate's specification features, on for this run only"),
+        "verus_deps": attr.label_list(providers = [VerusInfo]),
+        "verus_flags": attr.string_list(),
+        "_verus": attr.label(default = "@dp_verus//:verus"),
+    },
+    toolchains = [_RUST_TOOLCHAIN],
+)
+
+def _verus_test_impl(ctx):
+    v = ctx.attr.verification[OutputGroupInfo]
+    report, log, status = [g.to_list()[0] for g in (v.verus_report, v.verus_log, v.verus_status)]
+    lines = [
+        "#!/bin/bash",
+        "set -uo pipefail",
+        'R="${RUNFILES_DIR:-$0.runfiles}/_main"',
+        'code=$(cat "$R/{}"); cat "$R/{}" "$R/{}"'.format(status.short_path, log.short_path, report.short_path),
+        # the report's summary: "verified": N, "errors": M
+        'verified=$(grep -oE \'"verified": *[0-9]+\' "$R/{r}" | grep -oE "[0-9]+$" | head -1)'.format(r = report.short_path),
+        'errors=$(grep -oE \'"errors": *[0-9]+\' "$R/{r}" | grep -oE "[0-9]+$" | head -1)'.format(r = report.short_path),
+        'echo "dev-platform verus: exit $code, verified ${verified:-?}, errors ${errors:-?}"',
+    ]
+    if ctx.attr.must_fail:
+        lines += [
+            'if [ "$code" -ne 0 ] && [ "${errors:-0}" -gt 0 ]; then echo "dev-platform verus: rejected as expected"; exit 0; fi',
+            'echo "dev-platform verus: expected a verification error"; exit 1',
+        ]
+    else:
+        lines += [
+            'if [ "$code" -eq 0 ] && [ "${errors:-1}" -eq 0 ] && [ "${verified:-0}" -ge ' + str(ctx.attr.min_verified) + " ]; then",
+            '  echo "dev-platform verus: verified"; exit 0',
+            "fi",
+            'echo "dev-platform verus: NOT verified (need at least {} verified functions)"; exit 1'.format(ctx.attr.min_verified),
+        ]
+    script = ctx.actions.declare_file(ctx.label.name + ".sh")
+    ctx.actions.write(script, "\n".join(lines) + "\n", is_executable = True)
+    return [DefaultInfo(executable = script, runfiles = ctx.runfiles(files = [report, log, status]))]
+
+dp_verus_test = rule(
+    implementation = _verus_test_impl,
+    test = True,
+    doc = """Passes when `verification` (a dp_verus_verify) succeeded with no errors and at least `min_verified`
+functions verified; `must_fail`: a negative control, Verus must report an error.""",
+    attrs = {
+        "verification": attr.label(mandatory = True, providers = [VerusInfo]),
+        "min_verified": attr.int(default = 1),
+        "must_fail": attr.bool(),
     },
 )

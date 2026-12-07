@@ -331,7 +331,7 @@ class Materialize(unittest.TestCase):
     def test_kani_comes_with_its_nightly_and_only_through_the_launcher(self):
         prof = MANIFEST["profiles"][VERIFY]
         self.assertEqual(B.validate_profile(MANIFEST, VERIFY), [])
-        self.assertEqual(B.verify_tools(prof), ["kani", "tla2tools", "apalache", "lean"])
+        self.assertEqual(B.verify_tools(prof), ["kani", "tla2tools", "apalache", "lean", "verus"])
         decl = B.verify_declaration(prof, "//dev_platform:verify.bzl")
         self.assertRegex(decl, prof["tools"]["kani"]["declared_in"]["pattern"])
         self.assertRegex(decl, prof["tools"]["rust-nightly-kani"]["declared_in"]["pattern"])
@@ -373,6 +373,18 @@ class Materialize(unittest.TestCase):
         bad = json.loads(json.dumps(MANIFEST))
         del bad["profiles"][VERIFY]["tools"]["lean"]["source"]["linux-x86_64"]
         self.assertTrue(any("lean" in p for p in B.validate_profile(bad, VERIFY)))
+
+    def test_verus_runs_on_the_release_rust(self):
+        prof = MANIFEST["profiles"][VERIFY]
+        verus = prof["tools"]["verus"]
+        self.assertEqual(verus["rustc"], prof["tools"]["rust-toolchain"]["version"])
+        decl = B.verify_declaration(prof, "//dev_platform:verify.bzl")
+        self.assertRegex(decl, verus["declared_in"]["pattern"])
+        for src in verus["source"].values():
+            self.assertIn(src["sha256"], decl)
+        bad = json.loads(json.dumps(MANIFEST))
+        bad["profiles"][VERIFY]["tools"]["verus"]["rustc"] = "1.98.0"
+        self.assertTrue(any("verus is built for Rust 1.98.0" in p for p in B.validate_profile(bad, VERIFY)))
 
     def test_a_target_without_its_pinned_archive_is_rejected(self):
         bad = json.loads(json.dumps(MANIFEST))

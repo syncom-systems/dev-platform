@@ -93,7 +93,13 @@ TARGETS = {
 NDK_TOOL = "android-ndk"
 # Verification toolchains (ADR 0029 decision 7): tool -> the pinned companions it needs (a nightly, a
 # runtime), each pinned only with a tool that needs it and with its purpose stated
-VERIFY_TOOLS = {"kani": ("rust-nightly-kani",), "tla2tools": ("jdk",), "apalache": ("jdk",), "lean": ()}
+VERIFY_TOOLS = {
+    "kani": ("rust-nightly-kani",),
+    "tla2tools": ("jdk",),
+    "apalache": ("jdk",),
+    "lean": (),
+    "verus": (),
+}
 XCODE_KEYS = {"version", "build", "sdks"}
 
 
@@ -154,6 +160,13 @@ def verify_declaration(profile: dict, extension: str) -> str:
             f'apalache_version = "{tools["apalache"]["version"]}", apalache = {enc(tools["apalache"])}, '
             f'jdk_version = "{tools["jdk"]["version"]}", jdk = {enc(tools["jdk"])})\n'
             'use_repo(verify, "dp_tla")\n'
+        )
+    if "verus" in tools:
+        verus = tools["verus"]
+        out += (
+            f'verify.verus(version = "{verus["version"]}", rustc = "{verus["rustc"]}", '
+            f"sources = {json.dumps(json.dumps(verus['source'], sort_keys=True))})\n"
+            'use_repo(verify, "dp_verus")\n'
         )
     if "lean" in tools:
         lean = tools["lean"]
@@ -320,6 +333,13 @@ def _target_problems(w: str, cfg: dict, tools: dict) -> list[str]:
                 errs.append(f"{w}: tool {NDK_TOOL} must have one strip_prefix for every host")
     elif "android_api" in cfg or NDK_TOOL in tools:
         errs.append(f"{w}: the Android NDK and android_api are only for profiles with Android targets")
+    if "verus" in tools:
+        # rust_verify links the librustc_driver of the Rust it was built with: that must be the release's Rust
+        rust = (tools.get("rust-toolchain") or {}).get("version")
+        if tools["verus"].get("rustc") != rust:
+            errs.append(
+                f"{w}: verus is built for Rust {tools['verus'].get('rustc')}, the profile pins Rust {rust}"
+            )
     companions = {c for t, cs in VERIFY_TOOLS.items() if t in tools for c in cs}
     for c in sorted({c for cs in VERIFY_TOOLS.values() for c in cs} - companions):
         if c in tools:
