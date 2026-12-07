@@ -95,13 +95,16 @@ Added (dependencies without Cargo; [ADR 0029](docs/adr/0029-sole-development-env
   environment; Verus reads the crate's cfg flags and dependency aliases and refuses `rustc_env` and non-host
   targets; Charon's nightly links through the C toolchain on Linux; TLC's `Assert` violation (exit 14) counts.
 - Lean's enforced boundaries ([What a Lean check can reach](docs/verification.md#what-a-lean-check-can-reach)):
-  - Lean reads its core library from its binary's real directory, not through the sandbox. So the Lean
-    repositories now delete Lake, `lake` and Lean's other tool libraries, keeping only `Init`, `Std` and `Lean`,
-    and `import Lake` fails.
-  - A package module that imports Lake (`ImportGraph.Util.CurrentModule`) is a `dp_lean_refused` target that
-    names why.
-  - Lean actions carry `block-network`.
-  - New fixture negatives cover each of these.
+  - Lean reads its core library from its binary's real directory, not through the sandbox. So that directory
+    now keeps only `Init`, `Std` and `Lean`, and the `lake` tool and Lean's tool libraries are deleted.
+  - Lake's library moves to its own target, `@dp_lean[_M_m]//:Lake`. A module, or a package module, that imports
+    Lake declares it and reaches it through `LEAN_PATH` like any dependency. This is what lets Mathlib's linter
+    and ImportGraph import Lake. An undeclared `import Lake` fails.
+  - Lean actions carry `block-network` and run in the host's real sandbox (`darwin-sandbox`, `linux-sandbox`):
+    the generic `sandboxed` fallback on Linux left the network open. A Linux host needs unprivileged user
+    namespaces, or its Lean checks are refused.
+  - `--xcode_version` is the pinned Xcode build, which Bazel resolves to exactly the verified Xcode.
+  - New fixture cases cover each of these.
 - Retention of upstream artifacts ([policy](docs/artifact-retention.md)):
   - A pinned commit archive must carry a `retain` record (licence, licence file, the release holding the
     copy). Today these are the nine Lean package sources.

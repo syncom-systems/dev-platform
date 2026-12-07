@@ -42,7 +42,9 @@ SDKs are used and verifies them; the machine's provisioning installs Xcode.
    Bazel's environment. The run record has its path and measured values under `xcode`.
 4. **Refusal.** If no candidate matches, the run is refused, naming every difference.
 
-The iOS configurations also pass `--xcode_version`, so Bazel's own Xcode selection matches the verified one.
+The iOS configurations, and `dp_apple_xcframework`'s transition, pass the pinned build as `--xcode_version` (Bazel's
+Xcode locator aliases every installed Xcode by its build), so Bazel resolves exactly the verified Xcode, even
+beside another Xcode with the same version.
 
 **What the launcher never does.**
 - It never changes `xcode-select`, or any other machine setting.

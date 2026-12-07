@@ -164,25 +164,32 @@ dp_golden_test(name = "audit_test", report = ":audit", golden = "register.golden
 
 ### What a Lean check can reach
 
-These are the boundaries as enforced, each with the fixture negative that shows it.
+These are the boundaries as enforced, each with the fixture case that shows it.
 
 **Imports.** Lean resolves an import in two places only.
 - **Its core library, at the real directory of its binary.** Lean finds it from its own executable's resolved
   path, so it reads the core library from the toolchain's repository directly, never through an action's sandbox.
   Declaring fewer files to Bazel therefore cannot narrow it. What narrows it is the repository's content:
-  - The repository keeps only `Init`, `Std`, `Lean` and the runtime's shared libraries.
-  - Lake, its `lake` binary and Lean's other tool libraries (`LeanChecker`, `LeanIR`, `LeanExport`, `Leanc`) are
+  - That directory keeps only `Init`, `Std`, `Lean` and the runtime's shared libraries.
+  - The `lake` tool and Lean's other tool libraries (`LeanChecker`, `LeanIR`, `LeanExport`, `Leanc`) are
     deleted when the repository is made.
-  - `import Lake` fails: "unknown module prefix 'Lake'" (`//leanbad:lake`).
+  - Lake's compiled library is moved out of the directory (see below).
+  - An undeclared `import Lake` fails: "unknown module prefix 'Lake'" (`//leanbad:lake`).
 - **`LEAN_PATH`.** It holds only the declared dependencies' output roots, as execroot-relative paths. The launcher
-  always runs Lean's actions sandboxed, so only declared inputs exist at those paths. An undeclared import fails
-  even when its output exists elsewhere in the output base (`//leanbad:undeclared`).
+  runs Lean's actions in the host's real sandbox, so only declared inputs exist at those paths. An undeclared
+  import fails even when its output exists elsewhere in the output base (`//leanbad:undeclared`).
 
-**Package modules that import Lake.**
-- A package module that imports Lake becomes a `dp_lean_refused` target, and depending on it fails analysis with
-  the reason (`//extract:uses_lake`). In the pinned packages this is one module,
-  `ImportGraph.Util.CurrentModule`, together with the `ImportGraph` root module that imports it.
-- No Mathlib module needs either of them.
+**Lake's library is a declared dependency.**
+- Mathlib (`Mathlib.Tactic.Linter.TextBased`) and ImportGraph (`ImportGraph.Util.CurrentModule`) import
+  modules of Lake's library, such as `Lake.Util.Casing`. Without them, `import Mathlib` and
+  `import Mathlib.Tactic` would fail.
+- So each Lean repository moves Lake's compiled library to `lake/` and offers it as the target
+  `@dp_lean[_M_m]//:Lake`. A module reaches it only by declaring that target, through `LEAN_PATH` and the
+  sandbox, like any package.
+- Package modules that import Lake get the dependency automatically. A project's module declares it in `deps`
+  (`//extract:uses_lake` does both).
+- Lake the build tool never runs: its binary is deleted. Only `dp_lean_toolchain` and `dp_lean_lake` in the
+  release's Lean repositories are accepted; a project's own is refused.
 
 **Network.** Lean runs code while it elaborates (`#eval`, tactics, macros). Its actions carry `block-network`, so
 that code has no network (`//leanbad:network`: `curl` fails inside the check).

@@ -538,8 +538,9 @@ class PythonOverlayTest(unittest.TestCase):
         self.assertIn("build:dp-ios-sim --platforms=", mac)
         self.assertNotIn("build:dp-ios", linux)
         files = bl.policy_files(MANIFEST, MOBILE, "0.17.0")
-        version = MANIFEST["profiles"][MOBILE]["bazel"]["xcode"]["version"]
-        self.assertIn(f'_XCODE_VERSION = "{version}"', files["dev_platform/apple.bzl"])
+        build = MANIFEST["profiles"][MOBILE]["bazel"]["xcode"]["build"]  # Bazel's alias of exactly that Xcode
+        self.assertIn(f'_XCODE_VERSION = "{build}"', files["dev_platform/apple.bzl"])
+        self.assertIn(f"build:dp-ios --xcode_version={build}", mac)
         self.assertIn('"@apple_support//constraints:simulator"', files["dev_platform/BUILD.bazel"])
         self.assertNotIn("dev_platform/apple.bzl", bl.policy_files(MANIFEST, PROFILE, "0.17.0"))
         self.assertIn("dp_android_jnilibs", files["dev_platform/android.bzl"])

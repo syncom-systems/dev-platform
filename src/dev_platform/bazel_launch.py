@@ -396,7 +396,7 @@ def policy_files(manifest: dict, profile: str, release: str) -> dict[str, str]:
         out[f"{POLICY_PKG}/verify.bzl"] = bazelconf._template("verify.bzl")
     if bazelconf.apple_targets(prof):
         out[f"{POLICY_PKG}/apple.bzl"] = bazelconf._template("apple.bzl").replace(
-            "@@XCODE_VERSION@@", prof["bazel"]["xcode"]["version"]
+            "@@XCODE_VERSION@@", prof["bazel"]["xcode"]["build"]
         )
     return out
 
@@ -748,7 +748,9 @@ def platform_rc(manifest: dict, profile: str, release: str, cache: Path, host: s
             continue
         text += f"build:{t['config']} --platforms={RULES_RUST_REPO}//{POLICY_PKG}:{t['platform']}\n"
         if t.get("sdk"):
-            text += f"build:{t['config']} --xcode_version={prof['bazel']['xcode']['version']}\n"
+            # the build, not the marketing version: Bazel's Xcode locator aliases each installed Xcode by its
+            # build, so it resolves exactly the Xcode the launcher verified (two 27.2 builds stay distinct)
+            text += f"build:{t['config']} --xcode_version={prof['bazel']['xcode']['build']}\n"
         if bazelconf.own_outputs(triple):
             text += f"build:{t['config']} --platform_suffix={t['platform']}\n"
     path = Path(cache) / "bazel" / f"platform-{hashlib.sha256(text.encode()).hexdigest()[:16]}.bazelrc"
@@ -987,10 +989,18 @@ def verify_xcode(
             env["DEVELOPER_DIR"] = d  # this run's selection; nothing outside it changes
             return {**got, "selected_from": how}
         problems += why
+    want = f"Xcode {pin['version']} ({pin['build']}) with its SDKs"
+    if how == "DEVELOPER_DIR":
+        raise ConfigError(
+            [
+                f"refused: DEVELOPER_DIR is not the release's {want} (ADR 0029)",
+                *problems,
+                "unset DEVELOPER_DIR to let dev-platform find the installed pinned Xcode, or point it there",
+            ]
+        )
     raise ConfigError(
         [
-            f"refused: no {how if how == 'DEVELOPER_DIR' else 'installed Xcode'} is the release's Xcode "
-            f"{pin['version']} ({pin['build']}) with its SDKs (ADR 0029)",
+            f"refused: no installed Xcode is the release's {want} (ADR 0029)",
             *(problems or ["no Xcode is installed"]),
             f"install Xcode {pin['version']} ({pin['build']}): installing it is machine provisioning, not "
             "done by dev-platform; dev-platform finds it and selects it for its runs, without xcode-select",

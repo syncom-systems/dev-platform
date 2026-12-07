@@ -34,6 +34,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 from dev_platform import lifecycle, retention  # noqa: E402
+from dev_platform.errors import ConfigError  # noqa: E402
 
 REPO = "syncom-systems/dev-platform"
 TAP = "syncom-systems/homebrew-dev-platform"
@@ -703,7 +704,7 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps(r, indent=2) if a.json else verdict(r))
             return 0 if r["ready"] else 1
         r = publish(a) if a.cmd == "publish" else records(a)
-    except Stop as e:
+    except (Stop, ConfigError) as e:
         print(f"STOPPED: {e}", file=sys.stderr)
         return 1
     print(json.dumps(r, indent=2))

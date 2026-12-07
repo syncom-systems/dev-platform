@@ -108,12 +108,12 @@ dp_lean_library(
     tags = ["manual"],
 )
 
-# negative, built on its own: a package module that imports Lake is refused, naming why
+# Lake's library (never the lake tool) as a declared dependency: directly, and through a package module that imports it
 dp_lean_library(
     name = "uses_lake",
     srcs = ["UsesLake.lean"],
     modules = {"UsesLake": []},
-    deps = ["@dp_leanpkg_importgraph//:ImportGraph.Util.CurrentModule"],
+    deps = ["@dp_lean_4_31//:Lake", "@dp_leanpkg_importgraph//:ImportGraph.Util.CurrentModule"],
     lean = "@dp_lean_4_31//:toolchain",
     tags = ["manual"],
 )

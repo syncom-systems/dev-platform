@@ -192,4 +192,10 @@ def check_record(manifest: dict, version: str, record: dict, assets: dict[str, s
     for sha, e in want.items():
         if assets.get(e["asset"]) != sha:
             errs.append(f"asset {e['asset']} is missing or not {sha}")
+        r = got.get(sha) or {}
+        for k in ("asset", "upstream_url", "license", "license_file", "release"):
+            if sha in got and r.get(k) != e[k]:
+                errs.append(f"{e['asset']}: the record's {k} {r.get(k)!r} is not the manifest's {e[k]!r}")
+        if sha in got and not re.fullmatch(r"[0-9a-f]{64}", str(r.get("license_file_sha256"))):
+            errs.append(f"{e['asset']}: the record has no licence file digest")
     return errs

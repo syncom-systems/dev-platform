@@ -127,6 +127,12 @@ class Collect(unittest.TestCase):
             self.assertEqual(retention.check_record(m, "0.18.0", rec, {e["asset"]: sha}), [])
             self.assertTrue(retention.check_record(m, "0.18.0", rec, {e["asset"]: "0" * 64}))
             self.assertTrue(retention.check_record(m, "0.18.0", {**rec, "artifacts": []}, {e["asset"]: sha}))
+            forged = {**rec, "artifacts": [dict(e, license="MIT")]}
+            self.assertTrue(
+                any("license" in x for x in retention.check_record(m, "0.18.0", forged, {e["asset"]: sha}))
+            )
+            bare = {**rec, "artifacts": [{k: v for k, v in e.items() if k != "license_file_sha256"}]}
+            self.assertTrue(retention.check_record(m, "0.18.0", bare, {e["asset"]: sha}))
 
     def test_another_releases_artifacts_are_not_collected(self):
         data = archive({"r-c/LICENSE": APACHE})

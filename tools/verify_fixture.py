@@ -51,15 +51,11 @@ MODEL_TARGETS = [
     "//extract:user_check",
     "//extract:arith_proofs",
     "//extract:arith_audit_test",
+    # Lake's library as a declared dependency, directly and through a package module that imports it
+    "//extract:uses_lake",
 ]
 MODEL_NEGATIVES = [
     ("a false theorem about a model", "build", "//extract:arith_false", r"unsolved goals"),
-    (
-        "a package module importing Lake",
-        "build",
-        "//extract:uses_lake",
-        r"Lake is not part of the release's Lean",
-    ),
 ]
 CARGO_NEGATIVE = ("cargo on charon's nightly", "build", "//extract:tw_llbc", r"Cargo was invoked in this run")
 
@@ -176,6 +172,14 @@ def main() -> int:
     if a.models != "only":
         for name, cmd, target, pattern in NEGATIVES:
             step(f"negative: {name}", [cmd, *flags, target], "root", False, pattern)
+            if target == "//leanbad:network":
+                # the control: the same probe outside the sandbox reaches the network, so the negative's failure
+                # is the sandbox's doing, not a host without network
+                probe = ["/usr/bin/curl", "-sS", "-m", "20", "-o", "/dev/null", "https://github.com"]
+                control = subprocess.run(probe, capture_output=True, text=True).returncode == 0
+                ev["steps"][-1]["control_network_reachable"] = control
+                ev["steps"][-1]["passed"] = ev["steps"][-1]["passed"] and control
+                ok = ok and control
         name, cmd, target, pattern = CARGO_NEGATIVE
         step(f"negative: {name}", [cmd, *flags, target], "root-cargo", False, pattern)
         cargo = ev["steps"][-1]

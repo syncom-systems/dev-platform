@@ -111,12 +111,15 @@ def _lean_impl(rctx):  # _LEAN_CORE is defined with the Lean packages below
     rctx.download_and_extract(url = src["url"], sha256 = src["sha256"], stripPrefix = src["strip_prefix"], output = "lean")
     rctx.file("REPO.bazel", "")
     # Lean reads its core library from the real directory of its binary, never through an action's sandbox, so
-    # what this repository holds is what an import can reach: only Init, Std and Lean and the runtime's shared
-    # libraries stay. Lake and Lean's other tool libraries are removed, not merely left undeclared.
+    # what that directory holds is what an import can reach: only Init, Std and Lean and the runtime's shared
+    # libraries stay. Lake's compiled library moves out to lake/, a declared dependency (:Lake) reached only
+    # through LEAN_PATH and the sandbox; the lake tool and Lean's other tool libraries are removed.
     for p in rctx.path("lean/lib/lean").readdir():
         top = p.basename.split(".")[0]
         shared = top.startswith("lib") and not top.startswith("libLake") and (".dylib" in p.basename or ".so" in p.basename)
-        if top not in _LEAN_CORE and not shared:
+        if top == "Lake":
+            rctx.rename(p, "lake/" + p.basename)
+        elif top not in _LEAN_CORE and not shared:
             rctx.delete(p)
     rctx.delete("lean/bin/lake")
     # the checker needs the binary, its shared libraries and the compiled core library; the C toolchain, headers
@@ -130,8 +133,10 @@ def _lean_impl(rctx):  # _LEAN_CORE is defined with the Lean packages below
         '    srcs = ["lean/bin/lean"] + glob(["lean/lib/lean/**"], exclude = ["lean/lib/lean/**/*.ilean"]),',
         ")",
         'exports_files(["lean/bin/lean"])',
-        'load("@rules_rust//dev_platform:verify.bzl", "dp_lean_toolchain")',
+        'load("@rules_rust//dev_platform:verify.bzl", "dp_lean_lake", "dp_lean_toolchain")',
         'dp_lean_toolchain(name = "toolchain", lean = "lean/bin/lean", files = ":lean", version = "{}")'.format(rctx.attr.version),
+        "# Lake's library (never the lake tool): a module that imports it declares this target",
+        'dp_lean_lake(name = "Lake", srcs = glob(["lake/**"], exclude = ["lake/**/*.ilean"]), version = "{}")'.format(rctx.attr.version),
         "",
     ]))
 
@@ -668,12 +673,15 @@ LeanToolchainInfo = provider(
     fields = {"lean": "the lean binary", "files": "depset of its files", "version": "its version"},
 )
 
-def _lean_toolchain_impl(ctx):
+def _release_lean_repo(label, what):
     # the release's Lean repositories only (canonical name "<rules_rust>+verify+dp_lean[_M_m]"): a Lean a project
     # declared would carry a self-declared version past the same-Lean check
-    repo = ctx.label.workspace_name
+    repo = label.workspace_name
     if not (repo.endswith("+verify+dp_lean") or "+verify+dp_lean_" in repo) or "+verify+dp_leanpkg_" in repo:
-        fail("dev-platform: {} declares a Lean; only the release's Lean repositories may (ADR 0029)".format(ctx.label))
+        fail("dev-platform: {} {}; only the release's Lean repositories may (ADR 0029)".format(label, what))
+
+def _lean_toolchain_impl(ctx):
+    _release_lean_repo(ctx.label, "declares a Lean")
     return [LeanToolchainInfo(lean = ctx.file.lean, files = depset(ctx.files.files), version = ctx.attr.version)]
 
 dp_lean_toolchain = rule(
@@ -928,20 +936,29 @@ dp_lean_report = rule(
     }, **_LEAN_ATTR),
 )
 
-def _lean_refused_impl(ctx):
-    fail(ctx.attr.reason)
+def _lean_lake_impl(ctx):
+    _release_lean_repo(ctx.label, "declares Lake's library")
+    return [
+        DefaultInfo(files = depset(ctx.files.srcs)),
+        LeanInfo(
+            oleans = depset(ctx.files.srcs),
+            roots = depset([ctx.label.workspace_root + "/lake"]),
+            modules = ["Lake"],
+            lean_version = ctx.attr.version,
+        ),
+    ]
 
-dp_lean_refused = rule(
-    implementation = _lean_refused_impl,
-    doc = "A package module the release cannot check (it imports Lake): depending on it fails analysis, naming why.",
-    attrs = {"reason": attr.string(mandatory = True)},
+dp_lean_lake = rule(
+    implementation = _lean_lake_impl,
+    doc = "Lake's compiled library from the release's Lean (@dp_lean[_M_m]//:Lake), for modules that import it.",
+    attrs = {"srcs": attr.label_list(allow_files = True, mandatory = True), "version": attr.string(mandatory = True)},
     provides = [LeanInfo],
 )
 
 # ------------------------------------------------------------------------------------------- Lean packages
 
-# Lean's own library, the only one its repositories keep: imports of these are the toolchain's, never a
-# package's. Lake is not part of it: nothing builds with Lake, and a module importing it is refused.
+# Lean's own library, the only one its core directory keeps: imports of these are the toolchain's, never a
+# package's. Lake is not part of it: a module importing Lake depends on the Lean repository's :Lake target.
 _LEAN_CORE = ["Init", "Std", "Lean"]
 
 def _lean_header(text):
@@ -1021,7 +1038,7 @@ def _lean_package_impl(rctx):
             rctx.attr.version,
             rctx.attr.lean_version,
         ),
-        'load("@rules_rust//dev_platform:verify.bzl", "dp_lean_module", "dp_lean_refused")',
+        'load("@rules_rust//dev_platform:verify.bzl", "dp_lean_module")',
         'package(default_visibility = ["//visibility:public"])',
         "",
         "# what a module may read at elaboration (include_str): the package's files other than its Lean sources",
@@ -1033,7 +1050,7 @@ def _lean_package_impl(rctx):
         module = f[:-len(".lean")].replace("/", ".")
         text = rctx.read("src/" + f)
         module_system, imports = _lean_header(text)
-        labels, refused = [], None
+        labels = []
         for m in imports:
             top = m.split(".")[0]
             if top in rctx.attr.libs:
@@ -1041,14 +1058,9 @@ def _lean_package_impl(rctx):
             elif top in deps:
                 labels.append("@{}//:{}".format(deps[top], m))
             elif top == "Lake":
-                refused = m
+                labels.append("@{}//:Lake".format(rctx.attr.lean))
             elif top not in _LEAN_CORE:
                 fail("dev-platform: {} {} imports {}, from no package the release pins for it".format(rctx.attr.package, module, m))
-        if refused:
-            lines.append("dp_lean_refused(name = {}, reason = {})".format(repr(module), repr(
-                "dev-platform: {} {} imports {}; Lake is not part of the release's Lean (ADR 0029)".format(rctx.attr.package, module, refused),
-            )))
-            continue
         lines.append("dp_lean_module(name = {}, src = {}, data = {}, module_system = {}, options = {}, lean = {}, deps = {})".format(
             repr(module),
             repr("src/" + f),
