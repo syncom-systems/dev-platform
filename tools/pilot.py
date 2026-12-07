@@ -48,11 +48,22 @@ def has_consumer_features(mode: str, ver: str) -> bool:
     return mode == "head" or version_tuple(ver) >= (0, 8, 0)
 
 
-def make_fixture_consumer(c: dict, dest: Path) -> None:
-    """A reference consumer that lives in this repository (a throwaway copy, committed locally)."""
+def make_fixture_consumer(c: dict, dest: Path, tag: str | None = None) -> None:
+    """A reference consumer that lives in this repository (a throwaway copy, committed locally): as it is at the
+    release tag `tag` when a published release is piloted (the fixture moves with the profiles), else the tree's."""
     import shutil
 
-    shutil.copytree(ROOT / c["fixture"], dest, dirs_exist_ok=True, ignore=shutil.ignore_patterns("bazel-*"))
+    if tag:
+        dest.mkdir(parents=True, exist_ok=True)
+        arc = subprocess.run(
+            ["git", "-C", str(ROOT), "archive", tag, c["fixture"]], check=True, capture_output=True
+        )
+        subprocess.run(["tar", "-x", "-C", str(dest), "--strip-components", str(c["fixture"].count("/") + 1)],
+                       input=arc.stdout, check=True, capture_output=True)  # fmt: skip
+    else:
+        shutil.copytree(
+            ROOT / c["fixture"], dest, dirs_exist_ok=True, ignore=shutil.ignore_patterns("bazel-*")
+        )
     env = {**os.environ, "GIT_AUTHOR_NAME": "pilot", "GIT_AUTHOR_EMAIL": "pilot@invalid",
            "GIT_COMMITTER_NAME": "pilot", "GIT_COMMITTER_EMAIL": "pilot@invalid"}  # fmt: skip
     for cmd in (["init", "-q"], ["add", "-A"], ["commit", "-qm", "reference consumer"]):
@@ -275,7 +286,7 @@ def main(argv=None) -> int:
     }
     cd = a.consumer_dir.resolve()
     if c.get("fixture"):
-        make_fixture_consumer(c, cd)
+        make_fixture_consumer(c, cd, f"v{ver}" if a.mode == "release" else None)
     feats = has_consumer_features(a.mode, ver)
     r = run([sys.executable, "-m", "dev_platform", "init", "--platform-version", ver, "--sha256", tree,
              "--profile", c["profile"], "--project", str(cd)], env=env)  # fmt: skip

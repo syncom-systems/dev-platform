@@ -1182,7 +1182,8 @@ def cmd_toolchain(args) -> int:
         from . import provision
 
         cfg = load(args.project)
-        res = resolve(cfg, protected=protected_context(os.environ, False))
+        # the pinned release provisions its own profile: a launcher delegates to it (it never reads one)
+        res = _resolve_and_delegate(cfg, args)
         try:
             if not res.release:
                 raise ConfigError(["no pinned release resolved (override or self-hosted mode has none)"])

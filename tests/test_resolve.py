@@ -1,5 +1,6 @@
 import json
 import unittest
+from pathlib import Path
 from unittest import mock
 
 from dev_platform import release
@@ -143,3 +144,22 @@ class ResolveTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PinnedProvisioning(unittest.TestCase):
+    def test_pinned_provisioning_runs_in_the_pinned_release(self):
+        """`toolchain provision --pinned` from a launcher delegates to the pinned release (the launcher never
+        reads one): it resolved without delegating and so always found no release (the pilot's head mode)."""
+        from dev_platform import cli
+
+        class Delegated(Exception):
+            pass
+
+        args = mock.Mock(tcmd="provision", pinned=True, project=Path("."))
+        with (
+            mock.patch.object(cli, "load"),
+            mock.patch.object(cli, "_resolve_and_delegate", side_effect=Delegated) as rd,
+            self.assertRaises(Delegated),
+        ):
+            cli.cmd_toolchain(args)
+        rd.assert_called_once()
