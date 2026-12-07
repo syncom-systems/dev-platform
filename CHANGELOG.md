@@ -42,6 +42,16 @@ Added (Design C for Python; [ADR 0029](docs/adr/0029-sole-development-environmen
   lock written by plain Bazel cannot verify under Design C. Every other command still verifies the lock read-only.
 - The Cargo ledger is kept per output base (output root and project), not per output root.
 
+Added (dependencies without Cargo; [ADR 0029](docs/adr/0029-sole-development-environment-authority.md) decision 4,
+[docs/dependencies.md](docs/dependencies.md)):
+- `dev-platform deps lock|update [--write]` resolves the crates a project declares in `dependencies.toml` from the
+  crates.io sparse index, Cargo-compatibly but without Cargo. The resolution covers semver classes, features,
+  optional, weak and renamed dependencies, platform specifications for the approved triples, the profile's Rust
+  version, and yanked releases. It verifies every archive against the index's sha256 and reads (never executes) its
+  `Cargo.toml`. It writes `dependencies.lock` only with `--write`: every crate with its source, sha256, metadata and
+  edges, plus per build (native and cross) the features and dependencies of each crate for the target and the
+  host. `deps verify` checks the lock offline against the declarations. Python distributions follow.
+
 Added (authority check; [ADR 0029](docs/adr/0029-sole-development-environment-authority.md) decision 1):
 - `dev-platform authority [--project P] [--record F]` reads a project's Starlark files (`.bzl`, `BUILD`, `MODULE.bazel`
   and included module files) and reports:

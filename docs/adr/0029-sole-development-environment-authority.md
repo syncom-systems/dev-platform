@@ -137,7 +137,8 @@ themselves. MCP-RE's gate reads committed text and cannot see any of these.
 3. Static no-Cargo check (port of MCP-RE's gate, extended), and the static check of 1 for project-defined build
    extensions.
 4. Design C for Python: derived rules_python tree, launcher delivery, Python lint.
-5. Dependency lifecycle: `dependencies.toml`, the resolver, `dependencies.lock`, `deps lock|update|verify`.
+5. Dependency lifecycle: `dependencies.toml`, the resolver, `dependencies.lock`, `deps lock|update|verify`;
+   crates first, then Python distributions.
 6. Dependency extension: lock-only Bazel repositories for crates and wheels, including build scripts and native C.
 7. PyO3 and wheel packaging.
 8. Android: targets, pinned NDK, jniLibs and AAR.
