@@ -37,6 +37,7 @@ import re
 import shlex
 import shutil
 import subprocess
+import sys
 import tempfile
 import tomllib
 from collections import defaultdict
@@ -100,7 +101,22 @@ DENIED = {
     "vendor_dir": "vendored repositories replace the fetched, verified ones",
     "repository_cache": "the repository cache is chosen by the launcher's environment, not the project",
     "distdir": "distdir archives replace downloads",
+    "strategy_regexp": "selects execution strategies over the platform's (Lean's checks run sandboxed)",
 }
+# Lean finds imports through LEAN_PATH (whole output directories): only the sandbox limits a module to its
+# declared imports, so the platform's Lean actions always run sandboxed (verify.bzl)
+SANDBOXED_MNEMONICS = ("DpLeanCheck", "DpLeanReport")
+# The host's real sandbox, never the `sandboxed` fallback: processwrapper-sandbox (taken when Linux has no
+# unprivileged user namespaces) lays out declared inputs but leaves the network open. Where it is unavailable,
+# Bazel refuses the action instead of running it with less isolation.
+HOST_SANDBOX = {"darwin": "darwin-sandbox", "linux": "linux-sandbox"}
+
+
+def lean_sandbox(system: str | None = None) -> str:
+    system = system or sys.platform
+    return HOST_SANDBOX["darwin" if system == "darwin" else "linux"]
+
+
 # boolean options refused only with one value: name -> (refused value, reason)
 DENIED_VALUE = {
     "enable_bzlmod": (False, "the platform's toolchains are delivered through Bzlmod"),
@@ -229,6 +245,8 @@ def refusal(arg: str) -> str | None:
         on = False if negated else (True if value in _TRUE else (False if value in _FALSE else None))
         refused, why = DENIED_VALUE[base]
         return why if on is None or on == refused else None
+    if base == "strategy" and "=" in arg and arg.split("=", 1)[1].startswith(SANDBOXED_MNEMONICS):
+        return "the platform's Lean actions run sandboxed; their strategy is not a project's choice"
     if _TOOLCHAIN_SETTING.match(name):
         return "a rules_rust toolchain setting changes which toolchain matches"
     return None
@@ -374,9 +392,11 @@ def policy_files(manifest: dict, profile: str, release: str) -> dict[str, str]:
     out[f"{POLICY_PKG}/pyo3-config.txt"] = pyo3_config(prof)
     if bazelconf.android_targets(prof):
         out[f"{POLICY_PKG}/android.bzl"] = bazelconf._template("android.bzl")
+    if bazelconf.verify_tools(prof):
+        out[f"{POLICY_PKG}/verify.bzl"] = bazelconf._template("verify.bzl")
     if bazelconf.apple_targets(prof):
         out[f"{POLICY_PKG}/apple.bzl"] = bazelconf._template("apple.bzl").replace(
-            "@@XCODE_VERSION@@", prof["bazel"]["xcode"]["version"]
+            "@@XCODE_VERSION@@", prof["bazel"]["xcode"]["build"]
         )
     return out
 
@@ -445,7 +465,8 @@ def derive(src: Path, manifest: dict, profile: str, release: str) -> None:
             _ANCHOR_TAG,
             f"# dev-platform {release} ({profile}): the verified Rust toolchain (ADR 0028)\n"
             + toolchain_tag(manifest, profile)
-            + bazelconf.ndk_declaration(manifest["profiles"][profile], "//dev_platform:android.bzl"),
+            + bazelconf.ndk_declaration(manifest["profiles"][profile], "//dev_platform:android.bzl")
+            + bazelconf.verify_declaration(manifest["profiles"][profile], "//dev_platform:verify.bzl"),
             "MODULE.bazel",
         )
     )
@@ -727,7 +748,9 @@ def platform_rc(manifest: dict, profile: str, release: str, cache: Path, host: s
             continue
         text += f"build:{t['config']} --platforms={RULES_RUST_REPO}//{POLICY_PKG}:{t['platform']}\n"
         if t.get("sdk"):
-            text += f"build:{t['config']} --xcode_version={prof['bazel']['xcode']['version']}\n"
+            # the build, not the marketing version: Bazel's Xcode locator aliases each installed Xcode by its
+            # build, so it resolves exactly the Xcode the launcher verified (two 27.2 builds stay distinct)
+            text += f"build:{t['config']} --xcode_version={prof['bazel']['xcode']['build']}\n"
         if bazelconf.own_outputs(triple):
             text += f"build:{t['config']} --platform_suffix={t['platform']}\n"
     path = Path(cache) / "bazel" / f"platform-{hashlib.sha256(text.encode()).hexdigest()[:16]}.bazelrc"
@@ -854,6 +877,7 @@ def enforced_flags(
     if command in BUILD_COMMANDS or command == "lint":
         if rust:
             tail += [f"--extra_toolchains={TOOLCHAINS}", *policy_flags()]
+            tail += [f"--strategy={m}={lean_sandbox()}" for m in SANDBOXED_MNEMONICS]
         if python:
             tail += [f"--extra_toolchains={PY_TOOLCHAINS}", *python_policy_flags()]
         if tripwire is not None:
@@ -893,9 +917,27 @@ def argv(
     return out + (["--", *post] if post is not None else [])
 
 
-def verify_xcode(prof: dict, run: Run, env: dict, cwd: Path, host: str | None = None) -> dict | None:
-    """The selected Xcode (DEVELOPER_DIR, else xcode-select) and its SDKs against the profile's pin (ADR 0029
-    decision 7): a mismatch refuses the run. None when the profile has no Apple targets."""
+def installed_xcodes(run: Run, env: dict, cwd: Path, apps: Path = Path("/Applications")) -> list[str]:
+    """Developer directories of the installed Xcodes, as Bazel's own Xcode locator finds them (Spotlight), and
+    any `Xcode*.app` in /Applications. Reads only."""
+    found: list[str] = []
+    r = run(["mdfind", "kMDItemCFBundleIdentifier == 'com.apple.dt.Xcode'"], cwd=cwd, env=env)
+    apps_found = (r.stdout or "").split("\n") if r.returncode == 0 else []
+    for app in [*apps_found, *(str(p) for p in sorted(apps.glob("Xcode*.app")))]:
+        d = str(Path(app.strip()) / "Contents" / "Developer") if app.strip() else ""
+        if d and d not in found:
+            found.append(d)
+    return found
+
+
+def verify_xcode(
+    prof: dict, run: Run, env: dict, cwd: Path, host: str | None = None, apps: Path = Path("/Applications")
+) -> dict | None:
+    """Select the release's Xcode and verify it and its SDKs against the profile's pin (ADR 0029 decision 7:
+    Xcode is a managed host prerequisite). With DEVELOPER_DIR set, that Xcode is the only candidate; otherwise
+    the installed Xcodes are measured, the one `xcode-select` names first, and the first matching the pin is
+    selected for this run only: `env` gets its DEVELOPER_DIR. No machine setting is read for writing or
+    changed. None when the profile has no Apple targets: no other profile needs or looks for Xcode."""
     triples = bazelconf.apple_targets(prof)
     if not triples:
         return None
@@ -903,40 +945,67 @@ def verify_xcode(prof: dict, run: Run, env: dict, cwd: Path, host: str | None = 
     if host != "darwin-arm64":
         return {"skipped": f"Apple targets are built only on darwin-arm64, not {host}"}
     pin = prof["bazel"]["xcode"]
+    sdks = sorted({bazelconf.TARGETS[t]["sdk"] for t in triples})
 
-    def out(argv: list[str]) -> str:
-        r = run(argv, cwd=cwd, env=env)
-        if r.returncode != 0:
-            raise ConfigError([f"refused: `{' '.join(argv)}` failed (exit {r.returncode}): no usable Xcode"])
-        return (r.stdout or "").strip()
+    def out(argv: list[str], developer_dir: str) -> str | None:
+        r = run(argv, cwd=cwd, env={**env, "DEVELOPER_DIR": developer_dir})
+        return (r.stdout or "").strip() if r.returncode == 0 else None
 
-    developer_dir = env.get("DEVELOPER_DIR") or out(["xcode-select", "-p"])
-    text = out(["xcodebuild", "-version"])
-    m = re.search(r"^Xcode (\S+)\s*$.*^Build version (\S+)\s*$", text, re.M | re.S)
-    got = {"developer_dir": developer_dir, "version": m and m[1], "build": m and m[2], "sdks": {}}
-    problems = []
-    for k in ("version", "build"):
-        if got[k] != pin[k]:
-            problems.append(f"Xcode {k}: {got[k]}, the release pins {pin[k]}")
-    for sdk in sorted({bazelconf.TARGETS[t]["sdk"] for t in triples}):
-        have = {
-            "version": out(["xcrun", "--sdk", sdk, "--show-sdk-version"]),
-            "build": out(["xcrun", "--sdk", sdk, "--show-sdk-build-version"]),
-        }
-        got["sdks"][sdk] = have
-        for k in ("version", "build"):
-            if have[k] != pin["sdks"][sdk][k]:
-                problems.append(f"{sdk} SDK {k}: {have[k]}, the release pins {pin['sdks'][sdk][k]}")
-    if problems:
+    def measure(developer_dir: str) -> tuple[dict, list[str]]:
+        text = out(["xcodebuild", "-version"], developer_dir)
+        m = re.search(r"^Xcode (\S+)\s*$.*^Build version (\S+)\s*$", text or "", re.M | re.S)
+        got = {"developer_dir": developer_dir, "version": m and m[1], "build": m and m[2], "sdks": {}}
+        if not m:
+            return got, [f"{developer_dir}: `xcodebuild -version` failed: not a usable Xcode"]
+        problems = [f"{developer_dir}: Xcode {k} {got[k]}, the release pins {pin[k]}"
+                    for k in ("version", "build") if got[k] != pin[k]]  # fmt: skip
+        if problems:
+            return got, problems
+        for sdk in sdks:
+            have = {
+                "version": out(["xcrun", "--sdk", sdk, "--show-sdk-version"], developer_dir),
+                "build": out(["xcrun", "--sdk", sdk, "--show-sdk-build-version"], developer_dir),
+            }
+            got["sdks"][sdk] = have
+            for k in ("version", "build"):
+                if have[k] != pin["sdks"][sdk][k]:
+                    problems.append(
+                        f"{developer_dir}: {sdk} SDK {k} {have[k]}, the release pins {pin['sdks'][sdk][k]}"
+                    )
+        return got, problems
+
+    if env.get("DEVELOPER_DIR"):
+        candidates, how = [env["DEVELOPER_DIR"]], "DEVELOPER_DIR"
+    else:
+        r = run(["xcode-select", "-p"], cwd=cwd, env=env)
+        selected = (r.stdout or "").strip() if r.returncode == 0 else ""
+        candidates = [d for d in [selected, *installed_xcodes(run, env, cwd, apps)] if d]
+        candidates = list(dict.fromkeys(candidates))
+        how = "installed Xcodes"
+    problems: list[str] = []
+    for d in candidates:
+        got, why = measure(d)
+        if not why:
+            env["DEVELOPER_DIR"] = d  # this run's selection; nothing outside it changes
+            return {**got, "selected_from": how}
+        problems += why
+    want = f"Xcode {pin['version']} ({pin['build']}) with its SDKs"
+    if how == "DEVELOPER_DIR":
         raise ConfigError(
             [
-                f"refused: the selected Xcode ({developer_dir}) is not the release's (ADR 0029)",
+                f"refused: DEVELOPER_DIR is not the release's {want} (ADR 0029)",
                 *problems,
-                "select the pinned Xcode with DEVELOPER_DIR or xcode-select; installing Xcode is machine "
-                "provisioning and is not done by dev-platform",
+                "unset DEVELOPER_DIR to let dev-platform find the installed pinned Xcode, or point it there",
             ]
         )
-    return got
+    raise ConfigError(
+        [
+            f"refused: no installed Xcode is the release's {want} (ADR 0029)",
+            *(problems or ["no Xcode is installed"]),
+            f"install Xcode {pin['version']} ({pin['build']}): installing it is machine provisioning, not "
+            "done by dev-platform; dev-platform finds it and selects it for its runs, without xcode-select",
+        ]
+    )
 
 
 def bazel_env(
