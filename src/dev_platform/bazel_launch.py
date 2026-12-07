@@ -362,7 +362,8 @@ def policy_files(manifest: dict, profile: str, release: str) -> dict[str, str]:
         for name in bazelconf.RUST_POLICY
     }
     build = head + 'package(default_visibility = ["//visibility:public"])\n\n'
-    build += f"exports_files({json.dumps(sorted([*bazelconf.RUST_POLICY, 'pyo3-config.txt']))})\n"
+    exported = sorted([*bazelconf.RUST_POLICY, "pyo3-config.txt", "uniffi_bindgen.rs"])
+    build += f"exports_files({json.dumps(exported)})\n"
     for triple in bazelconf.extra_targets(prof):
         t = bazelconf.TARGETS[triple]
         build += (
@@ -372,6 +373,8 @@ def policy_files(manifest: dict, profile: str, release: str) -> dict[str, str]:
     out[f"{POLICY_PKG}/BUILD.bazel"] = build
     out[f"{POLICY_PKG}/crates.bzl"] = bazelconf._template("crates.bzl")
     out[f"{POLICY_PKG}/pyo3.bzl"] = bazelconf._template("pyo3.bzl")
+    out[f"{POLICY_PKG}/uniffi.bzl"] = bazelconf._template("uniffi.bzl")
+    out[f"{POLICY_PKG}/uniffi_bindgen.rs"] = bazelconf._template("uniffi_bindgen.rs")
     out[f"{POLICY_PKG}/pyo3-config.txt"] = pyo3_config(prof)
     return out
 

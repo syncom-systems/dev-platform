@@ -56,6 +56,11 @@ Added (dependencies without Cargo; [ADR 0029](docs/adr/0029-sole-development-env
   wheels only, from the index's JSON API with metadata checked by sha256. `@rules_python//dev_platform:pypi.bzl`
   fetches the locked wheels by sha256 and exposes `@pypi//:<name>`.
 - The Python lint aspect reports a target `checked` only when ruff and ty both passed.
+- UniFFI (`@rules_rust//dev_platform:uniffi.bzl`): `dp_uniffi_library` and `dp_uniffi_bindings` build a component
+  and its Kotlin, Swift and Python bindings with a platform generator in library mode; Cargo never runs. `deps lock`
+  refuses crates that run Cargo (`cargo_metadata`, `escargot`, `cargo`). See [UniFFI bindings](docs/uniffi.md).
+- The crate extension gives an un-renamed dependency its own lib name (`weedle2` is `weedle`); only a dependency
+  renamed in its dependent's manifest gets an alias.
 
 Added (crates in Bazel without Cargo; [ADR 0029](docs/adr/0029-sole-development-environment-authority.md) decision 4):
 - `@rules_rust//dev_platform:crates.bzl` (in the verified rules_rust tree) builds the crates of `dependencies.lock`.

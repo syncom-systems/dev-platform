@@ -101,7 +101,9 @@ def _crate_build(c, views, proc_macros):
                 if proc_macros.get("links:" + cid):
                     # Cargo passes DEP_<links>_* from a `links` dependency's build script to this one
                     ldeps[triple].append(label)
-                if name.replace("-", "_") != proc_macros.get("lib:" + cid):
+                if name != cid.split(" ")[0]:
+                    # renamed in Cargo.toml (`foo = { package = "bar" }`): the extern name is the key; otherwise
+                    # rustc uses the dependency's own lib name (weedle2's is `weedle`)
                     aliases[triple][label] = name.replace("-", "_")
         if c["build_script"]:
             lines += [
