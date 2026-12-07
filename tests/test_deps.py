@@ -309,6 +309,23 @@ class Resolve(unittest.TestCase):
             self._lock('[crates]\na = "1"\n', previous=first, unlock={"a"})
         self.assertIn("sha256", str(e.exception.problems))
 
+    def test_crates_that_run_cargo_are_refused(self):
+        r = self.reg
+        r.add("cargo_metadata", "0.23.1")
+        r.add(
+            "bindgen_lib",
+            "1.0.0",
+            [dep("cargo_metadata", "0.23", optional=True)],
+            features={"default": ["meta"], "meta": ["dep:cargo_metadata"]},
+        )
+        with self.assertRaises(ConfigError) as e:
+            self._lock('[crates]\nbindgen_lib = "1"\n')
+        self.assertIn("runs `cargo metadata`", str(e.exception.problems))
+        self.assertEqual(
+            self._ids(self._lock('[crates]\nbindgen_lib = { version = "1", default-features = false }\n')),
+            ["bindgen_lib 1.0.0"],
+        )
+
     def test_links_clash_fails(self):
         self.reg.add("s1", "1.0.0", links="z")
         self.reg.add("s2", "1.0.0", links="z")

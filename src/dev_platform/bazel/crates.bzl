@@ -19,7 +19,14 @@ _TRIPLES = {
     "aarch64-apple-darwin": ["@platforms//os:macos", "@platforms//cpu:aarch64"],
     "x86_64-unknown-linux-gnu": ["@platforms//os:linux", "@platforms//cpu:x86_64"],
     "aarch64-unknown-none-softfloat": ["@platforms//os:none", "@platforms//cpu:aarch64"],
+    "aarch64-apple-ios": ["@platforms//os:ios", "@platforms//cpu:aarch64", "@apple_support//constraints:device"],
+    "aarch64-apple-ios-sim": ["@platforms//os:ios", "@platforms//cpu:aarch64", "@apple_support//constraints:simulator"],
+    "aarch64-linux-android": ["@platforms//os:android", "@platforms//cpu:aarch64"],
+    "x86_64-linux-android": ["@platforms//os:android", "@platforms//cpu:x86_64"],
 }
+
+_PYO3_CRATES = ("pyo3-build-config", "pyo3-ffi", "pyo3", "pyo3-macros-backend")
+_PYO3_CONFIG = "@rules_rust//dev_platform:pyo3-config.txt"
 
 def _repo_name(crate_id):
     name, version = crate_id.split(" ")
@@ -83,10 +90,11 @@ def _crate_build(c, views, proc_macros):
             continue
         host = ctx == "host"
         suffix = "_host" if host else ""
-        feats, deps, macros, aliases, bdeps, bmacros = {}, {}, {}, {}, {}, {}
+        feats, deps, macros, aliases, bdeps, bmacros, ldeps = {}, {}, {}, {}, {}, {}, {}
         for triple, v in per.items():
             feats[triple] = list(v["features"].keys())
             deps[triple], macros[triple], aliases[triple], bdeps[triple], bmacros[triple] = [], [], {}, [], []
+            ldeps[triple] = []
             for (name, cid, kind) in v["deps"].keys():
                 is_macro = proc_macros.get(cid, False)
                 label = _label(cid, host or is_macro or kind == "build")
@@ -94,7 +102,12 @@ def _crate_build(c, views, proc_macros):
                     (bmacros if is_macro else bdeps)[triple].append(label)
                     continue
                 (macros if is_macro else deps)[triple].append(label)
-                if name.replace("-", "_") != proc_macros.get("lib:" + cid):
+                if proc_macros.get("links:" + cid):
+                    # Cargo passes DEP_<links>_* from a `links` dependency's build script to this one
+                    ldeps[triple].append(label)
+                if name != cid.split(" ")[0]:
+                    # renamed in Cargo.toml (`foo = { package = "bar" }`): the extern name is the key; otherwise
+                    # rustc uses the dependency's own lib name (weedle2's is `weedle`)
                     aliases[triple][label] = name.replace("-", "_")
         if c["build_script"]:
             lines += [
@@ -109,12 +122,17 @@ def _crate_build(c, views, proc_macros):
                 "    crate_features = {},".format(_select(feats)),
                 "    deps = {},".format(_select(bdeps)),
                 "    proc_macro_deps = {},".format(_select(bmacros)),
-                '    data = glob(["**"], exclude = ["BUILD.bazel", "REPO.bazel"]),',
-                '    compile_data = glob(["**"], exclude = ["BUILD.bazel", "REPO.bazel"]),',
+                "    link_deps = {},".format(_select(ldeps)),
+                '    data = glob(["**"], exclude = ["BUILD.bazel", "REPO.bazel", "pyo3-config.txt"]),',
+                '    compile_data = glob(["**"], exclude = ["BUILD.bazel", "REPO.bazel", "pyo3-config.txt"]),',
                 '    rustc_flags = ["--cap-lints=allow"],',
             ]
             if c.get("links"):
                 lines.append('    links = "{}",'.format(c["links"]))
+            if c["name"] in _PYO3_CRATES:
+                # PyO3 reads the platform's interpreter configuration, never a Python on the host
+                lines.append('    build_script_env = {"PYO3_CONFIG_FILE": "$(execpath :pyo3-config.txt)"},')
+                lines.append('    tools = [":pyo3-config.txt"],')
             lines.append(")")
             lines.append("")
         lines += [
@@ -123,7 +141,7 @@ def _crate_build(c, views, proc_macros):
             '    crate_name = "{}",'.format(c["lib_name"]),
             '    crate_root = "{}",'.format(c["lib_path"]),
             '    srcs = glob(["**/*.rs"]),',
-            '    compile_data = glob(["**"], exclude = ["**/*.rs", "BUILD.bazel", "REPO.bazel"]),',
+            '    compile_data = glob(["**"], exclude = ["**/*.rs", "BUILD.bazel", "REPO.bazel", "pyo3-config.txt"]),',
             '    edition = "{}",'.format(c["edition"]),
             '    version = "{}",'.format(c["version"]),
             "    crate_features = {},".format(_select(feats)),
@@ -146,6 +164,8 @@ def _crate_repo_impl(rctx):
     )
     rctx.file("BUILD.bazel", rctx.attr.build)
     rctx.file("REPO.bazel", "")
+    if rctx.attr.pyo3_config:
+        rctx.file("pyo3-config.txt", rctx.attr.pyo3_config)
 
 _crate_repo = repository_rule(
     implementation = _crate_repo_impl,
@@ -154,6 +174,7 @@ _crate_repo = repository_rule(
         "sha256": attr.string(mandatory = True),
         "strip_prefix": attr.string(mandatory = True),
         "build": attr.string(mandatory = True),
+        "pyo3_config": attr.string(),
     },
 )
 
@@ -183,10 +204,12 @@ def _crates_impl(module_ctx):
         if lock.get("schema") != _SCHEMA:
             fail("dev-platform crates: {} is not a {} lock".format(locks[0], _SCHEMA))
         views = _views(lock)
+        pyo3_config = module_ctx.read(Label(_PYO3_CONFIG))
         proc_macros = {}
         for c in lock["crates"]:
             proc_macros[c["id"]] = c["proc_macro"]
             proc_macros["lib:" + c["id"]] = c["lib_name"]
+            proc_macros["links:" + c["id"]] = bool(c.get("links"))
         for c in lock["crates"]:
             if c["id"] not in views:
                 continue  # in the graph, built for none of the approved platforms
@@ -196,6 +219,7 @@ def _crates_impl(module_ctx):
                 sha256 = c["sha256"],
                 strip_prefix = "{}-{}".format(c["name"], c["version"]),
                 build = _crate_build(c, views[c["id"]], proc_macros),
+                pyo3_config = pyo3_config if c["name"] in _PYO3_CRATES else "",
             )
         for r in lock["roots"]:
             host = r["kind"] == "build" or proc_macros[r["id"]]
