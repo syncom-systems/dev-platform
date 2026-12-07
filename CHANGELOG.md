@@ -25,6 +25,19 @@ Added (Cargo never executes; [ADR 0029](docs/adr/0029-sole-development-environme
   the ledger. The ledger's stub path is part of every action's `PATH` and of the toolchain's `cargo`, so cached results
   are never shared across ledgers.
 
+Added (authority check; [ADR 0029](docs/adr/0029-sole-development-environment-authority.md) decision 1):
+- `dev-platform authority [--project P] [--record F]` reads a project's Starlark files (`.bzl`, `BUILD`, `MODULE.bazel`
+  and included module files) and reports:
+  - definitions in `.bzl` files of `rule`, `aspect`, `transition`, `repository_rule` and `module_extension`;
+  - `toolchain` and `toolchain_type` targets, and `register_toolchains`;
+  - repositories the project fetches itself (`use_repo_rule`);
+  - module extensions the platform does not supply;
+  - overrides of the modules the platform supplies (`rules_rust`, `rules_python`);
+  - `WORKSPACE` files.
+
+  It exits 1 on any finding. Macros and providers stay the project's. `dev-platform bazel` records the findings
+  (`authority`), and a run with any is not verified.
+
 Added (infrastructure workflow analysis):
 - `pr-check`, `infra check` and `infra validate --workflows` read one guarded `runs-on` shape (same-repository guard,
   fallback or unreachable sentinel) by proving which events reach each branch; they do not evaluate expressions. The

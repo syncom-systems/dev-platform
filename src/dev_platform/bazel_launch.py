@@ -865,6 +865,9 @@ def execute(
                 "(bazel mod deps --lockfile_mode=update) and commits it"
             ]
         )
+    from dev_platform import authority
+
+    auth = authority.check(project)
     lock_before = _sha256(lock)
     overlay = ensure_overlay(manifest, profile, release, cache, fetch=fetch)
     rc = platform_rc(manifest, profile, release, cache)
@@ -894,6 +897,7 @@ def execute(
         "rc": {"project_files": rc_files, "platform_file": str(rc)},
         "lockfile": {"path": str(lock), "sha256_before": lock_before, "mode": "error"},
         "cargo_tripwire": tripwire.record(),
+        "authority": {"schema": auth["schema"], "findings": auth["findings"]},
     }
     tripwire_before = tripwire_entries(tripwire)
     with tempfile.TemporaryDirectory(prefix="dp-bazel-", dir=Path(cache) / "bazel") as td:
@@ -948,6 +952,8 @@ def execute(
     record["lockfile"]["sha256_after"] = lock_after
     if lock_after != lock_before:
         problems.append(f"{LOCKFILE} changed during the run")
+    for f in auth["findings"]:
+        problems.append(f"{f['path']}:{f['line']}: {f['kind']}: {f['reason']} (ADR 0029: one authority)")
     record["cargo_invocations"] = cargo_invocations(tripwire, tripwire_before)
     for inv in record["cargo_invocations"]:
         when = "in this run" if inv["this_run"] else "by an earlier run with this output root"

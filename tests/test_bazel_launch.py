@@ -608,6 +608,13 @@ class Execute(unittest.TestCase):
         self.assertFalse(rec["verified"])
         self.assertTrue(any("no applicable Rust target was checked" in p for p in rec["problems"]))
 
+    def test_project_defined_build_extensions_make_a_run_unverified(self):
+        (self.project / "defs.bzl").write_text("r = rule(implementation = None)\n")
+        code, rec = self._execute()
+        self.assertEqual((code, rec["verified"]), (1, False))
+        self.assertEqual([f["kind"] for f in rec["authority"]["findings"]], ["rule"])
+        self.assertTrue(any("one authority" in p for p in rec["problems"]))
+
     def test_project_must_be_its_own_root_module(self):
         (self.project / "MODULE.bazel").unlink()
         with self.assertRaises(ConfigError):
