@@ -16,11 +16,9 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-24.04, macos-15]
-        consumer: [flight, flight-rust199, reference-bazel]
+        consumer: [reference-bazel]
         mode: [release, head]
         include:
-          - {consumer: flight, repo: syncom-systems/flight, commit: a7e3765df73dab120ea240f70cc39cdc4354141c, profile: rust-cargo}
-          - {consumer: flight-rust199, repo: syncom-systems/flight, commit: a7e3765df73dab120ea240f70cc39cdc4354141c, profile: rust-cargo-1.99}
           - {consumer: reference-bazel, repo: '', commit: '', profile: rust-bazel-9}
     env: {GH_TOKEN: "${{ github.token }}"}
     steps:

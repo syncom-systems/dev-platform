@@ -17,7 +17,10 @@ from dev_platform.model import Cost, Obligation, Stage
 
 CONFIG_FILENAME = "dev-platform.toml"
 SCHEMA_VERSION = 1
-ADAPTERS = ("python", "bazel", "cargo", "exec")
+ADAPTERS = ("python", "bazel", "exec")
+# retired adapters: still recognised, so a configuration naming one is refused with the reason
+RETIRED_ADAPTERS = {"cargo": "the cargo adapter was retired: Cargo never executes (ADR 0029)"}
+_CARGO_EXEC = re.compile(r"^(?:cargo(?:-[a-z][a-z0-9-]*)?|rustup|maturin|cross)$")
 _VERSION_RE = re.compile(r"^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$")
 _SHA_RE = re.compile(r"^[0-9a-f]{64}$")
 _ID_RE = re.compile(r"^[a-z][a-z0-9_.-]*$")
@@ -337,7 +340,7 @@ def parse(data: dict) -> Config:
             continue
         seen.add(cid)
         adapter = c.get("adapter")
-        if adapter not in ADAPTERS:
+        if adapter not in ADAPTERS and adapter not in RETIRED_ADAPTERS:
             errs.append(f"{w}.adapter: must be one of {list(ADAPTERS)}")
         stages_raw = _strlist(c.get("stages", []), f"{w}.stages", errs)
         stages = tuple(s for s in (_enum(Stage, x, f"{w}.stages", errs) for x in stages_raw) if s)
@@ -365,10 +368,10 @@ def parse(data: dict) -> Config:
             errs.append(f"{w}.targets: bazel adapter requires targets")
         if adapter == "exec" and not argv:
             errs.append(f"{w}.argv: exec adapter requires argv")
-        if adapter == "cargo" and bazel_only:
-            errs.append(f"{w}: project is bazel_only; the cargo adapter is prohibited")
-        if adapter == "exec" and bazel_only and argv and Path(argv[0]).name == "cargo":
-            errs.append(f"{w}: project is bazel_only; invoking cargo directly is prohibited")
+        if adapter in RETIRED_ADAPTERS:
+            errs.append(f"{w}.adapter: {RETIRED_ADAPTERS[adapter]}")
+        if adapter == "exec" and argv and _CARGO_EXEC.match(Path(str(argv[0])).name):
+            errs.append(f"{w}.argv: {Path(str(argv[0])).name} runs Cargo; Cargo never executes (ADR 0029)")
         if cid and isinstance(adapter, str):
             checks.append(
                 Check(

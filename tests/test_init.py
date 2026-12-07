@@ -37,23 +37,23 @@ class Init(unittest.TestCase):
     def ids(self, doc):
         return [c["id"] for c in doc["check"]]
 
-    def test_rust_workspace_with_incidental_python_gets_only_cargo(self):
-        code, doc = init(
-            self, {"Cargo.toml": "[workspace]\n", "tools/gen.py": "print(1)\n", "src/lib.rs": ""}
-        )
-        self.assertEqual((code, self.ids(doc), doc["project"]["languages"]), (0, ["cargo.test"], ["rust"]))
+    def test_cargo_projects_are_refused(self):
+        """ADR 0029: Cargo never executes; a Rust project needs a Bazel build first."""
+        for files in (
+            {"Cargo.toml": "[workspace]\n", "tools/gen.py": "print(1)\n", "src/lib.rs": ""},
+            {"a.py": "", "Cargo.toml": "[package]\n"},
+            {"Cargo.toml": "[package]\n", "tests/test_a.py": "", "a.py": ""},
+        ):
+            code, doc = init(self, files)
+            self.assertEqual((code, doc), (2, None), files)
+
+    def test_bazel_workspace_with_cargo_manifests_is_configured_for_bazel(self):
+        _, doc = init(self, {"MODULE.bazel": "", "BUILD.bazel": "", "Cargo.toml": "[package]\n", "a.rs": ""})
+        self.assertEqual((self.ids(doc), doc["project"]["languages"]), (["bazel.test"], ["rust"]))
 
     def test_python_project_with_tests(self):
         code, doc = init(self, {"tests/test_a.py": "", "a.py": ""})
         self.assertEqual((code, self.ids(doc)), (0, ["python.unittest"]))
-
-    def test_python_files_without_tests_get_no_python_check(self):
-        _, doc = init(self, {"a.py": "", "Cargo.toml": "[package]\n"})
-        self.assertEqual(self.ids(doc), ["cargo.test"])
-
-    def test_mixed_python_tests_and_cargo(self):
-        _, doc = init(self, {"Cargo.toml": "[package]\n", "tests/test_a.py": "", "a.py": ""})
-        self.assertEqual(self.ids(doc), ["python.unittest", "cargo.test"])
 
     def test_bazel_workspace(self):
         _, doc = init(self, {"MODULE.bazel": "", "BUILD.bazel": "", "a.rs": ""})

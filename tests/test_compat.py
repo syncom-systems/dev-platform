@@ -327,20 +327,13 @@ class BazelConsumersTest(CompatBase):
         self.assertEqual(names, {"bazel", "rust-toolchain", "python-toolchain"})
         self.assertEqual(doc["environment"]["assurance"], "certifiable")
 
-    def test_cargo_consumer_and_bazel_only_prohibition(self):
+    def test_a_cargo_consumer_is_refused(self):
+        """ADR 0029: Cargo never executes, so a Cargo-built project gets no configuration."""
         proj = copy_fixture(self, "rust-cargo")
-        init(proj, self.p.store, "1.0.0", "rust-cargo")
-        self.assertIn('adapter = "cargo"', (proj / "dev-platform.toml").read_text())
-        doc = json.loads(
-            run(proj, self.p.store, "check", "--changed", "src/lib.rs", "--json", path=fake_bin(self)).stdout
-        )
-        self.assertEqual(doc["checks"][0]["command"][0], "cargo")
-        # the same project declaring bazel_only must reject the cargo adapter outright
-        cfg = proj / "dev-platform.toml"
-        cfg.write_text(cfg.read_text().replace("bazel_only = false", "bazel_only = true"))
-        r = run(proj, self.p.store, "check", "--changed", "src/lib.rs", path=fake_bin(self))
+        r = run(proj, self.p.store, "init", "--platform-version", "1.0.0", "--profile", "rust-bazel")
         self.assertEqual(r.returncode, 2)
-        self.assertIn("cargo adapter is prohibited", r.stderr)
+        self.assertIn("Cargo never executes", r.stderr)
+        self.assertFalse((proj / "dev-platform.toml").exists())
 
     def test_declaration_drift_is_detected_not_papered_over(self):
         for name, edit in {

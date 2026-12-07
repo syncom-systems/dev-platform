@@ -306,10 +306,11 @@ class MilestoneTest(unittest.TestCase):
         self.assertIn("bazel_only = true", cfg)
         self.assertNotIn("cargo", cfg)
 
-    def test_init_cargo_project_gets_cargo_adapter(self):
+    def test_init_cargo_project_is_refused(self):
         proj = copy_fixture(self, "rust-cargo")
-        run(proj, self.store, "init", "--platform-version", "0.1.0", "--profile", "py")
-        self.assertIn('adapter = "cargo"', (proj / "dev-platform.toml").read_text())
+        r = run(proj, self.store, "init", "--platform-version", "0.1.0", "--profile", "py")
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("Cargo never executes", r.stderr)
 
     def test_doctor_warns_on_undeclared_language(self):
         proj = copy_fixture(self, "mixed-bazel")
