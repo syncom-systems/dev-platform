@@ -1,0 +1,36 @@
+load("@rules_rust//dev_platform:verify.bzl", "dp_apalache_test", "dp_tla_tool", "dp_tlc_test")
+
+dp_tlc_test(
+    name = "mutex_tlc_test",
+    config = "MC_Mutex.cfg",
+    spec = "MC_Mutex.tla",
+    deps = ["Mutex.tla"],
+)
+
+dp_tlc_test(
+    name = "broken_mutex_rejected",
+    config = "BrokenMutex.cfg",
+    must_fail = True,
+    spec = "BrokenMutex.tla",
+)
+
+dp_apalache_test(
+    name = "mutex_apalache_test",
+    inv = ["MutualExclusion"],
+    length = 6,
+    spec = "ApMutex.tla",
+)
+
+dp_apalache_test(
+    name = "mutex_apalache_rejected",
+    inv = ["MutualExclusion"],
+    length = 4,
+    must_fail = True,
+    next = "NextBroken",
+    spec = "ApMutex.tla",
+)
+
+dp_tla_tool(
+    name = "tlc",
+    tool = "tlc",
+)

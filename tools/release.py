@@ -33,7 +33,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
-from dev_platform import lifecycle  # noqa: E402
+from dev_platform import lifecycle, retention  # noqa: E402
+from dev_platform.errors import ConfigError  # noqa: E402
 
 REPO = "syncom-systems/dev-platform"
 TAP = "syncom-systems/homebrew-dev-platform"
@@ -243,6 +244,28 @@ def build_twice(src: Path, version: str, rev: str) -> dict:
     return {"archive_sha256": digests[0][0], "tree_digest": digests[0][1]}
 
 
+def retained_ready(version: str, td: Path) -> int:
+    """The upstream artifacts the manifest retains (docs/artifact-retention.md): this release's are fetched by
+    their digests and their licences checked, as release.yml will; any other's must already be an asset of the
+    published release that names it."""
+    manifest = json.loads((ROOT / "toolchains" / "manifest.json").read_text())
+    errs = retention.problems(manifest)
+    if errs:
+        raise Stop("; ".join(errs))
+    published = set(published_versions())
+    for sha, e in sorted(retention.retained(manifest).items()):
+        if e["release"] == version:
+            continue
+        if e["release"] not in published:
+            raise Stop(
+                f"{e['asset']} is retained by {e['release']}, neither this release nor a published one"
+            )
+        rel = gh_json("api", f"repos/{REPO}/releases/tags/v{e['release']}")
+        if {a["name"]: a.get("digest") for a in rel["assets"]}.get(e["asset"]) != f"sha256:{sha}":
+            raise Stop(f"v{e['release']} has no asset {e['asset']} with sha256 {sha}")
+    return len(retention.collect(manifest, version, td / "retained")["artifacts"])
+
+
 def ready(a) -> dict:
     problems, checks, info = [], [], {}
 
@@ -289,6 +312,7 @@ def ready(a) -> dict:
         # an export of the tracked files only: an ignored local file can never reach the archive
         sh(["bash", "-c", f"git archive HEAD | tar -x -C {shlex.quote(str(src))}"])
         check("release notes and version", lambda: prepare(src, version, pred))
+        check("retained upstream artifacts (digests, licences)", lambda: retained_ready(version, Path(td)))
         built = check("deterministic build (two clean builds)", lambda: build_twice(src, version, st["head"]))
         if built:
             info["build_at_head"] = built
@@ -499,6 +523,15 @@ def check_published(version: str, rev: str, d: Path) -> tuple[dict, dict | None,
     for a in rel["assets"]:
         if a.get("digest") != f"sha256:{sha256(d / a['name'])}":
             raise Stop(f"asset {a['name']} differs from GitHub's digest")
+    manifest = json.loads(sh(["git", "show", f"{rev}:toolchains/manifest.json"]))
+    rec = d / f"dev-platform-{version}.retained.json"
+    if retention.retained(manifest, version) or rec.is_file():
+        assets = {a["name"]: sha256(d / a["name"]) for a in rel["assets"]}
+        errs = retention.check_record(
+            manifest, version, json.loads(rec.read_text()) if rec.is_file() else {}, assets
+        )
+        if errs:
+            raise Stop("retained artifacts: " + "; ".join(errs))
     arc = d / f"dev-platform-{version}.tar.gz"
     ci = json.loads((d / f"dev-platform-{version}.verification.json").read_text())
     if ci["subject"]["archive_sha256"] != sha256(arc) or ci["expected"]["source_revision"] != rev:
@@ -671,7 +704,7 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps(r, indent=2) if a.json else verdict(r))
             return 0 if r["ready"] else 1
         r = publish(a) if a.cmd == "publish" else records(a)
-    except Stop as e:
+    except (Stop, ConfigError) as e:
         print(f"STOPPED: {e}", file=sys.stderr)
         return 1
     print(json.dumps(r, indent=2))

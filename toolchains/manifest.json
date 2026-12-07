@@ -2741,6 +2741,408 @@
             }
           }
         },
+        "lean-4.31": {
+          "version": "4.31.0",
+          "bazel_managed": true,
+          "bound_to": "bazel-config",
+          "purpose": "Aeneas nightly-2026.09.07-8d58d14's Lean library and the Mathlib it requires are built for Lean 4.31.0; used only for them and the models they check",
+          "declared_in": {
+            "file": "dev-platform/toolchains.MODULE.bazel",
+            "pattern": "repo = \"dp_lean_4_31\", version = \"([^\"]+)\""
+          },
+          "purl": "pkg:github/leanprover/lean4@v4.31.0",
+          "source": {
+            "darwin-arm64": {
+              "url": "https://github.com/leanprover/lean4/releases/download/v4.31.0/lean-4.31.0-darwin_aarch64.tar.zst",
+              "sha256": "264105500c8abdf37b68ffe03390a783ed259807807222698da8dd92d6ce0a27",
+              "strip_prefix": "lean-4.31.0-darwin_aarch64"
+            },
+            "linux-x86_64": {
+              "url": "https://github.com/leanprover/lean4/releases/download/v4.31.0/lean-4.31.0-linux.tar.zst",
+              "sha256": "07a633cc8d9151cbc08825ea4cdda50d4b02a2c9cb852c0131b13046f49cad7f",
+              "strip_prefix": "lean-4.31.0-linux"
+            }
+          }
+        },
+        "leanpkg-aeneas": {
+          "version": "nightly-2026.09.07-8d58d14",
+          "revision": "8d58d14ad655b3d871af1038c203c3f524ab4df9",
+          "bazel_managed": true,
+          "bound_to": "bazel-config",
+          "lean": "4.31.0",
+          "lean_package": "aeneas",
+          "lean_libs": [
+            "Aeneas",
+            "AeneasMeta"
+          ],
+          "lean_deps": [
+            "leanpkg-mathlib",
+            "leanpkg-batteries"
+          ],
+          "lean_options": [],
+          "declared_in": {
+            "file": "dev-platform/toolchains.MODULE.bazel",
+            "pattern": "name = \"dp_leanpkg_aeneas\", package = \"aeneas\", version = \"([^\"]+)\""
+          },
+          "purl": "pkg:github/AeneasVerif/aeneas@8d58d14ad655b3d871af1038c203c3f524ab4df9",
+          "source": {
+            "darwin-arm64": {
+              "url": "https://codeload.github.com/AeneasVerif/aeneas/tar.gz/8d58d14ad655b3d871af1038c203c3f524ab4df9",
+              "sha256": "1387e02c20564996fed14a8428d1cf90a7424d3f3e4daf03d6209ba7ddbf54a9",
+              "strip_prefix": "aeneas-8d58d14ad655b3d871af1038c203c3f524ab4df9/backends/lean",
+              "retain": {
+                "license": "Apache-2.0",
+                "license_file": "LICENSE.md",
+                "release": "0.18.0"
+              }
+            },
+            "linux-x86_64": {
+              "url": "https://codeload.github.com/AeneasVerif/aeneas/tar.gz/8d58d14ad655b3d871af1038c203c3f524ab4df9",
+              "sha256": "1387e02c20564996fed14a8428d1cf90a7424d3f3e4daf03d6209ba7ddbf54a9",
+              "strip_prefix": "aeneas-8d58d14ad655b3d871af1038c203c3f524ab4df9/backends/lean",
+              "retain": {
+                "license": "Apache-2.0",
+                "license_file": "LICENSE.md",
+                "release": "0.18.0"
+              }
+            }
+          }
+        },
+        "leanpkg-aesop": {
+          "version": "e3cb2f741431",
+          "revision": "e3cb2f741431ce31bf73549fb52316a57368b06f",
+          "bazel_managed": true,
+          "bound_to": "bazel-config",
+          "lean": "4.31.0",
+          "lean_package": "aesop",
+          "lean_libs": [
+            "Aesop"
+          ],
+          "lean_deps": [
+            "leanpkg-batteries"
+          ],
+          "lean_options": [],
+          "declared_in": {
+            "file": "dev-platform/toolchains.MODULE.bazel",
+            "pattern": "name = \"dp_leanpkg_aesop\", package = \"aesop\", version = \"([^\"]+)\""
+          },
+          "purl": "pkg:github/leanprover-community/aesop@e3cb2f741431ce31bf73549fb52316a57368b06f",
+          "source": {
+            "darwin-arm64": {
+              "url": "https://codeload.github.com/leanprover-community/aesop/tar.gz/e3cb2f741431ce31bf73549fb52316a57368b06f",
+              "sha256": "7e100b5b73a90bbcc24ec48bb7807b4fed4af56ac23dd5f58cf8dbea5f033b83",
+              "strip_prefix": "aesop-e3cb2f741431ce31bf73549fb52316a57368b06f",
+              "retain": {
+                "license": "Apache-2.0",
+                "license_file": "LICENSE",
+                "release": "0.18.0"
+              }
+            },
+            "linux-x86_64": {
+              "url": "https://codeload.github.com/leanprover-community/aesop/tar.gz/e3cb2f741431ce31bf73549fb52316a57368b06f",
+              "sha256": "7e100b5b73a90bbcc24ec48bb7807b4fed4af56ac23dd5f58cf8dbea5f033b83",
+              "strip_prefix": "aesop-e3cb2f741431ce31bf73549fb52316a57368b06f",
+              "retain": {
+                "license": "Apache-2.0",
+                "license_file": "LICENSE",
+                "release": "0.18.0"
+              }
+            }
+          }
+        },
+        "leanpkg-batteries": {
+          "version": "fa08db58b30e",
+          "revision": "fa08db58b30eb033edcdab331bba000827f9f785",
+          "bazel_managed": true,
+          "bound_to": "bazel-config",
+          "lean": "4.31.0",
+          "lean_package": "batteries",
+          "lean_libs": [
+            "Batteries",
+            "BatteriesRecycling"
+          ],
+          "lean_deps": [],
+          "lean_options": [],
+          "declared_in": {
+            "file": "dev-platform/toolchains.MODULE.bazel",
+            "pattern": "name = \"dp_leanpkg_batteries\", package = \"batteries\", version = \"([^\"]+)\""
+          },
+          "purl": "pkg:github/leanprover-community/batteries@fa08db58b30eb033edcdab331bba000827f9f785",
+          "source": {
+            "darwin-arm64": {
+              "url": "https://codeload.github.com/leanprover-community/batteries/tar.gz/fa08db58b30eb033edcdab331bba000827f9f785",
+              "sha256": "dbac2d432c568b050b2f5a010ee7442da59094a227971f365c1f9e3bdb7fd473",
+              "strip_prefix": "batteries-fa08db58b30eb033edcdab331bba000827f9f785",
+              "retain": {
+                "license": "Apache-2.0",
+                "license_file": "LICENSE",
+                "release": "0.18.0"
+              }
+            },
+            "linux-x86_64": {
+              "url": "https://codeload.github.com/leanprover-community/batteries/tar.gz/fa08db58b30eb033edcdab331bba000827f9f785",
+              "sha256": "dbac2d432c568b050b2f5a010ee7442da59094a227971f365c1f9e3bdb7fd473",
+              "strip_prefix": "batteries-fa08db58b30eb033edcdab331bba000827f9f785",
+              "retain": {
+                "license": "Apache-2.0",
+                "license_file": "LICENSE",
+                "release": "0.18.0"
+              }
+            }
+          }
+        },
+        "leanpkg-importgraph": {
+          "version": "5c7542ed018c",
+          "revision": "5c7542ed018c78194f1e2b903eaf6a792b74c03d",
+          "bazel_managed": true,
+          "bound_to": "bazel-config",
+          "lean": "4.31.0",
+          "lean_package": "importGraph",
+          "lean_libs": [
+            "ImportGraph"
+          ],
+          "lean_deps": [],
+          "lean_options": [],
+          "declared_in": {
+            "file": "dev-platform/toolchains.MODULE.bazel",
+            "pattern": "name = \"dp_leanpkg_importgraph\", package = \"importGraph\", version = \"([^\"]+)\""
+          },
+          "purl": "pkg:github/leanprover-community/import-graph@5c7542ed018c78194f1e2b903eaf6a792b74c03d",
+          "source": {
+            "darwin-arm64": {
+              "url": "https://codeload.github.com/leanprover-community/import-graph/tar.gz/5c7542ed018c78194f1e2b903eaf6a792b74c03d",
+              "sha256": "9ff744b0a923a8c899afa22a054a071f19a5bc2ee7119cebdc0d99f51f750763",
+              "strip_prefix": "import-graph-5c7542ed018c78194f1e2b903eaf6a792b74c03d",
+              "retain": {
+                "license": "Apache-2.0",
+                "license_file": "LICENSE",
+                "release": "0.18.0"
+              }
+            },
+            "linux-x86_64": {
+              "url": "https://codeload.github.com/leanprover-community/import-graph/tar.gz/5c7542ed018c78194f1e2b903eaf6a792b74c03d",
+              "sha256": "9ff744b0a923a8c899afa22a054a071f19a5bc2ee7119cebdc0d99f51f750763",
+              "strip_prefix": "import-graph-5c7542ed018c78194f1e2b903eaf6a792b74c03d",
+              "retain": {
+                "license": "Apache-2.0",
+                "license_file": "LICENSE",
+                "release": "0.18.0"
+              }
+            }
+          }
+        },
+        "leanpkg-leansearchclient": {
+          "version": "c5d5b8fe6e51",
+          "revision": "c5d5b8fe6e5158def25cd28eb94e4141ad97c843",
+          "bazel_managed": true,
+          "bound_to": "bazel-config",
+          "lean": "4.31.0",
+          "lean_package": "LeanSearchClient",
+          "lean_libs": [
+            "LeanSearchClient"
+          ],
+          "lean_deps": [],
+          "lean_options": [],
+          "declared_in": {
+            "file": "dev-platform/toolchains.MODULE.bazel",
+            "pattern": "name = \"dp_leanpkg_leansearchclient\", package = \"LeanSearchClient\", version = \"([^\"]+)\""
+          },
+          "purl": "pkg:github/leanprover-community/LeanSearchClient@c5d5b8fe6e5158def25cd28eb94e4141ad97c843",
+          "source": {
+            "darwin-arm64": {
+              "url": "https://codeload.github.com/leanprover-community/LeanSearchClient/tar.gz/c5d5b8fe6e5158def25cd28eb94e4141ad97c843",
+              "sha256": "1a86db89a695849ce06590284e6b89c5f2353e3972e60b89b9fb4127e0cfff31",
+              "strip_prefix": "LeanSearchClient-c5d5b8fe6e5158def25cd28eb94e4141ad97c843",
+              "retain": {
+                "license": "Apache-2.0",
+                "license_file": "LICENSE",
+                "release": "0.18.0"
+              }
+            },
+            "linux-x86_64": {
+              "url": "https://codeload.github.com/leanprover-community/LeanSearchClient/tar.gz/c5d5b8fe6e5158def25cd28eb94e4141ad97c843",
+              "sha256": "1a86db89a695849ce06590284e6b89c5f2353e3972e60b89b9fb4127e0cfff31",
+              "strip_prefix": "LeanSearchClient-c5d5b8fe6e5158def25cd28eb94e4141ad97c843",
+              "retain": {
+                "license": "Apache-2.0",
+                "license_file": "LICENSE",
+                "release": "0.18.0"
+              }
+            }
+          }
+        },
+        "leanpkg-mathlib": {
+          "version": "v4.31.0",
+          "revision": "fabf563a7c95a166b8d7b6efca11c8b4dc9d911f",
+          "bazel_managed": true,
+          "bound_to": "bazel-config",
+          "lean": "4.31.0",
+          "lean_package": "mathlib",
+          "lean_libs": [
+            "Mathlib"
+          ],
+          "lean_deps": [
+            "leanpkg-batteries",
+            "leanpkg-qq",
+            "leanpkg-aesop",
+            "leanpkg-plausible",
+            "leanpkg-proofwidgets",
+            "leanpkg-leansearchclient",
+            "leanpkg-importgraph"
+          ],
+          "lean_options": [
+            "autoImplicit=false",
+            "maxSynthPendingDepth=3",
+            "pp.unicode.fun=true"
+          ],
+          "declared_in": {
+            "file": "dev-platform/toolchains.MODULE.bazel",
+            "pattern": "name = \"dp_leanpkg_mathlib\", package = \"mathlib\", version = \"([^\"]+)\""
+          },
+          "purl": "pkg:github/leanprover-community/mathlib4@fabf563a7c95a166b8d7b6efca11c8b4dc9d911f",
+          "source": {
+            "darwin-arm64": {
+              "url": "https://codeload.github.com/leanprover-community/mathlib4/tar.gz/fabf563a7c95a166b8d7b6efca11c8b4dc9d911f",
+              "sha256": "baa09f7b1d758cb027ae06a3e5d8c5a73ae5fa1ed8e5e357f9f6a0ff2181ea95",
+              "strip_prefix": "mathlib4-fabf563a7c95a166b8d7b6efca11c8b4dc9d911f",
+              "retain": {
+                "license": "Apache-2.0",
+                "license_file": "LICENSE",
+                "release": "0.18.0"
+              }
+            },
+            "linux-x86_64": {
+              "url": "https://codeload.github.com/leanprover-community/mathlib4/tar.gz/fabf563a7c95a166b8d7b6efca11c8b4dc9d911f",
+              "sha256": "baa09f7b1d758cb027ae06a3e5d8c5a73ae5fa1ed8e5e357f9f6a0ff2181ea95",
+              "strip_prefix": "mathlib4-fabf563a7c95a166b8d7b6efca11c8b4dc9d911f",
+              "retain": {
+                "license": "Apache-2.0",
+                "license_file": "LICENSE",
+                "release": "0.18.0"
+              }
+            }
+          }
+        },
+        "leanpkg-plausible": {
+          "version": "63045536fe95",
+          "revision": "63045536fe95024e6c18fc7b48e03f506701c5bc",
+          "bazel_managed": true,
+          "bound_to": "bazel-config",
+          "lean": "4.31.0",
+          "lean_package": "plausible",
+          "lean_libs": [
+            "Plausible"
+          ],
+          "lean_deps": [],
+          "lean_options": [],
+          "declared_in": {
+            "file": "dev-platform/toolchains.MODULE.bazel",
+            "pattern": "name = \"dp_leanpkg_plausible\", package = \"plausible\", version = \"([^\"]+)\""
+          },
+          "purl": "pkg:github/leanprover-community/plausible@63045536fe95024e6c18fc7b48e03f506701c5bc",
+          "source": {
+            "darwin-arm64": {
+              "url": "https://codeload.github.com/leanprover-community/plausible/tar.gz/63045536fe95024e6c18fc7b48e03f506701c5bc",
+              "sha256": "66e3eec62d52d47223692de862db597861dd65db72a901c80b41eb684f7906e7",
+              "strip_prefix": "plausible-63045536fe95024e6c18fc7b48e03f506701c5bc",
+              "retain": {
+                "license": "Apache-2.0",
+                "license_file": "LICENSE",
+                "release": "0.18.0"
+              }
+            },
+            "linux-x86_64": {
+              "url": "https://codeload.github.com/leanprover-community/plausible/tar.gz/63045536fe95024e6c18fc7b48e03f506701c5bc",
+              "sha256": "66e3eec62d52d47223692de862db597861dd65db72a901c80b41eb684f7906e7",
+              "strip_prefix": "plausible-63045536fe95024e6c18fc7b48e03f506701c5bc",
+              "retain": {
+                "license": "Apache-2.0",
+                "license_file": "LICENSE",
+                "release": "0.18.0"
+              }
+            }
+          }
+        },
+        "leanpkg-proofwidgets": {
+          "version": "v0.0.102",
+          "revision": "24b0d9dc081c5423f8eec7e866c441e5184f29d9",
+          "bazel_managed": true,
+          "bound_to": "bazel-config",
+          "lean": "4.31.0",
+          "lean_package": "proofwidgets",
+          "lean_libs": [
+            "ProofWidgets"
+          ],
+          "lean_deps": [],
+          "lean_options": [],
+          "declared_in": {
+            "file": "dev-platform/toolchains.MODULE.bazel",
+            "pattern": "name = \"dp_leanpkg_proofwidgets\", package = \"proofwidgets\", version = \"([^\"]+)\""
+          },
+          "purl": "pkg:github/leanprover-community/ProofWidgets4@24b0d9dc081c5423f8eec7e866c441e5184f29d9",
+          "source": {
+            "darwin-arm64": {
+              "url": "https://codeload.github.com/leanprover-community/ProofWidgets4/tar.gz/24b0d9dc081c5423f8eec7e866c441e5184f29d9",
+              "sha256": "d729479fd1dff20156969bd03cb90f3e9d1cfcd8996f365e960ce3eba30d122b",
+              "strip_prefix": "ProofWidgets4-24b0d9dc081c5423f8eec7e866c441e5184f29d9",
+              "retain": {
+                "license": "Apache-2.0",
+                "license_file": "LICENSE",
+                "release": "0.18.0"
+              }
+            },
+            "linux-x86_64": {
+              "url": "https://codeload.github.com/leanprover-community/ProofWidgets4/tar.gz/24b0d9dc081c5423f8eec7e866c441e5184f29d9",
+              "sha256": "d729479fd1dff20156969bd03cb90f3e9d1cfcd8996f365e960ce3eba30d122b",
+              "strip_prefix": "ProofWidgets4-24b0d9dc081c5423f8eec7e866c441e5184f29d9",
+              "retain": {
+                "license": "Apache-2.0",
+                "license_file": "LICENSE",
+                "release": "0.18.0"
+              }
+            }
+          }
+        },
+        "leanpkg-qq": {
+          "version": "f46324995fca",
+          "revision": "f46324995fca5f0483b742e4eb4daec7f4ee50d2",
+          "bazel_managed": true,
+          "bound_to": "bazel-config",
+          "lean": "4.31.0",
+          "lean_package": "Qq",
+          "lean_libs": [
+            "Qq"
+          ],
+          "lean_deps": [],
+          "lean_options": [],
+          "declared_in": {
+            "file": "dev-platform/toolchains.MODULE.bazel",
+            "pattern": "name = \"dp_leanpkg_qq\", package = \"Qq\", version = \"([^\"]+)\""
+          },
+          "purl": "pkg:github/leanprover-community/quote4@f46324995fca5f0483b742e4eb4daec7f4ee50d2",
+          "source": {
+            "darwin-arm64": {
+              "url": "https://codeload.github.com/leanprover-community/quote4/tar.gz/f46324995fca5f0483b742e4eb4daec7f4ee50d2",
+              "sha256": "fbb864d84f9ffd1c25f0817e5cf83cd49b8d7fc6c577fb0da6d1018d70452380",
+              "strip_prefix": "quote4-f46324995fca5f0483b742e4eb4daec7f4ee50d2",
+              "retain": {
+                "license": "Apache-2.0",
+                "license_file": "LICENSE",
+                "release": "0.18.0"
+              }
+            },
+            "linux-x86_64": {
+              "url": "https://codeload.github.com/leanprover-community/quote4/tar.gz/f46324995fca5f0483b742e4eb4daec7f4ee50d2",
+              "sha256": "fbb864d84f9ffd1c25f0817e5cf83cd49b8d7fc6c577fb0da6d1018d70452380",
+              "strip_prefix": "quote4-f46324995fca5f0483b742e4eb4daec7f4ee50d2",
+              "retain": {
+                "license": "Apache-2.0",
+                "license_file": "LICENSE",
+                "release": "0.18.0"
+              }
+            }
+          }
+        },
         "rust-dev": {
           "version": "1.99.1",
           "executable": "rustc",

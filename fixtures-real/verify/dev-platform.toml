@@ -1,0 +1,2 @@
+[platform]
+profile = "rust-aarch64-none-verify-bazel-9.3"

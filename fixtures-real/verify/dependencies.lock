@@ -1,0 +1,651 @@
+{
+ "crates": [
+  {
+   "build_script": "build.rs",
+   "dependencies": [
+    {
+     "id": "unicode-ident 1.0.27",
+     "kind": "normal",
+     "name": "unicode-ident",
+     "optional": false,
+     "req": "^1.0",
+     "target": null
+    }
+   ],
+   "edition": "2021",
+   "id": "proc-macro2 1.0.107",
+   "lib_name": "proc_macro2",
+   "lib_path": "src/lib.rs",
+   "links": null,
+   "name": "proc-macro2",
+   "proc_macro": false,
+   "sha256": "985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9",
+   "source": "https://static.crates.io/crates/proc-macro2/proc-macro2-1.0.107.crate",
+   "version": "1.0.107"
+  },
+  {
+   "build_script": "build.rs",
+   "dependencies": [
+    {
+     "id": "proc-macro2 1.0.107",
+     "kind": "normal",
+     "name": "proc-macro2",
+     "optional": false,
+     "req": "^1.0.80",
+     "target": null
+    }
+   ],
+   "edition": "2021",
+   "id": "quote 1.0.47",
+   "lib_name": "quote",
+   "lib_path": "src/lib.rs",
+   "links": null,
+   "name": "quote",
+   "proc_macro": false,
+   "sha256": "1fbf4db142a473a8d80c26bbf18454ed458bf8d26c8219c331daecfdbd079001",
+   "source": "https://static.crates.io/crates/quote/quote-1.0.47.crate",
+   "version": "1.0.47"
+  },
+  {
+   "build_script": "build.rs",
+   "dependencies": [
+    {
+     "id": "serde_core 1.0.229",
+     "kind": "normal",
+     "name": "serde_core",
+     "optional": false,
+     "req": "=1.0.229",
+     "target": null
+    },
+    {
+     "id": "serde_derive 1.0.229",
+     "kind": "normal",
+     "name": "serde_derive",
+     "optional": true,
+     "req": "^1",
+     "target": null
+    }
+   ],
+   "edition": "2021",
+   "id": "serde 1.0.229",
+   "lib_name": "serde",
+   "lib_path": "src/lib.rs",
+   "links": null,
+   "name": "serde",
+   "proc_macro": false,
+   "sha256": "4148590afebada386688f18773da617792bf2ef03ffc1e4cbd2b1d45b023e0ba",
+   "source": "https://static.crates.io/crates/serde/serde-1.0.229.crate",
+   "version": "1.0.229"
+  },
+  {
+   "build_script": "build.rs",
+   "dependencies": [],
+   "edition": "2021",
+   "id": "serde_core 1.0.229",
+   "lib_name": "serde_core",
+   "lib_path": "src/lib.rs",
+   "links": null,
+   "name": "serde_core",
+   "proc_macro": false,
+   "sha256": "67dca2c9c51e58a4791a4b1ed58308b39c64224d349a935ab5039aa360942a48",
+   "source": "https://static.crates.io/crates/serde_core/serde_core-1.0.229.crate",
+   "version": "1.0.229"
+  },
+  {
+   "build_script": null,
+   "dependencies": [
+    {
+     "id": "proc-macro2 1.0.107",
+     "kind": "normal",
+     "name": "proc-macro2",
+     "optional": false,
+     "req": "^1.0.74",
+     "target": null
+    },
+    {
+     "id": "quote 1.0.47",
+     "kind": "normal",
+     "name": "quote",
+     "optional": false,
+     "req": "^1.0.35",
+     "target": null
+    },
+    {
+     "id": "syn 3.0.10",
+     "kind": "normal",
+     "name": "syn",
+     "optional": false,
+     "req": "^3",
+     "target": null
+    }
+   ],
+   "edition": "2021",
+   "id": "serde_derive 1.0.229",
+   "lib_name": "serde_derive",
+   "lib_path": "src/lib.rs",
+   "links": null,
+   "name": "serde_derive",
+   "proc_macro": true,
+   "sha256": "e7a5d71263a5a7d47b41f6b3f06ba276f10cc18b0931f1799f710578e2309348",
+   "source": "https://static.crates.io/crates/serde_derive/serde_derive-1.0.229.crate",
+   "version": "1.0.229"
+  },
+  {
+   "build_script": null,
+   "dependencies": [
+    {
+     "id": "proc-macro2 1.0.107",
+     "kind": "normal",
+     "name": "proc-macro2",
+     "optional": false,
+     "req": "^1.0.91",
+     "target": null
+    },
+    {
+     "id": "quote 1.0.47",
+     "kind": "normal",
+     "name": "quote",
+     "optional": true,
+     "req": "^1.0.35",
+     "target": null
+    },
+    {
+     "id": "unicode-ident 1.0.27",
+     "kind": "normal",
+     "name": "unicode-ident",
+     "optional": false,
+     "req": "^1",
+     "target": null
+    }
+   ],
+   "edition": "2021",
+   "id": "syn 3.0.10",
+   "lib_name": "syn",
+   "lib_path": "src/lib.rs",
+   "links": null,
+   "name": "syn",
+   "proc_macro": false,
+   "sha256": "4ae9ccbea3a7b0b09443036490c8f34a8b1b760fd345e5c0dae0aac718faea79",
+   "source": "https://static.crates.io/crates/syn/syn-3.0.10.crate",
+   "version": "3.0.10"
+  },
+  {
+   "build_script": null,
+   "dependencies": [],
+   "edition": "2021",
+   "id": "unicode-ident 1.0.27",
+   "lib_name": "unicode_ident",
+   "lib_path": "src/lib.rs",
+   "links": null,
+   "name": "unicode-ident",
+   "proc_macro": false,
+   "sha256": "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563",
+   "source": "https://static.crates.io/crates/unicode-ident/unicode-ident-1.0.27.crate",
+   "version": "1.0.27"
+  }
+ ],
+ "declarations_sha256": "66fb80bcd66c6c29978968a193bdf26b496e9b2080781ed66b9551cd765a00ad",
+ "index": "https://index.crates.io/",
+ "platforms": {
+  "aarch64-apple-darwin": {
+   "host": {
+    "proc-macro2 1.0.107": {
+     "deps": [
+      [
+       "unicode-ident",
+       "unicode-ident 1.0.27",
+       "normal"
+      ]
+     ],
+     "features": [
+      "proc-macro"
+     ]
+    },
+    "quote 1.0.47": {
+     "deps": [
+      [
+       "proc-macro2",
+       "proc-macro2 1.0.107",
+       "normal"
+      ]
+     ],
+     "features": [
+      "proc-macro"
+     ]
+    },
+    "serde_derive 1.0.229": {
+     "deps": [
+      [
+       "proc-macro2",
+       "proc-macro2 1.0.107",
+       "normal"
+      ],
+      [
+       "quote",
+       "quote 1.0.47",
+       "normal"
+      ],
+      [
+       "syn",
+       "syn 3.0.10",
+       "normal"
+      ]
+     ],
+     "features": [
+      "default"
+     ]
+    },
+    "syn 3.0.10": {
+     "deps": [
+      [
+       "proc-macro2",
+       "proc-macro2 1.0.107",
+       "normal"
+      ],
+      [
+       "quote",
+       "quote 1.0.47",
+       "normal"
+      ],
+      [
+       "unicode-ident",
+       "unicode-ident 1.0.27",
+       "normal"
+      ]
+     ],
+     "features": [
+      "clone-impls",
+      "derive",
+      "parsing",
+      "printing",
+      "proc-macro"
+     ]
+    },
+    "unicode-ident 1.0.27": {
+     "deps": [],
+     "features": []
+    }
+   },
+   "host_triple": "aarch64-apple-darwin",
+   "target": {
+    "serde 1.0.229": {
+     "deps": [
+      [
+       "serde_core",
+       "serde_core 1.0.229",
+       "normal"
+      ],
+      [
+       "serde_derive",
+       "serde_derive 1.0.229",
+       "normal"
+      ]
+     ],
+     "features": [
+      "default",
+      "derive",
+      "serde_derive",
+      "std"
+     ]
+    },
+    "serde_core 1.0.229": {
+     "deps": [],
+     "features": [
+      "result",
+      "std"
+     ]
+    }
+   },
+   "target_triple": "aarch64-apple-darwin"
+  },
+  "aarch64-unknown-none-softfloat on aarch64-apple-darwin": {
+   "host": {
+    "proc-macro2 1.0.107": {
+     "deps": [
+      [
+       "unicode-ident",
+       "unicode-ident 1.0.27",
+       "normal"
+      ]
+     ],
+     "features": [
+      "proc-macro"
+     ]
+    },
+    "quote 1.0.47": {
+     "deps": [
+      [
+       "proc-macro2",
+       "proc-macro2 1.0.107",
+       "normal"
+      ]
+     ],
+     "features": [
+      "proc-macro"
+     ]
+    },
+    "serde_derive 1.0.229": {
+     "deps": [
+      [
+       "proc-macro2",
+       "proc-macro2 1.0.107",
+       "normal"
+      ],
+      [
+       "quote",
+       "quote 1.0.47",
+       "normal"
+      ],
+      [
+       "syn",
+       "syn 3.0.10",
+       "normal"
+      ]
+     ],
+     "features": [
+      "default"
+     ]
+    },
+    "syn 3.0.10": {
+     "deps": [
+      [
+       "proc-macro2",
+       "proc-macro2 1.0.107",
+       "normal"
+      ],
+      [
+       "quote",
+       "quote 1.0.47",
+       "normal"
+      ],
+      [
+       "unicode-ident",
+       "unicode-ident 1.0.27",
+       "normal"
+      ]
+     ],
+     "features": [
+      "clone-impls",
+      "derive",
+      "parsing",
+      "printing",
+      "proc-macro"
+     ]
+    },
+    "unicode-ident 1.0.27": {
+     "deps": [],
+     "features": []
+    }
+   },
+   "host_triple": "aarch64-apple-darwin",
+   "target": {
+    "serde 1.0.229": {
+     "deps": [
+      [
+       "serde_core",
+       "serde_core 1.0.229",
+       "normal"
+      ],
+      [
+       "serde_derive",
+       "serde_derive 1.0.229",
+       "normal"
+      ]
+     ],
+     "features": [
+      "default",
+      "derive",
+      "serde_derive",
+      "std"
+     ]
+    },
+    "serde_core 1.0.229": {
+     "deps": [],
+     "features": [
+      "result",
+      "std"
+     ]
+    }
+   },
+   "target_triple": "aarch64-unknown-none-softfloat"
+  },
+  "aarch64-unknown-none-softfloat on x86_64-unknown-linux-gnu": {
+   "host": {
+    "proc-macro2 1.0.107": {
+     "deps": [
+      [
+       "unicode-ident",
+       "unicode-ident 1.0.27",
+       "normal"
+      ]
+     ],
+     "features": [
+      "proc-macro"
+     ]
+    },
+    "quote 1.0.47": {
+     "deps": [
+      [
+       "proc-macro2",
+       "proc-macro2 1.0.107",
+       "normal"
+      ]
+     ],
+     "features": [
+      "proc-macro"
+     ]
+    },
+    "serde_derive 1.0.229": {
+     "deps": [
+      [
+       "proc-macro2",
+       "proc-macro2 1.0.107",
+       "normal"
+      ],
+      [
+       "quote",
+       "quote 1.0.47",
+       "normal"
+      ],
+      [
+       "syn",
+       "syn 3.0.10",
+       "normal"
+      ]
+     ],
+     "features": [
+      "default"
+     ]
+    },
+    "syn 3.0.10": {
+     "deps": [
+      [
+       "proc-macro2",
+       "proc-macro2 1.0.107",
+       "normal"
+      ],
+      [
+       "quote",
+       "quote 1.0.47",
+       "normal"
+      ],
+      [
+       "unicode-ident",
+       "unicode-ident 1.0.27",
+       "normal"
+      ]
+     ],
+     "features": [
+      "clone-impls",
+      "derive",
+      "parsing",
+      "printing",
+      "proc-macro"
+     ]
+    },
+    "unicode-ident 1.0.27": {
+     "deps": [],
+     "features": []
+    }
+   },
+   "host_triple": "x86_64-unknown-linux-gnu",
+   "target": {
+    "serde 1.0.229": {
+     "deps": [
+      [
+       "serde_core",
+       "serde_core 1.0.229",
+       "normal"
+      ],
+      [
+       "serde_derive",
+       "serde_derive 1.0.229",
+       "normal"
+      ]
+     ],
+     "features": [
+      "default",
+      "derive",
+      "serde_derive",
+      "std"
+     ]
+    },
+    "serde_core 1.0.229": {
+     "deps": [],
+     "features": [
+      "result",
+      "std"
+     ]
+    }
+   },
+   "target_triple": "aarch64-unknown-none-softfloat"
+  },
+  "x86_64-unknown-linux-gnu": {
+   "host": {
+    "proc-macro2 1.0.107": {
+     "deps": [
+      [
+       "unicode-ident",
+       "unicode-ident 1.0.27",
+       "normal"
+      ]
+     ],
+     "features": [
+      "proc-macro"
+     ]
+    },
+    "quote 1.0.47": {
+     "deps": [
+      [
+       "proc-macro2",
+       "proc-macro2 1.0.107",
+       "normal"
+      ]
+     ],
+     "features": [
+      "proc-macro"
+     ]
+    },
+    "serde_derive 1.0.229": {
+     "deps": [
+      [
+       "proc-macro2",
+       "proc-macro2 1.0.107",
+       "normal"
+      ],
+      [
+       "quote",
+       "quote 1.0.47",
+       "normal"
+      ],
+      [
+       "syn",
+       "syn 3.0.10",
+       "normal"
+      ]
+     ],
+     "features": [
+      "default"
+     ]
+    },
+    "syn 3.0.10": {
+     "deps": [
+      [
+       "proc-macro2",
+       "proc-macro2 1.0.107",
+       "normal"
+      ],
+      [
+       "quote",
+       "quote 1.0.47",
+       "normal"
+      ],
+      [
+       "unicode-ident",
+       "unicode-ident 1.0.27",
+       "normal"
+      ]
+     ],
+     "features": [
+      "clone-impls",
+      "derive",
+      "parsing",
+      "printing",
+      "proc-macro"
+     ]
+    },
+    "unicode-ident 1.0.27": {
+     "deps": [],
+     "features": []
+    }
+   },
+   "host_triple": "x86_64-unknown-linux-gnu",
+   "target": {
+    "serde 1.0.229": {
+     "deps": [
+      [
+       "serde_core",
+       "serde_core 1.0.229",
+       "normal"
+      ],
+      [
+       "serde_derive",
+       "serde_derive 1.0.229",
+       "normal"
+      ]
+     ],
+     "features": [
+      "default",
+      "derive",
+      "serde_derive",
+      "std"
+     ]
+    },
+    "serde_core 1.0.229": {
+     "deps": [],
+     "features": [
+      "result",
+      "std"
+     ]
+    }
+   },
+   "target_triple": "x86_64-unknown-linux-gnu"
+  }
+ },
+ "roots": [
+  {
+   "default_features": true,
+   "features": [
+    "derive"
+   ],
+   "id": "serde 1.0.229",
+   "kind": "normal",
+   "name": "serde",
+   "package": "serde",
+   "target": null,
+   "version": "1.0"
+  }
+ ],
+ "rust_version": "1.99.1",
+ "schema": "dev-platform.dependencies-lock/v1"
+}
