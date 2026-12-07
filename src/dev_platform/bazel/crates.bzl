@@ -19,6 +19,10 @@ _TRIPLES = {
     "aarch64-apple-darwin": ["@platforms//os:macos", "@platforms//cpu:aarch64"],
     "x86_64-unknown-linux-gnu": ["@platforms//os:linux", "@platforms//cpu:x86_64"],
     "aarch64-unknown-none-softfloat": ["@platforms//os:none", "@platforms//cpu:aarch64"],
+    "aarch64-apple-ios": ["@platforms//os:ios", "@platforms//cpu:aarch64", "@apple_support//constraints:device"],
+    "aarch64-apple-ios-sim": ["@platforms//os:ios", "@platforms//cpu:aarch64", "@apple_support//constraints:simulator"],
+    "aarch64-linux-android": ["@platforms//os:android", "@platforms//cpu:aarch64"],
+    "x86_64-linux-android": ["@platforms//os:android", "@platforms//cpu:x86_64"],
 }
 
 _PYO3_CRATES = ("pyo3-build-config", "pyo3-ffi", "pyo3", "pyo3-macros-backend")
@@ -101,7 +105,9 @@ def _crate_build(c, views, proc_macros):
                 if proc_macros.get("links:" + cid):
                     # Cargo passes DEP_<links>_* from a `links` dependency's build script to this one
                     ldeps[triple].append(label)
-                if name.replace("-", "_") != proc_macros.get("lib:" + cid):
+                if name != cid.split(" ")[0]:
+                    # renamed in Cargo.toml (`foo = { package = "bar" }`): the extern name is the key; otherwise
+                    # rustc uses the dependency's own lib name (weedle2's is `weedle`)
                     aliases[triple][label] = name.replace("-", "_")
         if c["build_script"]:
             lines += [
