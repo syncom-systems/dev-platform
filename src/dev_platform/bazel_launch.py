@@ -374,6 +374,8 @@ def policy_files(manifest: dict, profile: str, release: str) -> dict[str, str]:
     out[f"{POLICY_PKG}/pyo3-config.txt"] = pyo3_config(prof)
     if bazelconf.android_targets(prof):
         out[f"{POLICY_PKG}/android.bzl"] = bazelconf._template("android.bzl")
+    if bazelconf.verify_tools(prof):
+        out[f"{POLICY_PKG}/verify.bzl"] = bazelconf._template("verify.bzl")
     if bazelconf.apple_targets(prof):
         out[f"{POLICY_PKG}/apple.bzl"] = bazelconf._template("apple.bzl").replace(
             "@@XCODE_VERSION@@", prof["bazel"]["xcode"]["version"]
@@ -445,7 +447,8 @@ def derive(src: Path, manifest: dict, profile: str, release: str) -> None:
             _ANCHOR_TAG,
             f"# dev-platform {release} ({profile}): the verified Rust toolchain (ADR 0028)\n"
             + toolchain_tag(manifest, profile)
-            + bazelconf.ndk_declaration(manifest["profiles"][profile], "//dev_platform:android.bzl"),
+            + bazelconf.ndk_declaration(manifest["profiles"][profile], "//dev_platform:android.bzl")
+            + bazelconf.verify_declaration(manifest["profiles"][profile], "//dev_platform:verify.bzl"),
             "MODULE.bazel",
         )
     )

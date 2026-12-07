@@ -70,12 +70,14 @@ PROFILES = {
     "rust-aarch64-none-bazel-9.3": (("rust",), "rust-bazel-9.3"),
     "rust-python-ty-aarch64-none-bazel-9.3": (("rust", "python"), "rust-python-ty-bazel-9.3"),
     "rust-python-ty-mobile-bazel-9.3": (("rust", "python"), "rust-python-ty-bazel-9.3"),
+    "rust-aarch64-none-verify-bazel-9.3": (("rust",), "rust-bazel-9.3"),
 }
 # Additional Rust target triples a profile cross-compiles for (the host-installed toolchain is unchanged: the
 # target's rust-std is pinned for Bazel only).
 TARGETS = {
     "rust-aarch64-none-bazel-9.3": ["aarch64-unknown-none-softfloat"],
     "rust-python-ty-aarch64-none-bazel-9.3": ["aarch64-unknown-none-softfloat"],
+    "rust-aarch64-none-verify-bazel-9.3": ["aarch64-unknown-none-softfloat"],
     "rust-python-ty-mobile-bazel-9.3": [
         "aarch64-apple-ios",
         "aarch64-apple-ios-sim",
@@ -95,6 +97,11 @@ NDK = {
         "linux-x86_64": "753611f410d002cfcd3f3dc2ef49aad532089d3180b436c060a90bf0fcb64df2",
     },
 }
+# Verification toolchains (ADR 0029 decision 7) and the profiles that carry them. A nightly is pinned only with
+# the tool that needs it, and its purpose is stated.
+KANI = {"version": "0.68.0", "nightly": "2026-08-21"}
+KANI_TRIPLES = {"darwin-arm64": "aarch64-apple-darwin", "linux-x86_64": "x86_64-unknown-linux-gnu"}
+VERIFY_PROFILES = {"rust-aarch64-none-verify-bazel-9.3"}
 NDK_INDEX = "https://dl.google.com/android/repository/repository2-3.xml"
 NDK_HOSTS = {"macosx": "darwin-arm64", "linux": "linux-x86_64"}
 NDK_PROFILES = {"rust-python-ty-mobile-bazel-9.3"}
@@ -200,6 +207,53 @@ def ndk_sources() -> dict[str, dict]:
         }
     if set(out) != set(PLATFORMS):
         raise SystemExit(f"{NDK['package']}: archives for {sorted(out)}, need {sorted(PLATFORMS)}")
+    return out
+
+
+def github_assets(repo: str, tag: str) -> dict[str, dict]:
+    """Asset name -> {url, sha256}: the digests GitHub publishes for a release's assets."""
+    rel = json.loads(get(f"https://api.github.com/repos/{repo}/releases/tags/{tag}"))
+    out = {}
+    for a in rel.get("assets", []):
+        digest = a.get("digest") or ""
+        if digest.startswith("sha256:"):
+            out[a["name"]] = {"url": a["browser_download_url"], "sha256": digest.removeprefix("sha256:")}
+    return out
+
+
+def kani_sources() -> dict[str, dict]:
+    v = KANI["version"]
+    assets = github_assets("model-checking/kani", f"kani-{v}")
+    out = {}
+    for key, triple in KANI_TRIPLES.items():
+        a = assets.get(f"kani-{v}-{triple}.tar.gz")
+        if not a:
+            raise SystemExit(f"kani {v}: no published digest for {triple}")
+        out[key] = {**a, "strip_prefix": f"kani-{v}"}
+    return out
+
+
+def nightly_components(date: str, packages: tuple[str, ...]) -> dict[str, dict]:
+    """Per platform key: the nightly's component archives, as the channel manifest of that date pins them."""
+    doc = tomllib.loads(get(f"https://static.rust-lang.org/dist/{date}/channel-rust-nightly.toml").decode())
+    out = {}
+    for key, p in PLATFORMS.items():
+        t, comps = p["triple"], []
+        for name in packages:
+            got = doc["pkg"][name]["target"].get(t) or {}
+            if not got.get("available"):
+                raise SystemExit(f"nightly {date}: {name} is not available for {t}")
+            url = got["xz_url"]
+            comps.append(
+                {
+                    "archive": url.rsplit("/", 1)[1],
+                    "url": url,
+                    "sha256": got["xz_hash"],
+                    "install": [name if name == "rustc" else f"{name}-{t}"],
+                    "bazel_only": True,
+                }
+            )
+        out[key] = {"type": "rust-components", "components": comps}
     return out
 
 
@@ -326,6 +380,25 @@ def build(prior: dict, measures: dict) -> dict:
                     "declared_in": {"file": module_file, "pattern": r'ndk\.toolchain\(version = "([^"]+)"'},
                     "purl": f"pkg:generic/android-ndk@{version}?release={NDK['release']}",
                     "source": ndk_sources(),
+                }
+            if profile in VERIFY_PROFILES:
+                kv, night = KANI["version"], KANI["nightly"]
+                t["kani"] = {
+                    "version": kv,
+                    "bazel_managed": True,
+                    "bound_to": "bazel-config",
+                    "declared_in": {"file": module_file, "pattern": r'verify\.kani\(version = "([^"]+)"'},
+                    "purl": f"pkg:github/model-checking/kani@kani-{kv}",
+                    "source": kani_sources(),
+                }
+                t["rust-nightly-kani"] = {
+                    "version": f"nightly-{night}",
+                    "bazel_managed": True,
+                    "bound_to": "bazel-config",
+                    "purpose": f"the compiler of Kani {kv} links this nightly's rustc_driver; used only by Kani",
+                    "declared_in": {"file": module_file, "pattern": r'nightly_version = "(nightly-[0-9-]+)"'},
+                    "purl": f"pkg:generic/rust@nightly-{night}",
+                    "source": nightly_components(night, ("rustc", "rust-std")),
                 }
             t["rust-toolchain"] = {
                 "version": rv,

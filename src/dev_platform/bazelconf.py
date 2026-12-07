@@ -91,6 +91,8 @@ TARGETS = {
     },
 }
 NDK_TOOL = "android-ndk"
+# Verification toolchains (ADR 0029 decision 7): tool -> the pinned nightly it needs (None: none)
+VERIFY_TOOLS = {"kani": "rust-nightly-kani"}
 XCODE_KEYS = {"version", "build", "sdks"}
 
 
@@ -120,6 +122,28 @@ def own_outputs(triple: str) -> bool:
     output paths, so builds for two of them would replace each other's outputs."""
     t = TARGETS[triple]
     return bool(t.get("sdk") or t.get("ndk"))
+
+
+def verify_tools(profile: dict) -> list[str]:
+    return [t for t in VERIFY_TOOLS if t in profile["tools"]]
+
+
+def verify_declaration(profile: dict, extension: str) -> str:
+    """The release's verification toolchains as MODULE.bazel statements (rules_rust's overlay)."""
+    tools = profile["tools"]
+    if not verify_tools(profile):
+        return ""
+    out = f'\nverify = use_extension("{extension}", "verify")\n'
+    if "kani" in tools:
+        kani, night = tools["kani"], tools[VERIFY_TOOLS["kani"]]
+        nightly = {k: v["components"] for k, v in sorted(night["source"].items())}
+        out += (
+            f'verify.kani(version = "{kani["version"]}", nightly_version = "{night["version"]}", '
+            f"bundle = {json.dumps(json.dumps(kani['source'], sort_keys=True))}, "
+            f"nightly = {json.dumps(json.dumps(nightly, sort_keys=True))})\n"
+            'use_repo(verify, "dp_kani")\n'
+        )
+    return out
 
 
 def ndk_declaration(profile: dict, extension: str) -> str:
@@ -277,6 +301,25 @@ def _target_problems(w: str, cfg: dict, tools: dict) -> list[str]:
                 errs.append(f"{w}: tool {NDK_TOOL} must have one strip_prefix for every host")
     elif "android_api" in cfg or NDK_TOOL in tools:
         errs.append(f"{w}: the Android NDK and android_api are only for profiles with Android targets")
+    for tool, nightly in VERIFY_TOOLS.items():
+        if tool not in tools:
+            if nightly in tools:
+                errs.append(f"{w}: {nightly} is pinned only with {tool}")
+            continue
+        spec, night = tools[tool], tools.get(nightly)
+        if spec.get("bound_to") != "bazel-config":
+            errs.append(f"{w}: tool {tool} must be bound_to bazel-config")
+        for key in PLATFORMS:
+            src = (spec.get("source") or {}).get(key) or {}
+            if not (src.get("url") and src.get("sha256") and src.get("strip_prefix")):
+                errs.append(f"{w}: tool {tool} needs url, sha256 and strip_prefix for {key}")
+        if not night or night.get("bound_to") != "bazel-config" or not night.get("purpose"):
+            errs.append(f"{w}: tool {tool} needs {nightly}, bound_to bazel-config, with its purpose stated")
+            continue
+        for key in PLATFORMS:
+            comps = ((night.get("source") or {}).get(key) or {}).get("components", [])
+            if not comps or not all(c.get("bazel_only") and c.get("install") for c in comps):
+                errs.append(f"{w}: {nightly} needs bazel_only components with their directory for {key}")
     return errs
 
 
@@ -380,13 +423,13 @@ def render(manifest: dict, profile: str, version: str) -> dict[str, str]:
     problems = validate_profile(manifest, profile)
     if problems:
         raise ConfigError(problems)
-    mobile = [t for t in extra_targets(prof) if own_outputs(t)]
+    mobile = [t for t in extra_targets(prof) if own_outputs(t)] + verify_tools(prof)
     if mobile:
         raise ConfigError(
             [
-                f"profile {profile!r} builds for {mobile}: mobile targets are built only through "
-                "`dev-platform bazel` (Design C, ADR 0028), whose verified overlays carry the pinned Xcode "
-                "check and Android NDK; generated project files cannot"
+                f"profile {profile!r} has {mobile}: mobile targets and verification tools are built only "
+                "through `dev-platform bazel` (Design C, ADR 0028), whose verified overlays carry the pinned "
+                "Xcode check, the Android NDK and the verification toolchains; generated project files cannot"
             ]
         )
     langs, tools = languages(prof), prof["tools"]

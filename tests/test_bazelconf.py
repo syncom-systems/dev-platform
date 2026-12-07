@@ -18,6 +18,7 @@ MIXED, RUST, PYTHON = "rust-python-ty-bazel-9.3", "rust-bazel-9.3", "python-ty-b
 NONE, MIXED_NONE = "rust-aarch64-none-bazel-9.3", "rust-python-ty-aarch64-none-bazel-9.3"
 TRIPLE = "aarch64-unknown-none-softfloat"
 MOBILE = "rust-python-ty-mobile-bazel-9.3"
+VERIFY = "rust-aarch64-none-verify-bazel-9.3"
 
 
 def render(profile=MIXED):
@@ -327,6 +328,27 @@ class Materialize(unittest.TestCase):
         bad["profiles"][NONE]["tools"]["android-ndk"] = ndk
         self.assertTrue(any("only for profiles with Android" in p for p in B.validate_profile(bad, NONE)))
 
+    def test_kani_comes_with_its_nightly_and_only_through_the_launcher(self):
+        prof = MANIFEST["profiles"][VERIFY]
+        self.assertEqual(B.validate_profile(MANIFEST, VERIFY), [])
+        self.assertEqual(B.verify_tools(prof), ["kani"])
+        decl = B.verify_declaration(prof, "//dev_platform:verify.bzl")
+        self.assertRegex(decl, prof["tools"]["kani"]["declared_in"]["pattern"])
+        self.assertRegex(decl, prof["tools"]["rust-nightly-kani"]["declared_in"]["pattern"])
+        for key in ("darwin-arm64", "linux-x86_64"):
+            self.assertIn(prof["tools"]["kani"]["source"][key]["sha256"], decl)
+            for c in prof["tools"]["rust-nightly-kani"]["source"][key]["components"]:
+                self.assertIn(c["sha256"], decl)
+        self.assertEqual(B.verify_declaration(MANIFEST["profiles"][NONE], "x"), "")
+        with self.assertRaises(ConfigError):
+            B.render(MANIFEST, VERIFY, VERSION)
+        bad = json.loads(json.dumps(MANIFEST))
+        del bad["profiles"][VERIFY]["tools"]["rust-nightly-kani"]["purpose"]
+        self.assertTrue(any("purpose" in p for p in B.validate_profile(bad, VERIFY)))
+        bad = json.loads(json.dumps(MANIFEST))
+        bad["profiles"][NONE]["tools"]["rust-nightly-kani"] = prof["tools"]["rust-nightly-kani"]
+        self.assertTrue(any("pinned only with kani" in p for p in B.validate_profile(bad, NONE)))
+
     def test_a_target_without_its_pinned_archive_is_rejected(self):
         bad = json.loads(json.dumps(MANIFEST))
         del bad["profiles"][NONE]["tools"][f"rust-std-{TRIPLE}"]
@@ -613,7 +635,7 @@ class Existing(unittest.TestCase):
 
     def test_the_new_profiles_are_exactly_the_baseline(self):
         got = {n for n, p in MANIFEST["profiles"].items() if "bazel" in p}
-        self.assertEqual(got, {MIXED, RUST, PYTHON, NONE, MIXED_NONE, MOBILE})
+        self.assertEqual(got, {MIXED, RUST, PYTHON, NONE, MIXED_NONE, MOBILE, VERIFY})
         t = MANIFEST["profiles"][MIXED]["tools"]
         self.assertEqual(
             {

@@ -508,6 +508,11 @@ class PythonOverlayTest(unittest.TestCase):
         self.assertIn("build:dp-android-x86_64 --platform_suffix=android_x86_64", linux)
         self.assertIn('"@platforms//os:android"', files["dev_platform/BUILD.bazel"])
 
+    def test_the_verify_profile_ships_kani(self):
+        files = bl.policy_files(MANIFEST, "rust-aarch64-none-verify-bazel-9.3", "0.17.0")
+        self.assertIn("dp_kani_test", files["dev_platform/verify.bzl"])
+        self.assertNotIn("dev_platform/verify.bzl", bl.policy_files(MANIFEST, PROFILE, "0.17.0"))
+
     def test_missing_anchor_or_changed_patch_fails_closed(self):
         files = dict(PY_FILES, **{"python/private/python.bzl": "def parse_modules():\n    pass\n"})
         src = FakePySources(files)

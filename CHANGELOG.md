@@ -68,6 +68,9 @@ Added (dependencies without Cargo; [ADR 0029](docs/adr/0029-sole-development-env
   the NDK by sha256 only when an Android platform is built for, and its clang and lld become the cc toolchains.
   `dp_android_jnilibs` lays out a shared library for every ABI as `jniLibs`. Mobile targets are built only through
   `dev-platform bazel`; generated project files refuse them.
+- Kani: the profile `rust-aarch64-none-verify-bazel-9.3` pins Kani 0.68.0 and, for it only, Rust
+  nightly-2026-08-21. `dp_kani_test` (`@rules_rust//dev_platform:verify.bzl`) runs Kani standalone, with no
+  Cargo, and supports negative controls (`must_fail`). See [Verification toolchains](docs/verification.md).
 - The crate extension gives an un-renamed dependency its own lib name (`weedle2` is `weedle`); only a dependency
   renamed in its dependent's manifest gets an alias.
 
