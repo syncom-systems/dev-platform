@@ -23,10 +23,13 @@ in two explicit steps (pin, then its own declaration).
 Not covered: real Bazel/Cargo execution, Bazel repository-rule resolution beyond declared inputs,
 Windows, and application-release rollback (milestone M4).
 
-## Qualification (real execution) versus adoption-contract tests
+## Profile conformance (real execution) versus adoption-contract tests
 `tests/test_compat.py` above exercises the adoption contract with emulated tools. It is **not**
-evidence that any compiler or build-system integration works. Support is claimed only for profiles that
-`tools/qualify.py` passes in CI (`qualify` job) on real tools, on the platforms listed:
+evidence that any compiler or build-system integration works. `tools/qualify.py` (CI `qualify` job) runs each
+profile on real tools, on the platforms listed, from the change's own checkout. That is implementation evidence,
+a merge gate, not qualification. A release's support is claimed only from its recorded `qualified` verdict
+(`releases/<version>/qualification/`, [ADR 0030](adr/0030-automated-release-qualification.md)), which qualifies the
+published release through ordinary consumer interfaces. Profile conformance:
 
 | Profile | Fixture | Real tools | Platforms | Identity established |
 |---|---|---|---|---|
@@ -34,7 +37,7 @@ evidence that any compiler or build-system integration works. Support is claimed
 | `rust-bazel-9` | `fixtures-real/rust-bazel-9` | Bazelisk 1.29.0 -> Bazel 9.2.0 -> rules_rust 0.74.0 -> rustc 1.97.1 (edition 2024) | linux-x86_64, darwin-arm64 (CI `qualify`) | as `rust-bazel`; its undeclared-module negative case uses a module absent from the resolved graph (rules_rust 0.74 already resolves abseil-cpp) |
 | `rust-bazel` | `fixtures-real/rust-bazel` | Bazelisk 1.29.0 -> Bazel 8.4.2 -> rules_rust 0.61.0 -> rustc 1.85.0 | linux-x86_64, darwin-arm64 | launcher `closure-verified`; Bazel binary digest enforced by Bazelisk at execution; rules_rust source pinned through the resolved `MODULE.bazel.lock`; `--lockfile_mode=error` |
 
-Each qualification also runs must-be-rejected scenarios (tampered resolved graph, undeclared module
+Each conformance run also runs must-be-rejected scenarios (tampered resolved graph, undeclared module
 change, declared Bazel/Rust version drift, failing test) and requires every one to be rejected.
 The `rust-cargo` and `rust-cargo-1.99` profiles of earlier releases are retired (ADR 0029: Cargo never executes);
 releases that contain them are unchanged. Not claimed (no shipped profile, only synthetic evidence): Python-in-Bazel

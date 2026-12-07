@@ -44,8 +44,15 @@ runs steps 3 and 4 alone. It stops at the first failed check or verification, un
 of scope or missing permission, and reports it; nothing is bypassed. Commits and pull requests are made with the
 caller's `gh` identity and checkout (`--trailer` adds attribution lines). Not part of a routine release: retiring
 legacy infrastructure software and changing runner infrastructure (separate operational work). The public
-infrastructure compatibility tests run in the release's unit tests; an organization's private qualification runs in
-its own repository against the published release.
+infrastructure compatibility tests run in the release's unit tests; an organization's private infrastructure
+qualification runs in its own repository against the published release.
+
+**Release qualification** ([ADR 0030](adr/0030-automated-release-qualification.md)) follows automatically: when the
+records of step 4 merge, the `qualify-release` workflow qualifies the published release through ordinary consumer
+interfaces on fresh hosted runners and attests a verdict: `qualified`, `not-qualified` or `incomplete`.
+`tools/release.py qualification --version V` verifies the attested run and records it in
+`releases/<version>/qualification/` with a pull request, like the other records. A release is qualified only by a
+recorded `qualified` verdict; `verified` is not qualified.
 
 ## Versioning policy
 - **Patch** (`0.1.x`): bug and security fixes and toolchain patch bumps. No change to configuration, evidence
