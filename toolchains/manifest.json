@@ -2556,6 +2556,28 @@
     },
     "rust-aarch64-none-verify-bazel-9.3": {
       "tools": {
+        "apalache": {
+          "version": "0.62.3",
+          "bazel_managed": true,
+          "bound_to": "bazel-config",
+          "declared_in": {
+            "file": "dev-platform/toolchains.MODULE.bazel",
+            "pattern": "apalache_version = \"([^\"]+)\""
+          },
+          "purl": "pkg:github/apalache-mc/apalache@v0.62.3",
+          "source": {
+            "darwin-arm64": {
+              "url": "https://github.com/apalache-mc/apalache/releases/download/v0.62.3/apalache-0.62.3.tgz",
+              "sha256": "14482cc91a3184cf5612d304a245c25126c01cf7ef0a8fe9d56bcf174167850e",
+              "strip_prefix": "apalache-0.62.3"
+            },
+            "linux-x86_64": {
+              "url": "https://github.com/apalache-mc/apalache/releases/download/v0.62.3/apalache-0.62.3.tgz",
+              "sha256": "14482cc91a3184cf5612d304a245c25126c01cf7ef0a8fe9d56bcf174167850e",
+              "strip_prefix": "apalache-0.62.3"
+            }
+          }
+        },
         "bazel": {
           "version": "9.3.1",
           "bazel_managed": true,
@@ -2605,6 +2627,29 @@
               "sha256": "a248ae2b2b62b5baebb748f6fba7203bff1a27e5d01b55399a8406744cb539e8",
               "type": "binary",
               "as": "bazel"
+            }
+          }
+        },
+        "jdk": {
+          "version": "21.0.13.1+2",
+          "bazel_managed": true,
+          "bound_to": "bazel-config",
+          "purpose": "the Java runtime of TLC and Apalache; used only by them",
+          "declared_in": {
+            "file": "dev-platform/toolchains.MODULE.bazel",
+            "pattern": "jdk_version = \"([^\"]+)\""
+          },
+          "purl": "pkg:generic/temurin@21.0.13.1+2",
+          "source": {
+            "darwin-arm64": {
+              "url": "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-jdk_aarch64_mac_hotspot_21.0.13.1_2.tar.gz",
+              "sha256": "48067f2b7c958ed104a9d8a5749be7d25220b0a356b4d2d1bcfaab3e16ad0b14",
+              "strip_prefix": "jdk-21.0.13.1+2/Contents/Home"
+            },
+            "linux-x86_64": {
+              "url": "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-jdk_x64_linux_hotspot_21.0.13.1_2.tar.gz",
+              "sha256": "bb8a93f9ae6e7a693b2b721e85dbeff26ae1a77447985a8d7afcdd9c7cf6222e",
+              "strip_prefix": "jdk-21.0.13.1+2"
             }
           }
         },
@@ -2910,6 +2955,26 @@
             }
           ],
           "purl": "pkg:generic/rust@1.99.1"
+        },
+        "tla2tools": {
+          "version": "1.7.4",
+          "bazel_managed": true,
+          "bound_to": "bazel-config",
+          "declared_in": {
+            "file": "dev-platform/toolchains.MODULE.bazel",
+            "pattern": "verify\\.tla\\(version = \"([^\"]+)\""
+          },
+          "purl": "pkg:github/tlaplus/tlaplus@v1.7.4",
+          "source": {
+            "darwin-arm64": {
+              "url": "https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar",
+              "sha256": "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88"
+            },
+            "linux-x86_64": {
+              "url": "https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar",
+              "sha256": "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88"
+            }
+          }
         }
       },
       "bazel": {

@@ -71,6 +71,8 @@ Added (dependencies without Cargo; [ADR 0029](docs/adr/0029-sole-development-env
 - Kani: the profile `rust-aarch64-none-verify-bazel-9.3` pins Kani 0.68.0 and, for it only, Rust
   nightly-2026-08-21. `dp_kani_test` (`@rules_rust//dev_platform:verify.bzl`) runs Kani standalone, with no
   Cargo, and supports negative controls (`must_fail`). See [Verification toolchains](docs/verification.md).
+- TLA+: the verify profile pins TLC (tla2tools 1.7.4), Apalache 0.62.3 and, for them only, Temurin JDK
+  21.0.13.1+2. `dp_tlc_test`, `dp_apalache_test` (with `must_fail` negative controls) and `dp_tla_tool` run them.
 - The crate extension gives an un-renamed dependency its own lib name (`weedle2` is `weedle`); only a dependency
   renamed in its dependent's manifest gets an alias.
 

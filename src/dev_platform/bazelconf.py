@@ -91,8 +91,9 @@ TARGETS = {
     },
 }
 NDK_TOOL = "android-ndk"
-# Verification toolchains (ADR 0029 decision 7): tool -> the pinned nightly it needs (None: none)
-VERIFY_TOOLS = {"kani": "rust-nightly-kani"}
+# Verification toolchains (ADR 0029 decision 7): tool -> the pinned companions it needs (a nightly, a
+# runtime), each pinned only with a tool that needs it and with its purpose stated
+VERIFY_TOOLS = {"kani": ("rust-nightly-kani",), "tla2tools": ("jdk",), "apalache": ("jdk",)}
 XCODE_KEYS = {"version", "build", "sdks"}
 
 
@@ -135,13 +136,24 @@ def verify_declaration(profile: dict, extension: str) -> str:
         return ""
     out = f'\nverify = use_extension("{extension}", "verify")\n'
     if "kani" in tools:
-        kani, night = tools["kani"], tools[VERIFY_TOOLS["kani"]]
+        kani, night = tools["kani"], tools[VERIFY_TOOLS["kani"][0]]
         nightly = {k: v["components"] for k, v in sorted(night["source"].items())}
         out += (
             f'verify.kani(version = "{kani["version"]}", nightly_version = "{night["version"]}", '
             f"bundle = {json.dumps(json.dumps(kani['source'], sort_keys=True))}, "
             f"nightly = {json.dumps(json.dumps(nightly, sort_keys=True))})\n"
             'use_repo(verify, "dp_kani")\n'
+        )
+    if "tla2tools" in tools:
+
+        def enc(spec: dict) -> str:
+            return json.dumps(json.dumps(spec["source"], sort_keys=True))
+
+        out += (
+            f'verify.tla(version = "{tools["tla2tools"]["version"]}", tla2tools = {enc(tools["tla2tools"])}, '
+            f'apalache_version = "{tools["apalache"]["version"]}", apalache = {enc(tools["apalache"])}, '
+            f'jdk_version = "{tools["jdk"]["version"]}", jdk = {enc(tools["jdk"])})\n'
+            'use_repo(verify, "dp_tla")\n'
         )
     return out
 
@@ -301,25 +313,25 @@ def _target_problems(w: str, cfg: dict, tools: dict) -> list[str]:
                 errs.append(f"{w}: tool {NDK_TOOL} must have one strip_prefix for every host")
     elif "android_api" in cfg or NDK_TOOL in tools:
         errs.append(f"{w}: the Android NDK and android_api are only for profiles with Android targets")
-    for tool, nightly in VERIFY_TOOLS.items():
-        if tool not in tools:
-            if nightly in tools:
-                errs.append(f"{w}: {nightly} is pinned only with {tool}")
+    companions = {c for t, cs in VERIFY_TOOLS.items() if t in tools for c in cs}
+    for c in sorted({c for cs in VERIFY_TOOLS.values() for c in cs} - companions):
+        if c in tools:
+            errs.append(f"{w}: {c} is pinned only with a tool that needs it")
+    for name in [t for t in VERIFY_TOOLS if t in tools] + sorted(companions):
+        spec = tools.get(name)
+        if not spec or spec.get("bound_to") != "bazel-config":
+            errs.append(f"{w}: tool {name} is required, bound_to bazel-config")
             continue
-        spec, night = tools[tool], tools.get(nightly)
-        if spec.get("bound_to") != "bazel-config":
-            errs.append(f"{w}: tool {tool} must be bound_to bazel-config")
+        if name in companions and not spec.get("purpose"):
+            errs.append(f"{w}: tool {name} needs its purpose stated")
         for key in PLATFORMS:
             src = (spec.get("source") or {}).get(key) or {}
-            if not (src.get("url") and src.get("sha256") and src.get("strip_prefix")):
-                errs.append(f"{w}: tool {tool} needs url, sha256 and strip_prefix for {key}")
-        if not night or night.get("bound_to") != "bazel-config" or not night.get("purpose"):
-            errs.append(f"{w}: tool {tool} needs {nightly}, bound_to bazel-config, with its purpose stated")
-            continue
-        for key in PLATFORMS:
-            comps = ((night.get("source") or {}).get(key) or {}).get("components", [])
-            if not comps or not all(c.get("bazel_only") and c.get("install") for c in comps):
-                errs.append(f"{w}: {nightly} needs bazel_only components with their directory for {key}")
+            if src.get("type") == "rust-components":
+                comps = src.get("components", [])
+                if not comps or not all(c.get("bazel_only") and c.get("install") for c in comps):
+                    errs.append(f"{w}: {name} needs bazel_only components with their directory for {key}")
+            elif not (src.get("url") and src.get("sha256")):
+                errs.append(f"{w}: tool {name} needs url and sha256 for {key}")
     return errs
 
 

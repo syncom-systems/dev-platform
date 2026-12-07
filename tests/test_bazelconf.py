@@ -331,7 +331,7 @@ class Materialize(unittest.TestCase):
     def test_kani_comes_with_its_nightly_and_only_through_the_launcher(self):
         prof = MANIFEST["profiles"][VERIFY]
         self.assertEqual(B.validate_profile(MANIFEST, VERIFY), [])
-        self.assertEqual(B.verify_tools(prof), ["kani"])
+        self.assertEqual(B.verify_tools(prof), ["kani", "tla2tools", "apalache"])
         decl = B.verify_declaration(prof, "//dev_platform:verify.bzl")
         self.assertRegex(decl, prof["tools"]["kani"]["declared_in"]["pattern"])
         self.assertRegex(decl, prof["tools"]["rust-nightly-kani"]["declared_in"]["pattern"])
@@ -347,7 +347,20 @@ class Materialize(unittest.TestCase):
         self.assertTrue(any("purpose" in p for p in B.validate_profile(bad, VERIFY)))
         bad = json.loads(json.dumps(MANIFEST))
         bad["profiles"][NONE]["tools"]["rust-nightly-kani"] = prof["tools"]["rust-nightly-kani"]
-        self.assertTrue(any("pinned only with kani" in p for p in B.validate_profile(bad, NONE)))
+        self.assertTrue(any("pinned only with a tool" in p for p in B.validate_profile(bad, NONE)))
+
+    def test_tla_tools_run_on_the_pinned_jdk(self):
+        prof = MANIFEST["profiles"][VERIFY]
+        tools = prof["tools"]
+        decl = B.verify_declaration(prof, "//dev_platform:verify.bzl")
+        for name in ("tla2tools", "apalache", "jdk"):
+            self.assertRegex(decl, tools[name]["declared_in"]["pattern"], name)
+            for key, src in tools[name]["source"].items():
+                self.assertIn(src["sha256"], decl, (name, key))
+        self.assertTrue(tools["jdk"]["purpose"])
+        bad = json.loads(json.dumps(MANIFEST))
+        del bad["profiles"][VERIFY]["tools"]["jdk"]
+        self.assertTrue(any("jdk" in p for p in B.validate_profile(bad, VERIFY)))
 
     def test_a_target_without_its_pinned_archive_is_rejected(self):
         bad = json.loads(json.dumps(MANIFEST))

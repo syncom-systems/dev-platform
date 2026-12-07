@@ -23,6 +23,7 @@ import re
 import sys
 import tarfile
 import tomllib
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -102,6 +103,10 @@ NDK = {
 KANI = {"version": "0.68.0", "nightly": "2026-08-21"}
 KANI_TRIPLES = {"darwin-arm64": "aarch64-apple-darwin", "linux-x86_64": "x86_64-unknown-linux-gnu"}
 VERIFY_PROFILES = {"rust-aarch64-none-verify-bazel-9.3"}
+# TLA+: TLC (tla2tools; v1.7.4 publishes no digest, so admission measures the jar), Apalache (GitHub's asset
+# digest) and the JDK that runs both (Adoptium's published checksums for the exact release)
+TLA = {"version": "1.7.4", "apalache": "0.62.3", "jdk": "jdk-21.0.13.1+2"}
+JDK_HOSTS = {"darwin-arm64": ("mac", "aarch64", "/Contents/Home"), "linux-x86_64": ("linux", "x64", "")}
 NDK_INDEX = "https://dl.google.com/android/repository/repository2-3.xml"
 NDK_HOSTS = {"macosx": "darwin-arm64", "linux": "linux-x86_64"}
 NDK_PROFILES = {"rust-python-ty-mobile-bazel-9.3"}
@@ -124,7 +129,8 @@ def get(url: str) -> bytes:
     if not url.startswith("https://"):
         raise SystemExit(f"refusing non-https {url}")
     try:
-        with urllib.request.urlopen(url, timeout=300) as r:
+        req = urllib.request.Request(url, headers={"User-Agent": "dev-platform-admission"})
+        with urllib.request.urlopen(req, timeout=300) as r:
             return r.read()
     except OSError as e:
         raise SystemExit(f"cannot fetch {url}: {e}") from None
@@ -231,6 +237,28 @@ def kani_sources() -> dict[str, dict]:
             raise SystemExit(f"kani {v}: no published digest for {triple}")
         out[key] = {**a, "strip_prefix": f"kani-{v}"}
     return out
+
+
+def tla_sources() -> tuple[dict, dict, dict]:
+    """(tla2tools, apalache, jdk) sources per platform key."""
+    url = f"https://github.com/tlaplus/tlaplus/releases/download/v{TLA['version']}/tla2tools.jar"
+    jar = {"url": url, "sha256": sha(get(url))}
+    name = f"apalache-{TLA['apalache']}.tgz"
+    ap = github_assets("apalache-mc/apalache", f"v{TLA['apalache']}").get(name)
+    if not ap:
+        raise SystemExit(f"apalache {TLA['apalache']}: no published digest for {name}")
+    jdk = {}
+    for key, (os_, arch, home) in JDK_HOSTS.items():
+        rel = urllib.parse.quote(TLA["jdk"])
+        api = f"https://api.adoptium.net/v3/assets/release_name/eclipse/{rel}?architecture={arch}&image_type=jdk&os={os_}"
+        (b,) = [b for b in json.loads(get(api))["binaries"] if b["image_type"] == "jdk"]
+        pkg = b["package"]
+        jdk[key] = {"url": pkg["link"], "sha256": pkg["checksum"], "strip_prefix": TLA["jdk"] + home}
+    return (
+        {k: jar for k in PLATFORMS},
+        {k: {**ap, "strip_prefix": f"apalache-{TLA['apalache']}"} for k in PLATFORMS},
+        jdk,
+    )
 
 
 def nightly_components(date: str, packages: tuple[str, ...]) -> dict[str, dict]:
@@ -399,6 +427,33 @@ def build(prior: dict, measures: dict) -> dict:
                     "declared_in": {"file": module_file, "pattern": r'nightly_version = "(nightly-[0-9-]+)"'},
                     "purl": f"pkg:generic/rust@nightly-{night}",
                     "source": nightly_components(night, ("rustc", "rust-std")),
+                }
+            if profile in VERIFY_PROFILES:
+                jar, ap, jdk = tla_sources()
+                t["tla2tools"] = {
+                    "version": TLA["version"],
+                    "bazel_managed": True,
+                    "bound_to": "bazel-config",
+                    "declared_in": {"file": module_file, "pattern": r'verify\.tla\(version = "([^"]+)"'},
+                    "purl": f"pkg:github/tlaplus/tlaplus@v{TLA['version']}",
+                    "source": jar,
+                }
+                t["apalache"] = {
+                    "version": TLA["apalache"],
+                    "bazel_managed": True,
+                    "bound_to": "bazel-config",
+                    "declared_in": {"file": module_file, "pattern": r'apalache_version = "([^"]+)"'},
+                    "purl": f"pkg:github/apalache-mc/apalache@v{TLA['apalache']}",
+                    "source": ap,
+                }
+                t["jdk"] = {
+                    "version": TLA["jdk"].removeprefix("jdk-"),
+                    "bazel_managed": True,
+                    "bound_to": "bazel-config",
+                    "purpose": "the Java runtime of TLC and Apalache; used only by them",
+                    "declared_in": {"file": module_file, "pattern": r'jdk_version = "([^"]+)"'},
+                    "purl": f"pkg:generic/temurin@{TLA['jdk'].removeprefix('jdk-')}",
+                    "source": jdk,
                 }
             t["rust-toolchain"] = {
                 "version": rv,

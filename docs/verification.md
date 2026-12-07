@@ -61,3 +61,58 @@ passes only if Kani exits non-zero and reports at least one failing harness.
 - **Negative control.** A mutant (`<` changed to `<=`) is rejected on the antisymmetry harness, with the
   assertion named.
 - **No Cargo.** Both tests are verified, and the run record shows no Cargo invocations.
+
+## TLA+
+
+| Pin | Version | Pinned by |
+|---|---|---|
+| `tla2tools` (TLC, SANY) | 1.7.4 | SHA-256 measured at admission (the release publishes no digest; it equals NGA's independent pin) |
+| `apalache` | 0.62.3 | GitHub's asset digest |
+| `jdk` | Temurin 21.0.13.1+2 | Adoptium's published checksums |
+
+The JDK's stated purpose is to run TLC and Apalache, and it runs nothing else.
+
+```starlark
+load("@rules_rust//dev_platform:verify.bzl", "dp_apalache_test", "dp_tla_tool", "dp_tlc_test")
+
+dp_tlc_test(
+    name = "mutex_tlc_test",
+    spec = "MC_Mutex.tla",
+    config = "MC_Mutex.cfg",
+    deps = ["Mutex.tla"],                 # modules the spec extends or instantiates
+    workers = 4,
+)
+
+dp_tlc_test(
+    name = "broken_mutex_rejected",
+    spec = "BrokenMutex.tla",
+    config = "BrokenMutex.cfg",
+    must_fail = True,                     # a property must be violated
+)
+
+dp_apalache_test(
+    name = "mutex_apalache_test",
+    spec = "ApMutex.tla",
+    inv = ["MutualExclusion"],
+    length = 6,                           # also init, next, config
+)
+
+dp_tla_tool(name = "tlc", tool = "tlc")   # or sany, apalache: for tests that drive a tool themselves
+```
+
+**TLC.** A TLC test passes when TLC exits 0 and reports that no error was found. A `must_fail` test passes only on
+a property violation, exit 10 to 13 (assumption, deadlock, safety, liveness). Any other failure, such as a parse
+or configuration error, fails it.
+
+**Apalache.** An Apalache test passes when the outcome is `NoError`. A `must_fail` test passes only on a
+counterexample (exit 12).
+
+**Isolation.** Each test runs in its own scratch directory, and the JVM's temporary directory is inside it.
+
+### Evidence for the first release
+
+- **TLC.** A mutual-exclusion model is checked: 4 distinct states, no error. A broken variant violates
+  `MutualExclusion`, exit 12.
+- **Apalache.** The same invariant holds up to length 6 (`NoError`). A broken next-state relation yields a
+  counterexample, exit 12.
+- **No Cargo.** All are verified with no Cargo invocations.
