@@ -52,6 +52,13 @@ Added (dependencies without Cargo; [ADR 0029](docs/adr/0029-sole-development-env
   edges, plus per build (native and cross) the features and dependencies of each crate for the target and the
   host. `deps verify` checks the lock offline against the declarations. Python distributions follow.
 
+Added (crates in Bazel without Cargo; [ADR 0029](docs/adr/0029-sole-development-environment-authority.md) decision 4):
+- `@rules_rust//dev_platform:crates.bzl` (in the verified rules_rust tree) builds the crates of `dependencies.lock`.
+  It fetches each archive by its sha256 and declares `rust_library`/`rust_proc_macro` and `cargo_build_script`
+  targets with the lock's per-platform features and dependencies, for the target and the host. It exposes
+  `@crates//:<name>`. It never resolves; crate_universe stays refused.
+- `dev-platform bazel` refuses to start when `dependencies.lock` does not verify against `dependencies.toml`.
+
 Added (authority check; [ADR 0029](docs/adr/0029-sole-development-environment-authority.md) decision 1):
 - `dev-platform authority [--project P] [--record F]` reads a project's Starlark files (`.bzl`, `BUILD`, `MODULE.bazel`
   and included module files) and reports:

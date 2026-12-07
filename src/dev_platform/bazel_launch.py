@@ -370,6 +370,7 @@ def policy_files(manifest: dict, profile: str, release: str) -> dict[str, str]:
             f'    constraint_values = ["@platforms//cpu:{t["cpu"]}", "@platforms//os:{t["os"]}"],\n)\n'
         )
     out[f"{POLICY_PKG}/BUILD.bazel"] = build
+    out[f"{POLICY_PKG}/crates.bzl"] = bazelconf._template("crates.bzl")
     return out
 
 
@@ -1102,8 +1103,20 @@ def execute(
                 "and commit it"
             ]
         )
-    from dev_platform import authority
+    from dev_platform import authority, deps
 
+    if (project / deps.DECLARATIONS).is_file() or (project / deps.LOCK).is_file():
+        rust_version = (manifest["profiles"][profile]["tools"].get("rust-toolchain") or {}).get("version")
+        lock_data = deps.read_lock(project)
+        if lock_data is None:
+            raise ConfigError(
+                [f"{project} has {deps.DECLARATIONS}, no {deps.LOCK}: run `dev-platform deps lock --write`"]
+            )
+        stale = deps.verify(deps.read_declarations(project), lock_data, rust_version=rust_version)
+        if stale:
+            raise ConfigError(
+                [f"refused: {deps.LOCK} does not verify (ADR 0029: Bazel never resolves)", *stale]
+            )
     auth = authority.check(project)
     lock_before = _sha256(lock) if lock.is_file() else None
     modules = profile_modules(manifest, profile)

@@ -314,6 +314,9 @@ class OverlayTest(unittest.TestCase):
         build = (ov.path / "dev_platform" / "BUILD.bazel").read_text()
         self.assertIn('name = "aarch64_none"', build)
         self.assertTrue((ov.path / "dev_platform" / "rustfmt.toml").is_file())
+        crates = (ov.path / "dev_platform" / "crates.bzl").read_text()
+        self.assertIn("never\nresolved", crates)
+        self.assertIn("download_and_extract", crates)
         self.assertFalse(ov.repaired)
 
     def test_overlay_has_no_cargo_component_and_refuses_crate_universe(self):
@@ -795,6 +798,33 @@ class Execute(unittest.TestCase):
         self.assertEqual((code, rec["verified"]), (1, False))
         self.assertEqual([f["kind"] for f in rec["authority"]["findings"]], ["rule"])
         self.assertTrue(any("one authority" in p for p in rec["problems"]))
+
+    def test_crate_lock_is_verified_before_bazel_runs(self):
+        from dev_platform import deps
+
+        (self.project / "dependencies.toml").write_text("[crates]\n")
+        with self.assertRaises(ConfigError) as e:
+            self._execute()
+        self.assertIn("no dependencies.lock", "\n".join(e.exception.problems))
+        rust = MANIFEST["profiles"][PROFILE]["tools"]["rust-toolchain"]["version"]
+        decl = deps.read_declarations(self.project)
+        lock = deps.lock(
+            decl,
+            rust_version=rust,
+            targets=["aarch64-apple-darwin"],
+            hosts=["aarch64-apple-darwin"],
+            cache=Path(self.td.name) / "c",
+            get=None,
+        )
+        (self.project / "dependencies.lock").write_text(deps.render(lock))
+        _, rec = self._execute()
+        self.assertTrue(rec["verified"], rec["problems"])
+        (self.project / "dependencies.toml").write_text('[crates]\nlibc = "0.2"\n')
+        self.calls.clear()
+        with self.assertRaises(ConfigError) as e:
+            self._execute()
+        self.assertIn("Bazel never resolves", "\n".join(e.exception.problems))
+        self.assertEqual(self.calls, [])
 
     def test_project_must_be_its_own_root_module(self):
         (self.project / "MODULE.bazel").unlink()
