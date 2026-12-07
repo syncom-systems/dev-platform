@@ -607,7 +607,8 @@ def build_parser() -> argparse.ArgumentParser:
     bz.add_argument("--output-user-root", type=Path, help="Bazel's output user root (default: Bazel's)")
     bz.add_argument("--repository-cache", type=Path, help="Bazel's repository cache (default: Bazel's)")
     bz.add_argument(
-        "command", choices=["build", "test", "coverage", "run", "cquery", "aquery", "info", "query", "lint"]
+        "command",
+        choices=["build", "test", "coverage", "run", "cquery", "aquery", "info", "query", "lint", "lock"],
     )
     bz.add_argument("args", nargs=argparse.REMAINDER, help="Bazel arguments and target patterns")
     au = sub.add_parser(

@@ -78,6 +78,66 @@ class FakeSources:
         dest.write_bytes(data)
 
 
+PY_PROFILE = "python-ty-bazel-9.3"
+PY_MODULE = (
+    'module(\n    name = "rules_python",\n    version = "0.0.0",\n)\n\n'
+    'python = use_extension("//python/extensions:python.bzl", "python")\n'
+    + bl._ANCHOR_PY_MODULE
+    + '\npip = use_extension("//python/extensions:pip.bzl", "pip")\npip.parse(\n'
+    + bl._ANCHOR_PY_PUBLISH
+    + ")\n"
+)
+PY_EXT = (
+    "def parse_modules(*, module_ctx, _fail = fail):\n"
+    + bl._ANCHOR_PY_CONFIG
+    + "\ndef _override_defaults(mod):\n"
+    + bl._ANCHOR_PY_OVERRIDE
+)
+PY_FILES = {"MODULE.bazel": PY_MODULE, "python/private/python.bzl": PY_EXT}
+# the registry's patch of rules_python 2.4.5: the module's version
+PY_PATCH = (
+    "--- a/MODULE.bazel\n+++ b/MODULE.bazel\n@@ -1,4 +1,4 @@\n"
+    ' module(\n     name = "rules_python",\n-    version = "0.0.0",\n+    version = "2.4.5",\n )\n'
+)
+
+
+class FakePySources:
+    """rules_python's BCR source.json, archive and registry patch, verified like provision.fetch."""
+
+    def __init__(self, files: dict[str, str] | None = None, patch: str = PY_PATCH):
+        self.archive = _tarball(files or PY_FILES)
+        self.patch = patch.encode()
+        sri = lambda b: "sha256-" + base64.b64encode(hashlib.sha256(b).digest()).decode()
+        self.source = json.dumps(
+            {
+                "integrity": sri(self.archive),
+                "strip_prefix": "",
+                "url": "https://x/rp.tar.gz",
+                "patches": {"module_dot_bazel_version.patch": sri(self.patch)},
+                "patch_strip": 1,
+            }
+        )
+        self.fetched: list[str] = []
+
+    def manifest(self) -> dict:
+        m = copy.deepcopy(MANIFEST)
+        pin = bl.module_pin(m, PY_PROFILE, bl.RULES_PYTHON)
+        pin["source_json_sha256"] = hashlib.sha256(self.source.encode()).hexdigest()
+        return m
+
+    def fetch(self, url: str, sha256: str, dest: Path) -> None:
+        self.fetched.append(url)
+        if url.endswith("source.json"):
+            data = self.source.encode()
+        elif url.endswith(".patch"):
+            data = self.patch
+        else:
+            data = self.archive
+        if hashlib.sha256(data).hexdigest() != sha256:
+            raise ConfigError([f"hash mismatch for {url}"])
+        dest.write_bytes(data)
+
+
 def _cp(code: int = 0, out: str = "") -> subprocess.CompletedProcess:
     return subprocess.CompletedProcess([], code, out, "")
 
@@ -321,6 +381,96 @@ class OverlayTest(unittest.TestCase):
             bl.ensure_overlay(src.manifest(), PROFILE, "0.17.0", self.cache, fetch=src.fetch)
 
 
+class PatchTest(unittest.TestCase):
+    def test_exact_application_and_mismatch_fails_closed(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "MODULE.bazel").write_text(PY_MODULE)
+            bl.apply_patch(root, PY_PATCH, 1)
+            self.assertIn('version = "2.4.5"', (root / "MODULE.bazel").read_text())
+            with self.assertRaises(ConfigError) as e:
+                bl.apply_patch(root, PY_PATCH, 1)
+            self.assertIn("does not match", str(e.exception.problems))
+            with self.assertRaises(ConfigError):
+                bl.apply_patch(root, PY_PATCH.replace("MODULE.bazel", "OTHER"), 1)
+
+
+class PythonOverlayTest(unittest.TestCase):
+    def setUp(self):
+        self.td = tempfile.TemporaryDirectory()
+        self.cache = Path(self.td.name)
+
+    def tearDown(self):
+        self.td.cleanup()
+
+    def test_runtime_tools_and_enforcement(self):
+        src = FakePySources()
+        ov = bl.ensure_overlay(
+            src.manifest(), PY_PROFILE, "0.17.0", self.cache, fetch=src.fetch, module=bl.RULES_PYTHON
+        )
+        version = MANIFEST["profiles"][PY_PROFILE]["tools"]["python"]["version"]
+        mod = (ov.path / "MODULE.bazel").read_text()
+        self.assertIn('version = "2.4.5"', mod)  # the registry patch
+        self.assertIn(f'python.toolchain(\n    python_version = "{version}",\n)', mod)
+        self.assertIn(f'"python_{version.replace(".", "_")}"', mod)
+        self.assertNotIn('"3.14"', mod)
+        self.assertIn("single_version_platform_override", mod)
+        self.assertIn('hub_name = "dp_pytools"', mod)
+        self.assertIn("dp_http_archive(", mod)
+        # the anchored block keeps its line count: the lockfile records tag locations
+        self.assertEqual(PY_MODULE.count("\n"), mod.split("\n# dev-platform")[0].count("\n"))
+        ext = (ov.path / "python" / "private" / "python.bzl").read_text()
+        self.assertIn("    _dp_fail_closed(module_ctx)\n", ext)
+        self.assertIn('if not mod or mod.name != "rules_python":', ext)
+        self.assertIn(f'_DP_VERSION = "{version}"', ext)
+        for name in (
+            "BUILD.bazel",
+            "python.bzl",
+            "lint.bzl",
+            "pytest_main.py",
+            "ty_main.py",
+            "ruff.toml",
+            "ty.toml",
+            "coveragerc",
+            "python_lock.txt",
+        ):
+            self.assertTrue((ov.path / "dev_platform" / name).is_file(), name)
+        self.assertNotIn("//dev-platform:", (ov.path / "dev_platform" / "lint.bzl").read_text())
+        self.assertEqual(ov.module, bl.RULES_PYTHON)
+        self.assertTrue(any(u.endswith("/patches/module_dot_bazel_version.patch") for u in src.fetched))
+
+    def test_missing_anchor_or_changed_patch_fails_closed(self):
+        files = dict(PY_FILES, **{"python/private/python.bzl": "def parse_modules():\n    pass\n"})
+        src = FakePySources(files)
+        with self.assertRaises(ConfigError):
+            bl.ensure_overlay(
+                src.manifest(), PY_PROFILE, "r", self.cache, fetch=src.fetch, module=bl.RULES_PYTHON
+            )
+        src = FakePySources(patch=PY_PATCH.replace('"0.0.0"', '"0.0.1"'))
+        with self.assertRaises(ConfigError):
+            bl.ensure_overlay(
+                src.manifest(), PY_PROFILE, "r", self.cache, fetch=src.fetch, module=bl.RULES_PYTHON
+            )
+
+    def test_flags_for_python_only_and_both(self):
+        py = bl.enforced_flags("lint", {bl.RULES_PYTHON: Path("/rp")})
+        self.assertIn("--override_module=rules_python=/rp", py)
+        self.assertNotIn(f"--extra_toolchains={bl.TOOLCHAINS}", py)
+        self.assertIn(f"--extra_toolchains={bl.PY_TOOLCHAINS}", py)
+        self.assertIn(f"--aspects={bl.PY_ASPECT}", py)
+        self.assertIn("--output_groups=dp_py_checks", py)
+        self.assertTrue(any("bootstrap_impl=script" in f for f in py))
+        both = bl.enforced_flags("lint", {bl.RULES_RUST: Path("/rr"), bl.RULES_PYTHON: Path("/rp")})
+        self.assertLess(
+            both.index("--override_module=rules_rust=/rr"), both.index("--override_module=rules_python=/rp")
+        )
+        self.assertIn(f"--aspects={','.join([*bl.ASPECTS, bl.PY_ASPECT])}", both)
+        lock = bl.argv("bazel", "lock", [], {bl.RULES_PYTHON: Path("/rp")}, Path("/rc"))
+        self.assertEqual(lock[lock.index("mod") + 1], "deps")
+        self.assertIn("--lockfile_mode=update", lock)
+        self.assertNotIn("--lockfile_mode=error", lock)
+
+
 def _bep(*events: dict) -> list[str]:
     return [json.dumps(e) for e in events]
 
@@ -400,6 +550,21 @@ class LintEvidence(unittest.TestCase):
         problems = bl.lint_problems(out, has_sources=lambda label: True)
         self.assertEqual(len(problems), 2)  # //a:x unchecked; and no rustfmt check anywhere
         self.assertEqual(out["targets"]["//a:x"]["rustfmt_checks"], "unchecked")
+
+    def test_python_targets_are_classified_only_when_python_is_linted(self):
+        aspect = {
+            "id": {"targetCompleted": {"label": "//p:lib", "aspect": bl.PY_ASPECT}},
+            "completed": {
+                "success": True,
+                "outputGroup": [{"name": bl.PY_GROUP, "fileSets": [{"id": "s1"}]}],
+            },
+        }
+        bep = _bep(_conf("//p:lib", "py_library"), aspect, _set("s1", 2))
+        self.assertEqual(bl.lint_outcome(bep)["targets"], {})
+        rows = bl.lint_outcome(bep, python=True)["targets"]
+        self.assertEqual(rows["//p:lib"][bl.PY_GROUP], "checked")
+        self.assertEqual(bl.lint_problems({"targets": rows}, lambda _: True, (bl.PY_GROUP,)), [])
+        self.assertTrue(bl.lint_problems({"targets": {}}, lambda _: True, (bl.PY_GROUP,)))
 
     def test_a_run_that_checked_nothing_fails(self):
         # the false green of #190: the aspects returned nothing for every target (external repository)
@@ -573,7 +738,23 @@ class Execute(unittest.TestCase):
         (self.project / "MODULE.bazel.lock").unlink()
         with self.assertRaises(ConfigError) as e:
             self._execute()
-        self.assertIn("--lockfile_mode=update", "\n".join(e.exception.problems))
+        self.assertIn("dev-platform bazel lock", "\n".join(e.exception.problems))
+
+    def test_lock_writes_the_lockfile_through_the_overlays(self):
+        (self.project / "MODULE.bazel.lock").unlink()
+
+        def run(argv, *, cwd, env, capture=True):
+            if "mod" in argv:
+                (self.project / "MODULE.bazel.lock").write_text("{}\n")
+            return self._run(argv, cwd=cwd, env=env, capture=capture)
+
+        _, rec = self._execute(args=(), command="lock", run=run)
+        self.assertTrue(rec["verified"], rec["problems"])
+        self.assertIn("--lockfile_mode=update", rec["argv"])
+        self.assertIsNone(rec["lockfile"]["sha256_before"])
+        self.assertEqual(rec["lockfile"]["mode"], "update")
+        with self.assertRaises(ConfigError):
+            self._execute(args=("//...",), command="lock")
 
     def test_other_bazel_version_is_refused(self):
         def run(argv, *, cwd, env, capture=True):

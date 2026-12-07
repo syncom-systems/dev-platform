@@ -74,6 +74,8 @@ themselves. MCP-RE's gate reads committed text and cannot see any of these.
    to the release's CPython and passes it with `--override_module=rules_python=...`. It refuses root Python
    toolchains, other versions and version files, and appends the platform's Python toolchains last. Ruff, ty, pytest
    and coverage run as Bazel actions from that tree, and `dev-platform bazel lint` covers Python as it covers Rust.
+   Because overriding rules_python changes the lock digest of its non-reproducible `uv` extension, the platform
+   writes the lock (`dev-platform bazel lock`, through the overlays); every other run verifies it read-only.
 6. **Capabilities are central.** The platform supplies, versions and qualifies:
    - *PyO3:* rules_rust_pyo3 pinned to the platform's rules_rust, and a PyO3 toolchain bound to the release's
      CPython. The project's `pyo3` crate version is a dependency declaration; the platform states which versions and

@@ -24,7 +24,12 @@ SCHEMA = "dev-platform.authority/v1"
 #: Modules the platform supplies (as a verified override): a project may depend on them, never override them.
 PLATFORM_MODULES = frozenset({"rules_rust", "rules_python"})
 #: Module extensions of platform modules whose root tags the platform's derived tree polices.
-PLATFORM_EXTENSIONS = frozenset({("@rules_rust//rust:extensions.bzl", "rust")})
+PLATFORM_EXTENSIONS = frozenset(
+    {
+        ("@rules_rust//rust:extensions.bzl", "rust"),
+        ("@rules_python//python/extensions:python.bzl", "python"),
+    }
+)
 
 #: Definitions in `.bzl` files: name -> (kind, why)
 DEFINITIONS = {

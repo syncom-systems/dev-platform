@@ -25,6 +25,23 @@ Added (Cargo never executes; [ADR 0029](docs/adr/0029-sole-development-environme
   the ledger. The ledger's stub path is part of every action's `PATH` and of the toolchain's `cargo`, so cached results
   are never shared across ledgers.
 
+Added (Design C for Python; [ADR 0029](docs/adr/0029-sole-development-environment-authority.md) decision 5):
+- A profile that pins rules_python also gets its verified rules_python tree from `dev-platform bazel`
+  (`--override_module=rules_python=...`). The tree is derived from the pinned BCR `source.json`, its archive, and its
+  registry patches, which are verified by their integrity and applied exactly or not at all. rules_python's own module
+  then declares the release's CPython (version, archives and hashes) as the default runtime, with the platform's
+  pinned pytest, coverage, ruff and ty. Its extension reads defaults and overrides from rules_python, not from the
+  root module. It fails closed on `python.defaults`, `python.override`, `python.single_version*_override` in any other
+  module, and on a `python.toolchain` with another version. The launcher adds the platform's Python toolchains last
+  and runs binaries and tests with `bootstrap_impl=script`.
+- `@rules_python//dev_platform:python.bzl` provides `dp_py_test` (pytest, LCOV under `bazel coverage`).
+  `dev-platform bazel lint` applies the platform's ruff and ty aspect to the project's py_* targets and proves from
+  the Build Event Protocol that each was checked.
+- `dev-platform bazel lock` writes `MODULE.bazel.lock` through the platform's overlays (`bazel mod deps`, update
+  mode). This is needed because an overridden rules_python changes its non-reproducible `uv` extension's usages, so a
+  lock written by plain Bazel cannot verify under Design C. Every other command still verifies the lock read-only.
+- The Cargo ledger is kept per output base (output root and project), not per output root.
+
 Added (authority check; [ADR 0029](docs/adr/0029-sole-development-environment-authority.md) decision 1):
 - `dev-platform authority [--project P] [--record F]` reads a project's Starlark files (`.bzl`, `BUILD`, `MODULE.bazel`
   and included module files) and reports:
