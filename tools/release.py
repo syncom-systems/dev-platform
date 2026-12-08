@@ -693,7 +693,7 @@ def qualification(a) -> dict:
     if not ident.is_file():
         raise Stop(f"releases/{version}/ is not recorded")
     run = gh_json("run", "view", run_id, "--repo", REPO, "--json",
-                  "workflowName,headBranch,event,status,conclusion,attempt,url,path")  # fmt: skip
+                  "workflowName,headBranch,event,status,conclusion,attempt,url,headSha")  # fmt: skip
     if run.get("workflowName") != "qualify-release" or run.get("headBranch") != "main":
         raise Stop(
             f"run {run_id} is {run.get('workflowName')} on {run.get('headBranch')}, not qualify-release on main"
