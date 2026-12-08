@@ -1,0 +1,455 @@
+{
+  "cases": {
+    "android-aar": {
+      "outcome": "fail",
+      "steps": [
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/home/runner/work/_temp/q/consumers/app",
+            "--record",
+            "/home/runner/work/_temp/evidence/app-linux/records/android-aar-012.json",
+            "build",
+            "--symlink_prefix=/",
+            "//aar:arith_aar"
+          ],
+          "do": "bazel",
+          "exit": 2,
+          "log": "logs/012-bazel_--project_home_runner_work__temp_q_consumers_app.log",
+          "name": "aar",
+          "outcome": "fail",
+          "output_tail": "config error: no toolchain manifest at /home/linuxbrew/.linuxbrew/Cellar/dev-platform/0.18.0/libexec/toolchains/manifest.json: pass --manifest",
+          "record": null,
+          "seconds": 0.4,
+          "timed_out": false,
+          "unmet": [
+            "exit 2, expected 0",
+            "no run record",
+            "no run record for cargo_invocations"
+          ]
+        },
+        {
+          "name": "aar inspected",
+          "outcome": "skipped"
+        }
+      ],
+      "unmet": [
+        "exit 2, expected 0",
+        "no run record",
+        "no run record for cargo_invocations"
+      ]
+    },
+    "android-jnilibs": {
+      "outcome": "fail",
+      "steps": [
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/home/runner/work/_temp/q/consumers/app",
+            "--record",
+            "/home/runner/work/_temp/evidence/app-linux/records/android-jnilibs-011.json",
+            "build",
+            "--symlink_prefix=/",
+            "//arith:jniLibs"
+          ],
+          "do": "bazel",
+          "exit": 2,
+          "log": "logs/011-bazel_--project_home_runner_work__temp_q_consumers_app.log",
+          "name": "jniLibs",
+          "outcome": "fail",
+          "output_tail": "config error: no toolchain manifest at /home/linuxbrew/.linuxbrew/Cellar/dev-platform/0.18.0/libexec/toolchains/manifest.json: pass --manifest",
+          "record": null,
+          "seconds": 0.4,
+          "timed_out": false,
+          "unmet": [
+            "exit 2, expected 0",
+            "no run record",
+            "no run record for cargo_invocations"
+          ]
+        },
+        {
+          "name": "jniLibs inspected",
+          "outcome": "skipped"
+        }
+      ],
+      "unmet": [
+        "exit 2, expected 0",
+        "no run record",
+        "no run record for cargo_invocations"
+      ]
+    },
+    "android-native": {
+      "outcome": "fail",
+      "steps": [
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/home/runner/work/_temp/q/consumers/app",
+            "--record",
+            "/home/runner/work/_temp/evidence/app-linux/records/android-native-010.json",
+            "build",
+            "--symlink_prefix=/",
+            "--config=dp-android-arm64",
+            "//native:native_so"
+          ],
+          "do": "bazel",
+          "exit": 2,
+          "log": "logs/010-bazel_--project_home_runner_work__temp_q_consumers_app.log",
+          "name": "arm64-v8a",
+          "outcome": "fail",
+          "output_tail": "config error: no toolchain manifest at /home/linuxbrew/.linuxbrew/Cellar/dev-platform/0.18.0/libexec/toolchains/manifest.json: pass --manifest",
+          "record": null,
+          "seconds": 0.4,
+          "timed_out": false,
+          "unmet": [
+            "exit 2, expected 0",
+            "no run record",
+            "no run record for cargo_invocations"
+          ]
+        },
+        {
+          "name": "arm64-v8a inspected",
+          "outcome": "skipped"
+        },
+        {
+          "name": "x86_64",
+          "outcome": "skipped"
+        },
+        {
+          "name": "x86_64 inspected",
+          "outcome": "skipped"
+        }
+      ],
+      "unmet": [
+        "exit 2, expected 0",
+        "no run record",
+        "no run record for cargo_invocations"
+      ]
+    },
+    "app-host-tests": {
+      "outcome": "fail",
+      "steps": [
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/home/runner/work/_temp/q/consumers/app",
+            "--record",
+            "/home/runner/work/_temp/evidence/app-linux/records/app-host-tests-009.json",
+            "test",
+            "--symlink_prefix=/",
+            "--test_output=errors",
+            "//crates/...",
+            "//fm/...",
+            "//arith:arith_test"
+          ],
+          "do": "bazel",
+          "exit": 2,
+          "log": "logs/009-bazel_--project_home_runner_work__temp_q_consumers_app.log",
+          "name": "host tests",
+          "outcome": "fail",
+          "output_tail": "config error: no toolchain manifest at /home/linuxbrew/.linuxbrew/Cellar/dev-platform/0.18.0/libexec/toolchains/manifest.json: pass --manifest",
+          "record": null,
+          "seconds": 0.4,
+          "timed_out": false,
+          "unmet": [
+            "exit 2, expected 0",
+            "no run record",
+            "no run record for cargo_invocations",
+            "0 tests passed, expected 5"
+          ]
+        }
+      ],
+      "unmet": [
+        "exit 2, expected 0",
+        "no run record",
+        "no run record for cargo_invocations",
+        "0 tests passed, expected 5"
+      ]
+    },
+    "consumer-setup": {
+      "consumers": {
+        "app": "fail"
+      },
+      "outcome": "fail"
+    },
+    "deps-update": {
+      "outcome": "fail",
+      "steps": [
+        {
+          "do": "edit",
+          "name": "the project adds itoa",
+          "outcome": "pass",
+          "unmet": []
+        },
+        {
+          "do": "edit",
+          "name": "and a target using it",
+          "outcome": "pass",
+          "unmet": []
+        },
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "deps",
+            "lock",
+            "--write"
+          ],
+          "do": "dp",
+          "exit": 1,
+          "log": "logs/013-deps_lock_--write.log",
+          "name": "re-lock",
+          "outcome": "fail",
+          "output_tail": "Traceback (most recent call last):\n  File \"/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform\", line 6, in <module>\n    sys.exit(main())\n             ~~~~^^\n  File \"/home/linuxbrew/.linuxbrew/Cellar/dev-platform/0.18.0/libexec/src/dev_platform/cli.py\", line 1990, in main\n    return _COMMANDS[args.cmd](args)\n           ~~~~~~~~~~~~~~~~~~~^^^^^^\n  File \"/home/linuxbrew/.linuxbrew/Cellar/dev-platform/0.18.0/libexec/src/dev_platform/cli.py\", line 1813, in cmd_deps\n    manifest = toolchain.validate(json.loads(manifest_path.read_text()))\n                                             ~~~~~~~~~~~~~~~~~~~~~~~^^\n  File \"/home/linuxbrew/.linuxbrew/opt/python@3.14/lib/python3.14/pathlib/__init__.py\", line 787, in read_text\n    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:\n         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/linuxbrew/.linuxbrew/opt/python@3.14/lib/python3.14/pathlib/__init__.py\", line 771, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: '/home/linuxbrew/.linuxbrew/Cellar/dev-platform/0.18.0/libexec/toolchains/manifest.json'",
+          "seconds": 0.5,
+          "timed_out": false,
+          "unmet": [
+            "exit 1, expected 0",
+            "dependencies.lock does not name 'itoa'"
+          ]
+        },
+        {
+          "name": "update one crate",
+          "outcome": "skipped"
+        },
+        {
+          "name": "the lock verifies",
+          "outcome": "skipped"
+        },
+        {
+          "name": "the build follows the lock",
+          "outcome": "skipped"
+        },
+        {
+          "name": "a version is edited by hand",
+          "outcome": "skipped"
+        },
+        {
+          "name": "deps verify refuses the edited version",
+          "outcome": "skipped"
+        },
+        {
+          "name": "the build refuses the edited version",
+          "outcome": "skipped"
+        },
+        {
+          "name": "a checksum is edited by hand",
+          "outcome": "skipped"
+        },
+        {
+          "name": "the build refuses the edited checksum",
+          "outcome": "skipped"
+        },
+        {
+          "do": "edit",
+          "name": "the project restores its lock",
+          "outcome": "error",
+          "unmet": [
+            "[Errno 2] No such file or directory: '/home/runner/work/_temp/q/app-dependencies.lock'"
+          ]
+        },
+        {
+          "do": "edit",
+          "name": "the project reverts its edits",
+          "outcome": "pass",
+          "unmet": []
+        }
+      ],
+      "unmet": [
+        "exit 1, expected 0",
+        "dependencies.lock does not name 'itoa'"
+      ]
+    },
+    "isolation": {
+      "consumers": {
+        "app": []
+      },
+      "outcome": "pass"
+    },
+    "tap-install": {
+      "brew_trust_available": true,
+      "brew_trust_run": false,
+      "checks": {
+        "cli_tree_digest": true,
+        "cli_version": true,
+        "formula_sha256": true,
+        "formula_tree_pin": true,
+        "formula_url": true,
+        "installed": true,
+        "trusted_formula_logged": true
+      },
+      "outcome": "pass",
+      "path": "tap",
+      "steps": [
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/bin/brew",
+            "tap",
+            "syncom-systems/dev-platform"
+          ],
+          "exit": 0,
+          "log": "logs/001-brew_tap.log",
+          "output_tail": "\u001b[32m==>\u001b[0m \u001b[1mDownloading Homebrew API data\u001b[0m\n\u2714\ufe0e JSON API packages.x86_64_linux.jws.json\n\u001b[34m==>\u001b[0m \u001b[1mTapping syncom-systems/dev-platform\u001b[0m\nCloning into '/home/linuxbrew/.linuxbrew/Homebrew/Library/Taps/syncom-systems/homebrew-dev-platform'...\nTapped 1 formula (18 files, 117KB).",
+          "seconds": 9.5,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/bin/brew",
+            "install",
+            "syncom-systems/dev-platform/dev-platform"
+          ],
+          "exit": 0,
+          "log": "logs/002-brew_install.log",
+          "output_tail": "\ud83c\udf7a  /home/linuxbrew/.linuxbrew/Cellar/bzip2/1.0.8: 31 files, 619.5KB\n\u001b[32m==>\u001b[0m \u001b[1mInstalling syncom-systems/dev-platform/dev-platform dependency: \u001b[32mexpat\u001b[39m (2.11.0)\u001b[0m\n\u001b[34m==>\u001b[0m \u001b[1mPouring expat--2.11.0.x86_64_linux.bottle.tar.gz\u001b[0m\n\ud83c\udf7a  /home/linuxbrew/.linuxbrew/Cellar/expat/2.11.0: 23 files, 1MB\n\u001b[32m==>\u001b[0m \u001b[1mInstalling syncom-systems/dev-platform/dev-platform dependency: \u001b[32mlibedit\u001b[39m (20260512-3.1)\u001b[0m\n\u001b[34m==>\u001b[0m \u001b[1mPouring libedit--20260512-3.1.x86_64_linux.bottle.tar.gz\u001b[0m\n\ud83c\udf7a  /home/linuxbrew/.linuxbrew/Cellar/libedit/20260512-3.1: 61 files, 1.8MB\n\u001b[32m==>\u001b[0m \u001b[1mInstalling syncom-systems/dev-platform/dev-platform dependency: \u001b[32mlibffi\u001b[39m (3.8.3)\u001b[0m\n\u001b[34m==>\u001b[0m \u001b[1mPouring libffi--3.8.3.x86_64_linux.bottle.tar.gz\u001b[0m\n\ud83c\udf7a  /home/linuxbrew/.linuxbrew/Cellar/libffi/3.8.3: 19 files, 1.3MB\n\u001b[32m==>\u001b[0m \u001b[1mInstalling syncom-systems/dev-platform/dev-platform dependency: \u001b[32mpython@3.14\u001b[39m (3.14.10)\u001b[0m\n\u001b[34m==>\u001b[0m \u001b[1mPouring python@3.14--3.14.10.x86_64_linux.bottle.tar.gz\u001b[0m\n\ud83c\udf7a  /home/linuxbrew/.linuxbrew/Cellar/python@3.14/3.14.10: 3,333 files, 82.6MB\n\u001b[32m==>\u001b[0m \u001b[1mInstalling \u001b[32msyncom-systems/dev-platform/dev-platform\u001b[39m\u001b[0m\n\ud83c\udf7a  /home/linuxbrew/.linuxbrew/Cellar/dev-platform/0.18.0: 102 files, 1.2MB, built in 1 second\n\u001b[32m==>\u001b[0m \u001b[1mCaveats\u001b[0m\n\u001b[34m==>\u001b[0m \u001b[1mdev-platform\u001b[0m\nThis is the dev-platform CLI and launcher only. A project's committed pins\n(dev-platform.toml, dev-platform.release-pins.json) select its platform release:\n  dev-platform setup\ninstalls exactly that release with its own pinned trusted installer (release\nattestations are verified with gh: run `gh auth login` once), provisions its\ntoolchains and runs its doctor. `brew upgrade` changes this CLI only; project\npins, installed releases and CI are unaffected.\n\u001b[34m==>\u001b[0m \u001b[1mTrusted formula syncom-systems/dev-platform/dev-platform\u001b[0m\n\u001b[32m==>\u001b[0m \u001b[1mFetching downloads for: \u001b[32mdev-platform\u001b[39m\u001b[0m\n\u2714\ufe0e Bottle Manifest gh (2.106.1)\n\u2714\ufe0e Bottle Manifest ca-certificates (2026-12-03)\n\u2714\ufe0e Bottle Manifest mpdecimal (4.0.1)\n\u2714\ufe0e Bottle Manifest openssl@4 (4.1.1)\n\u2714\ufe0e Bottle Manifest ncurses (6.6)\n\u2714\ufe0e Bottle Manifest readline (8.3.6)\n\u2714\ufe0e Bottle Manifest zlib-ng-compat (2.3.3_1)\n::warning::Landlock ABI 10 or later is required to deny all network access; found ABI 8. Applying the network restrictions supported by this kernel.\n\u2714\ufe0e Bottle Manifest sqlite (3.54.1)\n\u2714\ufe0e Bottle mpdecimal (4.0.1)\n\u2714\ufe0e Bottle Manifest xz (5.8.5)\n\u2714\ufe0e Bottle Manifest lz4 (1.11.1)\n\u2714\ufe0e Bottle Manifest zstd (1.6.0)\n\u2714\ufe0e Bottle Manifest bzip2 (1.0.8)\n\u2714\ufe0e Bottle zlib-ng-compat (2.3.3_1)\n\u2714\ufe0e Bottle ca-certificates (2026-12-03)\n\u2714\ufe0e Bottle Manifest expat (2.11.0)\n\u2714\ufe0e Bottle readline (8.3.6)\n\u2714\ufe0e Bottle Manifest libedit (20260512-3.1)\n\u2714\ufe0e Bottle sqlite (3.54.1)\n\u2714\ufe0e Bottle Manifest libffi (3.8.3)\n\u2714\ufe0e Bottle gh (2.106.1)\n\u2714\ufe0e Bottle ncurses (6.6)\n\u2714\ufe0e Bottle Manifest python@3.14 (3.14.10)\n\u2714\ufe0e Bottle openssl@4 (4.1.1)\n\u2714\ufe0e Formula dev-platform (0.18.0)\n\u2714\ufe0e Bottle xz (5.8.5)\n\u2714\ufe0e Bottle bzip2 (1.0.8)\n\u2714\ufe0e Bottle lz4 (1.11.1)\n\u2714\ufe0e Bottle expat (2.11.0)\n\u2714\ufe0e Bottle libedit (20260512-3.1)\n\u2714\ufe0e Bottle libffi (3.8.3)\n\u2714\ufe0e Bottle zstd (1.6.0)\n\u2714\ufe0e Bottle python@3.14 (3.14.10)",
+          "seconds": 42.2,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "--version"
+          ],
+          "exit": 0,
+          "log": "logs/003-version.log",
+          "output_tail": "dev-platform 0.18.0",
+          "seconds": 0.6,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "digest",
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/libexec"
+          ],
+          "exit": 0,
+          "log": "logs/004-digest.log",
+          "output_tail": "f8827207df945aea03c7a166670f29334faf885b2a0c5aaa904189e84554fd62",
+          "seconds": 0.6,
+          "timed_out": false
+        }
+      ],
+      "unmet": []
+    }
+  },
+  "cell": {
+    "cell": "app-linux",
+    "group": "app",
+    "host": "linux",
+    "runs_on": "ubuntu-24.04",
+    "timeout_minutes": 150,
+    "user_namespaces": true
+  },
+  "diagnostic": [],
+  "preflight": {
+    "problems": [],
+    "workspace": [
+      ".git",
+      "qualification"
+    ]
+  },
+  "qualification": {
+    "commit": "2150e207231221680685366e5633166ff838c9be",
+    "tree": "227efe690afb91936d5063a6c49de8bccae45ffb"
+  },
+  "release": {
+    "archive_sha256": "152f092e4fec81aedda1fabe5be2396ee8780e911e4a5815e6a98f7aa5f119f3",
+    "source_revision": "1490145aceb8dd079107c9ccbb7e03432a69548d",
+    "tree_digest_pin": "f8827207df945aea03c7a166670f29334faf885b2a0c5aaa904189e84554fd62",
+    "version": "0.18.0"
+  },
+  "runner": {
+    "image": {
+      "ImageOS": "ubuntu24",
+      "ImageVersion": "20261129.29.1"
+    },
+    "job": "cell",
+    "machine": "x86_64",
+    "release": "7.0.0-1020-azure",
+    "run_attempt": "1",
+    "run_id": "48055834201",
+    "runner_environment": "github-hosted",
+    "runner_name": "GitHub Actions 1000023786",
+    "system": "Linux",
+    "workflow_ref": "syncom-systems/dev-platform/.github/workflows/qualify-release.yml@refs/heads/main"
+  },
+  "schema": "dev-platform.qualification-cell/v1",
+  "setup": {
+    "app": {
+      "outcome": "fail",
+      "root": "/home/runner/work/_temp/q/consumers/app",
+      "steps": [
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "install",
+            "--version",
+            "0.18.0",
+            "--profile",
+            "rust-python-ty-mobile-bazel-9.3"
+          ],
+          "exit": 1,
+          "log": "logs/005-install_--version_0.18.0.log",
+          "output_tail": "created   /home/runner/work/_temp/q/consumers/app/dev-platform.toml (the only file written in the project)\ncli        dev-platform 0.18.0 (/home/linuxbrew/.linuxbrew/Cellar/dev-platform/0.18.0/libexec/src): launcher only: the project's pins select the release\nlocations  job: store /home/runner/work/_temp/dev-platform/versions; toolchains /home/runner/work/_temp/dev-platform/toolchains; cache /home/runner/work/_temp/dev-platform/cache\nproject    /home/runner/work/_temp/q/consumers/app\nexecutes   release 0.18.0 (the pinned release runs; the CLI above only verifies and launches it)\npinned     0.18.0 tree f8827207df945aea03c7a166670f29334faf885b2a0c5aaa904189e84554fd62 archive 152f092e4fec81aedda1fabe5be2396ee8780e911e4a5815e6a98f7aa5f119f3 revision 1490145aceb8dd079107c9ccbb7e03432a69548d profile rust-python-ty-mobile-bazel-9.3\nrelease    installed: /home/runner/work/_temp/dev-platform/versions/0.18.0; state verified (verified now, by the pinned trusted installer (provenance, SBOM and build environment attestations; archive, revision and tree digest pins))\nrefused    release 0.18.0 could not prepare rust-python-ty-mobile-bazel-9.3: profile 'rust-python-ty-mobile-bazel-9.3' needs the platform's Bazel configuration (dev-platform/) inside the repository; repository isolation forbids installing it, so this profile cannot be prepared",
+          "seconds": 16.8,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "setup"
+          ],
+          "exit": 1,
+          "log": "logs/006-setup.log",
+          "output_tail": "cli        dev-platform 0.18.0 (/home/linuxbrew/.linuxbrew/Cellar/dev-platform/0.18.0/libexec/src): launcher only: the project's pins select the release\nlocations  job: store /home/runner/work/_temp/dev-platform/versions; toolchains /home/runner/work/_temp/dev-platform/toolchains; cache /home/runner/work/_temp/dev-platform/cache\nproject    /home/runner/work/_temp/q/consumers/app\nexecutes   release 0.18.0 (the pinned release runs; the CLI above only verifies and launches it)\npinned     0.18.0 tree f8827207df945aea03c7a166670f29334faf885b2a0c5aaa904189e84554fd62 archive 152f092e4fec81aedda1fabe5be2396ee8780e911e4a5815e6a98f7aa5f119f3 revision 1490145aceb8dd079107c9ccbb7e03432a69548d profile rust-python-ty-mobile-bazel-9.3\nrelease    present: /home/runner/work/_temp/dev-platform/versions/0.18.0; state verified (verified by the pinned trusted installer at installation; tree digest re-checked now)\nrefused    release 0.18.0 could not prepare rust-python-ty-mobile-bazel-9.3: profile 'rust-python-ty-mobile-bazel-9.3' needs the platform's Bazel configuration (dev-platform/) inside the repository; repository isolation forbids installing it, so this profile cannot be prepared",
+          "seconds": 0.9,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "deps",
+            "lock",
+            "--write"
+          ],
+          "exit": 1,
+          "log": "logs/007-deps_lock_--write.log",
+          "output_tail": "Traceback (most recent call last):\n  File \"/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform\", line 6, in <module>\n    sys.exit(main())\n             ~~~~^^\n  File \"/home/linuxbrew/.linuxbrew/Cellar/dev-platform/0.18.0/libexec/src/dev_platform/cli.py\", line 1990, in main\n    return _COMMANDS[args.cmd](args)\n           ~~~~~~~~~~~~~~~~~~~^^^^^^\n  File \"/home/linuxbrew/.linuxbrew/Cellar/dev-platform/0.18.0/libexec/src/dev_platform/cli.py\", line 1813, in cmd_deps\n    manifest = toolchain.validate(json.loads(manifest_path.read_text()))\n                                             ~~~~~~~~~~~~~~~~~~~~~~~^^\n  File \"/home/linuxbrew/.linuxbrew/opt/python@3.14/lib/python3.14/pathlib/__init__.py\", line 787, in read_text\n    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:\n         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/linuxbrew/.linuxbrew/opt/python@3.14/lib/python3.14/pathlib/__init__.py\", line 771, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: '/home/linuxbrew/.linuxbrew/Cellar/dev-platform/0.18.0/libexec/toolchains/manifest.json'",
+          "seconds": 0.5,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/home/runner/work/_temp/q/consumers/app",
+            "--record",
+            "/home/runner/work/_temp/evidence/app-linux/records/setup-app-lock.json",
+            "lock"
+          ],
+          "exit": 2,
+          "log": "logs/008-bazel_--project_home_runner_work__temp_q_consumers_app.log",
+          "output_tail": "config error: no toolchain manifest at /home/linuxbrew/.linuxbrew/Cellar/dev-platform/0.18.0/libexec/toolchains/manifest.json: pass --manifest",
+          "seconds": 0.4,
+          "timed_out": false
+        }
+      ],
+      "unmet": [
+        "dev-platform install failed",
+        "dev-platform setup failed",
+        "dev-platform deps lock --write failed",
+        "dev-platform bazel lock failed"
+      ],
+      "usable": true
+    }
+  },
+  "trial": false
+}

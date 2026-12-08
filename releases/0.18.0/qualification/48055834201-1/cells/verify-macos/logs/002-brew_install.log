@@ -1,0 +1,14 @@
+[34m==>[0m [1mInstalling dev-platform from syncom-systems/dev-platform[0m
+🍺  /opt/homebrew/Cellar/dev-platform/0.18.0: 102 files, 1.1MB, built in 7 seconds
+[32m==>[0m [1mCaveats[0m
+[34m==>[0m [1mdev-platform[0m
+This is the dev-platform CLI and launcher only. A project's committed pins
+(dev-platform.toml, dev-platform.release-pins.json) select its platform release:
+  dev-platform setup
+installs exactly that release with its own pinned trusted installer (release
+attestations are verified with gh: run `gh auth login` once), provisions its
+toolchains and runs its doctor. `brew upgrade` changes this CLI only; project
+pins, installed releases and CI are unaffected.
+[34m==>[0m [1mTrusted formula syncom-systems/dev-platform/dev-platform[0m
+[32m==>[0m [1mFetching downloads for: [32mdev-platform[39m[0m
+✔︎ Formula dev-platform (0.18.0)

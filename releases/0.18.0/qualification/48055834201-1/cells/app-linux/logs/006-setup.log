@@ -1,0 +1,7 @@
+cli        dev-platform 0.18.0 (/home/linuxbrew/.linuxbrew/Cellar/dev-platform/0.18.0/libexec/src): launcher only: the project's pins select the release
+locations  job: store /home/runner/work/_temp/dev-platform/versions; toolchains /home/runner/work/_temp/dev-platform/toolchains; cache /home/runner/work/_temp/dev-platform/cache
+project    /home/runner/work/_temp/q/consumers/app
+executes   release 0.18.0 (the pinned release runs; the CLI above only verifies and launches it)
+pinned     0.18.0 tree f8827207df945aea03c7a166670f29334faf885b2a0c5aaa904189e84554fd62 archive 152f092e4fec81aedda1fabe5be2396ee8780e911e4a5815e6a98f7aa5f119f3 revision 1490145aceb8dd079107c9ccbb7e03432a69548d profile rust-python-ty-mobile-bazel-9.3
+release    present: /home/runner/work/_temp/dev-platform/versions/0.18.0; state verified (verified by the pinned trusted installer at installation; tree digest re-checked now)
+refused    release 0.18.0 could not prepare rust-python-ty-mobile-bazel-9.3: profile 'rust-python-ty-mobile-bazel-9.3' needs the platform's Bazel configuration (dev-platform/) inside the repository; repository isolation forbids installing it, so this profile cannot be prepared

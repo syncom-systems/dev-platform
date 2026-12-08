@@ -1,0 +1,1 @@
+config error: no toolchain manifest at /home/linuxbrew/.linuxbrew/Cellar/dev-platform/0.18.0/libexec/toolchains/manifest.json: pass --manifest

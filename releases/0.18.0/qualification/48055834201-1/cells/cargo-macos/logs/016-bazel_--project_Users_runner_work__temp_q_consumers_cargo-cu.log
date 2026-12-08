@@ -1,0 +1,1 @@
+config error: no toolchain manifest at /opt/homebrew/Cellar/dev-platform/0.18.0/libexec/toolchains/manifest.json: pass --manifest
