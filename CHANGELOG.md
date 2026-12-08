@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+## 0.18.2
 Fixed:
 - `doctor`, `check` and `setup`'s final diagnosis verify a Bazel profile with launcher delivery when the project holds no
   `dev-platform/generated.json` (0.18.1's `setup` prepared the toolchain, then refused at `doctor`). Those records list
