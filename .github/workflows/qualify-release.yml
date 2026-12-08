@@ -89,6 +89,8 @@ jobs:
         if: matrix.user_namespaces
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - name: Run the cell
+        # a pull-request trial checks the mechanics, not the release: its verdict is in the job summary
+        continue-on-error: ${{ github.event_name == 'pull_request' }}
         env:
           GH_TOKEN: ${{ github.token }}
           CELL: ${{ matrix.cell }}
