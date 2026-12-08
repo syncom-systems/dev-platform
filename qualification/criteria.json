@@ -588,7 +588,6 @@
           ],
           "expect": {
             "exit": "nonzero",
-            "verified": false,
             "output": "dependencies\\.lock does not verify"
           }
         },

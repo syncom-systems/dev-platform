@@ -282,6 +282,8 @@ def _macho_platforms(data: bytes) -> list[int]:
         cmd, size = struct.unpack_from("<II", data, off)
         if cmd == 0x32:  # LC_BUILD_VERSION
             out.append(struct.unpack_from("<I", data, off + 8)[0])
+        elif cmd == 0x25:  # LC_VERSION_MIN_IPHONEOS: the pre-LC_BUILD_VERSION spelling of platform 2 (iOS)
+            out.append(2)
         off += size
     return out
 
