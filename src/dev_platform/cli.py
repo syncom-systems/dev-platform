@@ -702,7 +702,10 @@ def environment_for(cfg, res, root: Path) -> dict | None:
     profile = cfg.platform.profile
     if not profile or not res.release:
         return None
-    env = toolchain.verify_profile(res.release["toolchains"], profile, root)
+    manifest = res.release["toolchains"]
+    env = toolchain.verify_profile(
+        manifest, profile, root, delivery=toolchain.bazel_delivery(manifest, profile, root)
+    )
     return toolchain.with_host_requirements(env, toolchain.host_requirements(cfg.host_tools))
 
 
@@ -1270,7 +1273,10 @@ def cmd_toolchain(args) -> int:
     if args.tcmd == "verify":
         rec = toolchain.verify_profile(manifest, args.profile, Path.cwd(), delivery=args.bazel_delivery)
         print(json.dumps(rec, indent=2, sort_keys=True))
-        bad = not rec["conformant"] or (args.require_certifiable and rec["assurance"] != "certifiable")
+        strong = rec["assurance"] == "certifiable" or (
+            args.bazel_delivery == "launcher" and toolchain.host_certifiable(rec)
+        )
+        bad = not rec["conformant"] or (args.require_certifiable and not strong)
         return EXIT_UNSATISFIED if bad else EXIT_OK
     print(json.dumps(toolchain.measure(manifest, args.profile), indent=2, sort_keys=True))
     return EXIT_OK

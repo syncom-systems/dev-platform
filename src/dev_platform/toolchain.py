@@ -185,7 +185,7 @@ STRENGTH = {
     "bazel-locked": 2,
     "config-locked": 2,
     # ADR 0028: the launcher delivers and verifies these on every `dev-platform bazel` run, not this record
-    "launcher-delivered": 2,
+    "launcher-delivered": 1,
 }
 CERTIFIABLE_STRENGTH = 2
 
@@ -329,6 +329,21 @@ def runtime_env(manifest: dict, profile: str) -> dict[str, str]:
         if spec.get("bazel_managed") and pin:
             env["BAZELISK_VERIFY_SHA256"] = pin
     return env
+
+
+def bazel_delivery(manifest: dict, profile: str, root: Path) -> str:
+    """ "launcher" for a Bazel profile in a project without the legacy generated files (ADR 0027, 0028)."""
+    has_bazel = "bazel" in (manifest.get("profiles", {}).get(profile) or {})
+    legacy = (root / "dev-platform" / "generated.json").is_file()
+    return "launcher" if has_bazel and not legacy else "project"
+
+
+def host_certifiable(rec: dict) -> bool:
+    """Conformant, and every tool this record verifies is strong: the only weak ones are the Bazel-managed
+    tools a launcher-delivered record leaves to `dev-platform bazel`. Its `assurance` stays "diagnostic"."""
+    return bool(rec["conformant"]) and all(
+        t["identity"] == "launcher-delivered" for t in rec["tools"] if t["name"] in rec["weak_tools"]
+    )
 
 
 def verify_profile(
