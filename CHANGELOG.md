@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+## 0.18.1
 Decided:
 - [ADR 0030](docs/adr/0030-automated-release-qualification.md): release qualification is an automated CI
   responsibility of this repository (the `qualify-release` workflow, against the published release through ordinary
