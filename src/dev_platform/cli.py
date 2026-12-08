@@ -165,6 +165,13 @@ def build_parser() -> argparse.ArgumentParser:
     tv.add_argument("--manifest", type=Path, default=Path("toolchains/manifest.json"))
     tv.add_argument("--profile", required=True)
     tv.add_argument("--require-certifiable", action="store_true", help="exit 1 unless every tool is strong")
+    tv.add_argument(
+        "--bazel-delivery",
+        choices=("project", "launcher"),
+        default="project",
+        help="where a Bazel profile's Bazel-managed tools come from: files in the project (ADR 0025), or the "
+        "launcher, which verifies them on every `dev-platform bazel` run (ADR 0028, repository isolation)",
+    )
     tp = tsub.add_parser(
         "provision", help="realize a profile's pinned tools into a version-keyed local store"
     )
@@ -1261,7 +1268,7 @@ def cmd_toolchain(args) -> int:
         )
         return EXIT_OK
     if args.tcmd == "verify":
-        rec = toolchain.verify_profile(manifest, args.profile, Path.cwd())
+        rec = toolchain.verify_profile(manifest, args.profile, Path.cwd(), delivery=args.bazel_delivery)
         print(json.dumps(rec, indent=2, sort_keys=True))
         bad = not rec["conformant"] or (args.require_certifiable and rec["assurance"] != "certifiable")
         return EXIT_UNSATISFIED if bad else EXIT_OK

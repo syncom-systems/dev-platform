@@ -89,7 +89,14 @@ def verify(
         c.name: json.loads((c / "cell.json").read_text()) for c in cells if (c / "cell.json").is_file()
     }
     again = derive(criteria, resolved, bundles)
-    for k in ("state", "complete", "required", "criteria", "release"):
+    for k in (
+        "state",
+        "complete",
+        "required",
+        "criteria",
+        "release",
+        *(("failures",) if "failures" in verdict else ()),
+    ):
         if again.get(k) != verdict.get(k):
             problems.append(f"re-derived {k} differs from the recorded verdict")
     return verdict, problems

@@ -2,7 +2,11 @@
 
 Status: Proposed — candidate architecture (owner decision, 2026-11-03, issue #190: Design C is the authorized
 direction; Design B is not). The prototype (`dev-platform bazel`, `src/dev_platform/bazel_launch.py`) is
-experimental: not released, not used by any consumer, and not yet part of `check`, `setup` or a workflow.
+experimental: not released, not used by any consumer, and not yet part of `check` or a workflow. `install` and
+`setup` use it (2026-12-08): `toolchain prepare` of a Bazel profile in a project without `dev-platform/generated.json`
+verifies the host tools (`toolchain verify --bazel-delivery launcher`) and reports the Bazel-managed tools and the Bazel
+configuration as `launcher-delivered`, which that record does not verify; `dev-platform bazel` verifies them on every run
+(decision 5). Nothing is written into the project.
 
 ## Context
 ADR 0027 removed every platform-generated file from consuming repositories, which left Bazel profiles without a

@@ -132,6 +132,13 @@ The authority for `qualification/criteria.json`. Hosts: `macos` is macOS arm64, 
 | `host-prerequisites` | the pinned Xcode selected beside another, without changing `xcode-select`; a clean install from the tap without `brew trust` | Xcode: macos; tap: macos, linux |
 | `isolation` | after setup and every case: no platform-written file in the consumer except `dev-platform.toml` and the committed lock | macos, linux |
 
+## Root failures and dependents
+A case that fails after an earlier step of its cell failed (`preflight`, `tap-install`, or the consumer's setup) is
+recorded with `blocked_by`; the verdict's `failures` lists the roots (non-passing cases that ran, and a failed
+preflight) and, for each dependent, its root. This is evidence for the reader and never changes the state: a dependent
+is non-passing like any other, no criterion passes on a dependent, and `incomplete` and `not-qualified` keep their
+meaning (decision 5). Verdicts recorded before this field are re-derived without it.
+
 ## Consequences
 - Qualification costs runner time for each release, including hosted macOS minutes. The repository is public, so
   hosted runners are not billed. The Mathlib case is the longest.

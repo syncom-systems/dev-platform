@@ -182,6 +182,39 @@ class Verdict(unittest.TestCase):
         v = verdict.derive(CRITERIA, RESOLVED, b)
         self.assertEqual((v["state"], v["complete"]), ("not-qualified", False))
 
+    def test_root_failures_are_told_from_dependents_without_changing_the_verdict(self) -> None:
+        b = all_bundles()
+        b["app-linux"]["cases"]["consumer-setup"] = {"outcome": "fail"}
+        b["app-linux"]["cases"]["android-aar"] = {"outcome": "fail", "blocked_by": "setup:app"}
+        b["app-linux"]["cases"]["ios"] = {
+            "outcome": "pass",
+            "blocked_by": "setup:app",
+        }  # it passed: not a failure
+        v = verdict.derive(CRITERIA, RESOLVED, b)
+        self.assertEqual((v["state"], v["complete"]), ("not-qualified", True))
+        self.assertEqual(v["criteria"]["mobile"]["state"], "fail")  # a dependent still never passes
+        f = v["failures"]
+        self.assertEqual(f["roots"], [{"case": "consumer-setup", "cell": "app-linux", "outcome": "fail"}])
+        self.assertEqual(
+            f["dependent"],
+            [{"case": "android-aar", "cell": "app-linux", "outcome": "fail",
+              "root": {"case": "consumer-setup", "cell": "app-linux"}}],
+        )  # fmt: skip
+
+    def test_a_failure_without_a_failed_prerequisite_is_a_root(self) -> None:
+        b = all_bundles()
+        b["app-linux"]["cases"]["android-aar"] = {"outcome": "fail"}
+        f = verdict.derive(CRITERIA, RESOLVED, b)["failures"]
+        self.assertEqual((len(f["roots"]), f["dependent"]), (1, []))
+
+    def test_a_preflight_failure_is_one_root_for_its_cell(self) -> None:
+        b = all_bundles()
+        for cid, c in b["cargo-linux"]["cases"].items():
+            b["cargo-linux"]["cases"][cid] = {"outcome": "error", "blocked_by": "preflight"}
+        f = verdict.derive(CRITERIA, RESOLVED, b)["failures"]
+        self.assertEqual(f["roots"], [{"case": "preflight", "cell": "cargo-linux", "outcome": "error"}])
+        self.assertTrue(f["dependent"])
+
     def test_foreign_bundles_are_rejected(self) -> None:
         for over in (
             {"release": {**{k: IDENTITY[k] for k in verdict.RELEASE_KEYS}, "archive_sha256": "f" * 64}},

@@ -125,6 +125,8 @@ def _prepare(manifest, version, profile, project, dest, cenv, run, mf) -> dict:
 
     def verify() -> tuple[subprocess.CompletedProcess, dict]:
         argv = ["toolchain", "verify", "--manifest", str(mf), "--profile", profile, "--require-certifiable"]
+        if bazel_delivery == "launcher":
+            argv += ["--bazel-delivery", "launcher"]
         r = run(child(*argv, python=interpreter(manifest, profile, dest)), env=with_path(cenv, dest),
                 cwd=str(project))  # fmt: skip
         return r, first_json(r.stdout or "")
@@ -132,17 +134,13 @@ def _prepare(manifest, version, profile, project, dest, cenv, run, mf) -> dict:
     def facts(rec: dict) -> dict:
         return {k: rec.get(k) for k in ("conformant", "assurance", "identity_digest")}
 
-    if (
-        "bazel" in manifest["profiles"][profile]
-        and not (project / "dev-platform" / "generated.json").is_file()
-    ):
-        # Repository isolation (ADR 0027): preparing a profile never writes into the project. A Bazel profile
-        # is verified against the platform's generated Bazel files in the project, which nothing may install,
-        # so it is unsupported until the project already holds them (placed there by its owner, never here).
-        raise PrepareError(
-            f"profile {profile!r} needs the platform's Bazel configuration (dev-platform/) inside the "
-            "repository; repository isolation forbids installing it, so this profile cannot be prepared"
-        )
+    # Repository isolation (ADR 0027, 0028): a Bazel profile's Bazel-managed tools and configuration are not
+    # files of the project; `dev-platform bazel` derives and verifies them on every run. A project that still
+    # holds the legacy generated files (ADR 0025) is verified against them as before.
+    legacy = (project / "dev-platform" / "generated.json").is_file()
+    bazel_delivery = "launcher" if "bazel" in manifest["profiles"][profile] and not legacy else "project"
+    if bazel_delivery == "launcher":
+        out["bazel_delivery"] = "launcher"  # the Bazel-managed part is verified per run, not by this record
 
     if dest.is_dir():
         r, rec = verify()

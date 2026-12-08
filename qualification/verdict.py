@@ -99,7 +99,13 @@ def derive(criteria: dict, resolved: dict, bundles: dict[str, dict]) -> dict:
             outcome = ((b.get("cases") or {}).get(r["case"]) or {}).get("outcome") or "missing"
             if outcome not in ("pass", "fail", "error"):
                 outcome = "missing" if outcome != "skipped" else "error"
-        req.append({**r, "outcome": outcome, "criteria": criteria_of(criteria, r["case"])})
+        row = {**r, "outcome": outcome, "criteria": criteria_of(criteria, r["case"])}
+        blocked = (
+            ((b or {}).get("cases") or {}).get(r["case"], {}).get("blocked_by") if b is not None else None
+        )
+        if blocked and outcome != "pass":
+            row["blocked_by"] = blocked  # the case could not meaningfully run: see failures()
+        req.append(row)
     outcomes = {r["outcome"] for r in req}
     if "fail" in outcomes:
         state = "not-qualified"
@@ -128,8 +134,39 @@ def derive(criteria: dict, resolved: dict, bundles: dict[str, dict]) -> dict:
         "trial": resolved.get("trial"),
         "criteria": by_criterion,
         "required": req,
+        "failures": failures(req),
         "rejected_bundles": problems,
     }
+
+
+def failures(req: list[dict]) -> dict:
+    """Root failures apart from the cases that could not meaningfully run because a root one failed first.
+
+    A root is a non-passing required case that ran (or the cell's preflight). A dependent is a non-passing
+    case the harness recorded as `blocked_by` an earlier step of its cell (`preflight`, `tap-install`, or
+    `setup:<consumer>`, whose root is the cell's `consumer-setup`). The verdict state ignores the distinction:
+    a dependent still never passes, so the evidence reads "fix these roots first", not "these are fine"."""
+    roots, dependent, seen = [], [], set()
+    for r in req:
+        if r["outcome"] == "pass":
+            continue
+        by = r.get("blocked_by")
+        if not by:
+            roots.append({"case": r["case"], "cell": r["cell"], "outcome": r["outcome"]})
+            continue
+        root = {"preflight": "preflight", "tap-install": "tap-install"}.get(by, "consumer-setup")
+        dependent.append(
+            {
+                "case": r["case"],
+                "cell": r["cell"],
+                "outcome": r["outcome"],
+                "root": {"case": root, "cell": r["cell"]},
+            }
+        )
+        if root == "preflight" and r["cell"] not in seen:
+            seen.add(r["cell"])
+            roots.append({"case": "preflight", "cell": r["cell"], "outcome": r["outcome"]})
+    return {"roots": roots, "dependent": dependent}
 
 
 def criteria_digest(path: Path) -> str:
@@ -162,6 +199,8 @@ def main(argv: list[str] | None = None) -> int:
     Path(a.out).write_text(json.dumps(verdict, indent=2, sort_keys=True) + "\n")
     summary = {k: verdict[k] for k in ("state", "complete", "recordable")}
     summary["criteria"] = {k: v["state"] for k, v in verdict["criteria"].items()}
+    summary["root_failures"] = [f"{r['case']}@{r['cell']}" for r in verdict["failures"]["roots"]]
+    summary["dependent_failures"] = len(verdict["failures"]["dependent"])
     print(json.dumps(summary, indent=1))
     return 0
 
