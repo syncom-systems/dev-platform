@@ -105,14 +105,20 @@ def _gh_json(argv: list[str]) -> dict:
     return json.loads(r.stdout)
 
 
-def versions_added(event: dict) -> list[str]:
-    """Versions whose identity record a push adds (each commit's added files, as GitHub lists them)."""
+def versions_added(event: dict, repo: str | None = None) -> list[str]:
+    """Versions whose identity record a push adds: each commit's added files as the event lists them, and the
+    files GitHub's compare of the push's before and after revisions reports as added. The event's per-commit
+    list is empty for a merge commit (0.18.1's records), so the comparison is what finds those."""
+    paths = [p for c in event.get("commits") or [] for p in c.get("added") or []]
+    before, after = event.get("before"), event.get("after")
+    if repo and before and after and not set(before) <= {"0"}:
+        cmp = _gh_json(["api", f"repos/{repo}/compare/{before}...{after}"])
+        paths += [f["filename"] for f in cmp.get("files") or [] if f.get("status") == "added"]
     found = []
-    for commit in event.get("commits") or []:
-        for path in commit.get("added") or []:
-            m = _IDENTITY.match(path)
-            if m and m[1] not in found:
-                found.append(m[1])
+    for path in paths:
+        m = _IDENTITY.match(path)
+        if m and m[1] not in found:
+            found.append(m[1])
     return found
 
 
@@ -137,7 +143,7 @@ def choose_version(
             raise Refused(f"dispatch: version {dispatched!r} is not MAJOR.MINOR.PATCH")
         return dispatched, False, "dispatch on main"
     if name == "push":
-        added = versions_added(event)
+        added = versions_added(event, env.get("GITHUB_REPOSITORY"))
         if not added:
             return None, False, "push to main adds no releases/<version>/identity.json"
         if len(added) > 1:
