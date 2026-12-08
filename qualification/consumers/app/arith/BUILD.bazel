@@ -55,4 +55,5 @@ dp_android_jnilibs(
     name = "jniLibs",
     library = ":arith_android",
     soname = "libarith.so",
+    visibility = ["//aar:__pkg__"],
 )

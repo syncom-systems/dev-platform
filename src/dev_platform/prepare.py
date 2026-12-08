@@ -27,6 +27,7 @@ from pathlib import Path
 from dev_platform.errors import EXIT_UNSATISFIED, EXIT_USAGE, DevPlatformError
 from dev_platform.provision import platform_key, tool_dirs
 from dev_platform.toolchain import PYTHON_TOKEN
+from dev_platform.toolchain import bazel_delivery as bazel_delivery_of
 
 Run = Callable[..., subprocess.CompletedProcess]
 
@@ -137,8 +138,7 @@ def _prepare(manifest, version, profile, project, dest, cenv, run, mf) -> dict:
     # Repository isolation (ADR 0027, 0028): a Bazel profile's Bazel-managed tools and configuration are not
     # files of the project; `dev-platform bazel` derives and verifies them on every run. A project that still
     # holds the legacy generated files (ADR 0025) is verified against them as before.
-    legacy = (project / "dev-platform" / "generated.json").is_file()
-    bazel_delivery = "launcher" if "bazel" in manifest["profiles"][profile] and not legacy else "project"
+    bazel_delivery = bazel_delivery_of(manifest, profile, project)
     if bazel_delivery == "launcher":
         out["bazel_delivery"] = "launcher"  # the Bazel-managed part is verified per run, not by this record
 

@@ -21,6 +21,10 @@ Added:
   (`preflight`, `tap-install`, a consumer's setup). The state and the criteria are unchanged: a dependent never passes.
 
 Fixed:
+- `doctor`, `check` and `setup`'s final diagnosis verify a Bazel profile with launcher delivery when the project holds no
+  `dev-platform/generated.json` (0.18.1's `setup` prepared the toolchain and then refused at `doctor`). Those records list
+  the Bazel-managed tools as `launcher-delivered` (weak: their `assurance` is `diagnostic`); `toolchain verify
+  --bazel-delivery launcher --require-certifiable` accepts them for the host tools only.
 - `install` and `setup` of a Bazel profile under repository isolation (ADR 0027, 0028): `toolchain prepare` no longer
   refuses a project without `dev-platform/generated.json`. It verifies the host tools and records the Bazel-managed tools
   as `launcher-delivered` (`toolchain verify --bazel-delivery launcher`); `dev-platform bazel` verifies them on every run.

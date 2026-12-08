@@ -940,20 +940,48 @@ class Cell:
         return {"selected": sel, "installed": installed, "pin": self.xcode_pin}
 
     def retained(self, expect: dict) -> dict:
-        """The release's retained assets against its own manifest: every retained pin has an asset of the
-        pinned digest whose licence file is the recorded one; the record's provenance attestation verifies."""
-        version = self.version
-        d = self.work / "retained"
-        d.mkdir(exist_ok=True)
+        """The release's retained pins against the assets that hold them: each has an asset of the pinned
+        digest whose licence file is the recorded one, and the record's attestation verifies. A pin is held by
+        the release that retained it (`retain.release`: this one, or an earlier one the manifest still points
+        at), so each such release's record is downloaded and verified for its own pins."""
+        manifest = json.loads((self.prefix_libexec / "release.json").read_text())["toolchains"]
+        pins: dict[str, dict] = {}
+        for prof, p in manifest["profiles"].items():
+            for tool, t in (p.get("tools") or {}).items():
+                for host, s in ((t.get("source") or {}) if isinstance(t.get("source"), dict) else {}).items():
+                    if isinstance(s, dict) and s.get("retain"):
+                        pins[f"profiles.{prof}.tools.{tool}.source.{host}"] = s
+        unmet, steps = [], []
+        by_release: dict[str, dict[str, dict]] = {}
+        for place, s in pins.items():
+            by_release.setdefault(str(s["retain"].get("release")), {})[place] = s
+        for rel, mine in sorted(by_release.items()):
+            u, st = self.retained_of(rel, mine)
+            unmet += u
+            steps += st
+        if len(pins) < expect.get("min_artifacts", 1):
+            unmet.append(f"{len(pins)} retained pins, expected {expect.get('min_artifacts', 1)} or more")
+        return {
+            "outcome": "pass" if not unmet else "fail",
+            "unmet": unmet,
+            "pins": sorted(pins),
+            "releases": sorted(by_release),
+            "steps": steps,
+        }
+
+    def retained_of(self, release: str, pins: dict[str, dict]) -> tuple[list[str], list[dict]]:
+        """The pins that release `release` retained, against that release's record and assets."""
+        d = self.work / "retained" / release
+        d.mkdir(parents=True, exist_ok=True)
         repo = f"{TAP.split('/')[0]}/dev-platform"
         env = self.base_env | self.tokens
-        name = f"dev-platform-{version}.retained.json"
+        name = f"dev-platform-{release}.retained.json"
         dl = self.exec(
             [
                 "gh",
                 "release",
                 "download",
-                f"v{version}",
+                f"v{release}",
                 "-R",
                 repo,
                 "-p",
@@ -968,12 +996,8 @@ class Cell:
             env,
             "gh release download",
         )
-        if dl["exit"] != 0:
-            return {
-                "outcome": "error",
-                "unmet": ["cannot download the release's retained assets"],
-                "steps": [dl],
-            }
+        if dl["exit"] != 0 or not (d / name).is_file():
+            return [f"cannot download the retained assets of release {release}"], [dl]
         att = self.exec(
             [
                 "gh",
@@ -990,21 +1014,14 @@ class Cell:
             "attestation",
         )
         rec = json.loads((d / name).read_text())
-        manifest = json.loads((self.prefix_libexec / "release.json").read_text())["toolchains"]
-        pins = {}
-        for prof, p in manifest["profiles"].items():
-            for tool, t in (p.get("tools") or {}).items():
-                for host, s in ((t.get("source") or {}) if isinstance(t.get("source"), dict) else {}).items():
-                    if isinstance(s, dict) and s.get("retain"):
-                        pins[f"profiles.{prof}.tools.{tool}.source.{host}"] = s
         unmet = []
         if att["exit"] != 0:
-            unmet.append("the retained record's provenance attestation does not verify")
+            unmet.append(f"release {release}: the retained record's provenance attestation does not verify")
         by_place = {place: a for a in rec.get("artifacts") or [] for place in a.get("pinned_by") or []}
         for place, s in sorted(pins.items()):
             a = by_place.get(place)
             if a is None:
-                unmet.append(f"{place}: no retained artifact")
+                unmet.append(f"{place}: no retained artifact in release {release}")
                 continue
             if a.get("sha256") != s.get("sha256") or a.get("license") != s["retain"].get("license"):
                 unmet.append(
@@ -1017,15 +1034,7 @@ class Cell:
                 continue
             if _licence_digest(asset, a.get("license_file", "")) != a.get("license_file_sha256"):
                 unmet.append(f"{place}: licence file {a.get('license_file')} differs from the record")
-        if len(pins) < expect.get("min_artifacts", 1):
-            unmet.append(f"{len(pins)} retained pins, expected {expect.get('min_artifacts', 1)} or more")
-        steps = [{k: v for k, v in x.items() if k != "_out"} for x in (dl, att)]
-        return {
-            "outcome": "pass" if not unmet else "fail",
-            "unmet": unmet,
-            "pins": sorted(pins),
-            "steps": steps,
-        }
+        return unmet, [{k: v for k, v in x.items() if k != "_out"} for x in (dl, att)]
 
     def run(self) -> int:
         self.work.mkdir(parents=True, exist_ok=True)
