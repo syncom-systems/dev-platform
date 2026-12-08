@@ -1,0 +1,8 @@
+created   /Users/runner/work/_temp/q/consumers/verify/dev-platform.toml (the only file written in the project)
+cli        dev-platform 0.18.0 (/opt/homebrew/Cellar/dev-platform/0.18.0/libexec/src): launcher only: the project's pins select the release
+locations  job: store /Users/runner/work/_temp/dev-platform/versions; toolchains /Users/runner/work/_temp/dev-platform/toolchains; cache /Users/runner/work/_temp/dev-platform/cache
+project    /Users/runner/work/_temp/q/consumers/verify
+executes   release 0.18.0 (the pinned release runs; the CLI above only verifies and launches it)
+pinned     0.18.0 tree f8827207df945aea03c7a166670f29334faf885b2a0c5aaa904189e84554fd62 archive 152f092e4fec81aedda1fabe5be2396ee8780e911e4a5815e6a98f7aa5f119f3 revision 1490145aceb8dd079107c9ccbb7e03432a69548d profile rust-aarch64-none-verify-bazel-9.3
+release    installed: /Users/runner/work/_temp/dev-platform/versions/0.18.0; state verified (verified now, by the pinned trusted installer (provenance, SBOM and build environment attestations; archive, revision and tree digest pins))
+refused    release 0.18.0 could not prepare rust-aarch64-none-verify-bazel-9.3: profile 'rust-aarch64-none-verify-bazel-9.3' needs the platform's Bazel configuration (dev-platform/) inside the repository; repository isolation forbids installing it, so this profile cannot be prepared

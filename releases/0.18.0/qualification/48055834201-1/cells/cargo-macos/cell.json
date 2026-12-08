@@ -1,0 +1,543 @@
+{
+  "cases": {
+    "cargo-build-script": {
+      "outcome": "fail",
+      "steps": [
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/Users/runner/work/_temp/q/consumers/cargo",
+            "--record",
+            "/Users/runner/work/_temp/evidence/cargo-macos/records/cargo-build-script-008.json",
+            "--output-user-root",
+            "/Users/runner/work/_temp/q/roots/build-script",
+            "build",
+            "--symlink_prefix=/",
+            "//:lib"
+          ],
+          "do": "bazel",
+          "exit": 2,
+          "log": "logs/008-bazel_--project_Users_runner_work__temp_q_consumers_cargo.log",
+          "name": "build script",
+          "outcome": "fail",
+          "output_tail": "config error: no toolchain manifest at /opt/homebrew/Cellar/dev-platform/0.18.0/libexec/toolchains/manifest.json: pass --manifest",
+          "record": null,
+          "seconds": 0.4,
+          "timed_out": false,
+          "unmet": [
+            "no run record",
+            "no run record for cargo_invocations",
+            "output does not match 'Cargo was invoked in this run'"
+          ]
+        }
+      ],
+      "unmet": [
+        "no run record",
+        "no run record for cargo_invocations",
+        "output does not match 'Cargo was invoked in this run'"
+      ]
+    },
+    "cargo-control": {
+      "outcome": "fail",
+      "steps": [
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/Users/runner/work/_temp/q/consumers/cargo",
+            "--record",
+            "/Users/runner/work/_temp/evidence/cargo-macos/records/cargo-control-012.json",
+            "--output-user-root",
+            "/Users/runner/work/_temp/q/roots/control",
+            "build",
+            "--symlink_prefix=/",
+            "//:plain"
+          ],
+          "do": "bazel",
+          "exit": 2,
+          "log": "logs/012-bazel_--project_Users_runner_work__temp_q_consumers_cargo.log",
+          "name": "plain",
+          "outcome": "fail",
+          "output_tail": "config error: no toolchain manifest at /opt/homebrew/Cellar/dev-platform/0.18.0/libexec/toolchains/manifest.json: pass --manifest",
+          "record": null,
+          "seconds": 0.2,
+          "timed_out": false,
+          "unmet": [
+            "exit 2, expected 0",
+            "no run record",
+            "no run record for cargo_invocations"
+          ]
+        }
+      ],
+      "unmet": [
+        "exit 2, expected 0",
+        "no run record",
+        "no run record for cargo_invocations"
+      ]
+    },
+    "cargo-first-on-path": {
+      "outcome": "fail",
+      "steps": [
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/Users/runner/work/_temp/q/consumers/cargo",
+            "--record",
+            "/Users/runner/work/_temp/evidence/cargo-macos/records/cargo-first-on-path-010.json",
+            "--output-user-root",
+            "/Users/runner/work/_temp/q/roots/path",
+            "build",
+            "--symlink_prefix=/",
+            "//:lib"
+          ],
+          "do": "bazel",
+          "exit": 2,
+          "log": "logs/010-bazel_--project_Users_runner_work__temp_q_consumers_cargo.log",
+          "name": "cargo first on PATH",
+          "outcome": "fail",
+          "output_tail": "config error: no toolchain manifest at /opt/homebrew/Cellar/dev-platform/0.18.0/libexec/toolchains/manifest.json: pass --manifest",
+          "record": null,
+          "seconds": 0.2,
+          "timed_out": false,
+          "unmet": [
+            "no run record",
+            "no run record for cargo_invocations",
+            "output does not match 'Cargo was invoked in this run'"
+          ]
+        }
+      ],
+      "unmet": [
+        "no run record",
+        "no run record for cargo_invocations",
+        "output does not match 'Cargo was invoked in this run'"
+      ]
+    },
+    "cargo-genrule": {
+      "outcome": "fail",
+      "steps": [
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/Users/runner/work/_temp/q/consumers/cargo",
+            "--record",
+            "/Users/runner/work/_temp/evidence/cargo-macos/records/cargo-genrule-009.json",
+            "--output-user-root",
+            "/Users/runner/work/_temp/q/roots/genrule",
+            "build",
+            "--symlink_prefix=/",
+            "//:gen"
+          ],
+          "do": "bazel",
+          "exit": 2,
+          "log": "logs/009-bazel_--project_Users_runner_work__temp_q_consumers_cargo.log",
+          "name": "genrule",
+          "outcome": "fail",
+          "output_tail": "config error: no toolchain manifest at /opt/homebrew/Cellar/dev-platform/0.18.0/libexec/toolchains/manifest.json: pass --manifest",
+          "record": null,
+          "seconds": 0.3,
+          "timed_out": false,
+          "unmet": [
+            "no run record",
+            "no run record for cargo_invocations",
+            "output does not match 'Cargo was invoked in this run'"
+          ]
+        }
+      ],
+      "unmet": [
+        "no run record",
+        "no run record for cargo_invocations",
+        "output does not match 'Cargo was invoked in this run'"
+      ]
+    },
+    "cargo-repo-env": {
+      "outcome": "fail",
+      "steps": [
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/Users/runner/work/_temp/q/consumers/cargo",
+            "--record",
+            "/Users/runner/work/_temp/evidence/cargo-macos/records/cargo-repo-env-011.json",
+            "--output-user-root",
+            "/Users/runner/work/_temp/q/roots/repo-env",
+            "build",
+            "--symlink_prefix=/",
+            "--repo_env=CARGO=/usr/bin/true",
+            "//:plain"
+          ],
+          "do": "bazel",
+          "exit": 2,
+          "log": "logs/011-bazel_--project_Users_runner_work__temp_q_consumers_cargo.log",
+          "name": "repo_env",
+          "outcome": "fail",
+          "output_tail": "config error: no toolchain manifest at /opt/homebrew/Cellar/dev-platform/0.18.0/libexec/toolchains/manifest.json: pass --manifest",
+          "record": null,
+          "seconds": 0.2,
+          "timed_out": false,
+          "unmet": [
+            "output does not match '--repo_env=CARGO: Cargo and rustup configuration is not permitted'"
+          ]
+        }
+      ],
+      "unmet": [
+        "output does not match '--repo_env=CARGO: Cargo and rustup configuration is not permitted'"
+      ]
+    },
+    "consumer-setup": {
+      "consumers": {
+        "cargo": "fail",
+        "cargo-cu": "fail",
+        "cargo-rr": "fail"
+      },
+      "outcome": "fail"
+    },
+    "crate-universe": {
+      "outcome": "fail",
+      "steps": [
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/Users/runner/work/_temp/q/consumers/cargo-cu",
+            "--record",
+            "/Users/runner/work/_temp/evidence/cargo-macos/records/crate-universe-016.json",
+            "--output-user-root",
+            "/Users/runner/work/_temp/q/roots/crate-universe",
+            "lock"
+          ],
+          "do": "bazel",
+          "exit": 2,
+          "log": "logs/016-bazel_--project_Users_runner_work__temp_q_consumers_cargo-cu.log",
+          "name": "crate_universe",
+          "outcome": "fail",
+          "output_tail": "config error: no toolchain manifest at /opt/homebrew/Cellar/dev-platform/0.18.0/libexec/toolchains/manifest.json: pass --manifest",
+          "record": null,
+          "seconds": 0.2,
+          "timed_out": false,
+          "unmet": [
+            "no run record",
+            "output does not match 'crate_universe is not permitted'"
+          ]
+        }
+      ],
+      "unmet": [
+        "no run record",
+        "output does not match 'crate_universe is not permitted'"
+      ]
+    },
+    "isolation": {
+      "consumers": {
+        "cargo": [],
+        "cargo-cu": [],
+        "cargo-rr": []
+      },
+      "outcome": "pass"
+    },
+    "no-cargo-static": {
+      "outcome": "pass",
+      "steps": [
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "no-cargo",
+            "--project",
+            "/Users/runner/work/_temp/q/consumers/cargo"
+          ],
+          "do": "dp",
+          "exit": 1,
+          "log": "logs/013-no-cargo_--project_Users_runner_work__temp_q_consumers_cargo.log",
+          "name": "no-cargo",
+          "outcome": "pass",
+          "output_tail": "  BUILD.bazel:20: cargo in a Starlark command string: (cargo --version || true) > $@\n  build.rs:2: reads the Cargo path (CARGO): let cargo = std::env::var(\"CARGO\").unwrap_or_default();\n  build.rs:5: Command::new(cargo): let _ = std::process::Command::new(\"cargo\").arg(\"--version\").status();\ndev-platform no-cargo: FAIL: 6 files read, 3 Cargo invocation(s) (ADR 0029: Cargo never executes)",
+          "seconds": 0.2,
+          "timed_out": false,
+          "unmet": []
+        }
+      ],
+      "unmet": []
+    },
+    "repository-rule-cargo": {
+      "outcome": "fail",
+      "steps": [
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/Users/runner/work/_temp/q/consumers/cargo-rr",
+            "--record",
+            "/Users/runner/work/_temp/evidence/cargo-macos/records/repository-rule-cargo-019.json",
+            "--output-user-root",
+            "/Users/runner/work/_temp/q/roots/repository-rule",
+            "lock"
+          ],
+          "do": "bazel",
+          "exit": 2,
+          "log": "logs/019-bazel_--project_Users_runner_work__temp_q_consumers_cargo-rr.log",
+          "name": "repository rule",
+          "outcome": "fail",
+          "output_tail": "config error: no toolchain manifest at /opt/homebrew/Cellar/dev-platform/0.18.0/libexec/toolchains/manifest.json: pass --manifest",
+          "record": null,
+          "seconds": 0.3,
+          "timed_out": false,
+          "unmet": [
+            "no run record",
+            "output does not match 'one authority'"
+          ]
+        }
+      ],
+      "unmet": [
+        "no run record",
+        "output does not match 'one authority'"
+      ]
+    },
+    "tap-install": {
+      "brew_trust_available": true,
+      "brew_trust_run": false,
+      "checks": {
+        "cli_tree_digest": true,
+        "cli_version": true,
+        "formula_sha256": true,
+        "formula_tree_pin": true,
+        "formula_url": true,
+        "installed": true,
+        "trusted_formula_logged": true
+      },
+      "outcome": "pass",
+      "path": "tap",
+      "steps": [
+        {
+          "argv": [
+            "/opt/homebrew/bin/brew",
+            "tap",
+            "syncom-systems/dev-platform"
+          ],
+          "exit": 0,
+          "log": "logs/001-brew_tap.log",
+          "output_tail": "\u001b[34m==>\u001b[0m \u001b[1mTapping syncom-systems/dev-platform\u001b[0m\nCloning into '/opt/homebrew/Library/Taps/syncom-systems/homebrew-dev-platform'...\nTapped 1 formula (18 files, 41.6KB).",
+          "seconds": 4.5,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/opt/homebrew/bin/brew",
+            "install",
+            "syncom-systems/dev-platform/dev-platform"
+          ],
+          "exit": 0,
+          "log": "logs/002-brew_install.log",
+          "output_tail": "\u001b[34m==>\u001b[0m \u001b[1mInstalling dev-platform from syncom-systems/dev-platform\u001b[0m\n\ud83c\udf7a  /opt/homebrew/Cellar/dev-platform/0.18.0: 102 files, 1.1MB, built in 4 seconds\n\u001b[32m==>\u001b[0m \u001b[1mCaveats\u001b[0m\n\u001b[34m==>\u001b[0m \u001b[1mdev-platform\u001b[0m\nThis is the dev-platform CLI and launcher only. A project's committed pins\n(dev-platform.toml, dev-platform.release-pins.json) select its platform release:\n  dev-platform setup\ninstalls exactly that release with its own pinned trusted installer (release\nattestations are verified with gh: run `gh auth login` once), provisions its\ntoolchains and runs its doctor. `brew upgrade` changes this CLI only; project\npins, installed releases and CI are unaffected.\n\u001b[34m==>\u001b[0m \u001b[1mTrusted formula syncom-systems/dev-platform/dev-platform\u001b[0m\n\u001b[32m==>\u001b[0m \u001b[1mFetching downloads for: \u001b[32mdev-platform\u001b[39m\u001b[0m\n\u2714\ufe0e Formula dev-platform (0.18.0)",
+          "seconds": 8.5,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "--version"
+          ],
+          "exit": 0,
+          "log": "logs/003-version.log",
+          "output_tail": "dev-platform 0.18.0",
+          "seconds": 0.4,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "digest",
+            "/opt/homebrew/opt/dev-platform/libexec"
+          ],
+          "exit": 0,
+          "log": "logs/004-digest.log",
+          "output_tail": "f8827207df945aea03c7a166670f29334faf885b2a0c5aaa904189e84554fd62",
+          "seconds": 0.2,
+          "timed_out": false
+        }
+      ],
+      "unmet": []
+    }
+  },
+  "cell": {
+    "cell": "cargo-macos",
+    "group": "cargo",
+    "host": "macos",
+    "runs_on": "xcode-27",
+    "timeout_minutes": 90,
+    "user_namespaces": false
+  },
+  "diagnostic": [],
+  "preflight": {
+    "problems": [],
+    "workspace": [
+      ".git",
+      "qualification"
+    ]
+  },
+  "qualification": {
+    "commit": "2150e207231221680685366e5633166ff838c9be",
+    "tree": "227efe690afb91936d5063a6c49de8bccae45ffb"
+  },
+  "release": {
+    "archive_sha256": "152f092e4fec81aedda1fabe5be2396ee8780e911e4a5815e6a98f7aa5f119f3",
+    "source_revision": "1490145aceb8dd079107c9ccbb7e03432a69548d",
+    "tree_digest_pin": "f8827207df945aea03c7a166670f29334faf885b2a0c5aaa904189e84554fd62",
+    "version": "0.18.0"
+  },
+  "runner": {
+    "image": {
+      "ImageOS": "macos27",
+      "ImageVersion": "20261123.0387.2"
+    },
+    "job": "cell",
+    "machine": "arm64",
+    "release": "27.0.0",
+    "run_attempt": "1",
+    "run_id": "48055834201",
+    "runner_environment": "github-hosted",
+    "runner_name": "GitHub Actions 1000023794",
+    "system": "Darwin",
+    "workflow_ref": "syncom-systems/dev-platform/.github/workflows/qualify-release.yml@refs/heads/main"
+  },
+  "schema": "dev-platform.qualification-cell/v1",
+  "setup": {
+    "cargo": {
+      "outcome": "fail",
+      "root": "/Users/runner/work/_temp/q/consumers/cargo",
+      "steps": [
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "install",
+            "--version",
+            "0.18.0",
+            "--profile",
+            "rust-bazel-9.3"
+          ],
+          "exit": 1,
+          "log": "logs/005-install_--version_0.18.0.log",
+          "output_tail": "created   /Users/runner/work/_temp/q/consumers/cargo/dev-platform.toml (the only file written in the project)\ncli        dev-platform 0.18.0 (/opt/homebrew/Cellar/dev-platform/0.18.0/libexec/src): launcher only: the project's pins select the release\nlocations  job: store /Users/runner/work/_temp/dev-platform/versions; toolchains /Users/runner/work/_temp/dev-platform/toolchains; cache /Users/runner/work/_temp/dev-platform/cache\nproject    /Users/runner/work/_temp/q/consumers/cargo\nexecutes   release 0.18.0 (the pinned release runs; the CLI above only verifies and launches it)\npinned     0.18.0 tree f8827207df945aea03c7a166670f29334faf885b2a0c5aaa904189e84554fd62 archive 152f092e4fec81aedda1fabe5be2396ee8780e911e4a5815e6a98f7aa5f119f3 revision 1490145aceb8dd079107c9ccbb7e03432a69548d profile rust-bazel-9.3\nrelease    installed: /Users/runner/work/_temp/dev-platform/versions/0.18.0; state verified (verified now, by the pinned trusted installer (provenance, SBOM and build environment attestations; archive, revision and tree digest pins))\nrefused    release 0.18.0 could not prepare rust-bazel-9.3: profile 'rust-bazel-9.3' needs the platform's Bazel configuration (dev-platform/) inside the repository; repository isolation forbids installing it, so this profile cannot be prepared",
+          "seconds": 20.4,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "setup"
+          ],
+          "exit": 1,
+          "log": "logs/006-setup.log",
+          "output_tail": "cli        dev-platform 0.18.0 (/opt/homebrew/Cellar/dev-platform/0.18.0/libexec/src): launcher only: the project's pins select the release\nlocations  job: store /Users/runner/work/_temp/dev-platform/versions; toolchains /Users/runner/work/_temp/dev-platform/toolchains; cache /Users/runner/work/_temp/dev-platform/cache\nproject    /Users/runner/work/_temp/q/consumers/cargo\nexecutes   release 0.18.0 (the pinned release runs; the CLI above only verifies and launches it)\npinned     0.18.0 tree f8827207df945aea03c7a166670f29334faf885b2a0c5aaa904189e84554fd62 archive 152f092e4fec81aedda1fabe5be2396ee8780e911e4a5815e6a98f7aa5f119f3 revision 1490145aceb8dd079107c9ccbb7e03432a69548d profile rust-bazel-9.3\nrelease    present: /Users/runner/work/_temp/dev-platform/versions/0.18.0; state verified (verified by the pinned trusted installer at installation; tree digest re-checked now)\nrefused    release 0.18.0 could not prepare rust-bazel-9.3: profile 'rust-bazel-9.3' needs the platform's Bazel configuration (dev-platform/) inside the repository; repository isolation forbids installing it, so this profile cannot be prepared",
+          "seconds": 0.7,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/Users/runner/work/_temp/q/consumers/cargo",
+            "--record",
+            "/Users/runner/work/_temp/evidence/cargo-macos/records/setup-cargo-lock.json",
+            "lock"
+          ],
+          "exit": 2,
+          "log": "logs/007-bazel_--project_Users_runner_work__temp_q_consumers_cargo.log",
+          "output_tail": "config error: no toolchain manifest at /opt/homebrew/Cellar/dev-platform/0.18.0/libexec/toolchains/manifest.json: pass --manifest",
+          "seconds": 0.2,
+          "timed_out": false
+        }
+      ],
+      "unmet": [
+        "dev-platform install failed",
+        "dev-platform setup failed",
+        "dev-platform bazel lock failed"
+      ],
+      "usable": true
+    },
+    "cargo-cu": {
+      "outcome": "fail",
+      "root": "/Users/runner/work/_temp/q/consumers/cargo-cu",
+      "steps": [
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "install",
+            "--version",
+            "0.18.0",
+            "--profile",
+            "rust-bazel-9.3"
+          ],
+          "exit": 1,
+          "log": "logs/014-install_--version_0.18.0.log",
+          "output_tail": "created   /Users/runner/work/_temp/q/consumers/cargo-cu/dev-platform.toml (the only file written in the project)\ncli        dev-platform 0.18.0 (/opt/homebrew/Cellar/dev-platform/0.18.0/libexec/src): launcher only: the project's pins select the release\nlocations  job: store /Users/runner/work/_temp/dev-platform/versions; toolchains /Users/runner/work/_temp/dev-platform/toolchains; cache /Users/runner/work/_temp/dev-platform/cache\nproject    /Users/runner/work/_temp/q/consumers/cargo-cu\nexecutes   release 0.18.0 (the pinned release runs; the CLI above only verifies and launches it)\npinned     0.18.0 tree f8827207df945aea03c7a166670f29334faf885b2a0c5aaa904189e84554fd62 archive 152f092e4fec81aedda1fabe5be2396ee8780e911e4a5815e6a98f7aa5f119f3 revision 1490145aceb8dd079107c9ccbb7e03432a69548d profile rust-bazel-9.3\nrelease    present: /Users/runner/work/_temp/dev-platform/versions/0.18.0; state verified (verified by the pinned trusted installer at installation; tree digest re-checked now)\nrefused    release 0.18.0 could not prepare rust-bazel-9.3: profile 'rust-bazel-9.3' needs the platform's Bazel configuration (dev-platform/) inside the repository; repository isolation forbids installing it, so this profile cannot be prepared",
+          "seconds": 1.4,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "setup"
+          ],
+          "exit": 1,
+          "log": "logs/015-setup.log",
+          "output_tail": "cli        dev-platform 0.18.0 (/opt/homebrew/Cellar/dev-platform/0.18.0/libexec/src): launcher only: the project's pins select the release\nlocations  job: store /Users/runner/work/_temp/dev-platform/versions; toolchains /Users/runner/work/_temp/dev-platform/toolchains; cache /Users/runner/work/_temp/dev-platform/cache\nproject    /Users/runner/work/_temp/q/consumers/cargo-cu\nexecutes   release 0.18.0 (the pinned release runs; the CLI above only verifies and launches it)\npinned     0.18.0 tree f8827207df945aea03c7a166670f29334faf885b2a0c5aaa904189e84554fd62 archive 152f092e4fec81aedda1fabe5be2396ee8780e911e4a5815e6a98f7aa5f119f3 revision 1490145aceb8dd079107c9ccbb7e03432a69548d profile rust-bazel-9.3\nrelease    present: /Users/runner/work/_temp/dev-platform/versions/0.18.0; state verified (verified by the pinned trusted installer at installation; tree digest re-checked now)\nrefused    release 0.18.0 could not prepare rust-bazel-9.3: profile 'rust-bazel-9.3' needs the platform's Bazel configuration (dev-platform/) inside the repository; repository isolation forbids installing it, so this profile cannot be prepared",
+          "seconds": 0.4,
+          "timed_out": false
+        }
+      ],
+      "unmet": [
+        "dev-platform install failed",
+        "dev-platform setup failed"
+      ],
+      "usable": true
+    },
+    "cargo-rr": {
+      "outcome": "fail",
+      "root": "/Users/runner/work/_temp/q/consumers/cargo-rr",
+      "steps": [
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "install",
+            "--version",
+            "0.18.0",
+            "--profile",
+            "rust-bazel-9.3"
+          ],
+          "exit": 1,
+          "log": "logs/017-install_--version_0.18.0.log",
+          "output_tail": "created   /Users/runner/work/_temp/q/consumers/cargo-rr/dev-platform.toml (the only file written in the project)\ncli        dev-platform 0.18.0 (/opt/homebrew/Cellar/dev-platform/0.18.0/libexec/src): launcher only: the project's pins select the release\nlocations  job: store /Users/runner/work/_temp/dev-platform/versions; toolchains /Users/runner/work/_temp/dev-platform/toolchains; cache /Users/runner/work/_temp/dev-platform/cache\nproject    /Users/runner/work/_temp/q/consumers/cargo-rr\nexecutes   release 0.18.0 (the pinned release runs; the CLI above only verifies and launches it)\npinned     0.18.0 tree f8827207df945aea03c7a166670f29334faf885b2a0c5aaa904189e84554fd62 archive 152f092e4fec81aedda1fabe5be2396ee8780e911e4a5815e6a98f7aa5f119f3 revision 1490145aceb8dd079107c9ccbb7e03432a69548d profile rust-bazel-9.3\nrelease    present: /Users/runner/work/_temp/dev-platform/versions/0.18.0; state verified (verified by the pinned trusted installer at installation; tree digest re-checked now)\nrefused    release 0.18.0 could not prepare rust-bazel-9.3: profile 'rust-bazel-9.3' needs the platform's Bazel configuration (dev-platform/) inside the repository; repository isolation forbids installing it, so this profile cannot be prepared",
+          "seconds": 1.3,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "setup"
+          ],
+          "exit": 1,
+          "log": "logs/018-setup.log",
+          "output_tail": "cli        dev-platform 0.18.0 (/opt/homebrew/Cellar/dev-platform/0.18.0/libexec/src): launcher only: the project's pins select the release\nlocations  job: store /Users/runner/work/_temp/dev-platform/versions; toolchains /Users/runner/work/_temp/dev-platform/toolchains; cache /Users/runner/work/_temp/dev-platform/cache\nproject    /Users/runner/work/_temp/q/consumers/cargo-rr\nexecutes   release 0.18.0 (the pinned release runs; the CLI above only verifies and launches it)\npinned     0.18.0 tree f8827207df945aea03c7a166670f29334faf885b2a0c5aaa904189e84554fd62 archive 152f092e4fec81aedda1fabe5be2396ee8780e911e4a5815e6a98f7aa5f119f3 revision 1490145aceb8dd079107c9ccbb7e03432a69548d profile rust-bazel-9.3\nrelease    present: /Users/runner/work/_temp/dev-platform/versions/0.18.0; state verified (verified by the pinned trusted installer at installation; tree digest re-checked now)\nrefused    release 0.18.0 could not prepare rust-bazel-9.3: profile 'rust-bazel-9.3' needs the platform's Bazel configuration (dev-platform/) inside the repository; repository isolation forbids installing it, so this profile cannot be prepared",
+          "seconds": 0.5,
+          "timed_out": false
+        }
+      ],
+      "unmet": [
+        "dev-platform install failed",
+        "dev-platform setup failed"
+      ],
+      "usable": true
+    }
+  },
+  "trial": false
+}

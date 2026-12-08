@@ -1,0 +1,332 @@
+{
+  "cases": {
+    "consumer-setup": {
+      "consumers": {
+        "verify": "fail"
+      },
+      "outcome": "fail"
+    },
+    "isolation": {
+      "consumers": {
+        "verify": []
+      },
+      "outcome": "pass"
+    },
+    "models-upstream-unreachable": {
+      "outcome": "fail",
+      "steps": [
+        {
+          "blocked": [
+            "codeload.github.com"
+          ],
+          "do": "block",
+          "name": "upstream unreachable",
+          "outcome": "pass",
+          "unmet": []
+        },
+        {
+          "do": "reach",
+          "name": "upstream is unreachable",
+          "outcome": "pass",
+          "reached": false,
+          "unmet": []
+        },
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/Users/runner/work/_temp/q/consumers/verify",
+            "--record",
+            "/Users/runner/work/_temp/evidence/models-macos/records/models-upstream-unreachable-011.json",
+            "test",
+            "--jobs=2",
+            "--symlink_prefix=/",
+            "--test_output=errors",
+            "//extract:money_check",
+            "//extract:user_check",
+            "//extract:arith_proofs",
+            "//extract:arith_audit_test",
+            "//extract:uses_lake"
+          ],
+          "do": "bazel",
+          "exit": 2,
+          "log": "logs/011-bazel_--project_Users_runner_work__temp_q_consumers_verify.log",
+          "name": "models, a proof over one, its axioms, Lake's library as a declared dependency",
+          "outcome": "fail",
+          "output_tail": "config error: no toolchain manifest at /opt/homebrew/Cellar/dev-platform/0.18.0/libexec/toolchains/manifest.json: pass --manifest",
+          "record": null,
+          "seconds": 0.3,
+          "timed_out": false,
+          "unmet": [
+            "exit 2, expected 0",
+            "no run record",
+            "no run record for cargo_invocations",
+            "0 tests passed, expected 1"
+          ]
+        },
+        {
+          "name": "a false theorem about a model",
+          "outcome": "skipped"
+        }
+      ],
+      "unmet": [
+        "exit 2, expected 0",
+        "no run record",
+        "no run record for cargo_invocations",
+        "0 tests passed, expected 1"
+      ]
+    },
+    "retained-assets": {
+      "outcome": "pass",
+      "steps": [
+        {
+          "do": "retained",
+          "name": "retained assets",
+          "outcome": "pass",
+          "pins": [
+            "profiles.rust-aarch64-none-verify-bazel-9.3.tools.leanpkg-aeneas.source.darwin-arm64",
+            "profiles.rust-aarch64-none-verify-bazel-9.3.tools.leanpkg-aeneas.source.linux-x86_64",
+            "profiles.rust-aarch64-none-verify-bazel-9.3.tools.leanpkg-aesop.source.darwin-arm64",
+            "profiles.rust-aarch64-none-verify-bazel-9.3.tools.leanpkg-aesop.source.linux-x86_64",
+            "profiles.rust-aarch64-none-verify-bazel-9.3.tools.leanpkg-batteries.source.darwin-arm64",
+            "profiles.rust-aarch64-none-verify-bazel-9.3.tools.leanpkg-batteries.source.linux-x86_64",
+            "profiles.rust-aarch64-none-verify-bazel-9.3.tools.leanpkg-importgraph.source.darwin-arm64",
+            "profiles.rust-aarch64-none-verify-bazel-9.3.tools.leanpkg-importgraph.source.linux-x86_64",
+            "profiles.rust-aarch64-none-verify-bazel-9.3.tools.leanpkg-leansearchclient.source.darwin-arm64",
+            "profiles.rust-aarch64-none-verify-bazel-9.3.tools.leanpkg-leansearchclient.source.linux-x86_64",
+            "profiles.rust-aarch64-none-verify-bazel-9.3.tools.leanpkg-mathlib.source.darwin-arm64",
+            "profiles.rust-aarch64-none-verify-bazel-9.3.tools.leanpkg-mathlib.source.linux-x86_64",
+            "profiles.rust-aarch64-none-verify-bazel-9.3.tools.leanpkg-plausible.source.darwin-arm64",
+            "profiles.rust-aarch64-none-verify-bazel-9.3.tools.leanpkg-plausible.source.linux-x86_64",
+            "profiles.rust-aarch64-none-verify-bazel-9.3.tools.leanpkg-proofwidgets.source.darwin-arm64",
+            "profiles.rust-aarch64-none-verify-bazel-9.3.tools.leanpkg-proofwidgets.source.linux-x86_64",
+            "profiles.rust-aarch64-none-verify-bazel-9.3.tools.leanpkg-qq.source.darwin-arm64",
+            "profiles.rust-aarch64-none-verify-bazel-9.3.tools.leanpkg-qq.source.linux-x86_64"
+          ],
+          "steps": [
+            {
+              "argv": [
+                "gh",
+                "release",
+                "download",
+                "v0.18.0",
+                "-R",
+                "syncom-systems/dev-platform",
+                "-p",
+                "dev-platform-0.18.0.retained.json",
+                "-p",
+                "upstream-*",
+                "-D",
+                "/Users/runner/work/_temp/q/retained",
+                "--clobber"
+              ],
+              "exit": 0,
+              "log": "logs/009-gh_release_download.log",
+              "output_tail": "",
+              "seconds": 1.4,
+              "timed_out": false
+            },
+            {
+              "argv": [
+                "gh",
+                "attestation",
+                "verify",
+                "/Users/runner/work/_temp/q/retained/dev-platform-0.18.0.retained.json",
+                "-R",
+                "syncom-systems/dev-platform",
+                "--signer-workflow",
+                "syncom-systems/dev-platform/.github/workflows/release.yml"
+              ],
+              "exit": 0,
+              "log": "logs/010-attestation.log",
+              "output_tail": "",
+              "seconds": 3.7,
+              "timed_out": false
+            }
+          ],
+          "unmet": []
+        }
+      ],
+      "unmet": []
+    },
+    "tap-install": {
+      "brew_trust_available": true,
+      "brew_trust_run": false,
+      "checks": {
+        "cli_tree_digest": true,
+        "cli_version": true,
+        "formula_sha256": true,
+        "formula_tree_pin": true,
+        "formula_url": true,
+        "installed": true,
+        "trusted_formula_logged": true
+      },
+      "outcome": "pass",
+      "path": "tap",
+      "steps": [
+        {
+          "argv": [
+            "/opt/homebrew/bin/brew",
+            "tap",
+            "syncom-systems/dev-platform"
+          ],
+          "exit": 0,
+          "log": "logs/001-brew_tap.log",
+          "output_tail": "\u001b[34m==>\u001b[0m \u001b[1mTapping syncom-systems/dev-platform\u001b[0m\nCloning into '/opt/homebrew/Library/Taps/syncom-systems/homebrew-dev-platform'...\nTapped 1 formula (18 files, 41.6KB).",
+          "seconds": 5.0,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/opt/homebrew/bin/brew",
+            "install",
+            "syncom-systems/dev-platform/dev-platform"
+          ],
+          "exit": 0,
+          "log": "logs/002-brew_install.log",
+          "output_tail": "\u001b[34m==>\u001b[0m \u001b[1mInstalling dev-platform from syncom-systems/dev-platform\u001b[0m\n\ud83c\udf7a  /opt/homebrew/Cellar/dev-platform/0.18.0: 102 files, 1.1MB, built in 4 seconds\n\u001b[32m==>\u001b[0m \u001b[1mCaveats\u001b[0m\n\u001b[34m==>\u001b[0m \u001b[1mdev-platform\u001b[0m\nThis is the dev-platform CLI and launcher only. A project's committed pins\n(dev-platform.toml, dev-platform.release-pins.json) select its platform release:\n  dev-platform setup\ninstalls exactly that release with its own pinned trusted installer (release\nattestations are verified with gh: run `gh auth login` once), provisions its\ntoolchains and runs its doctor. `brew upgrade` changes this CLI only; project\npins, installed releases and CI are unaffected.\n\u001b[34m==>\u001b[0m \u001b[1mTrusted formula syncom-systems/dev-platform/dev-platform\u001b[0m\n\u001b[32m==>\u001b[0m \u001b[1mFetching downloads for: \u001b[32mdev-platform\u001b[39m\u001b[0m\n\u2714\ufe0e Formula dev-platform (0.18.0)",
+          "seconds": 8.1,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "--version"
+          ],
+          "exit": 0,
+          "log": "logs/003-version.log",
+          "output_tail": "dev-platform 0.18.0",
+          "seconds": 0.5,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "digest",
+            "/opt/homebrew/opt/dev-platform/libexec"
+          ],
+          "exit": 0,
+          "log": "logs/004-digest.log",
+          "output_tail": "f8827207df945aea03c7a166670f29334faf885b2a0c5aaa904189e84554fd62",
+          "seconds": 0.3,
+          "timed_out": false
+        }
+      ],
+      "unmet": []
+    }
+  },
+  "cell": {
+    "cell": "models-macos",
+    "group": "models",
+    "host": "macos",
+    "runs_on": "xcode-27",
+    "timeout_minutes": 330,
+    "user_namespaces": false
+  },
+  "diagnostic": [],
+  "preflight": {
+    "problems": [],
+    "workspace": [
+      ".git",
+      "qualification"
+    ]
+  },
+  "qualification": {
+    "commit": "2150e207231221680685366e5633166ff838c9be",
+    "tree": "227efe690afb91936d5063a6c49de8bccae45ffb"
+  },
+  "release": {
+    "archive_sha256": "152f092e4fec81aedda1fabe5be2396ee8780e911e4a5815e6a98f7aa5f119f3",
+    "source_revision": "1490145aceb8dd079107c9ccbb7e03432a69548d",
+    "tree_digest_pin": "f8827207df945aea03c7a166670f29334faf885b2a0c5aaa904189e84554fd62",
+    "version": "0.18.0"
+  },
+  "runner": {
+    "image": {
+      "ImageOS": "macos27",
+      "ImageVersion": "20261123.0387.2"
+    },
+    "job": "cell",
+    "machine": "arm64",
+    "release": "27.0.0",
+    "run_attempt": "1",
+    "run_id": "48055834201",
+    "runner_environment": "github-hosted",
+    "runner_name": "GitHub Actions 1000023796",
+    "system": "Darwin",
+    "workflow_ref": "syncom-systems/dev-platform/.github/workflows/qualify-release.yml@refs/heads/main"
+  },
+  "schema": "dev-platform.qualification-cell/v1",
+  "setup": {
+    "verify": {
+      "outcome": "fail",
+      "root": "/Users/runner/work/_temp/q/consumers/verify",
+      "steps": [
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "install",
+            "--version",
+            "0.18.0",
+            "--profile",
+            "rust-aarch64-none-verify-bazel-9.3"
+          ],
+          "exit": 1,
+          "log": "logs/005-install_--version_0.18.0.log",
+          "output_tail": "created   /Users/runner/work/_temp/q/consumers/verify/dev-platform.toml (the only file written in the project)\ncli        dev-platform 0.18.0 (/opt/homebrew/Cellar/dev-platform/0.18.0/libexec/src): launcher only: the project's pins select the release\nlocations  job: store /Users/runner/work/_temp/dev-platform/versions; toolchains /Users/runner/work/_temp/dev-platform/toolchains; cache /Users/runner/work/_temp/dev-platform/cache\nproject    /Users/runner/work/_temp/q/consumers/verify\nexecutes   release 0.18.0 (the pinned release runs; the CLI above only verifies and launches it)\npinned     0.18.0 tree f8827207df945aea03c7a166670f29334faf885b2a0c5aaa904189e84554fd62 archive 152f092e4fec81aedda1fabe5be2396ee8780e911e4a5815e6a98f7aa5f119f3 revision 1490145aceb8dd079107c9ccbb7e03432a69548d profile rust-aarch64-none-verify-bazel-9.3\nrelease    installed: /Users/runner/work/_temp/dev-platform/versions/0.18.0; state verified (verified now, by the pinned trusted installer (provenance, SBOM and build environment attestations; archive, revision and tree digest pins))\nrefused    release 0.18.0 could not prepare rust-aarch64-none-verify-bazel-9.3: profile 'rust-aarch64-none-verify-bazel-9.3' needs the platform's Bazel configuration (dev-platform/) inside the repository; repository isolation forbids installing it, so this profile cannot be prepared",
+          "seconds": 19.9,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "setup"
+          ],
+          "exit": 1,
+          "log": "logs/006-setup.log",
+          "output_tail": "cli        dev-platform 0.18.0 (/opt/homebrew/Cellar/dev-platform/0.18.0/libexec/src): launcher only: the project's pins select the release\nlocations  job: store /Users/runner/work/_temp/dev-platform/versions; toolchains /Users/runner/work/_temp/dev-platform/toolchains; cache /Users/runner/work/_temp/dev-platform/cache\nproject    /Users/runner/work/_temp/q/consumers/verify\nexecutes   release 0.18.0 (the pinned release runs; the CLI above only verifies and launches it)\npinned     0.18.0 tree f8827207df945aea03c7a166670f29334faf885b2a0c5aaa904189e84554fd62 archive 152f092e4fec81aedda1fabe5be2396ee8780e911e4a5815e6a98f7aa5f119f3 revision 1490145aceb8dd079107c9ccbb7e03432a69548d profile rust-aarch64-none-verify-bazel-9.3\nrelease    present: /Users/runner/work/_temp/dev-platform/versions/0.18.0; state verified (verified by the pinned trusted installer at installation; tree digest re-checked now)\nrefused    release 0.18.0 could not prepare rust-aarch64-none-verify-bazel-9.3: profile 'rust-aarch64-none-verify-bazel-9.3' needs the platform's Bazel configuration (dev-platform/) inside the repository; repository isolation forbids installing it, so this profile cannot be prepared",
+          "seconds": 0.6,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "deps",
+            "lock",
+            "--write"
+          ],
+          "exit": 1,
+          "log": "logs/007-deps_lock_--write.log",
+          "output_tail": "Traceback (most recent call last):\n  File \"/opt/homebrew/opt/dev-platform/bin/dev-platform\", line 6, in <module>\n    sys.exit(main())\n             ~~~~^^\n  File \"/opt/homebrew/Cellar/dev-platform/0.18.0/libexec/src/dev_platform/cli.py\", line 1990, in main\n    return _COMMANDS[args.cmd](args)\n           ~~~~~~~~~~~~~~~~~~~^^^^^^\n  File \"/opt/homebrew/Cellar/dev-platform/0.18.0/libexec/src/dev_platform/cli.py\", line 1813, in cmd_deps\n    manifest = toolchain.validate(json.loads(manifest_path.read_text()))\n                                             ~~~~~~~~~~~~~~~~~~~~~~~^^\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.10/Frameworks/Python.framework/Versions/3.14/lib/python3.14/pathlib/__init__.py\", line 787, in read_text\n    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:\n         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.10/Frameworks/Python.framework/Versions/3.14/lib/python3.14/pathlib/__init__.py\", line 771, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: '/opt/homebrew/Cellar/dev-platform/0.18.0/libexec/toolchains/manifest.json'",
+          "seconds": 0.3,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/Users/runner/work/_temp/q/consumers/verify",
+            "--record",
+            "/Users/runner/work/_temp/evidence/models-macos/records/setup-verify-lock.json",
+            "lock"
+          ],
+          "exit": 2,
+          "log": "logs/008-bazel_--project_Users_runner_work__temp_q_consumers_verify.log",
+          "output_tail": "config error: no toolchain manifest at /opt/homebrew/Cellar/dev-platform/0.18.0/libexec/toolchains/manifest.json: pass --manifest",
+          "seconds": 0.3,
+          "timed_out": false
+        }
+      ],
+      "unmet": [
+        "dev-platform install failed",
+        "dev-platform setup failed",
+        "dev-platform deps lock --write failed",
+        "dev-platform bazel lock failed"
+      ],
+      "usable": true
+    }
+  },
+  "trial": false
+}
