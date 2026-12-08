@@ -198,6 +198,13 @@ class Verdict(unittest.TestCase):
         b["app-linux"] = b["app-macos"]
         self.assertIn("app-linux", verdict.derive(CRITERIA, RESOLVED, b)["rejected_bundles"])
 
+    def test_diagnostic_bundles_never_count_toward_a_recordable_verdict(self) -> None:
+        b = all_bundles()
+        b["app-linux"] = bundle(b["app-linux"]["cell"], diagnostic=["manifest"])
+        v = verdict.derive(CRITERIA, RESOLVED, b)
+        self.assertEqual(v["state"], "incomplete")
+        self.assertIn("app-linux", v["rejected_bundles"])
+
     def test_a_trial_is_not_recordable(self) -> None:
         resolved = {**RESOLVED, "trial": True}
         b = {k: {**x, "trial": True} for k, x in all_bundles().items()}

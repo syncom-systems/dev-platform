@@ -59,6 +59,10 @@ def bundle_problems(bundle: dict, cell: str, resolved: dict) -> list[str]:
     ident = resolved.get("identity") or {}
     if bundle.get("release") != {k: ident.get(k) for k in RELEASE_KEYS}:
         problems.append("bundle names another release")
+    if bundle.get("diagnostic") and not resolved.get("trial"):
+        problems.append(
+            f"bundle ran with diagnostics {bundle.get('diagnostic')}: never part of a recordable verdict"
+        )
     if bundle.get("trial") != resolved.get("trial"):
         problems.append("bundle trial flag differs from the run's")
     if bundle.get("qualification") != resolved.get("qualification"):

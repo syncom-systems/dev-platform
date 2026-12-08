@@ -92,6 +92,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           CELL: ${{ matrix.cell }}
+          # pull-request trials only: exercise the cases past 0.18.0's default-manifest defect (never recorded)
+          QUALIFICATION_DIAGNOSTIC: ${{ github.event_name == 'pull_request' && 'manifest' || '' }}
         run: |
           python3 -I qualification/harness.py run --cell "$CELL" --resolved "$RUNNER_TEMP/resolved/resolved.json" \
             --work "$RUNNER_TEMP/q" --evidence "$RUNNER_TEMP/evidence/$CELL"

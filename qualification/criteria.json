@@ -597,7 +597,8 @@
             "dependencies.toml",
             "dependencies.lock",
             "deps/BUILD.bazel"
-          ]
+          ],
+          "always": true
         }
       ]
     },
