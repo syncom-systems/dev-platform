@@ -670,13 +670,9 @@ class Cell:
         ins = self.dp(["install", "--version", self.version, "--profile", spec["profile"]], root, token=True)
         steps.append(ins)
         if ins["exit"] != 0:
-            return {
-                "outcome": "fail",
-                "root": str(root),
-                "steps": steps,
-                "unmet": ["dev-platform install failed"],
-            }
-        pin = (root / "dev-platform.toml").read_text()
+            unmet.append("dev-platform install failed")
+        pin_file = root / "dev-platform.toml"
+        pin = pin_file.read_text() if pin_file.is_file() else ""
         want = {
             "version": self.version,
             "sha256": self.identity["tree_digest_pin"],
@@ -684,19 +680,22 @@ class Cell:
             "archive_sha256": self.identity["archive_sha256"],
             "profile": spec["profile"],
         }
-        for k, v in want.items():
-            if not re.search(rf'^{k}\s*=\s*"{re.escape(v)}"', pin, re.M):
-                unmet.append(f"dev-platform.toml {k} is not {v}")
-        setup = self.dp(["setup"], root, token=True)
-        steps.append(setup)
-        if setup["exit"] != 0:
-            unmet.append("dev-platform setup failed")
-        if (root / "dependencies.toml").is_file() and not unmet:
+        wrong_pin = [k for k, v in want.items() if not re.search(rf'^{k}\s*=\s*"{re.escape(v)}"', pin, re.M)]
+        unmet += [f"dev-platform.toml {k} is not {want[k]}" for k in wrong_pin]
+        # A failure after a correct pin (e.g. toolchain preparation refused) fails this setup, which fails the
+        # verdict; the cases still run, so that the evidence covers every criterion.
+        usable = not wrong_pin
+        if usable:
+            setup = self.dp(["setup"], root, token=True)
+            steps.append(setup)
+            if setup["exit"] != 0:
+                unmet.append("dev-platform setup failed")
+        if (root / "dependencies.toml").is_file() and usable:
             lock = self.dp(["deps", "lock", "--write"], root)
             steps.append(lock)
             if lock["exit"] != 0:
                 unmet.append("dev-platform deps lock --write failed")
-        if spec.get("bazel_lock", True) and not unmet:
+        if spec.get("bazel_lock", True) and usable:
             rec = self.ev / "records" / f"setup-{name}-lock.json"
             rec.parent.mkdir(parents=True, exist_ok=True)
             lk = self.dp(["bazel", "--project", str(root), "--record", str(rec), "lock"], root)
@@ -710,7 +709,13 @@ class Cell:
         subprocess.run(
             [*git, "commit", "-qm", "pins and locks", "--allow-empty"], check=True, capture_output=True
         )
-        return {"outcome": "pass" if not unmet else "fail", "root": str(root), "steps": steps, "unmet": unmet}
+        return {
+            "outcome": "pass" if not unmet else "fail",
+            "usable": usable,
+            "root": str(root),
+            "steps": steps,
+            "unmet": unmet,
+        }
 
     @staticmethod
     def isolation(root: Path) -> list[str]:
@@ -1018,6 +1023,7 @@ class Cell:
             for c in cases:
                 results[c["id"]] = {"outcome": tap["outcome"], "blocked_by": "tap-install"}
             results["isolation"] = {"outcome": tap["outcome"], "blocked_by": "tap-install"}
+            results["consumer-setup"] = {"outcome": tap["outcome"], "blocked_by": "tap-install"}
             self.write()
             return 1
         try:
@@ -1039,7 +1045,7 @@ class Cell:
             setup = self.setup_consumer(name)
             self.bundle["setup"][name] = _clean(setup)
             root = Path(setup["root"])
-            if setup["outcome"] != "pass":
+            if not setup["usable"]:
                 for c in mine:
                     results[c["id"]] = {"outcome": setup["outcome"], "blocked_by": f"setup:{name}"}
             else:
@@ -1051,6 +1057,11 @@ class Cell:
                 isolation["outcome"] = "fail"
             self.write()
         results["isolation"] = isolation
+        setups = {n: x["outcome"] for n, x in self.bundle["setup"].items()}
+        results["consumer-setup"] = {
+            "outcome": "pass" if setups and all(o == "pass" for o in setups.values()) else "fail",
+            "consumers": setups,
+        }
         self.write()
         return 0 if all(r.get("outcome") == "pass" for r in results.values()) else 1
 
