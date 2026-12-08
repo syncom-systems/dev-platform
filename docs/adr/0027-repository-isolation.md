@@ -29,9 +29,10 @@ reading several platform-generated files.
    the attestations, and the infrastructure store against the indexed digest.
 4. **No generated repository files.** Preparing a toolchain profile never writes into the project. A Bazel profile
    is verified against the platform's generated Bazel files inside the repository (ADR 0025); nothing may install
-   them any more, so such a profile is refused by `toolchain prepare` unless the project already holds
-   `dev-platform/generated.json` (placed there by its owner; still never written by the platform). Closing that
-   gap needs the Bazel configuration delivered from outside the repository and is not part of this decision.
+   them any more. Until ADR 0028 was wired into `toolchain prepare` such a profile was refused unless the project
+   already held `dev-platform/generated.json`; now `prepare` verifies the host tools and leaves the Bazel-managed
+   tools and configuration to the launcher (`toolchain verify --bazel-delivery launcher`, ADR 0028), and a project
+   that still holds `dev-platform/generated.json` is verified against it as before.
 5. **Older releases.** A project can pin only 0.17.0 or later: older releases do not know the identity keys, and
    0.15.0 and 0.16.x write Bazel files during `toolchain prepare`; `setup` refuses a pin in that range and names
    the update.

@@ -837,7 +837,7 @@ class UnsupportedHost(unittest.TestCase):
 
 
 class NothingIsWrittenInSetup(unittest.TestCase):
-    """Preparing a profile never writes into the project (ADR 0027); a Bazel profile is refused, not installed."""
+    """Preparing a profile never writes into the project (ADR 0027); a Bazel profile is delivered by the launcher (ADR 0028)."""
 
     MANIFEST = {"profiles": {"p": {"bazel": {}, "tools": {"a": {"version": "1"}}}}}
 
@@ -848,12 +848,22 @@ class NothingIsWrittenInSetup(unittest.TestCase):
         loc = L.locate({}, home=tmpdir(self))
         return S.ensure_toolchain(res, "p", project, loc, {}, run=run)
 
-    def test_a_bazel_profile_is_refused_without_running_anything(self):
+    def test_a_bazel_profile_is_prepared_with_launcher_delivery_and_nothing_is_written(self):
         project, calls = tmpdir(self), []
-        with mock.patch.object(S, "unsupported_tools", return_value=[]), self.assertRaises(S.Refused) as e:
-            self.run_setup(lambda argv, **kw: calls.append(argv), project)
-        self.assertIn("repository isolation forbids installing it", str(e.exception))
-        self.assertEqual((calls, list(project.iterdir())), ([], []))
+
+        def run(argv, **kw):
+            calls.append(list(argv))
+            rec = {"conformant": True, "assurance": "certifiable", "identity_digest": "e" * 64}
+            return subprocess.CompletedProcess(argv, 0, json.dumps(rec), "")
+
+        with mock.patch.object(S, "unsupported_tools", return_value=[]):
+            out = self.run_setup(run, project)
+        verifies = [c for c in calls if "verify" in c]
+        self.assertTrue(verifies)
+        for c in verifies:
+            self.assertEqual(c[c.index("--bazel-delivery") + 1], "launcher")
+        self.assertEqual(out["bazel_delivery"], "launcher")
+        self.assertEqual(list(project.iterdir()), [])
 
     def test_a_project_that_already_holds_the_configuration_is_verified_never_rewritten(self):
         project, calls = tmpdir(self), []
@@ -869,6 +879,7 @@ class NothingIsWrittenInSetup(unittest.TestCase):
         with mock.patch.object(S, "unsupported_tools", return_value=[]):
             self.run_setup(run, project)
         self.assertFalse([c for c in calls if "materialize" in c])
+        self.assertFalse([c for c in calls if "--bazel-delivery" in c])  # legacy files: verified as before
         self.assertEqual({p: p.read_bytes() for p in project.rglob("*") if p.is_file()}, before)
 
 

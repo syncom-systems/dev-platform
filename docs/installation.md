@@ -146,11 +146,12 @@ and are never read as an operational input (except the pins file of a not yet mi
 Removing them is the project owner's decision. A vendored infra profile is used only when passed explicitly with
 `--infra-profile`.
 
-**Blocked: a project whose profile is a Bazel profile** (for example `rust-aarch64-none-bazel-9.3`). Its pin migrates, but
-`setup` verifies the platform's generated Bazel files inside the repository, which can no longer be installed or refreshed
-by the platform; the project's existing `dev-platform/` files, written by an older release, are verified as they are and
-conflict with 0.17.0 unless regenerated. Regenerating them writes into the repository, which this milestone does not do
-(next section).
+**A project whose profile is a Bazel profile** (for example `rust-aarch64-none-bazel-9.3`) keeps its own `MODULE.bazel`,
+`.bazelrc` and lock. From the release that wires ADR 0028 into `toolchain prepare` (after 0.18.0), `setup` verifies the host
+tools and writes nothing; the Bazel-managed toolchains and configuration are delivered from outside the repository and
+verified by `dev-platform bazel` on every run. Releases 0.17.0 and 0.18.0 refuse such a profile
+(`needs the platform's Bazel configuration (dev-platform/) inside the repository`) unless the project already holds
+`dev-platform/generated.json`.
 
 ## 5. Rollback
 **CLI** (Homebrew keeps no old versions; the tap's history does):
@@ -173,7 +174,7 @@ unsatisfied, 2 configuration or usage, 3 integrity.
 |---|---|---|
 | exit 2, `[platform] lacks source_revision, archive_sha256 and verifier_pins` | `dev-platform.toml` predates 0.17.0 (the identity was in `dev-platform.release-pins.json`) | `dev-platform update --to 0.17.0 --write` |
 | exit 2, `predates repository isolation` | the pin is 0.15.0 or 0.16.x, whose toolchain preparation writes into the project | `dev-platform update --to 0.17.0` |
-| exit 1, `needs the platform's Bazel configuration (dev-platform/) inside the repository` | a Bazel profile: its verification needs generated files that repository isolation forbids installing | [unsupported until the configuration is delivered externally](adr/0027-repository-isolation.md) |
+| exit 1, `needs the platform's Bazel configuration (dev-platform/) inside the repository` | a Bazel profile on 0.17.0 or 0.18.0: its verification needs generated files that repository isolation forbids installing | pin a later release, which delivers the configuration through the launcher ([ADR 0028](adr/0028-external-bazel-toolchain-delivery.md)) |
 | exit 3, `does not equal` a pinned digest | the installer, verifier or policy at the pinned revision is not what the pins name | the pins are wrong or tampered with; nothing was installed |
 | exit 1, `trusted installer refused` | archive digest, attestations or admission failed | read the installer's reason; `acceptance state 'verified-unaccepted' is not admitted` (a release up to 0.11.0) means `--allow-unaccepted` is missing |
 | exit 1, mentions `gh auth login` | `gh` is missing or not authenticated | `gh auth login` |
@@ -238,8 +239,9 @@ against another process swapping a path in between.
 
 **Unavailable until the external CI, Bazel and hook architecture exists** (none of them can be installed into a repository):
 - `toolchain materialize` writes nothing into a project (`--check` and `--dry-run` remain); the platform-managed Bazel
-  configuration, and therefore Bazel profiles in a project that does not already hold `dev-platform/generated.json`
-  (`toolchain prepare` refuses them);
+  configuration for releases up to 0.18.0, and therefore Bazel profiles in a project that does not already hold
+  `dev-platform/generated.json` (`toolchain prepare` of those releases refuses them; later releases deliver it
+  through the launcher);
 - the central CI path: `dev-platform workflow` previews a caller workflow, and `consumer-pilot.yml` / `tools/consumer_run.py`
   still read `dev-platform.release-pins.json`; no workflow is installed;
 - hooks of any kind, and runner configuration in a repository;

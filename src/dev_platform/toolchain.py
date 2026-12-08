@@ -184,6 +184,8 @@ STRENGTH = {
     "closure-verified": 2,
     "bazel-locked": 2,
     "config-locked": 2,
+    # ADR 0028: the launcher delivers and verifies these on every `dev-platform bazel` run, not this record
+    "launcher-delivered": 2,
 }
 CERTIFIABLE_STRENGTH = 2
 
@@ -335,8 +337,16 @@ def verify_profile(
     root: Path,
     probe: Probe = default_probe,
     linkage=_closure.default_linkage,
+    delivery: str = "project",
 ) -> dict:
-    """Return an environment record. conformant only if every required tool is proven."""
+    """Return an environment record. conformant only if every required tool is proven.
+
+    `delivery` says where a Bazel profile's Bazel-managed tools and configuration come from. "project": from
+    files in the project (ADR 0025), verified here. "launcher" (ADR 0028, repository isolation): the project
+    holds none of them, `dev-platform bazel` derives and verifies them on every run, so this record lists them
+    as `launcher-delivered` and establishes nothing about them."""
+    if delivery not in ("project", "launcher"):
+        raise ValueError(f"unknown Bazel delivery {delivery!r}")
     prof = manifest["profiles"].get(profile)
     if prof is None:
         raise ConfigError(
@@ -346,7 +356,8 @@ def verify_profile(
             ]
         )
     tools = []
-    config = _bazel_config_entry(manifest, profile, root) if "bazel" in prof else None
+    launcher = delivery == "launcher"
+    config = _bazel_config_entry(manifest, profile, root) if "bazel" in prof and not launcher else None
     # Launchers (executed tools) are verified before the Bazel-managed tools that depend on them.
     order = sorted(prof["tools"].items(), key=lambda kv: (bool(kv[1].get("bazel_managed")), kv[0]))
     for name, spec in order:
@@ -357,7 +368,10 @@ def verify_profile(
             "identity": "version-only",
             "status": "ok",
         }
-        if spec.get("bazel_managed"):
+        if spec.get("bazel_managed") and launcher:
+            entry["identity"] = "launcher-delivered"
+            entry["delivery"] = "launcher"
+        elif spec.get("bazel_managed"):
             d = spec["declared_in"]
             entry["identity"] = "none"
             f = root / d["file"]
@@ -429,7 +443,16 @@ def verify_profile(
     weak = [t["name"] for t in tools if STRENGTH[t["identity"]] < CERTIFIABLE_STRENGTH]
     identity = {
         "profile": profile,
-        "tools": [{"name": t["name"], "observed": t["observed"], "identity": t["identity"]} for t in tools],
+        "tools": [
+            {
+                "name": t["name"],
+                "observed": t["observed"] or t["expected"]
+                if t["identity"] == "launcher-delivered"
+                else t["observed"],
+                "identity": t["identity"],
+            }
+            for t in tools
+        ],
     }
     digest = hashlib.sha256(json.dumps(identity, sort_keys=True, separators=(",", ":")).encode())
     return {
@@ -520,6 +543,12 @@ def scope_for(tools: list[dict]) -> dict:
             "Bazel-managed toolchains are identified through the pinned Bazel binary digest and the "
             "resolved module graph; the Bazel repository cache, host C toolchain and network at fetch "
             "time are outside the evidence"
+        )
+    if any(t["identity"] == "launcher-delivered" for t in tools):
+        lim.append(
+            "the Bazel-managed toolchains and configuration are delivered from outside the repository and "
+            "verified by `dev-platform bazel` on every run (ADR 0028); this record establishes nothing "
+            "about them"
         )
     if any(t["identity"] == "config-locked" for t in tools):
         lim.append(

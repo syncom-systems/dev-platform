@@ -12,7 +12,17 @@ Added:
   verifier, ratified-criteria check in pre-merge), the `qualify-release` workflow (cells on fresh hosted runners,
   verdict, attestation in its own job) and `tools/release.py qualification` (verify and record a run).
 
+- `dp_android_aar` (`android.bzl`): an AAR (manifest, empty `classes.jar`, `R.txt`, `jni/<abi>/lib….so`) from a
+  `dp_android_jnilibs` target, assembled with Bazel's zipper; no Kotlin/Java toolchain (ADR 0029 §8, native libraries
+  only).
+- The qualification verdict's `failures`: root failures apart from dependent cases that failed after a failed prerequisite
+  (`preflight`, `tap-install`, a consumer's setup). The state and the criteria are unchanged: a dependent never passes.
+
 Fixed:
+- `install` and `setup` of a Bazel profile under repository isolation (ADR 0027, 0028): `toolchain prepare` no longer
+  refuses a project without `dev-platform/generated.json`. It verifies the host tools and records the Bazel-managed tools
+  as `launcher-delivered` (`toolchain verify --bazel-delivery launcher`); `dev-platform bazel` verifies them on every run.
+  Nothing is written into the project. A project holding the legacy generated files is verified against them as before.
 - `dev-platform bazel` and `dev-platform deps` without `--manifest` work in an installed release (the store or the
   Homebrew formula), which holds the manifest only in its `release.json`. In 0.18.0 they refused (`bazel`) or failed
   with a traceback (`deps`) unless run from a checkout. Another release's `release.json` is refused.

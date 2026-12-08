@@ -281,3 +281,66 @@ an Android project's `src/main/jniLibs`. `soname` renames the file (UniFFI's Kot
         "soname": attr.string(),
     },
 )
+
+def _aar_impl(ctx):
+    manifest = ctx.actions.declare_file(ctx.label.name + "_aar/AndroidManifest.xml")
+    ctx.actions.write(manifest, "\n".join([
+        '<?xml version="1.0" encoding="utf-8"?>',
+        '<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="{}">'.format(ctx.attr.manifest_package),
+        '    <uses-sdk android:minSdkVersion="{}"/>'.format(ctx.attr.min_sdk),
+        "</manifest>",
+        "",
+    ]))
+    empty = ctx.actions.declare_file(ctx.label.name + "_aar/empty")
+    ctx.actions.write(empty, "")
+    jar_manifest = ctx.actions.declare_file(ctx.label.name + "_aar/MANIFEST.MF")
+    ctx.actions.write(jar_manifest, "Manifest-Version: 1.0\n")
+
+    # An AAR requires a classes.jar: this one holds no classes (a JNI-only library has none; Kotlin or Java
+    # code in an AAR needs a pinned Kotlin/Java toolchain, which the platform does not provide).
+    classes = ctx.actions.declare_file(ctx.label.name + "_aar/classes.jar")
+    ctx.actions.run(
+        executable = ctx.executable._zipper,
+        arguments = ["c", classes.path, "META-INF/MANIFEST.MF=" + jar_manifest.path],
+        inputs = [jar_manifest],
+        outputs = [classes],
+        mnemonic = "DpAarClasses",
+    )
+
+    aar = ctx.actions.declare_file(ctx.label.name + ".aar")
+    args = ctx.actions.args()
+    args.add("c")
+    args.add(aar)
+    args.add("AndroidManifest.xml=" + manifest.path)
+    args.add("classes.jar=" + classes.path)
+    args.add("R.txt=" + empty.path)
+    args.add_all(
+        ctx.attr.jni_libs[DefaultInfo].files,
+        map_each = _jni_entry,
+        expand_directories = True,
+    )
+    ctx.actions.run(
+        executable = ctx.executable._zipper,
+        arguments = [args],
+        inputs = depset([manifest, classes, empty], transitive = [ctx.attr.jni_libs[DefaultInfo].files]),
+        outputs = [aar],
+        mnemonic = "DpAar",
+        progress_message = "aar %{label}",
+    )
+    return [DefaultInfo(files = depset([aar]))]
+
+def _jni_entry(f):
+    return "jni/{}={}".format(f.tree_relative_path, f.path)
+
+dp_android_aar = rule(
+    implementation = _aar_impl,
+    doc = """`<name>.aar` holding the `dp_android_jnilibs` layout under `jni/` (arm64-v8a, x86_64), an
+`AndroidManifest.xml` for `manifest_package`, an empty `classes.jar` and an empty `R.txt`. Assembled with Bazel's own
+zipper: no Kotlin or Java toolchain is involved, so it carries native libraries only.""",
+    attrs = {
+        "jni_libs": attr.label(mandatory = True, doc = "a dp_android_jnilibs target"),
+        "manifest_package": attr.string(mandatory = True),
+        "min_sdk": attr.int(default = 24),
+        "_zipper": attr.label(default = "@bazel_tools//tools/zip:zipper", executable = True, cfg = "exec"),
+    },
+)

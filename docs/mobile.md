@@ -128,8 +128,21 @@ dp_android_jnilibs(
 ```
 
 One `bazel build` builds the library for every ABI through a transition and lays it out as an Android project's
-`src/main/jniLibs`: `arm64-v8a/libarith.so` and `x86_64/libarith.so`. Packaging an AAR needs a Kotlin/Java
-toolchain, which the platform does not pin yet.
+`src/main/jniLibs`: `arm64-v8a/libarith.so` and `x86_64/libarith.so`.
+
+```starlark
+load("@rules_rust//dev_platform:android.bzl", "dp_android_aar")
+
+dp_android_aar(
+    name = "arith_aar",
+    jni_libs = ":jniLibs",
+    manifest_package = "dev.example.arith",   # min_sdk defaults to 24, the release's NDK API level
+)
+```
+
+`bazel build :arith_aar` assembles `arith_aar.aar` (ADR 0029 §8) with Bazel's own zipper: `AndroidManifest.xml`,
+an empty `classes.jar` and `R.txt`, and `jni/<abi>/lib….so`. It carries native libraries only; an AAR with Kotlin or
+Java classes needs a pinned Kotlin/Java toolchain, which remains a separate owner decision (ADR 0029 decision 10).
 
 ### Evidence for the first release
 

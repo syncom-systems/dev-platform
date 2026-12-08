@@ -89,6 +89,23 @@ class ToolchainTest(unittest.TestCase):
         (d / ".bazelversion").unlink()
         self.assertEqual(T.verify_profile(MANIFEST, "bz", d, boom)["tools"][0]["status"], "unreconciled")
 
+    def test_launcher_delivery_reads_no_project_file_and_claims_nothing_about_bazel_tools(self):
+        d = tmpdir(self)  # empty: no .bazelversion, no dev-platform/
+
+        def boom(argv):
+            raise AssertionError("must not execute compilers/bazel")
+
+        rec = T.verify_profile(MANIFEST, "bz", d, boom, delivery="launcher")
+        t = rec["tools"][0]
+        self.assertEqual(
+            (rec["conformant"], t["identity"], t["observed"], t["delivery"]),
+            (True, "launcher-delivered", None, "launcher"),
+        )
+        self.assertTrue(any("establishes nothing about them" in x for x in rec["scope"]["limitations"]))
+        self.assertEqual(list(d.iterdir()), [])
+        with self.assertRaises(ValueError):
+            T.verify_profile(MANIFEST, "bz", d, boom, delivery="elsewhere")
+
     def test_prefix_compare_is_explicit(self):
         m = {
             "schema": T.SCHEMA,

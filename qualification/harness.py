@@ -1080,6 +1080,10 @@ class Cell:
             else:
                 for c in mine:
                     results[c["id"]] = self.run_case(c, root)
+                    if setup["outcome"] != "pass" and results[c["id"]]["outcome"] != "pass":
+                        # the consumer's setup failed first: this case did not run on a consumer set up as the
+                        # release says, so its failure is a consequence to be read after the setup failure
+                        results[c["id"]]["blocked_by"] = f"setup:{name}"
             stray = self.isolation(root)
             isolation["consumers"][name] = stray
             if stray:
