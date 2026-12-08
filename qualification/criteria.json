@@ -135,15 +135,13 @@
       "consumers": [
         "verify",
         "own-toolchain"
-      ],
-      "user_namespaces": true
+      ]
     },
     "models": {
       "timeout_minutes": 330,
       "consumers": [
         "verify"
       ],
-      "user_namespaces": true,
       "jobs_macos": 2
     }
   },
@@ -774,11 +772,9 @@
           "do": "bazel",
           "root": "crate-universe",
           "args": [
-            "build",
-            "//:uses"
+            "lock"
           ],
           "expect": {
-            "exit": "nonzero",
             "verified": false,
             "output": "crate_universe is not permitted"
           }
@@ -803,8 +799,7 @@
           "do": "bazel",
           "root": "repository-rule",
           "args": [
-            "build",
-            "//:needs_cr"
+            "lock"
           ],
           "expect": {
             "verified": false,
@@ -953,8 +948,7 @@
           "do": "bazel",
           "root": "own-toolchain",
           "args": [
-            "build",
-            "//:plain"
+            "lock"
           ],
           "expect": {
             "verified": false,

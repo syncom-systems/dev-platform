@@ -68,9 +68,9 @@ jobs:
       # the cells of qualification/criteria.json (check_criteria.py requires this list to equal them)
       matrix:
         include:
-          - {cell: app-linux, runs_on: ubuntu-24.04, timeout_minutes: 150, user_namespaces: false}
+          - {cell: app-linux, runs_on: ubuntu-24.04, timeout_minutes: 150, user_namespaces: true}
           - {cell: app-macos, runs_on: xcode-27, timeout_minutes: 150, user_namespaces: false}
-          - {cell: cargo-linux, runs_on: ubuntu-24.04, timeout_minutes: 90, user_namespaces: false}
+          - {cell: cargo-linux, runs_on: ubuntu-24.04, timeout_minutes: 90, user_namespaces: true}
           - {cell: cargo-macos, runs_on: xcode-27, timeout_minutes: 90, user_namespaces: false}
           - {cell: verify-linux, runs_on: ubuntu-24.04, timeout_minutes: 180, user_namespaces: true}
           - {cell: verify-macos, runs_on: xcode-27, timeout_minutes: 180, user_namespaces: false}

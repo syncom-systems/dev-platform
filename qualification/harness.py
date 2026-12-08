@@ -88,7 +88,8 @@ def cells(criteria: dict) -> list[dict]:
                     "host": host,
                     "runs_on": criteria["hosts"][host]["runs_on"],
                     "timeout_minutes": spec["timeout_minutes"],
-                    "user_namespaces": bool(spec.get("user_namespaces")) and host == "linux",
+                    # Linux: unprivileged user namespaces (ADR 0030 §9), which linux-sandbox needs
+                    "user_namespaces": host == "linux",
                 }
             )
     return out

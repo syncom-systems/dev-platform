@@ -309,6 +309,7 @@ class Resolve(unittest.TestCase):
         self.assertEqual(cells["app-macos"]["runs_on"], "xcode-27")
         self.assertTrue(cells["verify-linux"]["user_namespaces"])
         self.assertFalse(cells["verify-macos"]["user_namespaces"])
+        self.assertTrue(cells["app-linux"]["user_namespaces"])
 
 
 class Judge(unittest.TestCase):
