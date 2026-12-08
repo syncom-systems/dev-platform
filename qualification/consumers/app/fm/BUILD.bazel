@@ -1,0 +1,39 @@
+load("@rules_python//dev_platform:python.bzl", "dp_py_test")
+load("@rules_python//dev_platform:wheel.bzl", "dp_py_wheel")
+load("@rules_python//python:defs.bzl", "py_library")
+load("@rules_rust//dev_platform:pyo3.bzl", "dp_pyo3_module")
+
+# a PyO3 extension imported by a py_test
+dp_pyo3_module(
+    name = "fastmath",
+    srcs = ["lib.rs"],
+    deps = ["@crates//:pyo3"],
+)
+
+py_library(
+    name = "fm",
+    data = [":fastmath"],
+    imports = ["."],
+)
+
+dp_py_test(
+    name = "fm_test",
+    srcs = ["test_fm.py"],
+    deps = [":fm"],
+)
+
+# its abi3 wheel, installed and imported by the pinned CPython
+dp_py_wheel(
+    name = "wheel",
+    abi3 = "3.9",
+    distribution = "fastmath",
+    strip_path_prefixes = ["fm"],
+    version = "1.0.0",
+    deps = [":fm"],
+)
+
+dp_py_test(
+    name = "wheel_test",
+    srcs = ["test_wheel.py"],
+    data = [":wheel"],
+)

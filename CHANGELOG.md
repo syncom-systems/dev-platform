@@ -7,6 +7,11 @@ Decided:
   consumer interfaces), amending ADR 0029 §3, §8 and step 14. The pre-merge `qualify` job is profile conformance,
   implementation evidence.
 
+Added:
+- Release qualification (ADR 0030): `qualification/` (criteria, consumer projects, case runner, verdict, independent
+  verifier, ratified-criteria check in pre-merge), the `qualify-release` workflow (cells on fresh hosted runners,
+  verdict, attestation in its own job) and `tools/release.py qualification` (verify and record a run).
+
 Fixed:
 - `dev-platform bazel` and `dev-platform deps` without `--manifest` work in an installed release (the store or the
   Homebrew formula), which holds the manifest only in its `release.json`. In 0.18.0 they refused (`bazel`) or failed

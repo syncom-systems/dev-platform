@@ -1,0 +1,18 @@
+load("@rules_rust//rust:defs.bzl", "rust_static_library")
+
+rust_static_library(
+    name = "native",
+    srcs = ["lib.rs"],
+    edition = "2021",
+    deps = ["@crates//:ring"],
+)
+
+load("@rules_rust//rust:defs.bzl", "rust_shared_library")
+
+rust_shared_library(
+    name = "native_so",
+    srcs = ["lib.rs"],
+    crate_name = "native",
+    edition = "2021",
+    deps = ["@crates//:ring"],
+)

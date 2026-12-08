@@ -16,7 +16,7 @@ organization-specific trust decisions.
 |---|---|---|
 | Event trust derivation (every `pull_request_target` untrusted; fork PR untrusted; unknown untrusted) | platform, normative, not configurable | `runners.event_trust`, conformance cases |
 | Which runners exist, their trust class, labels, credentials | organization | `runners` (existing) |
-| Which runner labels a PR-reachable workflow may select | derived: public-trust runner labels plus GitHub-hosted labels (`ubuntu-*`, `macos-*`, `windows-*`) | no extra data |
+| Which runner labels a PR-reachable workflow may select | derived: public-trust runner labels plus GitHub-hosted labels (`ubuntu-*`, `macos-*`, `windows-*`, and `xcode-*`, GitHub's Xcode images, added for ADR 0030) | no extra data |
 | Which triggers the organization forbids, which environments protect non-public runners | organization | optional `admission` section |
 | Detecting breaches, incompleteness and heuristic indicators | platform (generic, static) | `dev-platform pr-check` |
 

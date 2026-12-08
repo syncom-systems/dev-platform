@@ -1,0 +1,3 @@
+module(name = "qualification_cargo")
+
+bazel_dep(name = "rules_rust", version = "0.74.0")

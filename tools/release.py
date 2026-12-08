@@ -4,6 +4,7 @@
   python3 tools/release.py ready   [--version V] [--kind K ...] [--skip-continuity]   # READY TO RELEASE / BLOCKED
   python3 tools/release.py publish  --version V  [--kind K ...] [--trailer LINE ...]  # the whole routine release
   python3 tools/release.py records  --version V  [--trailer LINE ...]                 # evidence and tap only
+  python3 tools/release.py qualification --version V --run ID [--trailer LINE ...]   # record a qualification
 
 `ready` changes nothing. `publish` finalizes the version (version, predecessor pin, release notes) in a pull request
 and merges it once its required checks pass, pushes the annotated tag on that exact merge commit (which starts
@@ -13,6 +14,12 @@ through a pull request that merges when its checks pass. Every step re-checks wh
 already done, so an interrupted `publish` is resumed by running it again. The first failure stops it with the reason;
 nothing is retried around a failed check or verification. It uses the caller's `gh` identity and git checkout only:
 no stored state, token or approval of its own.
+
+`qualification` records a completed run of the qualify-release workflow on main (ADR 0030): it downloads the run's
+verdict and evidence, downloads the attestations of the verdict and of every cell, verifies them with
+qualification/verify_qualification.py against releases/<V>/identity.json and the criteria at the verdict's
+commit, and commits them to releases/<V>/qualification/<run>-<attempt>/ in a pull request. Every verdict is recorded,
+whatever its state; only a `qualified` one qualifies the release.
 """
 
 from __future__ import annotations
@@ -672,6 +679,80 @@ def update_tap(version: str, trailers: list[str]) -> str:
     return f"updated ({url})"
 
 
+QUALIFY_WORKFLOW = ".github/workflows/qualify-release.yml"
+
+
+def qualification(a) -> dict:
+    version, run_id = a.version, str(a.run or "")
+    if not run_id.isdigit():
+        raise Stop("--run: the qualify-release workflow run id")
+    st = git_state()
+    if st["dirty"] or st["branch"] != "main" or st["head"] != st["main"]:
+        raise Stop("start from a clean, up-to-date main")
+    ident = ROOT / "releases" / version / "identity.json"
+    if not ident.is_file():
+        raise Stop(f"releases/{version}/ is not recorded")
+    run = gh_json("run", "view", run_id, "--repo", REPO, "--json",
+                  "workflowName,headBranch,event,status,conclusion,attempt,url,path")  # fmt: skip
+    if run.get("workflowName") != "qualify-release" or run.get("headBranch") != "main":
+        raise Stop(
+            f"run {run_id} is {run.get('workflowName')} on {run.get('headBranch')}, not qualify-release on main"
+        )
+    if run.get("event") not in ("push", "workflow_dispatch") or run.get("status") != "completed":
+        raise Stop(f"run {run_id}: event {run.get('event')}, status {run.get('status')}")
+    with tempfile.TemporaryDirectory(prefix=f"qualification-{version}-") as td:
+        d = Path(td) / "pkg"
+        sh(
+            ["gh", "run", "download", run_id, "--repo", REPO, "-n", "qualification", "-D", str(d)],
+            timeout=1800,
+        )
+        verdict = json.loads((d / "verdict.json").read_text())
+        resolved = json.loads((d / "resolved.json").read_text())
+        if (resolved.get("identity") or {}).get("version") != version:
+            raise Stop(
+                f"run {run_id} qualified {(resolved.get('identity') or {}).get('version')}, not {version}"
+            )
+        commit = (verdict.get("qualification") or {}).get("commit") or ""
+        if subprocess.run(["git", "merge-base", "--is-ancestor", commit, "main"], cwd=ROOT).returncode:
+            raise Stop(f"the verdict's qualification commit {commit} is not on main")
+        criteria = Path(td) / "criteria.json"
+        criteria.write_bytes(subprocess.run(["git", "show", f"{commit}:qualification/criteria.json"], cwd=ROOT,
+                                            capture_output=True, check=True).stdout)  # fmt: skip
+        att = d / "attestations"
+        att.mkdir()
+        subjects = [("verdict.json", d / "verdict.json")] + [
+            (f"{c.name}.cell.json", c / "cell.json") for c in sorted((d / "cells").iterdir()) if c.is_dir()
+        ]
+        for name, subject in subjects:
+            dl = Path(td) / "dl" / name
+            dl.mkdir(parents=True)
+            sh(["gh", "attestation", "download", str(subject), "--repo", REPO], cwd=dl)
+            bundles = sorted(dl.glob("*.jsonl"))
+            if len(bundles) != 1:
+                raise Stop(f"{name}: expected one attestation bundle, found {len(bundles)}")
+            shutil.copyfile(bundles[0], att / f"{name}.jsonl")
+        check = subprocess.run([sys.executable, "-I", str(ROOT / "qualification" / "verify_qualification.py"),
+                                "--dir", str(d), "--identity", str(ident), "--criteria", str(criteria),
+                                "--repo", REPO], capture_output=True, text=True)  # fmt: skip
+        if check.returncode:
+            raise Stop(f"the qualification of run {run_id} does not verify:\n{check.stdout}{check.stderr}")
+        state = verdict["state"]
+        attempt = (resolved.get("trigger") or {}).get("GITHUB_RUN_ATTEMPT") or str(run.get("attempt"))
+        out = ROOT / "releases" / version / "qualification" / f"{run_id}-{attempt}"
+        if out.exists():
+            say(f"{out.relative_to(ROOT)} is already recorded")
+        else:
+            propose(f"records/{version}-qualification-{run_id}-{attempt}",
+                    lambda: shutil.copytree(d, out), [str(out.relative_to(ROOT))],
+                    f"Qualification record: {version} ({state})",
+                    f"The attested verdict and evidence of qualify-release run {run['url']} for the published "
+                    f"v{version}: **{state}**. Verified by qualification/verify_qualification.py. Generated by "
+                    "`tools/release.py qualification`.", a.trailer)  # fmt: skip
+    return {"version": version, "run": run["url"], "state": state, "complete": verdict["complete"],
+            "criteria": {k: v["state"] for k, v in verdict["criteria"].items()},
+            "recorded": str(out.relative_to(ROOT))}  # fmt: skip
+
+
 def publish(a) -> dict:
     pred = predecessor_of(a.version)
     rev = tag_commit(a.version) or finalize_version(a, pred)
@@ -684,8 +765,9 @@ def publish(a) -> dict:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=(__doc__ or "").split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("ready", "publish", "records"):
+    for name in ("ready", "publish", "records", "qualification"):
         p = sub.add_parser(name)
+        p.add_argument("--run", help="qualification: the qualify-release workflow run id")
         p.add_argument("--version", required=name != "ready")
         p.add_argument("--kind", action="append", default=[], help="declared change kind (repeatable)")
         p.add_argument(
@@ -703,7 +785,7 @@ def main(argv: list[str] | None = None) -> int:
             r = ready(a)
             print(json.dumps(r, indent=2) if a.json else verdict(r))
             return 0 if r["ready"] else 1
-        r = publish(a) if a.cmd == "publish" else records(a)
+        r = {"publish": publish, "records": records, "qualification": qualification}[a.cmd](a)
     except (Stop, ConfigError) as e:
         print(f"STOPPED: {e}", file=sys.stderr)
         return 1

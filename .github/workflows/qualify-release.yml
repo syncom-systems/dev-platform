@@ -1,0 +1,164 @@
+# Release qualification (ADR 0030): every published release, through ordinary consumer interfaces, on fresh
+# GitHub-hosted runners, against qualification/criteria.json. Triggered when a release's records merge to main
+# (releases/<version>/identity.json added), or dispatched on main for any published version. A pull request that
+# changes qualification/ runs a trial against the latest recorded release: its verdict is never attested or
+# recorded.
+#
+# Authority by job: resolve and cell jobs hold contents: read only (the cells' read-only token reaches the
+# release's installer and the public release download). Only `attest` holds id-token and attestations: write; it
+# checks nothing out and runs nothing from the release. No job can write to the repository: the verdict is
+# recorded by `tools/release.py qualification` in a pull request after verify_qualification.py accepts it.
+# Third-party actions are pinned by commit SHA.
+name: qualify-release
+on:
+  push:
+    branches: [main]
+    paths: ["releases/*/identity.json"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Published version to qualify (MAJOR.MINOR.PATCH)"
+        required: true
+        type: string
+  pull_request:
+    paths: ["qualification/**", ".github/workflows/qualify-release.yml"]
+permissions:
+  contents: read
+concurrency:
+  group: qualify-release-${{ github.event_name }}-${{ inputs.version || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  resolve:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.r.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qualification/
+            /releases/
+      - id: r
+        name: Validate the trigger, the recorded identity and the published release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          python3 -I qualification/harness.py resolve --repo "$GITHUB_REPOSITORY" --version "$VERSION" --out resolved.json
+          python3 -I -c '
+          import json, sys
+          r = json.load(open("resolved.json"))
+          print("version=" + (r.get("version") or "") if r.get("identity") else "version=")
+          ' >> "$GITHUB_OUTPUT"
+          cat resolved.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: {name: resolved, path: resolved.json, retention-days: 90}
+
+  cell:
+    needs: resolve
+    if: needs.resolve.outputs.version != ''
+    name: ${{ matrix.cell }}
+    runs-on: ${{ matrix.runs_on }}
+    timeout-minutes: ${{ matrix.timeout_minutes }}
+    strategy:
+      fail-fast: false
+      # the cells of qualification/criteria.json (check_criteria.py requires this list to equal them)
+      matrix:
+        include:
+          - {cell: app-linux, runs_on: ubuntu-24.04, timeout_minutes: 150, user_namespaces: true}
+          - {cell: app-macos, runs_on: xcode-27, timeout_minutes: 150, user_namespaces: false}
+          - {cell: cargo-linux, runs_on: ubuntu-24.04, timeout_minutes: 90, user_namespaces: true}
+          - {cell: cargo-macos, runs_on: xcode-27, timeout_minutes: 90, user_namespaces: false}
+          - {cell: verify-linux, runs_on: ubuntu-24.04, timeout_minutes: 180, user_namespaces: true}
+          - {cell: verify-macos, runs_on: xcode-27, timeout_minutes: 180, user_namespaces: false}
+          - {cell: models-linux, runs_on: ubuntu-24.04, timeout_minutes: 330, user_namespaces: true}
+          - {cell: models-macos, runs_on: xcode-27, timeout_minutes: 330, user_namespaces: false}
+    steps:
+      # qualification/ only: the job never holds the implementation's source (the harness refuses otherwise)
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /qualification/
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: {name: resolved, path: "${{ runner.temp }}/resolved"}
+      - name: Unprivileged user namespaces for Bazel's linux-sandbox (this ephemeral runner only; ADR 0030 §9)
+        if: matrix.user_namespaces
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Run the cell
+        # a pull-request trial checks the mechanics, not the release: its verdict is in the job summary
+        continue-on-error: ${{ github.event_name == 'pull_request' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CELL: ${{ matrix.cell }}
+          # pull-request trials only: exercise the cases past 0.18.0's default-manifest defect (never recorded)
+          QUALIFICATION_DIAGNOSTIC: ${{ github.event_name == 'pull_request' && 'manifest' || '' }}
+        run: |
+          python3 -I qualification/harness.py run --cell "$CELL" --resolved "$RUNNER_TEMP/resolved/resolved.json" \
+            --work "$RUNNER_TEMP/q" --evidence "$RUNNER_TEMP/evidence/$CELL"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: cell-${{ matrix.cell }}
+          path: ${{ runner.temp }}/evidence/${{ matrix.cell }}
+          retention-days: 90
+          if-no-files-found: ignore
+
+  verdict:
+    needs: [resolve, cell]
+    if: always() && needs.resolve.outputs.version != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /qualification/
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: {name: resolved, path: "${{ runner.temp }}/out"}
+      # bundles of this run only (download-artifact reads the current run unless told otherwise)
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: {pattern: "cell-*", path: "${{ runner.temp }}/out/cells"}
+      - name: Derive the verdict
+        run: |
+          O="$RUNNER_TEMP/out"
+          mkdir -p "$O/cells"
+          for d in "$O"/cells/cell-*; do [ -d "$d" ] && mv "$d" "$O/cells/${d##*/cell-}"; done
+          python3 -I qualification/verdict.py --resolved "$O/resolved.json" --bundles "$O/cells" --out "$O/verdict.json"
+          { echo '```json'; python3 -I -c '
+          import json, sys
+          v = json.load(open(sys.argv[1]))
+          print(json.dumps({"state": v["state"], "complete": v["complete"], "recordable": v["recordable"],
+                            "release": v["release"], "criteria": {k: c["state"] for k, c in v["criteria"].items()},
+                            "not_passed": [r for r in v["required"] if r["outcome"] != "pass"]}, indent=1))
+          ' "$O/verdict.json"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: qualification
+          path: |
+            ${{ runner.temp }}/out/verdict.json
+            ${{ runner.temp }}/out/resolved.json
+            ${{ runner.temp }}/out/cells
+          retention-days: 90
+
+  attest:
+    needs: [resolve, verdict]
+    if: always() && needs.verdict.result == 'success' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: {name: qualification, path: qualification}
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            qualification/verdict.json
+            qualification/cells/*/cell.json

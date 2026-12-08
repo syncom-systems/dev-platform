@@ -1,0 +1,8 @@
+module(name = "qualification_app")
+
+bazel_dep(name = "rules_rust", version = "0.74.0")
+bazel_dep(name = "rules_python", version = "2.4.5")
+
+crates = use_extension("@rules_rust//dev_platform:crates.bzl", "crates")
+crates.from_lock(lock = "//:dependencies.lock")
+use_repo(crates, "crates")

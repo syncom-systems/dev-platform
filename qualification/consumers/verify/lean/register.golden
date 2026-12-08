@@ -1,0 +1,2 @@
+Order.antisymmetric: [propext, Quot.sound]
+Order.total: [propext, Quot.sound]

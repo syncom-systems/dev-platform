@@ -1,0 +1,9 @@
+load("@rules_rust//rust:defs.bzl", "rust_test")
+
+# a crate added by the deps-update case (dependencies.toml gains itoa, `deps lock --write`)
+rust_test(
+    name = "itoa_test",
+    srcs = ["itoa_test.rs"],
+    edition = "2021",
+    deps = ["@crates//:itoa"],
+)

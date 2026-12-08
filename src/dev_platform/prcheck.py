@@ -17,7 +17,8 @@ import re
 from . import runners
 
 PR_REACHABLE = ("pull_request", "pull_request_target", "workflow_run")
-HOSTED_LABELS = ("ubuntu-*", "macos-*", "windows-*")
+# GitHub-hosted image labels; `xcode-*` are GitHub's Xcode images on Apple silicon (ADR 0030 §9: `xcode-27`)
+HOSTED_LABELS = ("ubuntu-*", "macos-*", "windows-*", "xcode-*")
 DEFAULT_ADMISSION = {"forbidden_triggers": [], "protected_environments": []}
 
 
