@@ -11,6 +11,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "qualification"))
@@ -329,6 +330,17 @@ class Resolve(unittest.TestCase):
         two = {"commits": [{"added": ["releases/0.19.0/identity.json", "releases/0.19.1/identity.json"]}]}
         with self.assertRaises(harness.Refused):
             harness.choose_version(push, two, root, None)
+
+    def test_a_merge_commit_that_adds_a_record_is_found_by_the_comparison(self) -> None:
+        ev = {"before": "a" * 40, "after": "b" * 40, "commits": [{"added": []}]}
+        cmp = {"files": [{"filename": "releases/0.19.0/identity.json", "status": "added"},
+                         {"filename": "releases/0.18.0/identity.json", "status": "modified"}]}  # fmt: skip
+        with mock.patch.object(harness, "_gh_json", return_value=cmp) as gh:
+            self.assertEqual(harness.versions_added(ev, "o/r"), ["0.19.0"])
+        self.assertIn(f"repos/o/r/compare/{'a' * 40}...{'b' * 40}", gh.call_args[0][0][1])
+        with mock.patch.object(harness, "_gh_json") as gh:
+            self.assertEqual(harness.versions_added({"commits": []}, "o/r"), [])  # no revisions: no call
+        gh.assert_not_called()
 
     def test_identity_checks(self) -> None:
         self.assertEqual(harness.check_identity(IDENTITY, "0.18.0"), [])
