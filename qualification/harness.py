@@ -809,7 +809,10 @@ class Cell:
             res["commands"] = [{k: v for k, v in x.items() if k != "_out"} for x in (q, i)]
             if q["exit"] != 0 or i["exit"] != 0:
                 return res | {"outcome": "fail", "unmet": ["cannot locate the outputs (cquery/info failed)"]}
-            exe = Path(i["_out"].strip().splitlines()[-1])
+            roots = [ln.strip() for ln in i["_out"].splitlines() if ln.strip().startswith("/")]
+            if not roots:
+                return res | {"outcome": "fail", "unmet": ["`bazel info execution_root` printed no path"]}
+            exe = Path(roots[0])
             files = [
                 exe / line.strip() for line in q["_out"].splitlines() if line.strip().startswith("bazel-out/")
             ]
@@ -830,11 +833,18 @@ class Cell:
                     shutil.copyfile(root / src, root / dst)
                 elif "corrupt_lock" in step:
                     lock = root / "dependencies.lock"
-                    text = lock.read_text()
-                    new = _corrupt(text, step["corrupt_lock"])
+                    backup = self.work / f"{root.name}-dependencies.lock"
+                    if not backup.exists():
+                        shutil.copyfile(lock, backup)
+                    text = backup.read_text()
+                    crate, field = step["corrupt_lock"]
+                    new = _corrupt(text, crate, field)
                     if new == text:
                         return res | {"outcome": "error", "unmet": ["nothing to edit in dependencies.lock"]}
                     lock.write_text(new)
+                elif "restore_lock" in step:
+                    backup = self.work / f"{root.name}-dependencies.lock"
+                    shutil.copyfile(backup, root / "dependencies.lock")
                 elif "revert" in step:
                     for p in step["revert"]:
                         subprocess.run(["git", "-C", str(root), "checkout", "--", p], capture_output=True)
@@ -1099,16 +1109,24 @@ class Cell:
         return {"outcome": outcome, "unmet": unmet, "steps": steps}
 
 
-def _corrupt(text: str, crate: str) -> str:
-    """Change one digit of the named crate's sha256 in dependencies.lock (JSON): a hand edit."""
+def _corrupt(text: str, crate: str, field: str) -> str:
+    """A hand edit of dependencies.lock (JSON): the crate's `version` (to 0.0.1, nothing else changed) or
+    one digit of its `sha256`."""
     try:
         doc = json.loads(text)
     except json.JSONDecodeError:
         return text
     for c in doc.get("crates") or []:
-        digest = c.get("sha256") or ""
-        if c.get("name") == crate and _SHA.match(digest) and text.count(digest) == 1:
-            return text.replace(digest, ("1" if digest[0] != "1" else "2") + digest[1:])
+        if c.get("name") != crate:
+            continue
+        if field == "sha256" and _SHA.match(c.get("sha256") or ""):
+            c["sha256"] = ("1" if c["sha256"][0] != "1" else "2") + c["sha256"][1:]
+        elif field == "version" and c.get("version") not in (None, "0.0.1"):
+            c["version"] = "0.0.1"
+        else:
+            return text
+        indent = 1 if text.startswith('{\n "') else 2
+        return json.dumps(doc, indent=indent, sort_keys=True) + ("\n" if text.endswith("\n") else "")
     return text
 
 

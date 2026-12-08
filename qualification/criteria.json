@@ -560,23 +560,27 @@
           }
         },
         {
-          "name": "the lock is edited by hand",
+          "name": "a version is edited by hand",
           "do": "edit",
-          "corrupt_lock": "itoa"
+          "corrupt_lock": [
+            "itoa",
+            "version"
+          ]
         },
         {
-          "name": "a hand-edited lock is refused by deps verify",
+          "name": "deps verify refuses the edited version",
           "do": "dp",
           "args": [
             "deps",
             "verify"
           ],
           "expect": {
-            "exit": "nonzero"
+            "exit": "nonzero",
+            "output": "itoa"
           }
         },
         {
-          "name": "a hand-edited lock is refused by the build",
+          "name": "the build refuses the edited version",
           "do": "bazel",
           "args": [
             "build",
@@ -587,6 +591,33 @@
             "verified": false,
             "output": "dependencies\\.lock does not verify"
           }
+        },
+        {
+          "name": "a checksum is edited by hand",
+          "do": "edit",
+          "corrupt_lock": [
+            "itoa",
+            "sha256"
+          ]
+        },
+        {
+          "name": "the build refuses the edited checksum",
+          "do": "bazel",
+          "args": [
+            "build",
+            "//deps:itoa_test"
+          ],
+          "expect": {
+            "exit": "nonzero",
+            "verified": false,
+            "output": "(?i)checksum|sha256"
+          }
+        },
+        {
+          "name": "the project restores its lock",
+          "do": "edit",
+          "restore_lock": true,
+          "always": true
         },
         {
           "name": "the project reverts its edits",
@@ -909,6 +940,7 @@
           "do": "bazel",
           "args": [
             "test",
+            "--test_output=errors",
             "//lean:audit_wrong_golden"
           ],
           "expect": {

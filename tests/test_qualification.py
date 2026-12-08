@@ -336,12 +336,22 @@ class Judge(unittest.TestCase):
 
     def test_the_lock_edit(self) -> None:
         lock = json.dumps(
-            {"crates": [{"name": "itoa", "sha256": "3" * 64}, {"name": "x", "sha256": "4" * 64}]}, indent=1
+            {
+                "crates": [
+                    {"name": "itoa", "version": "1.0.19", "sha256": "3" * 64},
+                    {"name": "x", "sha256": "4" * 64},
+                ]
+            },
+            indent=1,
+            sort_keys=True,
         )
-        edited = harness._corrupt(lock, "itoa")
-        self.assertNotEqual(edited, lock)
-        self.assertEqual(json.loads(edited)["crates"][1]["sha256"], "4" * 64)
-        self.assertEqual(harness._corrupt(lock, "absent"), lock)
+        edited = json.loads(harness._corrupt(lock, "itoa", "sha256"))
+        self.assertEqual(edited["crates"][0]["sha256"], "1" + "3" * 63)
+        self.assertEqual(edited["crates"][1]["sha256"], "4" * 64)
+        self.assertEqual(
+            json.loads(harness._corrupt(lock, "itoa", "version"))["crates"][0]["version"], "0.0.1"
+        )
+        self.assertEqual(harness._corrupt(lock, "absent", "sha256"), lock)
 
 
 def elf(machine: int, aligns: list[int]) -> bytes:
