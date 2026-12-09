@@ -89,7 +89,7 @@ def _declare(module_ctx, lock_label, prefix, comment):
     wheels = {d["id"]: d["wheels"] for d in section["distributions"]}
     for r in section["roots"]:
         branches = ["        {}: {},".format(repr(_ENVS[e]), repr("@{}//:pkg".format(_repo(r["id"], e, prefix)))) for e in sorted(wheels[r["id"]])]
-        for name in {r["name"]: 1, r["name"].replace("-", "_"): 1}:
+        for name in [r["name"]] + ([r["name"].replace("-", "_")] if "-" in r["name"] else []):
             hub.append('alias(\n    name = "{}",\n    actual = select({{\n{}\n    }}),\n)\n'.format(name, "\n".join(branches)))
     return "\n".join(hub)
 
