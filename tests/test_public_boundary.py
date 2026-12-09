@@ -22,7 +22,11 @@ SECRETS = re.compile(
 PRIVATE_NET = re.compile(
     r"\b(10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})\b"
 )
-INTERNAL_HOST = re.compile(r"\b[a-z0-9-]+(\.[a-z0-9-]+)*\.(internal|lan|corp|intranet|home\.arpa)\b", re.I)
+# Host names are lower- or upper-case; a capitalised final label (`Aesop.Options.Internal`) is a code identifier.
+INTERNAL_HOST = re.compile(
+    r"\b[a-z0-9-]+(\.[a-z0-9-]+)*\.(internal|lan|corp|intranet|home\.arpa)\b"
+    r"|\b[A-Z0-9-]+(\.[A-Z0-9-]+)*\.(INTERNAL|LAN|CORP|INTRANET|HOME\.ARPA)\b"
+)
 SYNTHETIC_OWNERS = {"example-org", "my-org", "acme", "o", "owner", "someone", "someone-else"}
 
 
