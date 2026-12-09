@@ -256,7 +256,10 @@ def launcher_positive(consumer: Path, profile: str, env: dict, rust: bool, pytho
     ):
         # --audit: every rustc an action names is the release's (a Rust profile only)
         opts = ("--audit",) if rust else ()
-        steps[name] = launcher(consumer, profile, env, command, args, name, opts=opts)[:2]
+        got = launcher(consumer, profile, env, command, args, name, opts=opts)
+        steps[name] = got[:2]
+        if got[0]:
+            sys.stderr.write(f"--- {name} ---\n{got[2][-3000:]}\n")
     after = {p.relative_to(consumer).as_posix() for p in consumer.rglob("*") if p.is_file()}
     out = {"steps": {}, "written": sorted(after - before)}
     ok = not out["written"]
