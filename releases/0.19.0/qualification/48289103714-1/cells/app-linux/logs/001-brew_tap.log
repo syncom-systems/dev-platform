@@ -1,0 +1,5 @@
+[32m==>[0m [1mDownloading Homebrew API data[0m
+✔︎ JSON API packages.x86_64_linux.jws.json
+[34m==>[0m [1mTapping syncom-systems/dev-platform[0m
+Cloning into '/home/linuxbrew/.linuxbrew/Homebrew/Library/Taps/syncom-systems/homebrew-dev-platform'...
+Tapped 1 formula (18 files, 122.8KB).

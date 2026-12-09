@@ -1,0 +1,109 @@
+{
+  "args": [
+    "--output=files",
+    "//aar:arith_aar"
+  ],
+  "argv": [
+    "bazel",
+    "--nohome_rc",
+    "--nosystem_rc",
+    "--bazelrc=/home/runner/work/_temp/dev-platform/cache/bazel/platform-d1991a91779cf196.bazelrc",
+    "cquery",
+    "--output=files",
+    "//aar:arith_aar",
+    "--override_module=rules_rust=/home/runner/work/_temp/dev-platform/cache/bazel/rules_rust-0.74.0-37ca8318dc216ccd",
+    "--override_module=rules_python=/home/runner/work/_temp/dev-platform/cache/bazel/rules_python-2.4.5-46d754b87fb1c2f8",
+    "--lockfile_mode=error",
+    "--repo_env=DEV_PLATFORM_CARGO_TRIPWIRE=/home/runner/work/_temp/dev-platform/cache/bazel/cargo-tripwire/557426ef8ebef5a5/log",
+    "--extra_toolchains=@@rules_rust++rust+rust_toolchains//:all",
+    "--@@rules_rust+//rust/settings:rustfmt.toml=@@rules_rust+//dev_platform:rustfmt.toml",
+    "--@@rules_rust+//rust/settings:clippy.toml=@@rules_rust+//dev_platform:clippy.toml",
+    "--@@rules_rust+//rust/settings:clippy_flags=-D,warnings",
+    "--strategy=DpLeanCheck=linux-sandbox",
+    "--strategy=DpLeanReport=linux-sandbox",
+    "--extra_toolchains=@@rules_python++python+pythons_hub//:all",
+    "--@@rules_python+//python/config_settings:bootstrap_impl=script",
+    "--action_env=PATH=/home/runner/work/_temp/dev-platform/cache/bazel/cargo-tripwire/557426ef8ebef5a5/bin:/bin:/usr/bin:/usr/local/bin",
+    "--host_action_env=PATH=/home/runner/work/_temp/dev-platform/cache/bazel/cargo-tripwire/557426ef8ebef5a5/bin:/bin:/usr/bin:/usr/local/bin",
+    "--sandbox_writable_path=/home/runner/work/_temp/dev-platform/cache/bazel/cargo-tripwire/557426ef8ebef5a5/log"
+  ],
+  "authority": {
+    "findings": [],
+    "schema": "dev-platform.authority/v1"
+  },
+  "bazel": {
+    "env": {
+      "BAZELISK_SKIP_WRAPPER": "true",
+      "BAZELISK_VERIFY_SHA256": "7f775b54bbec487efaf0f49ccda1d2ed02cd34f582edfdd6aeeec76e39ef585c",
+      "USE_BAZEL_FALLBACK_VERSION": "silent:",
+      "USE_BAZEL_VERSION": "9.3.1"
+    },
+    "executable": "bazel",
+    "version": "9.3.1"
+  },
+  "cargo_invocations": [],
+  "cargo_tripwire": {
+    "log": "/home/runner/work/_temp/dev-platform/cache/bazel/cargo-tripwire/557426ef8ebef5a5/log",
+    "output_user_root": "(bazel default)",
+    "path_stubs": "/home/runner/work/_temp/dev-platform/cache/bazel/cargo-tripwire/557426ef8ebef5a5/bin",
+    "tools": [
+      "cargo",
+      "cargo-clippy",
+      "cargo-fmt",
+      "rustup"
+    ]
+  },
+  "command": "cquery",
+  "exit": 0,
+  "lockfile": {
+    "mode": "error",
+    "path": "/home/runner/work/_temp/q/consumers/app/MODULE.bazel.lock",
+    "sha256_after": "343dde6c8149e5bb357e4dcd5f16c19ef9bea91ed45d4d7e82caee79487c98aa",
+    "sha256_before": "343dde6c8149e5bb357e4dcd5f16c19ef9bea91ed45d4d7e82caee79487c98aa"
+  },
+  "overlay": {
+    "archive_sha256": "d8bcc1e111e98270dc03172e22ef7af9c2f94f3269801618a2b83d20890f8df5",
+    "module": "rules_rust",
+    "path": "/home/runner/work/_temp/dev-platform/cache/bazel/rules_rust-0.74.0-37ca8318dc216ccd",
+    "repaired": false,
+    "rules_rust": "0.74.0",
+    "source_json_sha256": "04eac31b4536eb23dd8e8e8ca7e079d3c1c4ac99934d38aa54bbae36917c7507",
+    "tree_digest": "37ca8318dc216ccdb4889ae78db64fb48cb0deefb2d4efaa30b8bf0c9651c8ec",
+    "version": "0.74.0"
+  },
+  "overlays": {
+    "rules_python": {
+      "archive_sha256": "05088402fa356af097064dbccd7082a061171ef39fbd748fab946e9775f46a16",
+      "module": "rules_python",
+      "path": "/home/runner/work/_temp/dev-platform/cache/bazel/rules_python-2.4.5-46d754b87fb1c2f8",
+      "repaired": false,
+      "rules_python": "2.4.5",
+      "source_json_sha256": "04cc90b07e4f0abba225743fa138e12a3dee6f04a92ec3741112e83fbf100dc1",
+      "tree_digest": "46d754b87fb1c2f8a2e15c4e5f4c30443c67f95f917b3e4a107f4e9c3be05c2d",
+      "version": "2.4.5"
+    },
+    "rules_rust": {
+      "archive_sha256": "d8bcc1e111e98270dc03172e22ef7af9c2f94f3269801618a2b83d20890f8df5",
+      "module": "rules_rust",
+      "path": "/home/runner/work/_temp/dev-platform/cache/bazel/rules_rust-0.74.0-37ca8318dc216ccd",
+      "repaired": false,
+      "rules_rust": "0.74.0",
+      "source_json_sha256": "04eac31b4536eb23dd8e8e8ca7e079d3c1c4ac99934d38aa54bbae36917c7507",
+      "tree_digest": "37ca8318dc216ccdb4889ae78db64fb48cb0deefb2d4efaa30b8bf0c9651c8ec",
+      "version": "0.74.0"
+    }
+  },
+  "problems": [],
+  "profile": "rust-python-ty-mobile-bazel-9.3",
+  "project": "/home/runner/work/_temp/q/consumers/app",
+  "rc": {
+    "platform_file": "/home/runner/work/_temp/dev-platform/cache/bazel/platform-d1991a91779cf196.bazelrc",
+    "project_files": []
+  },
+  "release": "0.19.0",
+  "schema": "dev-platform.bazel-run/v1",
+  "verified": true,
+  "xcode": {
+    "skipped": "Apple targets are built only on darwin-arm64, not linux-x86_64"
+  }
+}

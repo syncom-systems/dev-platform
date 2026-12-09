@@ -1,0 +1,759 @@
+{
+  "cases": {
+    "android-aar": {
+      "outcome": "pass",
+      "steps": [
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/home/runner/work/_temp/q/consumers/app",
+            "--record",
+            "/home/runner/work/_temp/evidence/app-linux/records/android-aar-030.json",
+            "build",
+            "--symlink_prefix=/",
+            "//aar:arith_aar"
+          ],
+          "do": "bazel",
+          "exit": 0,
+          "log": "logs/030-bazel_--project_home_runner_work__temp_q_consumers_app.log",
+          "name": "aar",
+          "outcome": "pass",
+          "output_tail": "Computing main repo mapping: \nLoading: \nLoading: 0 packages loaded\nAnalyzing: target //aar:arith_aar (1 packages loaded, 0 targets configured)\nAnalyzing: target //aar:arith_aar (1 packages loaded, 0 targets configured)\n\nINFO: Analyzed target //aar:arith_aar (1 packages loaded, 1 target configured).\nINFO: Found 1 target...\nTarget //aar:arith_aar up-to-date:\n  /home/runner/.cache/bazel/_bazel_runner/d102f37b4f79be1f4596e0856d04e949/execroot/_main/bazel-out/k8-fastbuild/bin/aar/arith_aar.aar\nINFO: Elapsed time: 0.217s, Critical Path: 0.03s\nINFO: 6 processes: 4 internal, 2 linux-sandbox.\nINFO: Build completed successfully, 6 total actions\ndev-platform bazel build: verified (exit 0)",
+          "record": "records/android-aar-030.json",
+          "seconds": 3.2,
+          "timed_out": false,
+          "unmet": []
+        },
+        {
+          "commands": [
+            {
+              "argv": [
+                "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+                "bazel",
+                "--project",
+                "/home/runner/work/_temp/q/consumers/app",
+                "--record",
+                "/home/runner/work/_temp/evidence/app-linux/records/android-aar-031-cquery.json",
+                "cquery",
+                "--output=files",
+                "//aar:arith_aar"
+              ],
+              "exit": 0,
+              "log": "logs/031-bazel_--project_home_runner_work__temp_q_consumers_app.log",
+              "output_tail": "bazel-out/k8-fastbuild/bin/aar/arith_aar.aar\nComputing main repo mapping: \nLoading: \nLoading: 0 packages loaded\nAnalyzing: target //aar:arith_aar (0 packages loaded, 0 targets configured)\nINFO: Analyzed target //aar:arith_aar (0 packages loaded, 0 targets configured).\nINFO: Found 1 target...\nINFO: Elapsed time: 0.165s, Critical Path: 0.00s\nINFO: 0 processes.\nINFO: Build completed successfully, 0 total actions\ndev-platform bazel cquery: verified (exit 0)",
+              "seconds": 3.1,
+              "timed_out": false
+            },
+            {
+              "argv": [
+                "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+                "bazel",
+                "--project",
+                "/home/runner/work/_temp/q/consumers/app",
+                "info",
+                "execution_root"
+              ],
+              "exit": 0,
+              "log": "logs/032-bazel_--project_home_runner_work__temp_q_consumers_app.log",
+              "output_tail": "/home/runner/.cache/bazel/_bazel_runner/d102f37b4f79be1f4596e0856d04e949/execroot/_main\ndev-platform bazel info: verified (exit 0)",
+              "seconds": 3.0,
+              "timed_out": false
+            }
+          ],
+          "do": "inspect",
+          "facts": {
+            "entries": [
+              "AndroidManifest.xml",
+              "classes.jar",
+              "R.txt",
+              "jni/arm64-v8a/libarith.so",
+              "jni/x86_64/libarith.so"
+            ],
+            "files": [
+              "/home/runner/.cache/bazel/_bazel_runner/d102f37b4f79be1f4596e0856d04e949/execroot/_main/bazel-out/k8-fastbuild/bin/aar/arith_aar.aar"
+            ]
+          },
+          "name": "aar inspected",
+          "outcome": "pass",
+          "unmet": []
+        }
+      ],
+      "unmet": []
+    },
+    "android-jnilibs": {
+      "outcome": "pass",
+      "steps": [
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/home/runner/work/_temp/q/consumers/app",
+            "--record",
+            "/home/runner/work/_temp/evidence/app-linux/records/android-jnilibs-027.json",
+            "build",
+            "--symlink_prefix=/",
+            "//arith:jniLibs"
+          ],
+          "do": "bazel",
+          "exit": 0,
+          "log": "logs/027-bazel_--project_home_runner_work__temp_q_consumers_app.log",
+          "name": "jniLibs",
+          "outcome": "pass",
+          "output_tail": "Computing main repo mapping: \nLoading: \nLoading: 0 packages loaded\nWARNING: Build options --platform_suffix and --platforms have changed, discarding analysis cache (this can be expensive, see https://bazel.build/advanced/performance/iteration-speed).\nAnalyzing: target //arith:jniLibs (0 packages loaded, 0 targets configured)\nAnalyzing: target //arith:jniLibs (0 packages loaded, 0 targets configured)\n\nINFO: Analyzed target //arith:jniLibs (1 packages loaded, 1047 targets configured).\n[407 / 428] Compiling Rust rlib lib v0.12.1 (462 files); 0s linux-sandbox ... (3 actions, 2 running)\n[420 / 447] Compiling Rust rlib lib v1.0.230 (20 files); 0s linux-sandbox ... (3 actions, 2 running)\n[428 / 449] Compiling Rust rlib lib v1.0.230 (20 files); 1s linux-sandbox ... (4 actions, 3 running)\n[439 / 449] Compiling Rust rlib lib v1.1.6 (318 files); 0s linux-sandbox ... (2 actions, 1 running)\nINFO: Found 1 target...\nTarget //arith:jniLibs up-to-date:\n  /home/runner/.cache/bazel/_bazel_runner/d102f37b4f79be1f4596e0856d04e949/execroot/_main/bazel-out/k8-fastbuild/bin/arith/jniLibs\nINFO: Elapsed time: 5.756s, Critical Path: 2.91s\nINFO: 218 processes: 231 action cache hit, 163 internal, 55 linux-sandbox.\nINFO: Build completed successfully, 218 total actions\ndev-platform bazel build: verified (exit 0)",
+          "record": "records/android-jnilibs-027.json",
+          "seconds": 8.8,
+          "timed_out": false,
+          "unmet": []
+        },
+        {
+          "commands": [
+            {
+              "argv": [
+                "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+                "bazel",
+                "--project",
+                "/home/runner/work/_temp/q/consumers/app",
+                "--record",
+                "/home/runner/work/_temp/evidence/app-linux/records/android-jnilibs-028-cquery.json",
+                "cquery",
+                "--output=files",
+                "//arith:jniLibs"
+              ],
+              "exit": 0,
+              "log": "logs/028-bazel_--project_home_runner_work__temp_q_consumers_app.log",
+              "output_tail": "bazel-out/k8-fastbuild/bin/arith/jniLibs\nComputing main repo mapping: \nLoading: \nLoading: 0 packages loaded\nAnalyzing: target //arith:jniLibs (0 packages loaded, 0 targets configured)\nINFO: Analyzed target //arith:jniLibs (0 packages loaded, 0 targets configured).\nINFO: Found 1 target...\nINFO: Elapsed time: 0.214s, Critical Path: 0.00s\nINFO: 0 processes.\nINFO: Build completed successfully, 0 total actions\ndev-platform bazel cquery: verified (exit 0)",
+              "seconds": 3.2,
+              "timed_out": false
+            },
+            {
+              "argv": [
+                "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+                "bazel",
+                "--project",
+                "/home/runner/work/_temp/q/consumers/app",
+                "info",
+                "execution_root"
+              ],
+              "exit": 0,
+              "log": "logs/029-bazel_--project_home_runner_work__temp_q_consumers_app.log",
+              "output_tail": "/home/runner/.cache/bazel/_bazel_runner/d102f37b4f79be1f4596e0856d04e949/execroot/_main\ndev-platform bazel info: verified (exit 0)",
+              "seconds": 3.0,
+              "timed_out": false
+            }
+          ],
+          "do": "inspect",
+          "facts": {
+            "abis": {
+              "arm64-v8a": [
+                {
+                  "class": 64,
+                  "elf": true,
+                  "load_align": [
+                    16384,
+                    16384,
+                    16384
+                  ],
+                  "machine": "aarch64",
+                  "path": "/home/runner/.cache/bazel/_bazel_runner/d102f37b4f79be1f4596e0856d04e949/execroot/_main/bazel-out/k8-fastbuild/bin/arith/jniLibs/arm64-v8a/libarith.so"
+                }
+              ],
+              "x86_64": [
+                {
+                  "class": 64,
+                  "elf": true,
+                  "load_align": [
+                    16384,
+                    16384,
+                    16384
+                  ],
+                  "machine": "x86_64",
+                  "path": "/home/runner/.cache/bazel/_bazel_runner/d102f37b4f79be1f4596e0856d04e949/execroot/_main/bazel-out/k8-fastbuild/bin/arith/jniLibs/x86_64/libarith.so"
+                }
+              ]
+            },
+            "files": [
+              "/home/runner/.cache/bazel/_bazel_runner/d102f37b4f79be1f4596e0856d04e949/execroot/_main/bazel-out/k8-fastbuild/bin/arith/jniLibs"
+            ]
+          },
+          "name": "jniLibs inspected",
+          "outcome": "pass",
+          "unmet": []
+        }
+      ],
+      "unmet": []
+    },
+    "android-native": {
+      "outcome": "pass",
+      "steps": [
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/home/runner/work/_temp/q/consumers/app",
+            "--record",
+            "/home/runner/work/_temp/evidence/app-linux/records/android-native-021.json",
+            "build",
+            "--symlink_prefix=/",
+            "--config=dp-android-arm64",
+            "//native:native_so"
+          ],
+          "do": "bazel",
+          "exit": 0,
+          "log": "logs/021-bazel_--project_home_runner_work__temp_q_consumers_app.log",
+          "name": "arm64-v8a",
+          "outcome": "pass",
+          "output_tail": "Build Script Warning: <built-in>:416:9: note: previous definition is here\nBuild Script Warning:   416 | #define __ANDROID_API__ __ANDROID_MIN_SDK_VERSION__\nBuild Script Warning:       |         ^\nBuild Script Warning: 1 warning generated.\nBuild Script Warning: In file included from <built-in>:426:\nBuild Script Warning: <command line>:3:9: warning: '__ANDROID_API__' macro redefined [-Wmacro-redefined]\nBuild Script Warning:     3 | #define __ANDROID_API__ 24\nBuild Script Warning:       |         ^\nBuild Script Warning: <built-in>:416:9: note: previous definition is here\nBuild Script Warning:   416 | #define __ANDROID_API__ __ANDROID_MIN_SDK_VERSION__\nBuild Script Warning:       |         ^\nBuild Script Warning: 1 warning generated.\nBuild Script Warning: In file included from <built-in>:426:\nBuild Script Warning: <command line>:3:9: warning: '__ANDROID_API__' macro redefined [-Wmacro-redefined]\nBuild Script Warning:     3 | #define __ANDROID_API__ 24\nBuild Script Warning:       |         ^\nBuild Script Warning: <built-in>:416:9: note: previous definition is here\nBuild Script Warning:   416 | #define __ANDROID_API__ __ANDROID_MIN_SDK_VERSION__\nBuild Script Warning:       |         ^\nBuild Script Warning: 1 warning generated.\nBuild Script Warning: In file included from <built-in>:426:\nBuild Script Warning: <command line>:3:9: warning: '__ANDROID_API__' macro redefined [-Wmacro-redefined]\nBuild Script Warning:     3 | #define __ANDROID_API__ 24\nBuild Script Warning:       |         ^\nBuild Script Warning: <built-in>:416:9: note: previous definition is here\nBuild Script Warning:   416 | #define __ANDROID_API__ __ANDROID_MIN_SDK_VERSION__\nBuild Script Warning:       |         ^\nBuild Script Warning: 1 warning generated.\nBuild Script Warning: In file included from <built-in>:426:\nBuild Script Warning: <command line>:3:9: warning: '__ANDROID_API__' macro redefined [-Wmacro-redefined]\nBuild Script Warning:     3 | #define __ANDROID_API__ 24\nBuild Script Warning:       |         ^\nBuild Script Warning: <built-in>:416:9: note: previous definition is here\nBuild Script Warning:   416 | #define __ANDROID_API__ __ANDROID_MIN_SDK_VERSION__\nBuild Script Warning:       |         ^\nBuild Script Warning: 1 warning generated.\nBuild Script Warning: In file included from <built-in>:426:\nBuild Script Warning: <command line>:3:9: warning: '__ANDROID_API__' macro redefined [-Wmacro-redefined]\nBuild Script Warning:     3 | #define __ANDROID_API__ 24\nBuild Script Warning:       |         ^\nBuild Script Warning: <built-in>:416:9: note: previous definition is here\nBuild Script Warning:   416 | #define __ANDROID_API__ __ANDROID_MIN_SDK_VERSION__\nBuild Script Warning:       |         ^\nBuild Script Warning: 1 warning generated.\nBuild Script Warning: In file included from <built-in>:425:\nBuild Script Warning: <command line>:3:9: warning: '__ANDROID_API__' macro redefined [-Wmacro-redefined]\nBuild Script Warning:     3 | #define __ANDROID_API__ 24\nBuild Script Warning:       |         ^\nBuild Script Warning: <built-in>:416:9: note: previous definition is here\nBuild Script Warning:   416 | #define __ANDROID_API__ __ANDROID_MIN_SDK_VERSION__\nBuild Script Warning:       |         ^\nBuild Script Warning: 1 warning generated.\n[193 / 195] Compiling Rust rlib lib v0.17.14 (168 files); 0s linux-sandbox\nINFO: Found 1 target...\nTarget //native:native_so up-to-date:\n  /home/runner/.cache/bazel/_bazel_runner/d102f37b4f79be1f4596e0856d04e949/execroot/_main/bazel-out/k8-fastbuild-android_arm64/bin/native/libnative.so\nINFO: Elapsed time: 18.375s, Critical Path: 2.65s\nINFO: 84 processes: 111 action cache hit, 76 internal, 8 linux-sandbox.\nINFO: Build completed successfully, 84 total actions\ndev-platform bazel build: verified (exit 0)",
+          "record": "records/android-native-021.json",
+          "seconds": 21.4,
+          "timed_out": false,
+          "unmet": []
+        },
+        {
+          "commands": [
+            {
+              "argv": [
+                "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+                "bazel",
+                "--project",
+                "/home/runner/work/_temp/q/consumers/app",
+                "--record",
+                "/home/runner/work/_temp/evidence/app-linux/records/android-native-022-cquery.json",
+                "cquery",
+                "--config=dp-android-arm64",
+                "--output=files",
+                "//native:native_so"
+              ],
+              "exit": 0,
+              "log": "logs/022-bazel_--project_home_runner_work__temp_q_consumers_app.log",
+              "output_tail": "bazel-out/k8-fastbuild-android_arm64/bin/native/libnative.so\nComputing main repo mapping: \nLoading: \nLoading: 0 packages loaded\nAnalyzing: target //native:native_so (0 packages loaded, 0 targets configured)\nINFO: Analyzed target //native:native_so (0 packages loaded, 0 targets configured).\nINFO: Found 1 target...\nINFO: Elapsed time: 0.342s, Critical Path: 0.00s\nINFO: 0 processes.\nINFO: Build completed successfully, 0 total actions\ndev-platform bazel cquery: verified (exit 0)",
+              "seconds": 3.4,
+              "timed_out": false
+            },
+            {
+              "argv": [
+                "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+                "bazel",
+                "--project",
+                "/home/runner/work/_temp/q/consumers/app",
+                "info",
+                "--config=dp-android-arm64",
+                "execution_root"
+              ],
+              "exit": 0,
+              "log": "logs/023-bazel_--project_home_runner_work__temp_q_consumers_app.log",
+              "output_tail": "/home/runner/.cache/bazel/_bazel_runner/d102f37b4f79be1f4596e0856d04e949/execroot/_main\ndev-platform bazel info: verified (exit 0)",
+              "seconds": 3.0,
+              "timed_out": false
+            }
+          ],
+          "do": "inspect",
+          "facts": {
+            "elf": [
+              {
+                "class": 64,
+                "elf": true,
+                "load_align": [
+                  16384,
+                  16384,
+                  16384
+                ],
+                "machine": "aarch64"
+              }
+            ],
+            "files": [
+              "/home/runner/.cache/bazel/_bazel_runner/d102f37b4f79be1f4596e0856d04e949/execroot/_main/bazel-out/k8-fastbuild-android_arm64/bin/native/libnative.so"
+            ]
+          },
+          "name": "arm64-v8a inspected",
+          "outcome": "pass",
+          "unmet": []
+        },
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/home/runner/work/_temp/q/consumers/app",
+            "--record",
+            "/home/runner/work/_temp/evidence/app-linux/records/android-native-024.json",
+            "build",
+            "--symlink_prefix=/",
+            "--config=dp-android-x86_64",
+            "//native:native_so"
+          ],
+          "do": "bazel",
+          "exit": 0,
+          "log": "logs/024-bazel_--project_home_runner_work__temp_q_consumers_app.log",
+          "name": "x86_64",
+          "outcome": "pass",
+          "output_tail": "Build Script Warning: <built-in>:408:9: note: previous definition is here\nBuild Script Warning:   408 | #define __ANDROID_API__ __ANDROID_MIN_SDK_VERSION__\nBuild Script Warning:       |         ^\nBuild Script Warning: 1 warning generated.\nBuild Script Warning: In file included from <built-in>:419:\nBuild Script Warning: <command line>:3:9: warning: '__ANDROID_API__' macro redefined [-Wmacro-redefined]\nBuild Script Warning:     3 | #define __ANDROID_API__ 24\nBuild Script Warning:       |         ^\nBuild Script Warning: <built-in>:408:9: note: previous definition is here\nBuild Script Warning:   408 | #define __ANDROID_API__ __ANDROID_MIN_SDK_VERSION__\nBuild Script Warning:       |         ^\nBuild Script Warning: 1 warning generated.\nBuild Script Warning: In file included from <built-in>:419:\nBuild Script Warning: <command line>:3:9: warning: '__ANDROID_API__' macro redefined [-Wmacro-redefined]\nBuild Script Warning:     3 | #define __ANDROID_API__ 24\nBuild Script Warning:       |         ^\nBuild Script Warning: <built-in>:408:9: note: previous definition is here\nBuild Script Warning:   408 | #define __ANDROID_API__ __ANDROID_MIN_SDK_VERSION__\nBuild Script Warning:       |         ^\nBuild Script Warning: 1 warning generated.\nBuild Script Warning: In file included from <built-in>:419:\nBuild Script Warning: <command line>:3:9: warning: '__ANDROID_API__' macro redefined [-Wmacro-redefined]\nBuild Script Warning:     3 | #define __ANDROID_API__ 24\nBuild Script Warning:       |         ^\nBuild Script Warning: <built-in>:408:9: note: previous definition is here\nBuild Script Warning:   408 | #define __ANDROID_API__ __ANDROID_MIN_SDK_VERSION__\nBuild Script Warning:       |         ^\nBuild Script Warning: 1 warning generated.\nBuild Script Warning: In file included from <built-in>:419:\nBuild Script Warning: <command line>:3:9: warning: '__ANDROID_API__' macro redefined [-Wmacro-redefined]\nBuild Script Warning:     3 | #define __ANDROID_API__ 24\nBuild Script Warning:       |         ^\nBuild Script Warning: <built-in>:408:9: note: previous definition is here\nBuild Script Warning:   408 | #define __ANDROID_API__ __ANDROID_MIN_SDK_VERSION__\nBuild Script Warning:       |         ^\nBuild Script Warning: 1 warning generated.\nBuild Script Warning: In file included from <built-in>:419:\nBuild Script Warning: <command line>:3:9: warning: '__ANDROID_API__' macro redefined [-Wmacro-redefined]\nBuild Script Warning:     3 | #define __ANDROID_API__ 24\nBuild Script Warning:       |         ^\nBuild Script Warning: <built-in>:408:9: note: previous definition is here\nBuild Script Warning:   408 | #define __ANDROID_API__ __ANDROID_MIN_SDK_VERSION__\nBuild Script Warning:       |         ^\nBuild Script Warning: 1 warning generated.\nBuild Script Warning: In file included from <built-in>:418:\nBuild Script Warning: <command line>:3:9: warning: '__ANDROID_API__' macro redefined [-Wmacro-redefined]\nBuild Script Warning:     3 | #define __ANDROID_API__ 24\nBuild Script Warning:       |         ^\nBuild Script Warning: <built-in>:408:9: note: previous definition is here\nBuild Script Warning:   408 | #define __ANDROID_API__ __ANDROID_MIN_SDK_VERSION__\nBuild Script Warning:       |         ^\nBuild Script Warning: 1 warning generated.\n[193 / 195] [Prepa] Compiling Rust rlib lib v0.17.14 (168 files)\nINFO: Found 1 target...\nTarget //native:native_so up-to-date:\n  /home/runner/.cache/bazel/_bazel_runner/d102f37b4f79be1f4596e0856d04e949/execroot/_main/bazel-out/k8-fastbuild-android_x86_64/bin/native/libnative.so\nINFO: Elapsed time: 15.481s, Critical Path: 1.82s\nINFO: 84 processes: 111 action cache hit, 76 internal, 8 linux-sandbox.\nINFO: Build completed successfully, 84 total actions\ndev-platform bazel build: verified (exit 0)",
+          "record": "records/android-native-024.json",
+          "seconds": 18.5,
+          "timed_out": false,
+          "unmet": []
+        },
+        {
+          "commands": [
+            {
+              "argv": [
+                "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+                "bazel",
+                "--project",
+                "/home/runner/work/_temp/q/consumers/app",
+                "--record",
+                "/home/runner/work/_temp/evidence/app-linux/records/android-native-025-cquery.json",
+                "cquery",
+                "--config=dp-android-x86_64",
+                "--output=files",
+                "//native:native_so"
+              ],
+              "exit": 0,
+              "log": "logs/025-bazel_--project_home_runner_work__temp_q_consumers_app.log",
+              "output_tail": "bazel-out/k8-fastbuild-android_x86_64/bin/native/libnative.so\nComputing main repo mapping: \nLoading: \nLoading: 0 packages loaded\nAnalyzing: target //native:native_so (0 packages loaded, 0 targets configured)\nINFO: Analyzed target //native:native_so (0 packages loaded, 0 targets configured).\nINFO: Found 1 target...\nINFO: Elapsed time: 0.214s, Critical Path: 0.00s\nINFO: 0 processes.\nINFO: Build completed successfully, 0 total actions\ndev-platform bazel cquery: verified (exit 0)",
+              "seconds": 3.2,
+              "timed_out": false
+            },
+            {
+              "argv": [
+                "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+                "bazel",
+                "--project",
+                "/home/runner/work/_temp/q/consumers/app",
+                "info",
+                "--config=dp-android-x86_64",
+                "execution_root"
+              ],
+              "exit": 0,
+              "log": "logs/026-bazel_--project_home_runner_work__temp_q_consumers_app.log",
+              "output_tail": "/home/runner/.cache/bazel/_bazel_runner/d102f37b4f79be1f4596e0856d04e949/execroot/_main\ndev-platform bazel info: verified (exit 0)",
+              "seconds": 3.0,
+              "timed_out": false
+            }
+          ],
+          "do": "inspect",
+          "facts": {
+            "elf": [
+              {
+                "class": 64,
+                "elf": true,
+                "load_align": [
+                  16384,
+                  16384,
+                  16384
+                ],
+                "machine": "x86_64"
+              }
+            ],
+            "files": [
+              "/home/runner/.cache/bazel/_bazel_runner/d102f37b4f79be1f4596e0856d04e949/execroot/_main/bazel-out/k8-fastbuild-android_x86_64/bin/native/libnative.so"
+            ]
+          },
+          "name": "x86_64 inspected",
+          "outcome": "pass",
+          "unmet": []
+        }
+      ],
+      "unmet": []
+    },
+    "app-host-tests": {
+      "outcome": "pass",
+      "steps": [
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/home/runner/work/_temp/q/consumers/app",
+            "--record",
+            "/home/runner/work/_temp/evidence/app-linux/records/app-host-tests-020.json",
+            "test",
+            "--symlink_prefix=/",
+            "--test_output=errors",
+            "//crates/...",
+            "//fm/...",
+            "//arith:arith_test"
+          ],
+          "do": "bazel",
+          "exit": 0,
+          "log": "logs/020-bazel_--project_home_runner_work__temp_q_consumers_app.log",
+          "name": "host tests",
+          "outcome": "pass",
+          "output_tail": "[587 / 621] Compiling Rust proc-macro lib_host v0.1.92 (27 files) [for tool]; 16s linux-sandbox ... (4 actions, 3 running)\nINFO: From Compiling Rust bin ring_test (1 file):\nwarning: the gold linker is deprecated and has known bugs with Rust\n  |\n  = help: consider using LLD or ld from GNU binutils instead\n\nwarning: 1 warning emitted\n\n[589 / 622] Compiling Rust proc-macro lib_host v0.1.92 (27 files) [for tool]; 18s linux-sandbox ... (4 actions running)\n[590 / 622] Compiling Rust rlib lib_host v0.30.1 (20 files) [for tool]; 17s linux-sandbox ... (4 actions, 3 running)\n[591 / 622] Compiling Rust rlib lib_host v0.30.1 (20 files) [for tool]; 18s linux-sandbox ... (4 actions running)\n[597 / 622] 1 / 5 tests; Compiling Rust rlib lib_host v1.0.230 (25 files) [for tool]; 0s linux-sandbox ... (4 actions, 3 running)\nINFO: From Compiling Rust bin serde_test (1 file):\nwarning: the gold linker is deprecated and has known bugs with Rust\n  |\n  = help: consider using LLD or ld from GNU binutils instead\n\nwarning: 1 warning emitted\n\n[601 / 623] 1 / 5 tests; Compiling Rust proc-macro lib_host v0.30.1 (1 file) [for tool]; 1s linux-sandbox ... (4 actions running)\n[602 / 623] 1 / 5 tests; Compiling Rust proc-macro lib_host v0.30.1 (1 file) [for tool]; 2s linux-sandbox ... (4 actions running)\n[603 / 623] 1 / 5 tests; Compiling Rust proc-macro lib_host v0.33.0 (21 files) [for tool]; 6s linux-sandbox ... (4 actions, 3 running)\n[603 / 623] 1 / 5 tests; Compiling Rust proc-macro lib_host v0.33.0 (21 files) [for tool]; 8s linux-sandbox ... (4 actions running)\n[604 / 623] 1 / 5 tests; Compiling Rust proc-macro lib_host v0.33.0 (21 files) [for tool]; 13s linux-sandbox ... (4 actions, 3 running)\nINFO: From Compiling Rust cdylib fastmath_lib (1 file):\nwarning: the gold linker is deprecated and has known bugs with Rust\n  |\n  = help: consider using LLD or ld from GNU binutils instead\n\nwarning: 1 warning emitted\n\n[607 / 623] 1 / 5 tests; Compiling Rust proc-macro lib_host v0.33.0 (21 files) [for tool]; 14s linux-sandbox ... (4 actions, 3 running)\n[611 / 625] 1 / 5 tests; Compiling Rust proc-macro lib_host v0.33.0 (21 files) [for tool]; 16s linux-sandbox ... (4 actions, 3 running)\nINFO: From Compiling Rust cdylib arith (1 file):\nwarning: the gold linker is deprecated and has known bugs with Rust\n  |\n  = help: consider using LLD or ld from GNU binutils instead\n\nwarning: 1 warning emitted\n\n[617 / 625] 4 / 5 tests; Compiling Rust rlib lib_host v0.16.1 (20 files) [for tool]; 1s linux-sandbox\n[618 / 625] 4 / 5 tests; [Prepa] Compiling Rust proc-macro lib_host v0.16.1 (1 file) [for tool]\n[620 / 625] 4 / 5 tests; Compiling Rust rlib lib v0.33.0 (108 files) [for tool]; 1s linux-sandbox\n[620 / 625] 4 / 5 tests; Compiling Rust rlib lib v0.33.0 (108 files) [for tool]; 10s linux-sandbox\n[620 / 625] 4 / 5 tests; Compiling Rust rlib lib v0.33.0 (108 files) [for tool]; 40s linux-sandbox\n[621 / 625] 4 / 5 tests; [Prepa] Compiling Rust bin arith_python_uniffi_bindgen (1 file) [for tool]\nINFO: From Compiling Rust bin arith_python_uniffi_bindgen (1 file) [for tool]:\nwarning: the gold linker is deprecated and has known bugs with Rust\n  |\n  = help: consider using LLD or ld from GNU binutils instead\n\nwarning: 1 warning emitted\n\nINFO: From UniFFI python bindings for //arith:arith_python:\n[625 / 626] 4 / 5 tests; Testing //arith:arith_test; 0s linux-sandbox\nINFO: Found 5 targets and 5 test targets...\nINFO: Elapsed time: 189.519s, Critical Path: 109.46s\nINFO: 626 processes: 399 internal, 232 linux-sandbox.\nINFO: Build completed successfully, 626 total actions\ndev-platform bazel test: verified (exit 0)",
+          "record": "records/app-host-tests-020.json",
+          "seconds": 192.5,
+          "timed_out": false,
+          "unmet": []
+        }
+      ],
+      "unmet": []
+    },
+    "consumer-setup": {
+      "consumers": {
+        "app": "pass"
+      },
+      "outcome": "pass"
+    },
+    "deps-update": {
+      "outcome": "pass",
+      "steps": [
+        {
+          "do": "edit",
+          "name": "the project adds itoa",
+          "outcome": "pass",
+          "unmet": []
+        },
+        {
+          "do": "edit",
+          "name": "and a target using it",
+          "outcome": "pass",
+          "unmet": []
+        },
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "deps",
+            "lock",
+            "--write"
+          ],
+          "do": "dp",
+          "exit": 0,
+          "log": "logs/033-deps_lock_--write.log",
+          "name": "re-lock",
+          "outcome": "pass",
+          "output_tail": "dev-platform deps lock: 93 crates, dependencies.lock written",
+          "seconds": 4.0,
+          "timed_out": false,
+          "unmet": []
+        },
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "deps",
+            "update",
+            "itoa",
+            "--write"
+          ],
+          "do": "dp",
+          "exit": 0,
+          "log": "logs/034-deps_update_itoa.log",
+          "name": "update one crate",
+          "outcome": "pass",
+          "output_tail": "dev-platform deps update: 93 crates, dependencies.lock unchanged",
+          "seconds": 3.7,
+          "timed_out": false,
+          "unmet": []
+        },
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "deps",
+            "verify"
+          ],
+          "do": "dp",
+          "exit": 0,
+          "log": "logs/035-deps_verify.log",
+          "name": "the lock verifies",
+          "outcome": "pass",
+          "output_tail": "dev-platform deps verify: OK: 93 crates",
+          "seconds": 0.4,
+          "timed_out": false,
+          "unmet": []
+        },
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/home/runner/work/_temp/q/consumers/app",
+            "--record",
+            "/home/runner/work/_temp/evidence/app-linux/records/deps-update-036.json",
+            "test",
+            "--symlink_prefix=/",
+            "--test_output=errors",
+            "//deps:itoa_test"
+          ],
+          "do": "bazel",
+          "exit": 0,
+          "log": "logs/036-bazel_--project_home_runner_work__temp_q_consumers_app.log",
+          "name": "the build follows the lock",
+          "outcome": "pass",
+          "output_tail": "//deps:itoa_test                                                         PASSED in 0.0s\n\nExecuted 1 out of 1 test: 1 test passes.\nThere were tests whose specified size is too big. Use the --test_verbose_timeout_warnings command line option to see which ones these are.\nComputing main repo mapping: \nLoading: \nLoading: 0 packages loaded\nAnalyzing: target //deps:itoa_test (1 packages loaded, 0 targets configured)\nAnalyzing: target //deps:itoa_test (1 packages loaded, 0 targets configured)\n\nINFO: Analyzed target //deps:itoa_test (3 packages loaded, 483 targets configured).\nINFO: From Compiling Rust bin itoa_test (1 file):\nwarning: the gold linker is deprecated and has known bugs with Rust\n  |\n  = help: consider using LLD or ld from GNU binutils instead\n\nwarning: 1 warning emitted\n\nINFO: Found 1 test target...\nTarget //deps:itoa_test up-to-date:\n  /home/runner/.cache/bazel/_bazel_runner/d102f37b4f79be1f4596e0856d04e949/execroot/_main/bazel-out/k8-fastbuild/bin/deps/itoa_test\nINFO: Elapsed time: 0.521s, Critical Path: 0.15s\nINFO: 7 processes: 82 action cache hit, 5 internal, 3 linux-sandbox.\nINFO: Build completed successfully, 7 total actions\ndev-platform bazel test: verified (exit 0)",
+          "record": "records/deps-update-036.json",
+          "seconds": 3.5,
+          "timed_out": false,
+          "unmet": []
+        },
+        {
+          "do": "edit",
+          "name": "a version is edited by hand",
+          "outcome": "pass",
+          "unmet": []
+        },
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "deps",
+            "verify"
+          ],
+          "do": "dp",
+          "exit": 1,
+          "log": "logs/037-deps_verify.log",
+          "name": "deps verify refuses the edited version",
+          "outcome": "pass",
+          "output_tail": "  askama 0.16.1: itoa 1.0.19 does not satisfy itoa ^1.0.11\n  itoa 1.0.19: id does not match name and version\n  itoa 1.0.19: source is not crates.io's archive\n  serde_json 1.0.157: itoa 1.0.19 does not satisfy itoa ^1.0\n  dependencies.toml: itoa 1 is not satisfied by itoa 1.0.19\ndev-platform deps verify: FAIL: 93 crates",
+          "seconds": 0.4,
+          "timed_out": false,
+          "unmet": []
+        },
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/home/runner/work/_temp/q/consumers/app",
+            "--record",
+            "/home/runner/work/_temp/evidence/app-linux/records/deps-update-038.json",
+            "build",
+            "--symlink_prefix=/",
+            "//deps:itoa_test"
+          ],
+          "do": "bazel",
+          "exit": 2,
+          "log": "logs/038-bazel_--project_home_runner_work__temp_q_consumers_app.log",
+          "name": "the build refuses the edited version",
+          "outcome": "pass",
+          "output_tail": "config error: refused: dependencies.lock does not verify (ADR 0029: Bazel never resolves)\nconfig error: askama 0.16.1: itoa 1.0.19 does not satisfy itoa ^1.0.11\nconfig error: itoa 1.0.19: id does not match name and version\nconfig error: itoa 1.0.19: source is not crates.io's archive\nconfig error: serde_json 1.0.157: itoa 1.0.19 does not satisfy itoa ^1.0\nconfig error: dependencies.toml: itoa 1 is not satisfied by itoa 1.0.19",
+          "record": null,
+          "seconds": 0.4,
+          "timed_out": false,
+          "unmet": []
+        },
+        {
+          "do": "edit",
+          "name": "a checksum is edited by hand",
+          "outcome": "pass",
+          "unmet": []
+        },
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/home/runner/work/_temp/q/consumers/app",
+            "--record",
+            "/home/runner/work/_temp/evidence/app-linux/records/deps-update-039.json",
+            "build",
+            "--symlink_prefix=/",
+            "//deps:itoa_test"
+          ],
+          "do": "bazel",
+          "exit": 1,
+          "log": "logs/039-bazel_--project_home_runner_work__temp_q_consumers_app.log",
+          "name": "the build refuses the edited checksum",
+          "outcome": "pass",
+          "output_tail": "Computing main repo mapping: \nLoading: \nLoading: 0 packages loaded\nAnalyzing: target //deps:itoa_test (0 packages loaded, 0 targets configured)\nAnalyzing: target //deps:itoa_test (0 packages loaded, 0 targets configured)\n\nWARNING: Download from https://static.crates.io/crates/itoa/itoa-1.0.19.crate failed: class com.google.devtools.build.lib.bazel.repository.downloader.UnrecoverableHttpException Checksum was 3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4 but wanted 1bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4\nINFO: Repo rules_rust++crates+dpc__itoa-1.0.19 defined by rule _crate_repo in @@rules_rust+//dev_platform:crates.bzl\nERROR: /home/runner/.cache/bazel/_bazel_runner/d102f37b4f79be1f4596e0856d04e949/external/rules_rust+/dev_platform/crates.bzl:159:30: An error occurred during the fetch of repository 'rules_rust++crates+dpc__itoa-1.0.19':\n   Traceback (most recent call last):\n\tFile \"/home/runner/.cache/bazel/_bazel_runner/d102f37b4f79be1f4596e0856d04e949/external/rules_rust+/dev_platform/crates.bzl\", line 159, column 30, in _crate_repo_impl\n\t\trctx.download_and_extract(\nError in download_and_extract: java.io.IOException: Error downloading [https://static.crates.io/crates/itoa/itoa-1.0.19.crate] to /home/runner/.cache/bazel/_bazel_runner/d102f37b4f79be1f4596e0856d04e949/external/rules_rust++crates+dpc__itoa-1.0.19/temp1028548166488532287/itoa-1.0.19.crate.tar.gz: Checksum was 3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4 but wanted 1bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4\nERROR: no such package '@@rules_rust++crates+dpc__itoa-1.0.19//': java.io.IOException: Error downloading [https://static.crates.io/crates/itoa/itoa-1.0.19.crate] to /home/runner/.cache/bazel/_bazel_runner/d102f37b4f79be1f4596e0856d04e949/external/rules_rust++crates+dpc__itoa-1.0.19/temp1028548166488532287/itoa-1.0.19.crate.tar.gz: Checksum was 3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4 but wanted 1bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4\nERROR: /home/runner/.cache/bazel/_bazel_runner/d102f37b4f79be1f4596e0856d04e949/external/rules_rust++crates+crates/BUILD.bazel:4:6: @@rules_rust++crates+crates//:itoa depends on @@rules_rust++crates+dpc__itoa-1.0.19//:lib in repository @@rules_rust++crates+dpc__itoa-1.0.19 which failed to fetch. no such package '@@rules_rust++crates+dpc__itoa-1.0.19//': java.io.IOException: Error downloading [https://static.crates.io/crates/itoa/itoa-1.0.19.crate] to /home/runner/.cache/bazel/_bazel_runner/d102f37b4f79be1f4596e0856d04e949/external/rules_rust++crates+dpc__itoa-1.0.19/temp1028548166488532287/itoa-1.0.19.crate.tar.gz: Checksum was 3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4 but wanted 1bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4\nERROR: Analysis of target '//deps:itoa_test' failed; build aborted: Analysis failed\nINFO: Elapsed time: 0.334s, Critical Path: 0.00s\nINFO: 1 process: 1 internal.\nERROR: Build did NOT complete successfully\ndev-platform bazel build: NOT verified (exit 1)",
+          "record": "records/deps-update-039.json",
+          "seconds": 3.3,
+          "timed_out": false,
+          "unmet": []
+        },
+        {
+          "do": "edit",
+          "name": "the project restores its lock",
+          "outcome": "pass",
+          "unmet": []
+        },
+        {
+          "do": "edit",
+          "name": "the project reverts its edits",
+          "outcome": "pass",
+          "unmet": []
+        }
+      ],
+      "unmet": []
+    },
+    "isolation": {
+      "consumers": {
+        "app": []
+      },
+      "outcome": "pass"
+    },
+    "tap-install": {
+      "brew_trust_available": true,
+      "brew_trust_run": false,
+      "checks": {
+        "cli_tree_digest": true,
+        "cli_version": true,
+        "formula_sha256": true,
+        "formula_tree_pin": true,
+        "formula_url": true,
+        "installed": true,
+        "trusted_formula_logged": true
+      },
+      "outcome": "pass",
+      "path": "tap",
+      "steps": [
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/bin/brew",
+            "tap",
+            "syncom-systems/dev-platform"
+          ],
+          "exit": 0,
+          "log": "logs/001-brew_tap.log",
+          "output_tail": "\u001b[32m==>\u001b[0m \u001b[1mDownloading Homebrew API data\u001b[0m\n\u2714\ufe0e JSON API packages.x86_64_linux.jws.json\n\u001b[34m==>\u001b[0m \u001b[1mTapping syncom-systems/dev-platform\u001b[0m\nCloning into '/home/linuxbrew/.linuxbrew/Homebrew/Library/Taps/syncom-systems/homebrew-dev-platform'...\nTapped 1 formula (18 files, 122.8KB).",
+          "seconds": 7.6,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/bin/brew",
+            "install",
+            "syncom-systems/dev-platform/dev-platform"
+          ],
+          "exit": 0,
+          "log": "logs/013-brew_install.log",
+          "output_tail": "\ud83c\udf7a  /home/linuxbrew/.linuxbrew/Cellar/bzip2/1.0.8: 31 files, 619.5KB\n\u001b[32m==>\u001b[0m \u001b[1mInstalling syncom-systems/dev-platform/dev-platform dependency: \u001b[32mexpat\u001b[39m (2.11.0)\u001b[0m\n\u001b[34m==>\u001b[0m \u001b[1mPouring expat--2.11.0.x86_64_linux.bottle.tar.gz\u001b[0m\n\ud83c\udf7a  /home/linuxbrew/.linuxbrew/Cellar/expat/2.11.0: 23 files, 1MB\n\u001b[32m==>\u001b[0m \u001b[1mInstalling syncom-systems/dev-platform/dev-platform dependency: \u001b[32mlibedit\u001b[39m (20260512-3.1)\u001b[0m\n\u001b[34m==>\u001b[0m \u001b[1mPouring libedit--20260512-3.1.x86_64_linux.bottle.tar.gz\u001b[0m\n\ud83c\udf7a  /home/linuxbrew/.linuxbrew/Cellar/libedit/20260512-3.1: 61 files, 1.8MB\n\u001b[32m==>\u001b[0m \u001b[1mInstalling syncom-systems/dev-platform/dev-platform dependency: \u001b[32mlibffi\u001b[39m (3.8.3)\u001b[0m\n\u001b[34m==>\u001b[0m \u001b[1mPouring libffi--3.8.3.x86_64_linux.bottle.tar.gz\u001b[0m\n\ud83c\udf7a  /home/linuxbrew/.linuxbrew/Cellar/libffi/3.8.3: 19 files, 1.3MB\n\u001b[32m==>\u001b[0m \u001b[1mInstalling syncom-systems/dev-platform/dev-platform dependency: \u001b[32mpython@3.14\u001b[39m (3.14.11)\u001b[0m\n\u001b[34m==>\u001b[0m \u001b[1mPouring python@3.14--3.14.11.x86_64_linux.bottle.tar.gz\u001b[0m\n\ud83c\udf7a  /home/linuxbrew/.linuxbrew/Cellar/python@3.14/3.14.11: 3,370 files, 83.2MB\n\u001b[32m==>\u001b[0m \u001b[1mInstalling \u001b[32msyncom-systems/dev-platform/dev-platform\u001b[39m\u001b[0m\n\ud83c\udf7a  /home/linuxbrew/.linuxbrew/Cellar/dev-platform/0.19.0: 102 files, 1.2MB, built in 0 seconds\n\u001b[32m==>\u001b[0m \u001b[1mCaveats\u001b[0m\n\u001b[34m==>\u001b[0m \u001b[1mdev-platform\u001b[0m\nThis is the dev-platform CLI and launcher only. A project's committed pins\n(dev-platform.toml, dev-platform.release-pins.json) select its platform release:\n  dev-platform setup\ninstalls exactly that release with its own pinned trusted installer (release\nattestations are verified with gh: run `gh auth login` once), provisions its\ntoolchains and runs its doctor. `brew upgrade` changes this CLI only; project\npins, installed releases and CI are unaffected.\n\u001b[34m==>\u001b[0m \u001b[1mTrusted formula syncom-systems/dev-platform/dev-platform\u001b[0m\n\u001b[32m==>\u001b[0m \u001b[1mFetching downloads for: \u001b[32mdev-platform\u001b[39m\u001b[0m\n\u2714\ufe0e Bottle Manifest gh (2.106.1)\n\u2714\ufe0e Bottle Manifest mpdecimal (4.0.1)\n\u2714\ufe0e Bottle Manifest openssl@4 (4.1.1)\n::warning::Landlock ABI 10 or later is required to deny all network access; found ABI 8. Applying the network restrictions supported by this kernel.\n\u2714\ufe0e Bottle Manifest ca-certificates (2026-12-03)\n\u2714\ufe0e Bottle Manifest ncurses (6.6)\n\u2714\ufe0e Bottle Manifest readline (8.3.6)\n\u2714\ufe0e Bottle Manifest zlib-ng-compat (2.3.3_1)\n\u2714\ufe0e Bottle Manifest sqlite (3.55.0)\n\u2714\ufe0e Bottle Manifest xz (5.8.5)\n\u2714\ufe0e Bottle Manifest lz4 (1.11.1)\n\u2714\ufe0e Bottle Manifest zstd (1.6.0)\n\u2714\ufe0e Bottle ca-certificates (2026-12-03)\n\u2714\ufe0e Bottle mpdecimal (4.0.1)\n\u2714\ufe0e Bottle Manifest bzip2 (1.0.8)\n\u2714\ufe0e Bottle gh (2.106.1)\n\u2714\ufe0e Bottle readline (8.3.6)\n\u2714\ufe0e Bottle Manifest expat (2.11.0)\n\u2714\ufe0e Bottle sqlite (3.55.0)\n\u2714\ufe0e Bottle Manifest libedit (20260512-3.1)\n\u2714\ufe0e Bottle openssl@4 (4.1.1)\n\u2714\ufe0e Bottle xz (5.8.5)\n\u2714\ufe0e Bottle Manifest python@3.14 (3.14.11)\n\u2714\ufe0e Formula dev-platform (0.19.0)\n\u2714\ufe0e Bottle zstd (1.6.0)\n\u2714\ufe0e Bottle zlib-ng-compat (2.3.3_1)\n\u2714\ufe0e Bottle Manifest libffi (3.8.3)\n\u2714\ufe0e Bottle lz4 (1.11.1)\n\u2714\ufe0e Bottle bzip2 (1.0.8)\n\u2714\ufe0e Bottle libffi (3.8.3)\n\u2714\ufe0e Bottle libedit (20260512-3.1)\n\u2714\ufe0e Bottle expat (2.11.0)\n\u2714\ufe0e Bottle ncurses (6.6)\n\u2714\ufe0e Bottle python@3.14 (3.14.11)",
+          "seconds": 26.4,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "--version"
+          ],
+          "exit": 0,
+          "log": "logs/014-version.log",
+          "output_tail": "dev-platform 0.19.0",
+          "seconds": 0.4,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "digest",
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/libexec"
+          ],
+          "exit": 0,
+          "log": "logs/015-digest.log",
+          "output_tail": "bb256d82abd31736d368951c5f3ebc4f3683fe6c856ed7d4efcd3195eb8b6945",
+          "seconds": 0.4,
+          "timed_out": false
+        }
+      ],
+      "unmet": []
+    }
+  },
+  "cell": {
+    "cell": "app-linux",
+    "group": "app",
+    "host": "linux",
+    "runs_on": "ubuntu-24.04",
+    "timeout_minutes": 150,
+    "user_namespaces": true
+  },
+  "diagnostic": [],
+  "preflight": {
+    "problems": [],
+    "workspace": [
+      ".git",
+      "qualification"
+    ]
+  },
+  "qualification": {
+    "commit": "e4c24cb52507cd31c5367968941240ffc7e8e87e",
+    "tree": "5b8992ab3d36c7f4be4c57f87072c7acbfcd5051"
+  },
+  "release": {
+    "archive_sha256": "f01e6153c9e89478696d794a9866f985a538e51f60f2121286ed2b9175eea120",
+    "source_revision": "70f39c102f46c80e844ab43bd5d4d88464a20410",
+    "tree_digest_pin": "bb256d82abd31736d368951c5f3ebc4f3683fe6c856ed7d4efcd3195eb8b6945",
+    "version": "0.19.0"
+  },
+  "runner": {
+    "image": {
+      "ImageOS": "ubuntu24",
+      "ImageVersion": "20261129.29.1"
+    },
+    "job": "cell",
+    "machine": "x86_64",
+    "release": "7.0.0-1018-aws",
+    "run_attempt": "1",
+    "run_id": "48289103714",
+    "runner_environment": "github-hosted",
+    "runner_name": "GitHub Actions 1000025055",
+    "system": "Linux",
+    "workflow_ref": "syncom-systems/dev-platform/.github/workflows/qualify-release.yml@refs/heads/main"
+  },
+  "schema": "dev-platform.qualification-cell/v1",
+  "setup": {
+    "app": {
+      "outcome": "pass",
+      "root": "/home/runner/work/_temp/q/consumers/app",
+      "steps": [
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "install",
+            "--version",
+            "0.19.0",
+            "--profile",
+            "rust-python-ty-mobile-bazel-9.3"
+          ],
+          "exit": 0,
+          "log": "logs/016-install_--version_0.19.0.log",
+          "output_tail": "created   /home/runner/work/_temp/q/consumers/app/dev-platform.toml (the only file written in the project)\ncli        dev-platform 0.19.0 (/home/linuxbrew/.linuxbrew/Cellar/dev-platform/0.19.0/libexec/src): launcher only: the project's pins select the release\nlocations  job: store /home/runner/work/_temp/dev-platform/versions; toolchains /home/runner/work/_temp/dev-platform/toolchains; cache /home/runner/work/_temp/dev-platform/cache\nproject    /home/runner/work/_temp/q/consumers/app\nexecutes   release 0.19.0 (the pinned release runs; the CLI above only verifies and launches it)\npinned     0.19.0 tree bb256d82abd31736d368951c5f3ebc4f3683fe6c856ed7d4efcd3195eb8b6945 archive f01e6153c9e89478696d794a9866f985a538e51f60f2121286ed2b9175eea120 revision 70f39c102f46c80e844ab43bd5d4d88464a20410 profile rust-python-ty-mobile-bazel-9.3\nrelease    installed: /home/runner/work/_temp/dev-platform/versions/0.19.0; state verified (verified now, by the pinned trusted installer (provenance, SBOM and build environment attestations; archive, revision and tree digest pins))\ntoolchain  provisioned: rust-python-ty-mobile-bazel-9.3 /home/runner/work/_temp/dev-platform/toolchains/0.19.0/rust-python-ty-mobile-bazel-9.3 (conformant, diagnostic, identity e1dafb9f9a3a9563b27736938ada6f1dfd1964ead5d6b14eec4d39ff64230f9e)\ndoctor     exit 0\nready      in this shell: eval \"$(dev-platform setup --print-env)\", which prints:\n  export DEV_PLATFORM_STORE=/home/runner/work/_temp/dev-platform/versions\n  export DEV_PLATFORM_PYTHON=/home/runner/work/_temp/dev-platform/toolchains/0.19.0/rust-python-ty-mobile-bazel-9.3/python/bin/python3\n  export PATH=/home/runner/work/_temp/dev-platform/toolchains/0.19.0/rust-python-ty-mobile-bazel-9.3/bin:/home/runner/work/_temp/dev-platform/toolchains/0.19.0/rust-python-ty-mobile-bazel-9.3/python/bin:/home/runner/work/_temp/dev-platform/toolchains/0.19.0/rust-python-ty-mobile-bazel-9.3/ruff/bin:/home/runner/work/_temp/dev-platform/toolchains/0.19.0/rust-python-ty-mobile-bazel-9.3/rust-dev/bin:\"$PATH\"",
+          "seconds": 28.3,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "setup"
+          ],
+          "exit": 0,
+          "log": "logs/017-setup.log",
+          "output_tail": "cli        dev-platform 0.19.0 (/home/linuxbrew/.linuxbrew/Cellar/dev-platform/0.19.0/libexec/src): launcher only: the project's pins select the release\nlocations  job: store /home/runner/work/_temp/dev-platform/versions; toolchains /home/runner/work/_temp/dev-platform/toolchains; cache /home/runner/work/_temp/dev-platform/cache\nproject    /home/runner/work/_temp/q/consumers/app\nexecutes   release 0.19.0 (the pinned release runs; the CLI above only verifies and launches it)\npinned     0.19.0 tree bb256d82abd31736d368951c5f3ebc4f3683fe6c856ed7d4efcd3195eb8b6945 archive f01e6153c9e89478696d794a9866f985a538e51f60f2121286ed2b9175eea120 revision 70f39c102f46c80e844ab43bd5d4d88464a20410 profile rust-python-ty-mobile-bazel-9.3\nrelease    present: /home/runner/work/_temp/dev-platform/versions/0.19.0; state verified (verified by the pinned trusted installer at installation; tree digest re-checked now)\ntoolchain  reused: rust-python-ty-mobile-bazel-9.3 /home/runner/work/_temp/dev-platform/toolchains/0.19.0/rust-python-ty-mobile-bazel-9.3 (conformant, diagnostic, identity e1dafb9f9a3a9563b27736938ada6f1dfd1964ead5d6b14eec4d39ff64230f9e)\ndoctor     exit 0\nready      in this shell: eval \"$(dev-platform setup --print-env)\", which prints:\n  export DEV_PLATFORM_STORE=/home/runner/work/_temp/dev-platform/versions\n  export DEV_PLATFORM_PYTHON=/home/runner/work/_temp/dev-platform/toolchains/0.19.0/rust-python-ty-mobile-bazel-9.3/python/bin/python3\n  export PATH=/home/runner/work/_temp/dev-platform/toolchains/0.19.0/rust-python-ty-mobile-bazel-9.3/bin:/home/runner/work/_temp/dev-platform/toolchains/0.19.0/rust-python-ty-mobile-bazel-9.3/python/bin:/home/runner/work/_temp/dev-platform/toolchains/0.19.0/rust-python-ty-mobile-bazel-9.3/ruff/bin:/home/runner/work/_temp/dev-platform/toolchains/0.19.0/rust-python-ty-mobile-bazel-9.3/rust-dev/bin:\"$PATH\"",
+          "seconds": 4.1,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "deps",
+            "lock",
+            "--write"
+          ],
+          "exit": 0,
+          "log": "logs/018-deps_lock_--write.log",
+          "output_tail": "  nom: - -> 7.1.3\n  once_cell: - -> 1.21.4\n  pin-project-lite: - -> 0.2.19\n  plain: - -> 0.2.3\n  proc-macro2: - -> 1.0.107\n  pyo3: - -> 0.30.1\n  pyo3-build-config: - -> 0.30.1\n  pyo3-ffi: - -> 0.30.1\n  pyo3-macros: - -> 0.30.1\n  pyo3-macros-backend: - -> 0.30.1\n  quote: - -> 1.0.47\n  ring: - -> 0.17.14\n  rustc-hash: - -> 2.1.4\n  rustix: - -> 1.1.6\n  rustls: - -> 0.23.48\n  rustls-pki-types: - -> 1.16.0\n  rustls-webpki: - -> 0.103.17\n  scroll: - -> 0.12.0\n  scroll_derive: - -> 0.12.1\n  serde: - -> 1.0.230\n  serde_core: - -> 1.0.230\n  serde_derive: - -> 1.0.230\n  serde_json: - -> 1.0.157\n  serde_spanned: - -> 1.1.3\n  shlex: - -> 2.0.1\n  siphasher: - -> 1.0.4\n  smawk: - -> 0.3.3\n  socket2: - -> 0.6.5\n  static_assertions: - -> 1.1.0\n  subtle: - -> 2.6.1\n  syn: - -> 2.0.119, 3.0.10\n  target-lexicon: - -> 0.13.6\n  tempfile: - -> 3.27.0\n  termcolor: - -> 1.4.1\n  textwrap: - -> 0.16.4\n  thiserror: - -> 2.0.21\n  thiserror-impl: - -> 2.0.21\n  tokio: - -> 1.54.1\n  tokio-macros: - -> 2.7.2\n  toml: - -> 1.2.3+spec-1.1.0\n  toml_datetime: - -> 1.1.3+spec-1.1.0\n  toml_parser: - -> 1.1.7+spec-1.1.0\n  toml_writer: - -> 1.2.0+spec-1.1.0\n  unicode-ident: - -> 1.0.27\n  unicode-width: - -> 0.2.3\n  uniffi: - -> 0.33.0\n  uniffi_bindgen: - -> 0.33.0\n  uniffi_core: - -> 0.33.0\n  uniffi_internal_macros: - -> 0.33.0\n  uniffi_macros: - -> 0.33.0\n  uniffi_meta: - -> 0.33.0\n  uniffi_parse_rs: - -> 0.33.0\n  uniffi_pipeline: - -> 0.33.0\n  uniffi_udl: - -> 0.33.0\n  untrusted: - -> 0.9.0\n  weedle2: - -> 5.0.0\n  winnow: - -> 1.0.5\n  zeroize: - -> 1.9.2\n  zmij: - -> 1.0.23\ndev-platform deps lock: 93 crates, dependencies.lock written",
+          "seconds": 7.4,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/home/runner/work/_temp/q/consumers/app",
+            "--record",
+            "/home/runner/work/_temp/evidence/app-linux/records/setup-app-lock.json",
+            "lock"
+          ],
+          "exit": 0,
+          "log": "logs/019-bazel_--project_home_runner_work__temp_q_consumers_app.log",
+          "output_tail": "<root> (qualification_app@_)\n\nExtracting Bazel installation...\nStarting local Bazel server (9.3.1) and connecting to it...\n no actions running\n no actions running\n no actions running\n no actions running\n no actions running\ndev-platform bazel lock: verified (exit 0)",
+          "seconds": 13.8,
+          "timed_out": false
+        }
+      ],
+      "unmet": [],
+      "usable": true
+    }
+  },
+  "trial": false
+}

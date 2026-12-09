@@ -1,0 +1,19 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+WARNING: Build options --platform_suffix and --platforms have changed, discarding analysis cache (this can be expensive, see https://bazel.build/advanced/performance/iteration-speed).
+Analyzing: target //arith:jniLibs (0 packages loaded, 0 targets configured)
+Analyzing: target //arith:jniLibs (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //arith:jniLibs (1 packages loaded, 1047 targets configured).
+[407 / 428] Compiling Rust rlib lib v0.12.1 (462 files); 0s linux-sandbox ... (3 actions, 2 running)
+[420 / 447] Compiling Rust rlib lib v1.0.230 (20 files); 0s linux-sandbox ... (3 actions, 2 running)
+[428 / 449] Compiling Rust rlib lib v1.0.230 (20 files); 1s linux-sandbox ... (4 actions, 3 running)
+[439 / 449] Compiling Rust rlib lib v1.1.6 (318 files); 0s linux-sandbox ... (2 actions, 1 running)
+INFO: Found 1 target...
+Target //arith:jniLibs up-to-date:
+  /home/runner/.cache/bazel/_bazel_runner/d102f37b4f79be1f4596e0856d04e949/execroot/_main/bazel-out/k8-fastbuild/bin/arith/jniLibs
+INFO: Elapsed time: 5.756s, Critical Path: 2.91s
+INFO: 218 processes: 231 action cache hit, 163 internal, 55 linux-sandbox.
+INFO: Build completed successfully, 218 total actions
+dev-platform bazel build: verified (exit 0)

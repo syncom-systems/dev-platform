@@ -1,0 +1,14 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //aar:arith_aar (1 packages loaded, 0 targets configured)
+Analyzing: target //aar:arith_aar (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //aar:arith_aar (1 packages loaded, 1 target configured).
+INFO: Found 1 target...
+Target //aar:arith_aar up-to-date:
+  /home/runner/.cache/bazel/_bazel_runner/d102f37b4f79be1f4596e0856d04e949/execroot/_main/bazel-out/k8-fastbuild/bin/aar/arith_aar.aar
+INFO: Elapsed time: 0.217s, Critical Path: 0.03s
+INFO: 6 processes: 4 internal, 2 linux-sandbox.
+INFO: Build completed successfully, 6 total actions
+dev-platform bazel build: verified (exit 0)

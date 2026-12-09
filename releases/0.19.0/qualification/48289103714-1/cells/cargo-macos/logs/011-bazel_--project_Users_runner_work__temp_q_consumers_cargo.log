@@ -1,0 +1,59 @@
+Extracting Bazel installation...
+Starting local Bazel server (9.3.1) and connecting to it...
+Computing main repo mapping: 
+Computing main repo mapping: 
+Computing main repo mapping: 
+Loading: 
+Loading: 1 packages loaded
+Analyzing: target //:lib (6 packages loaded, 6 targets configured)
+Analyzing: target //:lib (6 packages loaded, 6 targets configured)
+
+Analyzing: target //:lib (7 packages loaded, 7 targets configured)
+
+Analyzing: target //:lib (43 packages loaded, 8 targets configured)
+
+Analyzing: target //:lib (59 packages loaded, 8 targets configured)
+
+Analyzing: target //:lib (66 packages loaded, 37 targets configured)
+
+Analyzing: target //:lib (86 packages loaded, 476 targets configured)
+
+Analyzing: target //:lib (86 packages loaded, 476 targets configured)
+
+Analyzing: target //:lib (92 packages loaded, 504 targets configured)
+
+Analyzing: target //:lib (92 packages loaded, 504 targets configured)
+
+Analyzing: target //:lib (92 packages loaded, 504 targets configured)
+
+Analyzing: target //:lib (92 packages loaded, 504 targets configured)
+
+Analyzing: target //:lib (92 packages loaded, 504 targets configured)
+
+Analyzing: target //:lib (92 packages loaded, 504 targets configured)
+
+Analyzing: target //:lib (92 packages loaded, 504 targets configured)
+
+Analyzing: target //:lib (93 packages loaded, 511 targets configured)
+
+Analyzing: target //:lib (93 packages loaded, 511 targets configured)
+
+Analyzing: target //:lib (93 packages loaded, 511 targets configured)
+
+INFO: Analyzed target //:lib (105 packages loaded, 1142 targets configured).
+[1 / 1] no actions running
+[166 / 184] [Prepa] Creating symlink external/rules_rust++rust+rust_macos_aarch64__aarch64-apple-darwin__stable_tools/rust_toolchain/lib/rustlib/aarch64-apple-darwin/bin/wasm-component-ld
+[175 / 184] [Prepa] Compiling Rust (without process_wrapper) bin process_wrapper (6 files) [for tool]
+[175 / 184] Compiling Rust (without process_wrapper) bin process_wrapper (6 files) [for tool]; 1s darwin-sandbox
+[176 / 184] [Prepa] runfiles for @@rules_rust+//util/process_wrapper:process_wrapper
+[180 / 184] [Prepa] Compiling Rust bin runner (1 file) [for tool]
+[180 / 184] Compiling Rust bin runner (1 file) [for tool]; 1s darwin-sandbox
+INFO: Found 1 target...
+Target //:lib up-to-date:
+  /Users/runner/work/_temp/q/roots/path/0017e049289e6c48c8bd49683c04854d/execroot/_main/bazel-out/darwin_arm64-fastbuild/bin/liblib-913316490.rlib
+INFO: Elapsed time: 44.752s, Critical Path: 7.89s
+INFO: 184 processes: 177 internal, 7 darwin-sandbox.
+INFO: Build completed successfully, 184 total actions
+dev-platform bazel build: NOT verified (exit 1)
+  problem: Cargo was invoked in this run (/Users/runner/work/_temp/q/roots/path/0017e049289e6c48c8bd49683c04854d/sandbox/darwin-sandbox/6/execroot/_main/bazel-out/darwin_arm64-fastbuild/bin/external/rules_rust++rust+rust_macos_aarch64__aarch64-apple-darwin__stable_tools/rust_toolchain/bin/cargo metadata); Cargo never executes (ADR 0029)
+  problem: Cargo was invoked in this run (/Users/runner/work/_temp/dev-platform/cache/bazel/cargo-tripwire/86577ec66ad818ad/bin/cargo --version); Cargo never executes (ADR 0029)

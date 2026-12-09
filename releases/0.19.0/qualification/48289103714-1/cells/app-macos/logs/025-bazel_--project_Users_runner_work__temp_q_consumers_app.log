@@ -1,0 +1,11 @@
+bazel-out/darwin_arm64-fastbuild-ios_arm64/bin/native/libnative.a
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //native:native (0 packages loaded, 0 targets configured)
+INFO: Analyzed target //native:native (0 packages loaded, 0 targets configured).
+INFO: Found 1 target...
+INFO: Elapsed time: 0.511s, Critical Path: 0.00s
+INFO: 0 processes.
+INFO: Build completed successfully, 0 total actions
+dev-platform bazel cquery: verified (exit 0)

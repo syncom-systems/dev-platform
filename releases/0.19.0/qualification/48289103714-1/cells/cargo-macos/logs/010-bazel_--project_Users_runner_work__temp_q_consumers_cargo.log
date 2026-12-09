@@ -1,0 +1,21 @@
+Extracting Bazel installation...
+Starting local Bazel server (9.3.1) and connecting to it...
+Computing main repo mapping: 
+Computing main repo mapping: 
+Computing main repo mapping: 
+Loading: 
+Loading: 1 packages loaded
+Analyzing: target //:gen (6 packages loaded, 6 targets configured)
+Analyzing: target //:gen (6 packages loaded, 6 targets configured)
+
+INFO: Analyzed target //:gen (7 packages loaded, 8 targets configured).
+INFO: From Executing genrule //:gen:
+dev-platform: Cargo execution refused (ADR 0029): /Users/runner/work/_temp/dev-platform/cache/bazel/cargo-tripwire/62a94be1a51b2135/bin/cargo --version
+INFO: Found 1 target...
+Target //:gen up-to-date:
+  /Users/runner/work/_temp/q/roots/genrule/0017e049289e6c48c8bd49683c04854d/execroot/_main/bazel-out/darwin_arm64-fastbuild/bin/gen.txt
+INFO: Elapsed time: 6.106s, Critical Path: 0.12s
+INFO: 2 processes: 1 internal, 1 darwin-sandbox.
+INFO: Build completed successfully, 2 total actions
+dev-platform bazel build: NOT verified (exit 1)
+  problem: Cargo was invoked in this run (/Users/runner/work/_temp/dev-platform/cache/bazel/cargo-tripwire/62a94be1a51b2135/bin/cargo --version); Cargo never executes (ADR 0029)

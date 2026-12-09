@@ -1,0 +1,18 @@
+bazel-out/darwin_arm64-fastbuild/bin/leanbad/_lean/network/Bad/Network.olean.src/Bad/Network.lean:8:0: error: no network while checking (curl exit 7)
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //leanbad:network (0 packages loaded, 0 targets configured)
+Analyzing: target //leanbad:network (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //leanbad:network (0 packages loaded, 2 targets configured).
+[1 / 2] Checking Lean module Bad.Network (Lean 4.35.0); 1s darwin-sandbox
+ERROR: /Users/runner/work/_temp/q/consumers/verify/leanbad/BUILD.bazel:27:16: Checking Lean module Bad.Network (Lean 4.35.0) failed: (Exit 1): bash failed: error executing DpLeanCheck command (from dp_lean_library rule target //leanbad:network) /bin/bash -c ... (remaining 12 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+Target //leanbad:network failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 4.880s, Critical Path: 4.27s
+INFO: 2 processes: 2 internal.
+ERROR: Build did NOT complete successfully
+dev-platform bazel build: NOT verified (exit 1)
