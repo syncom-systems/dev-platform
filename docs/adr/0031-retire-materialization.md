@@ -41,6 +41,15 @@ still exercised it.
    and `--audit` reads the command line of every action (`aquery`) for a package manager, including `python -m pip`
    and shell commands that name one.
 
+8. **Qualification establishes these properties.** `qualification/criteria.json` gains the criterion
+   `no-package-manager` (macOS and Linux) and four cases on the Cargo consumer: a genrule running `uv`, a genrule
+   running `pip` (each not verified, the attempt recorded in `package_manager_invocations`), an action naming
+   `python -m pip` found by the action audit, and `--repo_env=PIP_INDEX_URL` refused. The Cargo control case also
+   expects `package_manager_invocations: 0`. These are additions; no criterion, case, host or expectation is
+   removed or relaxed, and the Ratified criteria table of ADR 0030 is unchanged. Dev Platform's own compliance is
+   tested in `tests/test_repo_compliance.py`: no package manager is invoked, no materialization or pip
+   requirements file remains, and the platform's tools are locked by its own lifecycle.
+
 ## Consequences
 - Pinning a release never changes a project and no platform-generated file exists in one.
 - Upgrading a project is a version change in two `bazel_dep` lines and `dev-platform bazel lock`.

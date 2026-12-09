@@ -262,7 +262,7 @@ class RcScan(unittest.TestCase):
         (self.p / ".bazelrc").write_text("build --repo_env CARGO_BAZEL_REPIN=true\n")
         _, findings = bl.scan_rc(self.p)
         self.assertEqual(len(findings), 1)
-        self.assertIn("never execute", findings[0]["reason"])
+        self.assertIn("Cargo never executes", findings[0]["reason"])
 
     def test_no_rc_file(self):
         self.assertEqual(bl.scan_rc(self.p), ([], []))

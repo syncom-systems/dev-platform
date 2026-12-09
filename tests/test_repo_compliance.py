@@ -75,6 +75,46 @@ def findings() -> list[dict]:
     return nocargo.scan(files, lambda p: (ROOT / p).read_text(encoding="utf-8"))
 
 
+class Architecture(unittest.TestCase):
+    """The repository is what ADR 0028, 0029 and 0031 say it is: one Bazel delivery path, one dependency
+    authority, no generated project files and no package manager."""
+
+    def sources(self):
+        for f in tracked():
+            if f.startswith("src/") and f.endswith((".py", ".bzl", ".frag", ".tmpl", ".sh")):
+                yield f, (ROOT / f).read_text(encoding="utf-8")
+
+    def test_no_materialization_remains(self):
+        for f, text in self.sources():
+            with self.subTest(file=f):
+                self.assertNotIn("toolchain materialize", text)
+        bazel_dir = {
+            f.split("/", 3)[3]
+            for f in tracked()
+            if f.startswith("src/dev_platform/bazel/") and f.count("/") >= 3
+        }
+        self.assertFalse(
+            {n for n in bazel_dir if n.startswith(("module.", "bazelrc.", "BUILD.base", "BUILD.python"))}
+        )
+
+    def test_one_dependency_authority_for_python(self):
+        names = [
+            f for f in tracked() if "python_lock" in f or f.endswith(("requirements.txt", "requirements.in"))
+        ]
+        self.assertEqual([f for f in names if not f.startswith(NEGATIVE_CONTROLS)], [])
+        for f, text in self.sources():
+            if f.endswith(("rules_python_pip_refuse.bzl.frag", "rules_python_uv_refuse.bzl.frag")):
+                continue
+            with self.subTest(file=f):
+                # only rules_python's own tags may name pip.parse; the platform's overlay adds none
+                self.assertNotIn("requirements_lock =", text)
+
+    def test_the_platform_tools_are_locked_by_its_own_lifecycle(self):
+        lock = json.loads((ROOT / "src/dev_platform/bazel/pytools/dependencies.lock").read_text())
+        self.assertEqual(lock["schema"], "dev-platform.dependencies-lock/v1")
+        self.assertTrue((ROOT / "src/dev_platform/bazel/pytools/dependencies.toml").is_file())
+
+
 class RepositoryCompliance(unittest.TestCase):
     def test_no_package_manager_is_invoked_anywhere(self):
         bad = [f for f in findings() if is_package_manager(f)]

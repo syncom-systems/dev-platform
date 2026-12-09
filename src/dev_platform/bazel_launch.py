@@ -124,7 +124,9 @@ DENIED_VALUE = {
 }
 # options that set an environment variable for repository rules, actions, tests or make variables
 ENV_OPTIONS = ("repo_env", "action_env", "host_action_env", "test_env", "define")
-_ENV_DENIED_PREFIXES = ("CARGO", "RUSTUP", "PIP_", "PIPX_", "UV_")  # ADR 0029: no Cargo, pip or uv
+_CARGO_ENV_PREFIXES = ("CARGO", "RUSTUP")
+_PM_ENV_PREFIXES = ("PIP_", "PIPX_", "UV_")
+_ENV_DENIED_PREFIXES = (*_CARGO_ENV_PREFIXES, *_PM_ENV_PREFIXES)  # ADR 0029: no Cargo, pip or uv
 _TRUE, _FALSE = {"", "1", "true", "yes"}, {"0", "false", "no"}
 _TOOLCHAIN_SETTING = re.compile(r"^@@?rules_rust\+?//rust/toolchain")
 _SRI = re.compile(r"^sha256-([A-Za-z0-9+/=]+)$")
@@ -211,9 +213,14 @@ def env_refusal(option: str, value: str) -> str | None:
     Cargo never executes, and CARGO_BAZEL_* drives crate_universe), or an explicit PATH, which the launcher
     sets so that its Cargo stub comes first."""
     var = value.split("=", 1)[0]
-    if var.startswith(_ENV_DENIED_PREFIXES):
+    if var.startswith(_CARGO_ENV_PREFIXES):
         return (
-            f"--{option}={var}: Cargo, rustup, pip and uv configuration is not permitted "
+            f"--{option}={var}: Cargo and rustup configuration is not permitted "
+            "(ADR 0029: Cargo never executes)"
+        )
+    if var.startswith(_PM_ENV_PREFIXES):
+        return (
+            f"--{option}={var}: pip, pipx and uv configuration is not permitted "
             "(ADR 0029: they never execute)"
         )
     if var == "PATH" and "=" in value and option != "define":

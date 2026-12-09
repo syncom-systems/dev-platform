@@ -58,6 +58,7 @@ _EXPECT_KEYS = frozenset(
         "exit",
         "verified",
         "cargo_invocations",
+        "package_manager_invocations",
         "output",
         "not_output",
         "tests_passed",
@@ -429,6 +430,15 @@ def judge(expect: dict, code: int | None, out: str, record: dict | None, extra: 
             unmet.append(f"{n} Cargo invocations recorded, expected at least {c['min']}")
         elif isinstance(c, int) and n != c:
             unmet.append(f"{n} Cargo invocations recorded, expected {c}")
+    if "package_manager_invocations" in expect:
+        n = len(rec.get("package_manager_invocations") or []) if record is not None else None
+        c = expect["package_manager_invocations"]
+        if n is None:
+            unmet.append("no run record for package_manager_invocations")
+        elif isinstance(c, dict) and n < c["min"]:
+            unmet.append(f"{n} pip, uv or uvx invocations recorded, expected at least {c['min']}")
+        elif isinstance(c, int) and n != c:
+            unmet.append(f"{n} pip, uv or uvx invocations recorded, expected {c}")
     if "output" in expect and not re.search(expect["output"], out):
         unmet.append(f"output does not match {expect['output']!r}")
     if "not_output" in expect and re.search(expect["not_output"], out):
@@ -764,6 +774,8 @@ class Cell:
     # ---- cases
     def bazel_argv(self, step: dict, root: Path, record: Path) -> list[str]:
         argv = ["bazel", "--project", str(root), "--record", str(record)]
+        if step.get("audit"):
+            argv.append("--audit")
         if step.get("root"):
             argv += ["--output-user-root", str(self.work / "roots" / step["root"])]
         cmd, *rest = step["args"]

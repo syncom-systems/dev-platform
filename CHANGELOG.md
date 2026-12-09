@@ -5,6 +5,9 @@ Added (ADR 0031): the launcher records `package_manager_invocations` (pip, pipx,
 Cargo), `--audit` also reads every action's command line for a package manager (`audit_package_managers`), the
 rules_python overlay refuses `pip.*` and `uv.*` tags of any module but its own.
 
+Qualification (ADR 0031): criterion `no-package-manager` with the cases `pm-genrule-uv`, `pm-genrule-pip`,
+`pm-action-audit` and `pm-env-refused`; the harness understands `package_manager_invocations` and a step's `audit`.
+
 Removed (ADR 0031: materialization is retired):
 - `toolchain materialize`, `--bazel-delivery`, the `bazel-config` environment item, the generated-file conformance and
   the Bazel templates. A profile with a `bazel` section is delivered by the launcher. The manifest declares no
@@ -13,6 +16,8 @@ Removed (ADR 0031: materialization is retired):
   `pytools/dependencies.toml`, locked with `deps lock` and delivered by the same lock-only `pypi` extension as a
   project's distributions (`pypi.tools`, hub `dp_pytools`). The launcher also refuses `PIP_*`, `PIPX_*` and `UV_*`
   environment options.
+- Dead code (an unused pin helper, leftover declaration tables, two unused constants), the retired `cargo` adapter
+  name (an unknown adapter like any other) and a second file hasher (`digest.file_sha256` is the one).
 - Cargo archives from every manifest profile; `toolchain.validate` refuses them structurally.
 - The conformance fixtures and `tools/qualify.py` run through `dev-platform bazel`; `tools/bootstrap_acceptance.py` is removed.
 
