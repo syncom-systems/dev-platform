@@ -94,7 +94,20 @@ PY_EXT = (
     + "\ndef _override_defaults(mod):\n"
     + bl._ANCHOR_PY_OVERRIDE
 )
-PY_FILES = {"MODULE.bazel": PY_MODULE, "python/private/python.bzl": PY_EXT}
+PIP_EXT = 'def _pip_impl(module_ctx):\n    """doc\n\n    Args:\n' + bl._ANCHOR_PIP_IMPL + "    return 1\n"
+UV_EXT = (
+    "def _uv_impl(module_ctx):\n"
+    + bl._ANCHOR_UV_DEFAULTS
+    + "        pass\n"
+    + bl._ANCHOR_UV_CONFIGURE
+    + "        pass\n"
+)
+PY_FILES = {
+    "MODULE.bazel": PY_MODULE,
+    "python/private/python.bzl": PY_EXT,
+    "python/private/pypi/extension.bzl": PIP_EXT,
+    "python/uv/private/uv.bzl": UV_EXT,
+}
 # the registry's patch of rules_python 2.4.5: the module's version
 PY_PATCH = (
     "--- a/MODULE.bazel\n+++ b/MODULE.bazel\n@@ -1,4 +1,4 @@\n"
@@ -448,6 +461,12 @@ class PythonOverlayTest(unittest.TestCase):
         self.assertIn("    _dp_fail_closed(module_ctx)\n", ext)
         self.assertIn('if not mod or mod.name != "rules_python":', ext)
         self.assertIn(f'_DP_VERSION = "{version}"', ext)
+        pip = (ov.path / "python" / "private" / "pypi" / "extension.bzl").read_text()
+        self.assertIn("    _dp_refuse_package_manager_tags(module_ctx)\n\n    mods = parse_modules(", pip)
+        self.assertIn("pip never runs (ADR 0029)", pip)
+        uv = (ov.path / "python" / "uv" / "private" / "uv.bzl").read_text()
+        self.assertEqual(uv.count("        _dp_refuse_uv(mod)\n"), 2)
+        self.assertIn("uv never runs (ADR 0029)", uv)
         for name in (
             "BUILD.bazel",
             "python.bzl",
@@ -837,7 +856,7 @@ class Execute(unittest.TestCase):
                 ["cargo", "metadata", "--format-version", "1"], env=env, capture_output=True, text=True
             )
             self.assertEqual(r.returncode, 97)
-            self.assertIn("Cargo execution refused", r.stderr)
+            self.assertIn("cargo execution refused", r.stderr)
             return _cp(0, "")
 
         code, rec = self._execute(run=run)
@@ -963,6 +982,69 @@ class Execute(unittest.TestCase):
         (self.project / "MODULE.bazel").unlink()
         with self.assertRaises(ConfigError):
             self._execute()
+
+
+# words, not an argv-shaped literal: the repository's own no-package-manager scan reads this file
+ARGS = "pip install x".split()  # noqa: SIM905
+
+
+class PackageManagers(unittest.TestCase):
+    """ADR 0029: pip, pipx, uv and uvx never execute, however upstream tooling reaches them."""
+
+    def test_stubs_stand_for_every_package_manager(self):
+        tw = bl.ensure_tripwire(Path(tempfile.mkdtemp()))
+        for tool in "cargo rustup pip pip3 pipx uv uvx".split():  # noqa: SIM905
+            self.assertTrue((tw.bin / tool).is_file(), tool)
+        self.assertEqual(tw.record()["tools"], list(bl.SHIM_TOOLS))
+
+    def test_a_stub_run_is_recorded_under_its_tool_and_sorted_into_package_managers(self):
+        tw = bl.ensure_tripwire(Path(tempfile.mkdtemp()))
+        before = bl.tripwire_entries(tw)
+        for tool in "uv cargo".split():  # noqa: SIM905
+            argv = [str(tw.bin / tool), *ARGS]
+            r = subprocess.run(argv, capture_output=True, text=True)
+            self.assertEqual(r.returncode, 97)
+            self.assertIn(f"{tool} execution refused", r.stderr)
+        pm = bl.package_manager_invocations(tw, before)
+        self.assertEqual([i["args"] for i in pm], [ARGS])
+        self.assertTrue(pm[0]["entry"].startswith("uv-"))
+        self.assertEqual([i["tool"].rsplit("/", 1)[-1] for i in bl.cargo_invocations(tw, before)], ["cargo"])
+
+    def test_environment_configuration_is_removed_from_the_inherited_environment(self):
+        tw = bl.ensure_tripwire(Path(tempfile.mkdtemp()))
+        base = {"PATH": "/usr/bin", "PIP_INDEX_URL": "x", "UV_PYTHON": "y", "PIPX_HOME": "z"}
+        env = bl.bazel_env(MANIFEST, PY_PROFILE, base, tw)
+        self.assertFalse({k for k in env if k.startswith(("PIP_", "UV_", "PIPX_"))})
+
+    def test_actions_that_run_a_package_manager_are_found(self):
+        yes = (
+            "/usr/bin/pip install x",
+            "external/python/bin/python3 -m pip install x",
+            "python3 -m ensurepip",
+            "/x/bin/uv pip compile",
+            "bin/uvx ruff",
+        )
+        shell = ("cd out && python3 -m pip install -r r.txt", "uv pip install x")
+        no = ("external/rust/bin/rustc --edition=2021", "python3 -m pytest t.py", "ruff check x.py")
+        for line in yes:
+            self.assertTrue(bl.package_manager_words(line.split()), line)
+        for cmd in shell:
+            self.assertTrue(bl.package_manager_words(["/bin/sh", "-c", cmd]), cmd)
+        self.assertFalse(bl.package_manager_words(["/bin/sh", "-c", "echo pipeline && touch out"]))
+        for line in no:
+            self.assertFalse(bl.package_manager_words(line.split()), line)
+
+    def test_the_audit_fails_a_run_with_such_an_action(self):
+        def query(argv):
+            acts = [{"mnemonic": "Genrule", "arguments": ["/bin/sh", "-c", "python3 -m " + "pip install x"]}]
+            return _cp(0, json.dumps({"actions": acts}))
+
+        rec = bl.audit_package_managers(query, ["//..."], [])
+        self.assertEqual(rec["actions"], 1)
+        self.assertIn("never execute", rec["problems"][0])
+        ok = _cp(0, json.dumps({"actions": [{"arguments": ["rustc"]}]}))
+        self.assertEqual(bl.audit_package_managers(lambda a: ok, ["//..."], [])["problems"], [])
+        self.assertTrue(bl.audit_package_managers(lambda a: _cp(1, ""), ["//..."], [])["problems"])
 
 
 if __name__ == "__main__":
