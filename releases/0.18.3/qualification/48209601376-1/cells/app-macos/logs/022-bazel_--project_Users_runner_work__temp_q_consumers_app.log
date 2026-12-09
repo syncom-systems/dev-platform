@@ -1,0 +1,107 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+WARNING: Build options --platform_suffix, --platforms, and --xcode_version have changed, discarding analysis cache (this can be expensive, see https://bazel.build/advanced/performance/iteration-speed).
+Analyzing: target //native:native (0 packages loaded, 1 target configured)
+Analyzing: target //native:native (0 packages loaded, 1 target configured)
+
+Analyzing: target //native:native (0 packages loaded, 970 targets configured)
+
+Analyzing: target //native:native (3 packages loaded, 998 targets configured)
+
+Analyzing: target //native:native (3 packages loaded, 998 targets configured)
+
+Analyzing: target //native:native (3 packages loaded, 998 targets configured)
+
+Analyzing: target //native:native (3 packages loaded, 998 targets configured)
+
+Analyzing: target //native:native (3 packages loaded, 998 targets configured)
+
+Analyzing: target //native:native (3 packages loaded, 998 targets configured)
+
+INFO: Analyzed target //native:native (4 packages loaded, 1126 targets configured).
+[132 / 203] Executing apple_genrule @@apple_support+//crosstool:exec_wrapped_clang.target_config [for tool]; 1s darwin-sandbox ... (3 actions running)
+INFO: From Executing apple_genrule @@apple_support+//crosstool:exec_wrapped_clang_pp.target_config [for tool]:
+In file included from external/apple_support+/crosstool/wrapped_clang.cc:27:
+In file included from /Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/spawn.h:133:
+In file included from /Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/mach/exception_types.h:194:
+In file included from /Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/mach/port.h:90:
+In file included from /Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/c++/v1/stdint.h:18:
+In file included from /Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+In file included from external/apple_support+/crosstool/wrapped_clang.cc:27:
+In file included from /Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/spawn.h:133:
+In file included from /Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/mach/exception_types.h:194:
+In file included from /Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/mach/port.h:90:
+In file included from /Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/c++/v1/stdint.h:18:
+In file included from /Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[133 / 203] Executing apple_genrule @@apple_support+//crosstool:exec_wrapped_clang.target_config [for tool]; 5s darwin-sandbox ... (3 actions, 2 running)
+INFO: From Executing apple_genrule @@apple_support+//crosstool:exec_wrapped_clang.target_config [for tool]:
+In file included from external/apple_support+/crosstool/wrapped_clang.cc:27:
+In file included from /Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/spawn.h:133:
+In file included from /Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/mach/exception_types.h:194:
+In file included from /Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/mach/port.h:90:
+In file included from /Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/c++/v1/stdint.h:18:
+In file included from /Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+In file included from external/apple_support+/crosstool/wrapped_clang.cc:27:
+In file included from /Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/spawn.h:133:
+In file included from /Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/mach/exception_types.h:194:
+In file included from /Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/mach/port.h:90:
+In file included from /Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/c++/v1/stdint.h:18:
+In file included from /Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[193 / 203] Executing apple_genrule @@apple_support+//crosstool:generate_layering_check_modulemap [for tool]; 6s darwin-sandbox ... (2 actions running)
+INFO: From Executing apple_genrule @@apple_support+//crosstool:exec_libtool.target_config [for tool]:
+In file included from external/apple_support+/crosstool/libtool.cc:15:
+In file included from /Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/spawn.h:133:
+In file included from /Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/mach/exception_types.h:194:
+In file included from /Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/mach/port.h:90:
+In file included from /Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/c++/v1/stdint.h:18:
+In file included from /Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+external/apple_support+/crosstool/libtool.cc:260:11: warning: ignoring return value of function declared with 'nodiscard' attribute [-Wunused-result]
+  260 |     hasher(file);
+      |     ~~~~~~^~~~~~
+2 warnings generated.
+In file included from external/apple_support+/crosstool/libtool.cc:15:
+In file included from /Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/spawn.h:133:
+In file included from /Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/mach/exception_types.h:194:
+In file included from /Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/mach/port.h:90:
+In file included from /Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/c++/v1/stdint.h:18:
+In file included from /Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+external/apple_support+/crosstool/libtool.cc:260:11: warning: ignoring return value of function declared with 'nodiscard' attribute [-Wunused-result]
+  260 |     hasher(file);
+      |     ~~~~~~^~~~~~
+2 warnings generated.
+[194 / 203] Executing apple_genrule @@apple_support+//crosstool:generate_layering_check_modulemap [for tool]; 10s darwin-sandbox
+[195 / 203] [Prepa] Compiling Rust rlib lib v1.0.5 (2 files) ... (3 actions, 0 running)
+[198 / 203] Running Cargo build script ring; 1s darwin-sandbox ... (2 actions running)
+[200 / 203] Running Cargo build script ring; 2s darwin-sandbox
+[201 / 203] [Prepa] Compiling Rust rlib lib v0.17.14 (168 files)
+[201 / 203] Compiling Rust rlib lib v0.17.14 (168 files); 1s darwin-sandbox
+INFO: Found 1 target...
+Target //native:native up-to-date:
+  /Users/runner/Library/Caches/bazel/_bazel_runner/c4f2461475c8d40e93dff652ebc21190/execroot/_main/bazel-out/darwin_arm64-fastbuild-ios_arm64/bin/native/libnative.a
+INFO: Elapsed time: 43.795s, Critical Path: 29.20s
+INFO: 94 processes: 109 action cache hit, 81 internal, 13 darwin-sandbox.
+INFO: Build completed successfully, 94 total actions
+dev-platform bazel build: verified (exit 0)

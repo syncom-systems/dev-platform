@@ -1,0 +1,298 @@
+writing out bazel-out/darwin_arm64-fastbuild/bin/arith/arith_python
+writing bazel-out/darwin_arm64-fastbuild/bin/arith/arith_python/arith.py
+//arith:arith_test                                                       PASSED in 1.8s
+//crates:ring_test                                                       PASSED in 0.1s
+//crates:serde_test                                                      PASSED in 0.2s
+//fm:fm_test                                                             PASSED in 4.0s
+//fm:wheel_test                                                          PASSED in 3.3s
+
+Executed 5 out of 5 tests: 5 tests pass.
+There were tests whose specified size is too big. Use the --test_verbose_timeout_warnings command line option to see which ones these are.
+Computing main repo mapping: 
+Loading: 
+Loading: 2 packages loaded
+Analyzing: 10 targets (9 packages loaded, 6 targets configured)
+Analyzing: 10 targets (9 packages loaded, 8 targets configured)
+
+Analyzing: 10 targets (71 packages loaded, 23 targets configured)
+
+Analyzing: 10 targets (71 packages loaded, 23 targets configured)
+
+Analyzing: 10 targets (99 packages loaded, 515 targets configured)
+
+Analyzing: 10 targets (99 packages loaded, 515 targets configured)
+
+Analyzing: 10 targets (99 packages loaded, 515 targets configured)
+
+Analyzing: 10 targets (99 packages loaded, 515 targets configured)
+
+Analyzing: 10 targets (106 packages loaded, 2578 targets configured)
+
+Analyzing: 10 targets (109 packages loaded, 2741 targets configured)
+
+Analyzing: 10 targets (117 packages loaded, 2918 targets configured)
+
+Analyzing: 10 targets (130 packages loaded, 5410 targets configured)
+
+Analyzing: 10 targets (146 packages loaded, 6106 targets configured)
+
+Analyzing: 10 targets (167 packages loaded, 6606 targets configured)
+
+Analyzing: 10 targets (179 packages loaded, 7193 targets configured)
+
+Analyzing: 10 targets (200 packages loaded, 7767 targets configured)
+
+Analyzing: 10 targets (218 packages loaded, 8861 targets configured)
+
+Analyzing: 10 targets (227 packages loaded, 8980 targets configured)
+
+Analyzing: 10 targets (227 packages loaded, 8980 targets configured)
+
+Analyzing: 10 targets (227 packages loaded, 8980 targets configured)
+
+Analyzing: 10 targets (227 packages loaded, 8980 targets configured)
+
+Analyzing: 10 targets (227 packages loaded, 8980 targets configured)
+
+Analyzing: 10 targets (227 packages loaded, 8980 targets configured)
+
+Analyzing: 10 targets (230 packages loaded, 9118 targets configured)
+
+Analyzing: 10 targets (230 packages loaded, 9118 targets configured)
+
+Analyzing: 10 targets (230 packages loaded, 9118 targets configured)
+
+Analyzing: 10 targets (230 packages loaded, 9118 targets configured)
+
+Analyzing: 10 targets (231 packages loaded, 9352 targets configured)
+[9 / 24] [Prepa] Creating symlink external/rules_rust++rust+rust_macos_aarch64__aarch64-apple-darwin__stable_tools/rust_toolchain/lib/rustlib/aarch64-apple-darwin/bin/rust-objcopy ... ( 1 action running)
+DEBUG: /Users/runner/Library/Caches/bazel/_bazel_runner/c4f2461475c8d40e93dff652ebc21190/external/rules_python+/python/private/py_executable.bzl:1582:14: 
+======================================================================
+WARNING: Target @@//fm:fm_test is using implicit __init__.py creation.
+  This diabolic behavior is deprecated and will be disabled by default in a
+  future release.
+  See https://github.com/bazel-contrib/rules_python/issues/2945
+
+  Ensure all __init__.py files are explicitly created and
+  added to the srcs or deps of your targets.
+
+  Disable implicit creation for your module in MODULE.bazel:
+
+    rules_python_config = use_extension("@rules_python//python/extensions:config.bzl", "config")
+    rules_python_config.explicit_init_py(default = True)
+
+  Or for a specific target by setting:
+
+    legacy_create_init = 0
+
+  Or globally with the following Bazel flag:
+
+    --incompatible_default_to_explicit_init_py
+======================================================================
+DEBUG: /Users/runner/Library/Caches/bazel/_bazel_runner/c4f2461475c8d40e93dff652ebc21190/external/rules_python+/python/private/py_executable.bzl:1582:14: 
+======================================================================
+WARNING: Target @@//arith:arith_test is using implicit __init__.py creation.
+  This diabolic behavior is deprecated and will be disabled by default in a
+  future release.
+  See https://github.com/bazel-contrib/rules_python/issues/2945
+
+  Ensure all __init__.py files are explicitly created and
+  added to the srcs or deps of your targets.
+
+  Disable implicit creation for your module in MODULE.bazel:
+
+    rules_python_config = use_extension("@rules_python//python/extensions:config.bzl", "config")
+    rules_python_config.explicit_init_py(default = True)
+
+  Or for a specific target by setting:
+
+    legacy_create_init = 0
+
+  Or globally with the following Bazel flag:
+
+    --incompatible_default_to_explicit_init_py
+======================================================================
+DEBUG: /Users/runner/Library/Caches/bazel/_bazel_runner/c4f2461475c8d40e93dff652ebc21190/external/rules_python+/python/private/py_executable.bzl:1582:14: 
+======================================================================
+WARNING: Target @@rules_python+//tools:wheelmaker is using implicit __init__.py creation.
+  This diabolic behavior is deprecated and will be disabled by default in a
+  future release.
+  See https://github.com/bazel-contrib/rules_python/issues/2945
+
+  Ensure all __init__.py files are explicitly created and
+  added to the srcs or deps of your targets.
+
+  Disable implicit creation for your module in MODULE.bazel:
+
+    rules_python_config = use_extension("@rules_python//python/extensions:config.bzl", "config")
+    rules_python_config.explicit_init_py(default = True)
+
+  Or for a specific target by setting:
+
+    legacy_create_init = 0
+
+  Or globally with the following Bazel flag:
+
+    --incompatible_default_to_explicit_init_py
+======================================================================
+DEBUG: /Users/runner/Library/Caches/bazel/_bazel_runner/c4f2461475c8d40e93dff652ebc21190/external/rules_python+/python/private/py_executable.bzl:1582:14: 
+======================================================================
+WARNING: Target @@//fm:wheel_test is using implicit __init__.py creation.
+  This diabolic behavior is deprecated and will be disabled by default in a
+  future release.
+  See https://github.com/bazel-contrib/rules_python/issues/2945
+
+  Ensure all __init__.py files are explicitly created and
+  added to the srcs or deps of your targets.
+
+  Disable implicit creation for your module in MODULE.bazel:
+
+    rules_python_config = use_extension("@rules_python//python/extensions:config.bzl", "config")
+    rules_python_config.explicit_init_py(default = True)
+
+  Or for a specific target by setting:
+
+    legacy_create_init = 0
+
+  Or globally with the following Bazel flag:
+
+    --incompatible_default_to_explicit_init_py
+======================================================================
+INFO: Analyzed 10 targets (233 packages loaded, 9439 targets configured).
+[254 / 437] Writing script external/rules_rust++crates+dpc__serde-1.0.230/build_script- [for tool]; 0s local
+[314 / 593] Creating runfiles tree bazel-out/darwin_arm64-fastbuild/bin/arith/arith_test.runfiles; 0s local ... (2 actions, 1 running)
+[334 / 615] Compiling Rust (without process_wrapper) rlib tinyjson (4 files) [for tool]; 0s darwin-sandbox ... (2 actions, 1 running)
+[341 / 618] Creating runfiles tree bazel-out/darwin_arm64-fastbuild/bin/fm/wheel_test.runfiles; 0s local ... (2 actions, 1 running)
+[342 / 618] Compiling Rust (without process_wrapper) bin process_wrapper (6 files) [for tool]; 1s darwin-sandbox ... (2 actions, 1 running)
+[358 / 618] Compiling Rust (without process_wrapper) bin process_wrapper (6 files) [for tool]; 2s darwin-sandbox
+[359 / 618] [Prepa] runfiles for @@rules_rust+//util/process_wrapper:process_wrapper
+[363 / 618] Compiling Rust rlib cargo_build_script_runner (2 files) [for tool]; 1s darwin-sandbox ... (3 actions, 2 running)
+[370 / 618] Compiling Rust bin runner (1 file) [for tool]; 0s darwin-sandbox ... (3 actions, 2 running)
+[376 / 618] Compiling Rust bin runner (1 file) [for tool]; 1s darwin-sandbox ... (3 actions, 2 running)
+[385 / 618] Compiling Rust rlib lib_host v2.13.2 (51 files) [for tool]; 0s darwin-sandbox ... (3 actions, 2 running)
+[394 / 618] Compiling Rust rlib lib v1.0.230 (20 files) [for tool]; 1s darwin-sandbox ... (3 actions, 2 running)
+[399 / 618] Compiling Rust rlib lib v1.0.230 (20 files) [for tool]; 2s darwin-sandbox ... (3 actions, 2 running)
+[400 / 618] Compiling Rust rlib lib_host v1.0.107 (22 files) [for tool]; 2s darwin-sandbox ... (3 actions running)
+[404 / 618] Compiling Rust rlib lib_host v1.0.107 (22 files) [for tool]; 3s darwin-sandbox ... (3 actions running)
+[405 / 618] Compiling Rust rlib lib_host v1.0.107 (22 files) [for tool]; 4s darwin-sandbox ... (2 actions running)
+[407 / 618] Compiling Rust bin build_script_host_ (444 files) [for tool]; 2s darwin-sandbox ... (3 actions running)
+[412 / 618] Compiling Rust rlib lib v1.0.230 (20 files); 1s darwin-sandbox ... (3 actions running)
+[415 / 618] Compiling Rust rlib lib v1.0.230 (20 files); 2s darwin-sandbox ... (3 actions running)
+[419 / 618] Compiling Rust bin build_script_host_ (318 files) [for tool]; 0s darwin-sandbox ... (3 actions running)
+[425 / 618] Compiling Rust rlib lib v0.2.191 (444 files); 0s darwin-sandbox ... (3 actions running)
+[428 / 618] Compiling Rust rlib lib_host v1.1.6 (318 files) [for tool]; 1s darwin-sandbox ... (3 actions running)
+[433 / 618] Compiling Rust rlib lib_host v2.0.119 (97 files) [for tool]; 1s darwin-sandbox ... (3 actions running)
+[439 / 618] Compiling Rust rlib lib_host v2.0.119 (97 files) [for tool]; 2s darwin-sandbox ... (3 actions running)
+[440 / 618] Compiling Rust rlib lib_host v2.0.119 (97 files) [for tool]; 3s darwin-sandbox ... (3 actions running)
+[441 / 618] Compiling Rust rlib lib_host v2.0.119 (97 files) [for tool]; 8s darwin-sandbox ... (3 actions, 2 running)
+[441 / 618] Compiling Rust rlib lib_host v2.0.119 (97 files) [for tool]; 9s darwin-sandbox ... (3 actions running)
+[442 / 618] Compiling Rust rlib lib_host v2.0.119 (97 files) [for tool]; 11s darwin-sandbox ... (3 actions, 2 running)
+[446 / 618] Compiling Rust rlib lib_host v2.0.119 (97 files) [for tool]; 12s darwin-sandbox ... (3 actions running)
+[447 / 618] Compiling Rust rlib lib_host v2.0.119 (97 files) [for tool]; 13s darwin-sandbox ... (3 actions running)
+[448 / 618] Compiling Rust rlib lib_host v2.0.119 (97 files) [for tool]; 14s darwin-sandbox ... (3 actions running)
+[449 / 618] Compiling Rust rlib lib_host v2.0.119 (97 files) [for tool]; 16s darwin-sandbox ... (3 actions, 2 running)
+[454 / 618] Compiling Rust rlib lib_host v2.0.119 (97 files) [for tool]; 17s darwin-sandbox ... (3 actions, 2 running)
+[456 / 618] Compiling Rust rlib lib_host v2.0.119 (97 files) [for tool]; 18s darwin-sandbox ... (3 actions, 2 running)
+[457 / 618] Compiling Rust rlib lib_host v2.0.119 (97 files) [for tool]; 20s darwin-sandbox ... (3 actions running)
+[458 / 618] Compiling Rust rlib lib_host v2.0.119 (97 files) [for tool]; 21s darwin-sandbox ... (3 actions running)
+[459 / 618] Compiling Rust rlib lib_host v2.0.119 (97 files) [for tool]; 22s darwin-sandbox ... (3 actions running)
+[460 / 618] Compiling Rust rlib lib_host v2.0.119 (97 files) [for tool]; 26s darwin-sandbox ... (3 actions, 2 running)
+[461 / 618] Compiling Rust rlib lib_host v2.0.119 (97 files) [for tool]; 27s darwin-sandbox ... (3 actions running)
+[464 / 618] Compiling Rust rlib lib_host v2.0.119 (97 files) [for tool]; 29s darwin-sandbox ... (2 actions running)
+[467 / 618] Compiling Rust rlib lib_host v2.0.119 (97 files) [for tool]; 30s darwin-sandbox ... (2 actions running)
+[473 / 618] Compiling Rust rlib lib_host v2.0.119 (97 files) [for tool]; 31s darwin-sandbox ... (3 actions, 2 running)
+[475 / 618] Compiling Rust rlib lib v2.8.4 (45 files) [for tool]; 1s darwin-sandbox ... (3 actions running)
+[477 / 618] Compiling Rust rlib lib v0.17.14 (168 files); 1s darwin-sandbox ... (3 actions running)
+[478 / 618] Compiling Rust proc-macro lib_host v0.12.1 (1 file) [for tool]; 2s darwin-sandbox ... (3 actions, 2 running)
+[480 / 618] Compiling Rust rlib lib v7.1.3 (43 files) [for tool]; 3s darwin-sandbox ... (3 actions, 2 running)
+[482 / 618] Compiling Rust rlib lib v0.23.48 (110 files); 1s darwin-sandbox ... (3 actions running)
+[484 / 618] Compiling Rust rlib lib v0.8.2 (46 files) [for tool]; 6s darwin-sandbox ... (3 actions, 1 running)
+[487 / 618] Compiling Rust rlib lib v0.8.2 (46 files) [for tool]; 7s darwin-sandbox ... (3 actions running)
+[488 / 618] Compiling Rust rlib lib v0.8.2 (46 files) [for tool]; 9s darwin-sandbox ... (3 actions, 2 running)
+[494 / 618] Compiling Rust rlib lib v0.8.2 (46 files) [for tool]; 10s darwin-sandbox ... (3 actions running)
+[499 / 618] Compiling Rust rlib lib v0.8.2 (46 files) [for tool]; 11s darwin-sandbox ... (3 actions running)
+[500 / 618] Compiling Rust rlib lib v0.8.2 (46 files) [for tool]; 12s darwin-sandbox ... (3 actions running)
+[501 / 618] Compiling Rust rlib lib v0.8.2 (46 files) [for tool]; 14s darwin-sandbox ... (3 actions running)
+[502 / 618] Compiling Rust rlib lib_host v0.30.1 (3 files) [for tool]; 3s darwin-sandbox ... (3 actions running)
+[504 / 618] Compiling Rust rlib lib_host v0.30.1 (3 files) [for tool]; 4s darwin-sandbox ... (3 actions running)
+[510 / 618] Compiling Rust rlib lib_host v3.0.10 (96 files) [for tool]; 2s darwin-sandbox ... (3 actions running)
+[515 / 618] Compiling Rust rlib lib_host v3.0.10 (96 files) [for tool]; 3s darwin-sandbox ... (3 actions running)
+[519 / 618] Compiling Rust rlib lib_host v3.0.10 (96 files) [for tool]; 4s darwin-sandbox ... (3 actions running)
+[520 / 618] Compiling Rust rlib lib_host v3.0.10 (96 files) [for tool]; 5s darwin-sandbox ... (3 actions, 2 running)
+[523 / 618] Compiling Rust rlib lib_host v3.0.10 (96 files) [for tool]; 6s darwin-sandbox ... (3 actions running)
+[526 / 618] Compiling Rust rlib lib_host v3.0.10 (96 files) [for tool]; 8s darwin-sandbox ... (3 actions running)
+[529 / 618] Compiling Rust rlib lib_host v3.0.10 (96 files) [for tool]; 9s darwin-sandbox ... (3 actions, 2 running)
+[535 / 618] Compiling Rust rlib lib_host v3.0.10 (96 files) [for tool]; 10s darwin-sandbox ... (3 actions running)
+[536 / 618] Compiling Rust rlib lib_host v3.0.10 (96 files) [for tool]; 14s darwin-sandbox ... (3 actions, 2 running)
+[538 / 618] Compiling Rust rlib lib_host v3.0.10 (96 files) [for tool]; 15s darwin-sandbox ... (3 actions running)
+[539 / 618] Compiling Rust rlib lib_host v3.0.10 (96 files) [for tool]; 20s darwin-sandbox ... (3 actions, 2 running)
+[539 / 618] Compiling Rust rlib lib_host v3.0.10 (96 files) [for tool]; 21s darwin-sandbox ... (3 actions running)
+[540 / 618] Compiling Rust rlib lib_host v3.0.10 (96 files) [for tool]; 22s darwin-sandbox ... (3 actions, 2 running)
+[541 / 618] Compiling Rust rlib lib_host v3.0.10 (96 files) [for tool]; 23s darwin-sandbox ... (3 actions running)
+[542 / 618] Compiling Rust rlib lib_host v3.0.10 (96 files) [for tool]; 24s darwin-sandbox ... (3 actions running)
+[543 / 618] Compiling Rust rlib lib v2.0.119 (97 files) [for tool]; 21s darwin-sandbox ... (3 actions, 2 running)
+[543 / 618] Compiling Rust rlib lib v2.0.119 (97 files) [for tool]; 22s darwin-sandbox ... (3 actions running)
+[544 / 618] Compiling Rust rlib lib v2.0.119 (97 files) [for tool]; 25s darwin-sandbox ... (3 actions, 2 running)
+[544 / 618] Compiling Rust rlib lib v2.0.119 (97 files) [for tool]; 26s darwin-sandbox ... (3 actions running)
+[545 / 618] Compiling Rust rlib lib v2.0.119 (97 files) [for tool]; 27s darwin-sandbox ... (3 actions running)
+[546 / 618] Compiling Rust rlib lib v2.0.119 (97 files) [for tool]; 30s darwin-sandbox ... (3 actions, 2 running)
+[546 / 618] Compiling Rust rlib lib v2.0.119 (97 files) [for tool]; 31s darwin-sandbox ... (3 actions running)
+[549 / 618] Compiling Rust rlib lib v2.0.119 (97 files) [for tool]; 32s darwin-sandbox ... (3 actions running)
+[550 / 618] Compiling Rust proc-macro lib_host v0.1.92 (27 files) [for tool]; 12s darwin-sandbox ... (3 actions, 2 running)
+[553 / 618] Compiling Rust proc-macro lib_host v0.1.92 (27 files) [for tool]; 14s darwin-sandbox ... (3 actions, 2 running)
+[556 / 618] Compiling Rust proc-macro lib_host v0.1.92 (27 files) [for tool]; 15s darwin-sandbox ... (3 actions, 2 running)
+[557 / 618] Compiling Rust proc-macro lib_host v0.1.92 (27 files) [for tool]; 16s darwin-sandbox ... (3 actions, 2 running)
+[561 / 618] Compiling Rust proc-macro lib_host v0.1.92 (27 files) [for tool]; 17s darwin-sandbox ... (3 actions, 2 running)
+[570 / 618] Compiling Rust proc-macro lib_host v0.1.92 (27 files) [for tool]; 18s darwin-sandbox ... (3 actions, 2 running)
+[577 / 618] Compiling Rust proc-macro lib_host v0.1.92 (27 files) [for tool]; 19s darwin-sandbox ... (3 actions running)
+[580 / 618] Compiling Rust proc-macro lib_host v0.1.92 (27 files) [for tool]; 20s darwin-sandbox ... (3 actions, 2 running)
+[580 / 618] Compiling Rust proc-macro lib_host v0.1.92 (27 files) [for tool]; 21s darwin-sandbox ... (3 actions running)
+[581 / 618] Compiling Rust proc-macro lib_host v0.1.92 (27 files) [for tool]; 23s darwin-sandbox ... (3 actions, 2 running)
+[581 / 618] Compiling Rust proc-macro lib_host v0.1.92 (27 files) [for tool]; 25s darwin-sandbox ... (3 actions running)
+[582 / 618] Compiling Rust proc-macro lib_host v0.1.92 (27 files) [for tool]; 28s darwin-sandbox ... (3 actions, 2 running)
+[582 / 618] Compiling Rust proc-macro lib_host v0.1.92 (27 files) [for tool]; 30s darwin-sandbox ... (3 actions running)
+[583 / 618] Compiling Rust proc-macro lib_host v1.0.230 (28 files) [for tool]; 14s darwin-sandbox ... (3 actions, 2 running)
+[585 / 618] Compiling Rust proc-macro lib_host v1.0.230 (28 files) [for tool]; 16s darwin-sandbox ... (3 actions running)
+[586 / 618] Compiling Rust rlib lib v1.54.1 (573 files); 4s darwin-sandbox ... (3 actions, 2 running)
+[586 / 618] Compiling Rust rlib lib v1.54.1 (573 files); 6s darwin-sandbox ... (3 actions running)
+[587 / 618] Compiling Rust rlib lib v1.54.1 (573 files); 7s darwin-sandbox ... (3 actions running)
+[588 / 618] Compiling Rust proc-macro lib_host v2.0.21 (11 files) [for tool]; 9s darwin-sandbox ... (3 actions, 2 running)
+[589 / 618] Compiling Rust proc-macro lib_host v2.0.21 (11 files) [for tool]; 10s darwin-sandbox ... (3 actions, 2 running)
+[590 / 619] Compiling Rust proc-macro lib_host v2.0.21 (11 files) [for tool]; 12s darwin-sandbox ... (3 actions running)
+[591 / 619] Compiling Rust proc-macro lib_host v0.33.0 (21 files) [for tool]; 7s darwin-sandbox ... (3 actions, 2 running)
+[592 / 619] Compiling Rust proc-macro lib_host v0.33.0 (21 files) [for tool]; 8s darwin-sandbox ... (3 actions running)
+[593 / 619] Compiling Rust proc-macro lib_host v0.33.0 (21 files) [for tool]; 9s darwin-sandbox ... (3 actions, 2 running)
+[595 / 620] Compiling Rust proc-macro lib_host v0.33.0 (21 files) [for tool]; 11s darwin-sandbox ... (3 actions running)
+[596 / 620] Compiling Rust proc-macro lib_host v0.33.0 (21 files) [for tool]; 12s darwin-sandbox ... (3 actions running)
+[596 / 620] Compiling Rust proc-macro lib_host v0.33.0 (21 files) [for tool]; 25s darwin-sandbox ... (3 actions running)
+[597 / 620] Compiling Rust rlib lib_host v0.30.1 (20 files) [for tool]; 30s darwin-sandbox ... (3 actions, 2 running)
+[598 / 620] Compiling Rust rlib lib_host v0.30.1 (20 files) [for tool]; 32s darwin-sandbox ... (3 actions running)
+[599 / 620] Compiling Rust rlib lib_host v0.30.1 (20 files) [for tool]; 33s darwin-sandbox ... (3 actions running)
+[600 / 620] Compiling Rust rlib lib_host v0.30.1 (20 files) [for tool]; 35s darwin-sandbox ... (3 actions, 2 running)
+[600 / 620] Compiling Rust rlib lib_host v0.30.1 (20 files) [for tool]; 37s darwin-sandbox ... (3 actions running)
+[602 / 620] 2 / 5 tests; Compiling Rust rlib lib_host v0.30.1 (20 files) [for tool]; 38s darwin-sandbox ... (3 actions running)
+[604 / 620] 2 / 5 tests; Compiling Rust rlib lib_host v0.16.1 (8 files) [for tool]; 7s darwin-sandbox ... (2 actions running)
+[605 / 620] 2 / 5 tests; Compiling Rust proc-macro lib_host v0.30.1 (1 file) [for tool]; 9s darwin-sandbox ... (2 actions, 1 running)
+[606 / 620] 2 / 5 tests; Compiling Rust rlib lib_host v0.16.1 (20 files) [for tool]; 1s darwin-sandbox ... (2 actions running)
+[607 / 620] 2 / 5 tests; Compiling Rust rlib lib_host v0.16.1 (20 files) [for tool]; 4s darwin-sandbox ... (2 actions, 1 running)
+[610 / 621] 2 / 5 tests; Compiling Rust rlib lib_host v0.16.1 (20 files) [for tool]; 5s darwin-sandbox ... (3 actions running)
+[611 / 621] 2 / 5 tests; Compiling Rust rlib lib_host v0.16.1 (20 files) [for tool]; 6s darwin-sandbox ... (3 actions, 2 running)
+[612 / 622] 2 / 5 tests; Compiling Rust rlib lib_host v0.16.1 (20 files) [for tool]; 8s darwin-sandbox ... (3 actions running)
+[612 / 622] 2 / 5 tests; Compiling Rust rlib lib_host v0.16.1 (20 files) [for tool]; 10s darwin-sandbox ... (3 actions running)
+[614 / 622] 4 / 5 tests; Compiling Rust rlib lib_host v0.16.1 (20 files) [for tool]; 11s darwin-sandbox
+[615 / 622] 4 / 5 tests; [Prepa] Compiling Rust proc-macro lib_host v0.16.1 (1 file) [for tool]
+[616 / 622] 4 / 5 tests; Compiling Rust rlib lib v0.16.1 (18 files) [for tool]; 0s darwin-sandbox
+[617 / 622] 4 / 5 tests; Compiling Rust rlib lib v0.33.0 (108 files) [for tool]; 0s darwin-sandbox
+[617 / 622] 4 / 5 tests; Compiling Rust rlib lib v0.33.0 (108 files) [for tool]; 10s darwin-sandbox
+[617 / 622] 4 / 5 tests; Compiling Rust rlib lib v0.33.0 (108 files) [for tool]; 42s darwin-sandbox
+[618 / 622] 4 / 5 tests; [Prepa] Compiling Rust bin arith_python_uniffi_bindgen (1 file) [for tool]
+[618 / 622] 4 / 5 tests; Compiling Rust bin arith_python_uniffi_bindgen (1 file) [for tool]; 1s darwin-sandbox
+INFO: From UniFFI python bindings for //arith:arith_python:
+[621 / 622] 4 / 5 tests; [Prepa] runfiles for //arith:arith_test
+[622 / 623] 4 / 5 tests; Testing //arith:arith_test; 1s darwin-sandbox
+[622 / 623] 4 / 5 tests; Testing //arith:arith_test; 2s darwin-sandbox
+INFO: Found 5 targets and 5 test targets...
+INFO: Elapsed time: 372.353s, Critical Path: 213.76s
+INFO: 623 processes: 396 internal, 232 darwin-sandbox.
+INFO: Build completed successfully, 623 total actions
+dev-platform bazel test: verified (exit 0)

@@ -1,0 +1,99 @@
+{
+  "args": [],
+  "argv": [
+    "bazel",
+    "--nohome_rc",
+    "--nosystem_rc",
+    "--bazelrc=/home/runner/work/_temp/dev-platform/cache/bazel/platform-b0b9f0eeeddfdbf4.bazelrc",
+    "--output_user_root=/home/runner/work/_temp/q/roots/repository-rule",
+    "mod",
+    "deps",
+    "--override_module=rules_rust=/home/runner/work/_temp/dev-platform/cache/bazel/rules_rust-0.74.0-7bc76cf91af83305",
+    "--lockfile_mode=update",
+    "--repo_env=DEV_PLATFORM_CARGO_TRIPWIRE=/home/runner/work/_temp/dev-platform/cache/bazel/cargo-tripwire/d5341a6dff5265d5/log"
+  ],
+  "authority": {
+    "findings": [
+      {
+        "kind": "repository-fetch",
+        "line": 6,
+        "path": "MODULE.bazel",
+        "reason": "a repository fetched by the project, not the platform",
+        "text": "use_repo_rule('//rr:defs.bzl', 'cargo_repo')"
+      },
+      {
+        "kind": "repository-rule",
+        "line": 6,
+        "path": "rr/defs.bzl",
+        "reason": "a project-defined repository rule provisions outside the platform",
+        "text": "repository_rule(implementation=_impl)"
+      }
+    ],
+    "schema": "dev-platform.authority/v1"
+  },
+  "bazel": {
+    "env": {
+      "BAZELISK_SKIP_WRAPPER": "true",
+      "BAZELISK_VERIFY_SHA256": "7f775b54bbec487efaf0f49ccda1d2ed02cd34f582edfdd6aeeec76e39ef585c",
+      "USE_BAZEL_FALLBACK_VERSION": "silent:",
+      "USE_BAZEL_VERSION": "9.3.1"
+    },
+    "executable": "bazel",
+    "version": "9.3.1"
+  },
+  "cargo_invocations": [],
+  "cargo_tripwire": {
+    "log": "/home/runner/work/_temp/dev-platform/cache/bazel/cargo-tripwire/d5341a6dff5265d5/log",
+    "output_user_root": "/home/runner/work/_temp/q/roots/repository-rule",
+    "path_stubs": "/home/runner/work/_temp/dev-platform/cache/bazel/cargo-tripwire/d5341a6dff5265d5/bin",
+    "tools": [
+      "cargo",
+      "cargo-clippy",
+      "cargo-fmt",
+      "rustup"
+    ]
+  },
+  "command": "lock",
+  "exit": 0,
+  "lockfile": {
+    "mode": "update",
+    "path": "/home/runner/work/_temp/q/consumers/cargo-rr/MODULE.bazel.lock",
+    "sha256_after": "63bffbfb4c9a1052a3c26b0fa6b7ee60cfe36a8ece6590b5b2c19b8816bca8f1",
+    "sha256_before": null
+  },
+  "overlay": {
+    "archive_sha256": "d8bcc1e111e98270dc03172e22ef7af9c2f94f3269801618a2b83d20890f8df5",
+    "module": "rules_rust",
+    "path": "/home/runner/work/_temp/dev-platform/cache/bazel/rules_rust-0.74.0-7bc76cf91af83305",
+    "repaired": false,
+    "rules_rust": "0.74.0",
+    "source_json_sha256": "04eac31b4536eb23dd8e8e8ca7e079d3c1c4ac99934d38aa54bbae36917c7507",
+    "tree_digest": "7bc76cf91af8330517342ef7a5114175c6c04857b9c5d4c66ab161d354a24463",
+    "version": "0.74.0"
+  },
+  "overlays": {
+    "rules_rust": {
+      "archive_sha256": "d8bcc1e111e98270dc03172e22ef7af9c2f94f3269801618a2b83d20890f8df5",
+      "module": "rules_rust",
+      "path": "/home/runner/work/_temp/dev-platform/cache/bazel/rules_rust-0.74.0-7bc76cf91af83305",
+      "repaired": false,
+      "rules_rust": "0.74.0",
+      "source_json_sha256": "04eac31b4536eb23dd8e8e8ca7e079d3c1c4ac99934d38aa54bbae36917c7507",
+      "tree_digest": "7bc76cf91af8330517342ef7a5114175c6c04857b9c5d4c66ab161d354a24463",
+      "version": "0.74.0"
+    }
+  },
+  "problems": [
+    "MODULE.bazel:6: repository-fetch: a repository fetched by the project, not the platform (ADR 0029: one authority)",
+    "rr/defs.bzl:6: repository-rule: a project-defined repository rule provisions outside the platform (ADR 0029: one authority)"
+  ],
+  "profile": "rust-bazel-9.3",
+  "project": "/home/runner/work/_temp/q/consumers/cargo-rr",
+  "rc": {
+    "platform_file": "/home/runner/work/_temp/dev-platform/cache/bazel/platform-b0b9f0eeeddfdbf4.bazelrc",
+    "project_files": []
+  },
+  "release": "0.18.3",
+  "schema": "dev-platform.bazel-run/v1",
+  "verified": false
+}

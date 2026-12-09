@@ -1,0 +1,104 @@
+{
+  "args": [
+    "--jobs=2",
+    "--symlink_prefix=/",
+    "--test_output=errors",
+    "//extract:money_check",
+    "//extract:user_check",
+    "//extract:arith_proofs",
+    "//extract:arith_audit_test",
+    "//extract:uses_lake"
+  ],
+  "argv": [
+    "bazel",
+    "--nohome_rc",
+    "--nosystem_rc",
+    "--bazelrc=/Users/runner/work/_temp/dev-platform/cache/bazel/platform-72344df0ad87fd27.bazelrc",
+    "test",
+    "--jobs=2",
+    "--symlink_prefix=/",
+    "--test_output=errors",
+    "//extract:money_check",
+    "//extract:user_check",
+    "//extract:arith_proofs",
+    "//extract:arith_audit_test",
+    "//extract:uses_lake",
+    "--override_module=rules_rust=/Users/runner/work/_temp/dev-platform/cache/bazel/rules_rust-0.74.0-84eb6aa63218755d",
+    "--lockfile_mode=error",
+    "--repo_env=DEV_PLATFORM_CARGO_TRIPWIRE=/Users/runner/work/_temp/dev-platform/cache/bazel/cargo-tripwire/1475831f3b5fa21f/log",
+    "--extra_toolchains=@@rules_rust++rust+rust_toolchains//:all",
+    "--@@rules_rust+//rust/settings:rustfmt.toml=@@rules_rust+//dev_platform:rustfmt.toml",
+    "--@@rules_rust+//rust/settings:clippy.toml=@@rules_rust+//dev_platform:clippy.toml",
+    "--@@rules_rust+//rust/settings:clippy_flags=-D,warnings",
+    "--strategy=DpLeanCheck=darwin-sandbox",
+    "--strategy=DpLeanReport=darwin-sandbox",
+    "--action_env=PATH=/Users/runner/work/_temp/dev-platform/cache/bazel/cargo-tripwire/1475831f3b5fa21f/bin:/bin:/usr/bin:/usr/local/bin",
+    "--host_action_env=PATH=/Users/runner/work/_temp/dev-platform/cache/bazel/cargo-tripwire/1475831f3b5fa21f/bin:/bin:/usr/bin:/usr/local/bin",
+    "--sandbox_writable_path=/Users/runner/work/_temp/dev-platform/cache/bazel/cargo-tripwire/1475831f3b5fa21f/log"
+  ],
+  "authority": {
+    "findings": [],
+    "schema": "dev-platform.authority/v1"
+  },
+  "bazel": {
+    "env": {
+      "BAZELISK_SKIP_WRAPPER": "true",
+      "BAZELISK_VERIFY_SHA256": "19c4958626e0e3a564a61c2e85eeaab97b550a30632b82341191aa61ed0ccc1b",
+      "USE_BAZEL_VERSION": "9.3.1"
+    },
+    "executable": "bazel",
+    "version": "9.3.1"
+  },
+  "cargo_invocations": [],
+  "cargo_tripwire": {
+    "log": "/Users/runner/work/_temp/dev-platform/cache/bazel/cargo-tripwire/1475831f3b5fa21f/log",
+    "output_user_root": "(bazel default)",
+    "path_stubs": "/Users/runner/work/_temp/dev-platform/cache/bazel/cargo-tripwire/1475831f3b5fa21f/bin",
+    "tools": [
+      "cargo",
+      "cargo-clippy",
+      "cargo-fmt",
+      "rustup"
+    ]
+  },
+  "command": "test",
+  "exit": 0,
+  "lockfile": {
+    "mode": "error",
+    "path": "/Users/runner/work/_temp/q/consumers/verify/MODULE.bazel.lock",
+    "sha256_after": "63bffbfb4c9a1052a3c26b0fa6b7ee60cfe36a8ece6590b5b2c19b8816bca8f1",
+    "sha256_before": "63bffbfb4c9a1052a3c26b0fa6b7ee60cfe36a8ece6590b5b2c19b8816bca8f1"
+  },
+  "overlay": {
+    "archive_sha256": "d8bcc1e111e98270dc03172e22ef7af9c2f94f3269801618a2b83d20890f8df5",
+    "module": "rules_rust",
+    "path": "/Users/runner/work/_temp/dev-platform/cache/bazel/rules_rust-0.74.0-84eb6aa63218755d",
+    "repaired": false,
+    "rules_rust": "0.74.0",
+    "source_json_sha256": "04eac31b4536eb23dd8e8e8ca7e079d3c1c4ac99934d38aa54bbae36917c7507",
+    "tree_digest": "84eb6aa63218755d34cf1ce47d5cbce0b224a5ae17aa85e65b8e48d5407d88e1",
+    "version": "0.74.0"
+  },
+  "overlays": {
+    "rules_rust": {
+      "archive_sha256": "d8bcc1e111e98270dc03172e22ef7af9c2f94f3269801618a2b83d20890f8df5",
+      "module": "rules_rust",
+      "path": "/Users/runner/work/_temp/dev-platform/cache/bazel/rules_rust-0.74.0-84eb6aa63218755d",
+      "repaired": false,
+      "rules_rust": "0.74.0",
+      "source_json_sha256": "04eac31b4536eb23dd8e8e8ca7e079d3c1c4ac99934d38aa54bbae36917c7507",
+      "tree_digest": "84eb6aa63218755d34cf1ce47d5cbce0b224a5ae17aa85e65b8e48d5407d88e1",
+      "version": "0.74.0"
+    }
+  },
+  "problems": [],
+  "profile": "rust-aarch64-none-verify-bazel-9.3",
+  "project": "/Users/runner/work/_temp/q/consumers/verify",
+  "rc": {
+    "platform_file": "/Users/runner/work/_temp/dev-platform/cache/bazel/platform-72344df0ad87fd27.bazelrc",
+    "project_files": []
+  },
+  "release": "0.18.3",
+  "schema": "dev-platform.bazel-run/v1",
+  "verified": true
+}

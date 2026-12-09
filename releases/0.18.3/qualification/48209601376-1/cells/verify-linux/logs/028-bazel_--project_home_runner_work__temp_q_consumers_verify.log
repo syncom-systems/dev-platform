@@ -1,0 +1,17 @@
+bazel-out/k8-fastbuild/bin/leanbad/_lean/undeclared/Bad/Undeclared.olean.src/Bad/Undeclared.lean:1:0: error: object file 'bazel-out/k8-fastbuild/bin/leanbad/_lean/undeclared/Bad/Clean.olean' of module Bad.Clean does not exist
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //leanbad:undeclared (0 packages loaded, 0 targets configured)
+Analyzing: target //leanbad:undeclared (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //leanbad:undeclared (0 packages loaded, 3 targets configured).
+ERROR: /home/runner/work/_temp/q/consumers/verify/leanbad/BUILD.bazel:7:16: Checking Lean module Bad.Undeclared (Lean 4.35.0) failed: (Exit 1): bash failed: error executing DpLeanCheck command (from dp_lean_library rule target //leanbad:undeclared) /bin/bash -c ... (remaining 12 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+Target //leanbad:undeclared failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 0.582s, Critical Path: 0.32s
+INFO: 3 processes: 3 internal.
+ERROR: Build did NOT complete successfully
+dev-platform bazel build: NOT verified (exit 1)

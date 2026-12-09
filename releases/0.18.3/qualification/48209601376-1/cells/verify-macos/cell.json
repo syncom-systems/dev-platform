@@ -1,0 +1,513 @@
+{
+  "cases": {
+    "charon-cargo": {
+      "outcome": "pass",
+      "steps": [
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/Users/runner/work/_temp/q/consumers/verify",
+            "--record",
+            "/Users/runner/work/_temp/evidence/verify-macos/records/charon-cargo-016.json",
+            "--output-user-root",
+            "/Users/runner/work/_temp/q/roots/charon-cargo",
+            "build",
+            "--symlink_prefix=/",
+            "//extract:tw_llbc"
+          ],
+          "do": "bazel",
+          "exit": 1,
+          "log": "logs/016-bazel_--project_Users_runner_work__temp_q_consumers_verify.log",
+          "name": "cargo on charon's nightly",
+          "outcome": "pass",
+          "output_tail": "Loading: \nLoading: 1 packages loaded\nAnalyzing: target //extract:tw_llbc (6 packages loaded, 6 targets configured)\nAnalyzing: target //extract:tw_llbc (6 packages loaded, 6 targets configured)\n\nAnalyzing: target //extract:tw_llbc (7 packages loaded, 6 targets configured)\n\nAnalyzing: target //extract:tw_llbc (7 packages loaded, 6 targets configured)\n\nAnalyzing: target //extract:tw_llbc (7 packages loaded, 6 targets configured)\n\nAnalyzing: target //extract:tw_llbc (7 packages loaded, 6 targets configured)\n\nAnalyzing: target //extract:tw_llbc (7 packages loaded, 6 targets configured)\n\nAnalyzing: target //extract:tw_llbc (7 packages loaded, 6 targets configured)\n\nAnalyzing: target //extract:tw_llbc (7 packages loaded, 6 targets configured)\n\nAnalyzing: target //extract:tw_llbc (7 packages loaded, 6 targets configured)\n\nAnalyzing: target //extract:tw_llbc (10 packages loaded, 117 targets configured)\n\nAnalyzing: target //extract:tw_llbc (43 packages loaded, 118 targets configured)\n\nAnalyzing: target //extract:tw_llbc (62 packages loaded, 118 targets configured)\n\nAnalyzing: target //extract:tw_llbc (66 packages loaded, 118 targets configured)\n\nAnalyzing: target //extract:tw_llbc (86 packages loaded, 575 targets configured)\n\nAnalyzing: target //extract:tw_llbc (99 packages loaded, 1119 targets configured)\n\nAnalyzing: target //extract:tw_llbc (99 packages loaded, 1119 targets configured)\n\nAnalyzing: target //extract:tw_llbc (105 packages loaded, 1153 targets configured)\n\nAnalyzing: target //extract:tw_llbc (105 packages loaded, 1153 targets configured)\n\nAnalyzing: target //extract:tw_llbc (105 packages loaded, 1153 targets configured)\n\nAnalyzing: target //extract:tw_llbc (105 packages loaded, 1153 targets configured)\n\nAnalyzing: target //extract:tw_llbc (105 packages loaded, 1153 targets configured)\n\nINFO: Analyzed target //extract:tw_llbc (106 packages loaded, 1192 targets configured).\n[165 / 175] [Prepa] Compiling Rust (without process_wrapper) bin process_wrapper (6 files) [for tool]\n[165 / 175] Compiling Rust (without process_wrapper) bin process_wrapper (6 files) [for tool]; 1s darwin-sandbox\n[169 / 175] Compiling Rust rlib cargo_build_script_runner (2 files) [for tool]; 0s darwin-sandbox\n[170 / 175] Compiling Rust bin runner (1 file) [for tool]; 0s darwin-sandbox\n[174 / 175] [Prepa] Extracting //extract:tw_llbc with the release's Charon\nINFO: Found 1 target...\nTarget //extract:tw_llbc up-to-date:\n  /Users/runner/work/_temp/q/roots/charon-cargo/70d78151d7b407b56a647669a5b54205/execroot/_main/bazel-out/darwin_arm64-fastbuild/bin/extract/tw_llbc/tw_user.llbc\nINFO: Elapsed time: 50.226s, Critical Path: 4.90s\nINFO: 175 processes: 167 internal, 8 darwin-sandbox.\nINFO: Build completed successfully, 175 total actions\ndev-platform bazel build: NOT verified (exit 1)\n  problem: Cargo was invoked in this run (/Users/runner/work/_temp/q/roots/charon-cargo/70d78151d7b407b56a647669a5b54205/sandbox/darwin-sandbox/6/execroot/_main/bazel-out/darwin_arm64-fastbuild-ST-2fb6134363d9/bin/external/rules_rust++verify+dp_charon/nightly_toolchain/bin/cargo metadata); Cargo never executes (ADR 0029)\n  problem: Cargo was invoked in this run (/Users/runner/work/_temp/dev-platform/cache/bazel/cargo-tripwire/f0321881b80e1b8f/bin/cargo --version); Cargo never executes (ADR 0029)",
+          "record": "records/charon-cargo-016.json",
+          "seconds": 55.3,
+          "timed_out": false,
+          "unmet": []
+        }
+      ],
+      "unmet": []
+    },
+    "consumer-setup": {
+      "consumers": {
+        "own-toolchain": "pass",
+        "verify": "pass"
+      },
+      "outcome": "pass"
+    },
+    "isolation": {
+      "consumers": {
+        "own-toolchain": [],
+        "verify": []
+      },
+      "outcome": "pass"
+    },
+    "lean-boundaries": {
+      "outcome": "pass",
+      "steps": [
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/Users/runner/work/_temp/q/consumers/verify",
+            "--record",
+            "/Users/runner/work/_temp/evidence/verify-macos/records/lean-boundaries-017.json",
+            "build",
+            "--symlink_prefix=/",
+            "//leanbad:undeclared"
+          ],
+          "do": "bazel",
+          "exit": 1,
+          "log": "logs/017-bazel_--project_Users_runner_work__temp_q_consumers_verify.log",
+          "name": "lean undeclared import",
+          "outcome": "pass",
+          "output_tail": "bazel-out/darwin_arm64-fastbuild/bin/leanbad/_lean/undeclared/Bad/Undeclared.olean.src/Bad/Undeclared.lean:1:0: error: object file 'bazel-out/darwin_arm64-fastbuild/bin/leanbad/_lean/undeclared/Bad/Clean.olean' of module Bad.Clean does not exist\nComputing main repo mapping: \nLoading: \nLoading: 0 packages loaded\nAnalyzing: target //leanbad:undeclared (0 packages loaded, 0 targets configured)\nAnalyzing: target //leanbad:undeclared (0 packages loaded, 2 targets configured)\n\nINFO: Analyzed target //leanbad:undeclared (0 packages loaded, 3 targets configured).\n[1 / 3] Checking Lean module Bad.Clean (Lean 4.35.0); 2s darwin-sandbox ... (2 actions running)\nERROR: /Users/runner/work/_temp/q/consumers/verify/leanbad/BUILD.bazel:7:16: Checking Lean module Bad.Undeclared (Lean 4.35.0) failed: (Exit 1): bash failed: error executing DpLeanCheck command (from dp_lean_library rule target //leanbad:undeclared) /bin/bash -c ... (remaining 12 arguments skipped)\n\nUse --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging\nTarget //leanbad:undeclared failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nINFO: Elapsed time: 4.080s, Critical Path: 3.37s\nINFO: 3 processes: 3 internal.\nERROR: Build did NOT complete successfully\ndev-platform bazel build: NOT verified (exit 1)",
+          "record": "records/lean-boundaries-017.json",
+          "seconds": 9.7,
+          "timed_out": false,
+          "unmet": []
+        },
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/Users/runner/work/_temp/q/consumers/verify",
+            "--record",
+            "/Users/runner/work/_temp/evidence/verify-macos/records/lean-boundaries-018.json",
+            "build",
+            "--symlink_prefix=/",
+            "//leanbad:lake"
+          ],
+          "do": "bazel",
+          "exit": 1,
+          "log": "logs/018-bazel_--project_Users_runner_work__temp_q_consumers_verify.log",
+          "name": "lean importing Lake",
+          "outcome": "pass",
+          "output_tail": "bazel-out/darwin_arm64-fastbuild/bin/leanbad/_lean/lake/Bad/Lake.olean.src/Bad/Lake.lean:1:0: error: unknown module prefix 'Lake'\n\nNo directory 'Lake' or file 'Lake.olean' in the search path entries:\nbazel-out/darwin_arm64-fastbuild/bin/leanbad/_lean/lake\n/Users/runner/Library/Caches/bazel/_bazel_runner/70d78151d7b407b56a647669a5b54205/external/rules_rust++verify+dp_lean/lean/lib/lean\nComputing main repo mapping: \nLoading: \nLoading: 0 packages loaded\nAnalyzing: target //leanbad:lake (0 packages loaded, 0 targets configured)\nAnalyzing: target //leanbad:lake (0 packages loaded, 0 targets configured)\n\nINFO: Analyzed target //leanbad:lake (0 packages loaded, 2 targets configured).\nERROR: /Users/runner/work/_temp/q/consumers/verify/leanbad/BUILD.bazel:24:16: Checking Lean module Bad.Lake (Lean 4.35.0) failed: (Exit 1): bash failed: error executing DpLeanCheck command (from dp_lean_library rule target //leanbad:lake) /bin/bash -c ... (remaining 12 arguments skipped)\n\nUse --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging\nTarget //leanbad:lake failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nINFO: Elapsed time: 1.391s, Critical Path: 0.63s\nINFO: 2 processes: 2 internal.\nERROR: Build did NOT complete successfully\ndev-platform bazel build: NOT verified (exit 1)",
+          "record": "records/lean-boundaries-018.json",
+          "seconds": 6.5,
+          "timed_out": false,
+          "unmet": []
+        },
+        {
+          "do": "reach",
+          "name": "the host reaches the network",
+          "outcome": "pass",
+          "reached": true,
+          "unmet": []
+        },
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/Users/runner/work/_temp/q/consumers/verify",
+            "--record",
+            "/Users/runner/work/_temp/evidence/verify-macos/records/lean-boundaries-019.json",
+            "build",
+            "--symlink_prefix=/",
+            "//leanbad:network"
+          ],
+          "do": "bazel",
+          "exit": 1,
+          "log": "logs/019-bazel_--project_Users_runner_work__temp_q_consumers_verify.log",
+          "name": "lean reaching the network",
+          "outcome": "pass",
+          "output_tail": "bazel-out/darwin_arm64-fastbuild/bin/leanbad/_lean/network/Bad/Network.olean.src/Bad/Network.lean:8:0: error: no network while checking (curl exit 7)\nComputing main repo mapping: \nLoading: \nLoading: 0 packages loaded\nAnalyzing: target //leanbad:network (0 packages loaded, 0 targets configured)\nAnalyzing: target //leanbad:network (0 packages loaded, 0 targets configured)\n\nINFO: Analyzed target //leanbad:network (0 packages loaded, 2 targets configured).\n[1 / 2] Checking Lean module Bad.Network (Lean 4.35.0); 2s darwin-sandbox\nERROR: /Users/runner/work/_temp/q/consumers/verify/leanbad/BUILD.bazel:27:16: Checking Lean module Bad.Network (Lean 4.35.0) failed: (Exit 1): bash failed: error executing DpLeanCheck command (from dp_lean_library rule target //leanbad:network) /bin/bash -c ... (remaining 12 arguments skipped)\n\nUse --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging\nTarget //leanbad:network failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nINFO: Elapsed time: 3.762s, Critical Path: 3.26s\nINFO: 2 processes: 2 internal.\nERROR: Build did NOT complete successfully\ndev-platform bazel build: NOT verified (exit 1)",
+          "record": "records/lean-boundaries-019.json",
+          "seconds": 9.5,
+          "timed_out": false,
+          "unmet": []
+        }
+      ],
+      "unmet": []
+    },
+    "tap-install": {
+      "brew_trust_available": true,
+      "brew_trust_run": false,
+      "checks": {
+        "cli_tree_digest": true,
+        "cli_version": true,
+        "formula_sha256": true,
+        "formula_tree_pin": true,
+        "formula_url": true,
+        "installed": true,
+        "trusted_formula_logged": true
+      },
+      "outcome": "pass",
+      "path": "tap",
+      "steps": [
+        {
+          "argv": [
+            "/opt/homebrew/bin/brew",
+            "tap",
+            "syncom-systems/dev-platform"
+          ],
+          "exit": 0,
+          "log": "logs/001-brew_tap.log",
+          "output_tail": "\u001b[34m==>\u001b[0m \u001b[1mTapping syncom-systems/dev-platform\u001b[0m\nCloning into '/opt/homebrew/Library/Taps/syncom-systems/homebrew-dev-platform'...\nTapped 1 formula (18 files, 45.8KB).",
+          "seconds": 5.2,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/opt/homebrew/bin/brew",
+            "install",
+            "syncom-systems/dev-platform/dev-platform"
+          ],
+          "exit": 0,
+          "log": "logs/004-brew_install.log",
+          "output_tail": "zstd             1.5.7_1    -> 1.6.0\n\u001b[34m==>\u001b[0m \u001b[1mInstalling dev-platform from syncom-systems/dev-platform\u001b[0m\n\u001b[32m==>\u001b[0m \u001b[1mInstalling dependencies for syncom-systems/dev-platform/dev-platform:\u001b[0m \u001b[32mgh\u001b[39m, \u001b[32mca-certificates\u001b[39m, \u001b[32mopenssl@4\u001b[39m, \u001b[32msqlite\u001b[39m, \u001b[32mxz\u001b[39m and \u001b[32mzstd\u001b[39m\u001b[0m\n\u001b[32m==>\u001b[0m \u001b[1mUpgrading syncom-systems/dev-platform/dev-platform dependency: \u001b[32mgh\u001b[39m (2.105.0 -> 2.106.1)\u001b[0m\n\u001b[34m==>\u001b[0m \u001b[1mPouring gh--2.106.1.arm64_golden_gate.bottle.tar.gz\u001b[0m\n\ud83c\udf7a  /opt/homebrew/Cellar/gh/2.106.1: 252 files, 40MB\n\u001b[32m==>\u001b[0m \u001b[1mUpgrading syncom-systems/dev-platform/dev-platform dependency: \u001b[32mca-certificates\u001b[39m (2026-11-05 -> 2026-12-03)\u001b[0m\n\u001b[34m==>\u001b[0m \u001b[1mPouring ca-certificates--2026-12-03.all.bottle.tar.gz\u001b[0m\n\ud83c\udf7a  /opt/homebrew/Cellar/ca-certificates/2026-12-03: 5 files, 186.2KB\n\u001b[32m==>\u001b[0m \u001b[1mUpgrading syncom-systems/dev-platform/dev-platform dependency: \u001b[32mopenssl@4\u001b[39m (4.1.0 -> 4.1.1)\u001b[0m\n\u001b[34m==>\u001b[0m \u001b[1mPouring openssl@4--4.1.1.arm64_golden_gate.bottle.tar.gz\u001b[0m\n/opt/homebrew/bin/openssl\n\nThey have been backed up to: /Users/runner/Library/Caches/Homebrew/Backup\n\u001b[34m==>\u001b[0m \u001b[1mSummary\u001b[0m\n\ud83c\udf7a  /opt/homebrew/Cellar/openssl@4/4.1.1: 6,873 files, 24.7MB\n\u001b[32m==>\u001b[0m \u001b[1mUpgrading syncom-systems/dev-platform/dev-platform dependency: \u001b[32msqlite\u001b[39m (3.54.1 -> 3.55.0)\u001b[0m\n\u001b[34m==>\u001b[0m \u001b[1mPouring sqlite--3.55.0.arm64_golden_gate.bottle.tar.gz\u001b[0m\n\ud83c\udf7a  /opt/homebrew/Cellar/sqlite/3.55.0: 13 files, 4.2MB\n\u001b[32m==>\u001b[0m \u001b[1mUpgrading syncom-systems/dev-platform/dev-platform dependency: \u001b[32mxz\u001b[39m (5.8.4 -> 5.8.5)\u001b[0m\n\u001b[34m==>\u001b[0m \u001b[1mPouring xz--5.8.5.arm64_golden_gate.bottle.tar.gz\u001b[0m\n\ud83c\udf7a  /opt/homebrew/Cellar/xz/5.8.5: 96 files, 2.7MB\n\u001b[32m==>\u001b[0m \u001b[1mUpgrading syncom-systems/dev-platform/dev-platform dependency: \u001b[32mzstd\u001b[39m (1.5.7_1 -> 1.6.0)\u001b[0m\n\u001b[34m==>\u001b[0m \u001b[1mPouring zstd--1.6.0.arm64_golden_gate.bottle.tar.gz\u001b[0m\n\ud83c\udf7a  /opt/homebrew/Cellar/zstd/1.6.0: 35 files, 2.7MB\n\u001b[32m==>\u001b[0m \u001b[1mInstalling \u001b[32msyncom-systems/dev-platform/dev-platform\u001b[39m\u001b[0m\n\ud83c\udf7a  /opt/homebrew/Cellar/dev-platform/0.18.3: 102 files, 1.1MB, built in 5 seconds\n\u001b[32m==>\u001b[0m \u001b[1mCaveats\u001b[0m\nBash completion has been installed to:\n  /opt/homebrew/etc/bash_completion.d\n\u001b[34m==>\u001b[0m \u001b[1mopenssl@4\u001b[0m\nTo add additional certificates, place .pem, .crt, .cer, or .crl files in\n  /opt/homebrew/etc/openssl@4/certs\n\nand run\n  /opt/homebrew/Cellar/openssl@4/4.1.1/bin/openssl rehash /opt/homebrew/etc/openssl@4/certs\n\u001b[34m==>\u001b[0m \u001b[1mdev-platform\u001b[0m\nThis is the dev-platform CLI and launcher only. A project's committed pins\n(dev-platform.toml, dev-platform.release-pins.json) select its platform release:\n  dev-platform setup\ninstalls exactly that release with its own pinned trusted installer (release\nattestations are verified with gh: run `gh auth login` once), provisions its\ntoolchains and runs its doctor. `brew upgrade` changes this CLI only; project\npins, installed releases and CI are unaffected.\n\u001b[34m==>\u001b[0m \u001b[1mTrusted formula syncom-systems/dev-platform/dev-platform\u001b[0m\n\u001b[32m==>\u001b[0m \u001b[1mFetching downloads for: \u001b[32mdev-platform\u001b[39m\u001b[0m\n\u2714\ufe0e Bottle Manifest gh (2.106.1)\n\u2714\ufe0e Bottle Manifest ca-certificates (2026-12-03)\n\u2714\ufe0e Bottle Manifest openssl@4 (4.1.1)\n\u2714\ufe0e Bottle Manifest sqlite (3.55.0)\n\u2714\ufe0e Bottle Manifest xz (5.8.5)\n\u2714\ufe0e Formula dev-platform (0.18.3)\n\u2714\ufe0e Bottle Manifest zstd (1.6.0)\n\u2714\ufe0e Bottle gh (2.106.1)\n\u2714\ufe0e Bottle xz (5.8.5)\n\u2714\ufe0e Bottle ca-certificates (2026-12-03)\n\u2714\ufe0e Bottle sqlite (3.55.0)\n\u2714\ufe0e Bottle zstd (1.6.0)\n\u2714\ufe0e Bottle openssl@4 (4.1.1)\n::warning::These files were overwritten during the `brew link` step:",
+          "seconds": 43.4,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "--version"
+          ],
+          "exit": 0,
+          "log": "logs/005-version.log",
+          "output_tail": "dev-platform 0.18.3",
+          "seconds": 0.5,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "digest",
+            "/opt/homebrew/opt/dev-platform/libexec"
+          ],
+          "exit": 0,
+          "log": "logs/006-digest.log",
+          "output_tail": "9d85706d3a6e492d46084a06dc5fd93d298c97ecbde9b12a10a5082e127772f8",
+          "seconds": 0.2,
+          "timed_out": false
+        }
+      ],
+      "unmet": []
+    },
+    "verification-negatives": {
+      "outcome": "pass",
+      "steps": [
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/Users/runner/work/_temp/q/consumers/verify",
+            "--record",
+            "/Users/runner/work/_temp/evidence/verify-macos/records/verification-negatives-012.json",
+            "build",
+            "--symlink_prefix=/",
+            "//leanbad:sorry"
+          ],
+          "do": "bazel",
+          "exit": 1,
+          "log": "logs/012-bazel_--project_Users_runner_work__temp_q_consumers_verify.log",
+          "name": "lean sorry",
+          "outcome": "pass",
+          "output_tail": "bazel-out/darwin_arm64-fastbuild/bin/leanbad/_lean/sorry/Bad/Sorry.olean.src/Bad/Sorry.lean:1:8: error: declaration uses `sorry`\nComputing main repo mapping: \nLoading: \nLoading: 0 packages loaded\nAnalyzing: target //leanbad:sorry (0 packages loaded, 0 targets configured)\nAnalyzing: target //leanbad:sorry (0 packages loaded, 0 targets configured)\n\nINFO: Analyzed target //leanbad:sorry (0 packages loaded, 2 targets configured).\n[1 / 2] Checking Lean module Bad.Sorry (Lean 4.35.0); 1s darwin-sandbox\nERROR: /Users/runner/work/_temp/q/consumers/verify/leanbad/BUILD.bazel:4:16: Checking Lean module Bad.Sorry (Lean 4.35.0) failed: (Exit 1): bash failed: error executing DpLeanCheck command (from dp_lean_library rule target //leanbad:sorry) /bin/bash -c ... (remaining 12 arguments skipped)\n\nUse --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging\nTarget //leanbad:sorry failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nINFO: Elapsed time: 3.923s, Critical Path: 2.72s\nINFO: 2 processes: 2 internal.\nERROR: Build did NOT complete successfully\ndev-platform bazel build: NOT verified (exit 1)",
+          "record": "records/verification-negatives-012.json",
+          "seconds": 12.3,
+          "timed_out": false,
+          "unmet": []
+        },
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/Users/runner/work/_temp/q/consumers/verify",
+            "--record",
+            "/Users/runner/work/_temp/evidence/verify-macos/records/verification-negatives-013.json",
+            "build",
+            "--symlink_prefix=/",
+            "//leanbad:weak_options"
+          ],
+          "do": "bazel",
+          "exit": 1,
+          "log": "logs/013-bazel_--project_Users_runner_work__temp_q_consumers_verify.log",
+          "name": "lean option weakening the check",
+          "outcome": "pass",
+          "output_tail": "Computing main repo mapping: \nLoading: \nLoading: 0 packages loaded\nAnalyzing: target //leanbad:weak_options (0 packages loaded, 0 targets configured)\nAnalyzing: target //leanbad:weak_options (0 packages loaded, 0 targets configured)\n\nERROR: /Users/runner/work/_temp/q/consumers/verify/leanbad/BUILD.bazel:15:16: in dp_lean_library rule //leanbad:weak_options: \nTraceback (most recent call last):\n\tFile \"/Users/runner/Library/Caches/bazel/_bazel_runner/70d78151d7b407b56a647669a5b54205/external/rules_rust+/dev_platform/verify.bzl\", line 827, column 26, in _lean_library_impl\n\t\t_lean_options(ctx.label, ctx.attr.options),\n\tFile \"/Users/runner/Library/Caches/bazel/_bazel_runner/70d78151d7b407b56a647669a5b54205/external/rules_rust+/dev_platform/verify.bzl\", line 727, column 21, in _lean_options\n\t\tfail(\"{}: the Lean option {} is not allowed: it weakens the check (ADR 0029)\".format(label, name))\nError in fail: @@//leanbad:weak_options: the Lean option warningAsError is not allowed: it weakens the check (ADR 0029)\nERROR: /Users/runner/work/_temp/q/consumers/verify/leanbad/BUILD.bazel:15:16: Analysis of target '//leanbad:weak_options' (config: 8f580a7) failed\nERROR: Analysis of target '//leanbad:weak_options' failed; build aborted\nINFO: Elapsed time: 0.727s, Critical Path: 0.03s\nINFO: 1 process: 1 internal.\nERROR: Build did NOT complete successfully\ndev-platform bazel build: NOT verified (exit 1)",
+          "record": "records/verification-negatives-013.json",
+          "seconds": 6.3,
+          "timed_out": false,
+          "unmet": []
+        },
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/Users/runner/work/_temp/q/consumers/verify",
+            "--record",
+            "/Users/runner/work/_temp/evidence/verify-macos/records/verification-negatives-014.json",
+            "test",
+            "--symlink_prefix=/",
+            "--test_output=errors",
+            "//lean:audit_wrong_golden"
+          ],
+          "do": "bazel",
+          "exit": 3,
+          "log": "logs/014-bazel_--project_Users_runner_work__temp_q_consumers_verify.log",
+          "name": "golden file differs",
+          "outcome": "pass",
+          "output_tail": "==================== Test output for //lean:audit_wrong_golden:\n--- /Users/runner/Library/Caches/bazel/_bazel_runner/70d78151d7b407b56a647669a5b54205/sandbox/darwin-sandbox/84/execroot/_main/bazel-out/darwin_arm64-fastbuild/bin/lean/audit_wrong_golden.sh.runfiles/_main/lean/wrong.golden\t2026-12-09 02:07:13\n+++ /Users/runner/Library/Caches/bazel/_bazel_runner/70d78151d7b407b56a647669a5b54205/sandbox/darwin-sandbox/84/execroot/_main/bazel-out/darwin_arm64-fastbuild/bin/lean/audit_wrong_golden.sh.runfiles/_main/lean/audit.txt\t2026-12-09 02:12:16\n@@ -1,2 +1,2 @@\n-Order.antisymmetric: [propext]\n+Order.antisymmetric: [propext, Quot.sound]\n Order.total: [propext, Quot.sound]\ndev-platform: the report differs from its golden file\n================================================================================\n//lean:audit_wrong_golden                                                FAILED in 0.1s\n  /Users/runner/Library/Caches/bazel/_bazel_runner/70d78151d7b407b56a647669a5b54205/execroot/_main/bazel-out/darwin_arm64-fastbuild/testlogs/lean/audit_wrong_golden/test.log\n\nExecuted 1 out of 1 test: 1 fails locally.\nComputing main repo mapping: \nLoading: \nLoading: 0 packages loaded\nAnalyzing: target //lean:audit_wrong_golden (0 packages loaded, 0 targets configured)\nAnalyzing: target //lean:audit_wrong_golden (0 packages loaded, 0 targets configured)\n\nINFO: Analyzed target //lean:audit_wrong_golden (0 packages loaded, 2 targets configured).\nFAIL: //lean:audit_wrong_golden (Exit 1) (see /Users/runner/Library/Caches/bazel/_bazel_runner/70d78151d7b407b56a647669a5b54205/execroot/_main/bazel-out/darwin_arm64-fastbuild/testlogs/lean/audit_wrong_golden/test.log)\nINFO: From Testing //lean:audit_wrong_golden:\nINFO: Found 1 test target...\nTarget //lean:audit_wrong_golden up-to-date:\n  /Users/runner/Library/Caches/bazel/_bazel_runner/70d78151d7b407b56a647669a5b54205/execroot/_main/bazel-out/darwin_arm64-fastbuild/bin/lean/audit_wrong_golden.sh\nINFO: Elapsed time: 0.735s, Critical Path: 0.20s\nINFO: 7 processes: 6 internal, 2 darwin-sandbox.\nINFO: Build completed, 1 test FAILED, 7 total actions\ndev-platform bazel test: NOT verified (exit 3)",
+          "record": "records/verification-negatives-014.json",
+          "seconds": 6.2,
+          "timed_out": false,
+          "unmet": []
+        },
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/Users/runner/work/_temp/q/consumers/verify",
+            "--record",
+            "/Users/runner/work/_temp/evidence/verify-macos/records/verification-negatives-015.json",
+            "build",
+            "--symlink_prefix=/",
+            "//extract:own_sysroot"
+          ],
+          "do": "bazel",
+          "exit": 1,
+          "log": "logs/015-bazel_--project_Users_runner_work__temp_q_consumers_verify.log",
+          "name": "charon user sysroot",
+          "outcome": "pass",
+          "output_tail": "Computing main repo mapping: \nLoading: \nLoading: 0 packages loaded\nAnalyzing: target //extract:own_sysroot (0 packages loaded, 0 targets configured)\nAnalyzing: target //extract:own_sysroot (0 packages loaded, 0 targets configured)\n\nERROR: /Users/runner/work/_temp/q/consumers/verify/extract/BUILD.bazel:59:15: in dp_charon_llbc rule //extract:own_sysroot: \nTraceback (most recent call last):\n\tFile \"/Users/runner/Library/Caches/bazel/_bazel_runner/70d78151d7b407b56a647669a5b54205/external/rules_rust+/dev_platform/verify.bzl\", line 1366, column 17, in _charon_llbc_impl\n\t\tfail(\"dp_charon_llbc: the sysroot is the release's (--sysroot=default); it is not a flag to set\")\nError in fail: dp_charon_llbc: the sysroot is the release's (--sysroot=default); it is not a flag to set\nERROR: /Users/runner/work/_temp/q/consumers/verify/extract/BUILD.bazel:59:15: Analysis of target '//extract:own_sysroot' (config: 8f580a7) failed\nERROR: Analysis of target '//extract:own_sysroot' failed; build aborted\nINFO: Elapsed time: 0.454s, Critical Path: 0.00s\nINFO: 1 process: 1 internal.\nERROR: Build did NOT complete successfully\ndev-platform bazel build: NOT verified (exit 1)",
+          "record": "records/verification-negatives-015.json",
+          "seconds": 5.1,
+          "timed_out": false,
+          "unmet": []
+        }
+      ],
+      "unmet": []
+    },
+    "verification-own-toolchain": {
+      "outcome": "pass",
+      "steps": [
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/Users/runner/work/_temp/q/consumers/own-toolchain",
+            "--record",
+            "/Users/runner/work/_temp/evidence/verify-macos/records/verification-own-toolchain-022.json",
+            "--output-user-root",
+            "/Users/runner/work/_temp/q/roots/own-toolchain",
+            "lock"
+          ],
+          "do": "bazel",
+          "exit": 1,
+          "log": "logs/022-bazel_--project_Users_runner_work__temp_q_consumers_own-tool.log",
+          "name": "own Lean toolchain",
+          "outcome": "pass",
+          "output_tail": "<root> (qualification_own_toolchain@_)\n\nExtracting Bazel installation...\nStarting local Bazel server (9.3.1) and connecting to it...\n no actions running\n no actions running\n no actions running\n no actions running\n no actions running\n no actions running\n no actions running\n no actions running\ndev-platform bazel lock: NOT verified (exit 1)\n  problem: BUILD.bazel:5: toolchain: a project-defined Lean competes with the platform's (ADR 0029: one authority)",
+          "record": "records/verification-own-toolchain-022.json",
+          "seconds": 17.1,
+          "timed_out": false,
+          "unmet": []
+        },
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "authority",
+            "--project",
+            "/Users/runner/work/_temp/q/consumers/own-toolchain"
+          ],
+          "do": "dp",
+          "exit": 1,
+          "log": "logs/023-authority_--project_Users_runner_work__temp_q_consumers_own-.log",
+          "name": "authority reports it",
+          "outcome": "pass",
+          "output_tail": "  BUILD.bazel:5: toolchain: a project-defined Lean competes with the platform's: dp_lean_toolchain(name='own_lean')\ndev-platform authority: FAIL: 2 Bazel files read, 1 finding(s) (ADR 0029: the platform is the sole development environment authority)",
+          "seconds": 0.3,
+          "timed_out": false,
+          "unmet": []
+        }
+      ],
+      "unmet": []
+    },
+    "verification-positives": {
+      "outcome": "pass",
+      "steps": [
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/Users/runner/work/_temp/q/consumers/verify",
+            "--record",
+            "/Users/runner/work/_temp/evidence/verify-macos/records/verification-positives-011.json",
+            "test",
+            "--symlink_prefix=/",
+            "--test_output=errors",
+            "//..."
+          ],
+          "do": "bazel",
+          "exit": 0,
+          "log": "logs/011-bazel_--project_Users_runner_work__temp_q_consumers_verify.log",
+          "name": "every test",
+          "outcome": "pass",
+          "output_tail": "[47 / 51] 6 / 7 tests; checking cached actions\nAnalyzing: 30 targets (127 packages loaded, 18632 targets configured)\n[47 / 51] 6 / 7 tests; checking cached actions\nAnalyzing: 30 targets (127 packages loaded, 18632 targets configured)\n[47 / 51] 6 / 7 tests; checking cached actions\nAnalyzing: 30 targets (127 packages loaded, 18632 targets configured)\n[47 / 51] 6 / 7 tests; [Prepa] Checking Lean module Order.Basic (Lean 4.35.0)\nAnalyzing: 30 targets (127 packages loaded, 18632 targets configured)\n[47 / 51] 6 / 7 tests; Checking Lean module Order.Basic (Lean 4.35.0); 1s darwin-sandbox\nAnalyzing: 30 targets (127 packages loaded, 18632 targets configured)\n[48 / 51] 6 / 7 tests; [Prepa] Checking Lean module Order.Total (Lean 4.35.0)\nAnalyzing: 30 targets (127 packages loaded, 18632 targets configured)\n[49 / 51] 6 / 7 tests; [Prepa] Running Lean check //lean:audit\nAnalyzing: 30 targets (128 packages loaded, 18767 targets configured)\n[49 / 51] 6 / 7 tests; Running Lean check //lean:audit; 1s darwin-sandbox\nAnalyzing: 30 targets (129 packages loaded, 18994 targets configured)\n[93 / 222] 6 / 8 tests; Running Lean check //lean:audit; 2s darwin-sandbox ... (2 actions, 1 running)\nINFO: Analyzed 30 targets (129 packages loaded, 19891 targets configured).\n[183 / 223] 6 / 12 tests; Running Lean check //lean:audit; 3s darwin-sandbox\n[310 / 471] 6 / 13 tests; Running Lean check //lean:audit; 4s darwin-sandbox ... (2 actions, 1 running)\n[393 / 498] 6 / 13 tests; Running Lean check //lean:audit; 6s darwin-sandbox ... (2 actions, 1 running)\n[395 / 498] 6 / 13 tests; Running Lean check //lean:audit; 7s darwin-sandbox ... (2 actions, 1 running)\n[405 / 498] 6 / 13 tests; Running Lean check //lean:audit; 8s darwin-sandbox ... (3 actions, 2 running)\n[420 / 498] 6 / 13 tests; Running Lean check //lean:audit; 9s darwin-sandbox ... (2 actions running)\n[420 / 502] 6 / 13 tests; Running Lean check //lean:audit; 12s darwin-sandbox ... (3 actions, 2 running)\n[434 / 505] 6 / 13 tests; Running Lean check //lean:audit; 13s darwin-sandbox ... (3 actions running)\n[435 / 505] 6 / 13 tests; Running Lean check //lean:audit; 14s darwin-sandbox ... (3 actions running)\n[436 / 505] 6 / 13 tests; Running Lean check //lean:audit; 16s darwin-sandbox ... (3 actions, 2 running)\n[439 / 505] 6 / 13 tests; Running Lean check //lean:audit; 17s darwin-sandbox ... (3 actions, 2 running)\n[445 / 505] 6 / 13 tests; Running Lean check //lean:audit; 18s darwin-sandbox ... (3 actions, 2 running)\n[449 / 505] 6 / 13 tests; Running Lean check //lean:audit; 20s darwin-sandbox ... (3 actions, 2 running)\n[449 / 505] 6 / 13 tests; Running Lean check //lean:audit; 21s darwin-sandbox ... (3 actions running)\n[450 / 505] 6 / 13 tests; Running Lean check //lean:audit; 22s darwin-sandbox ... (3 actions running)\n[451 / 505] 6 / 13 tests; Running Lean check //lean:audit; 23s darwin-sandbox ... (3 actions, 2 running)\n[454 / 505] 6 / 13 tests; Running Lean check //lean:audit; 24s darwin-sandbox ... (3 actions, 2 running)\n[460 / 505] 6 / 13 tests; Running Lean check //lean:audit; 25s darwin-sandbox ... (2 actions, 1 running)\n[466 / 506] 7 / 13 tests; [Prepa] Verifying //verus:arith_verus with the release's Verus\n[467 / 506] 7 / 13 tests; Verifying //verus:arith_verus with the release's Verus; 1s darwin-sandbox ... (3 actions, 2 running)\n[474 / 508] 7 / 13 tests; Translating //extract:arith_model with the release's Aeneas; 1s darwin-sandbox ... (3 actions, 2 running)\n[482 / 511] 7 / 13 tests; Compiling Rust bin build_script_ (20 files) [for tool]; 1s darwin-sandbox ... (3 actions running)\n[489 / 511] 10 / 13 tests; Compiling Rust rlib lib_host v1.0.107 (22 files) [for tool]; 1s darwin-sandbox ... (3 actions running)\n[493 / 511] 10 / 13 tests; Compiling Rust rlib lib v1.0.230 (20 files); 1s darwin-sandbox ... (3 actions, 2 running)\n[495 / 511] 10 / 13 tests; Compiling Rust rlib lib v1.0.230 (20 files); 1s darwin-sandbox ... (3 actions, 2 running)\n[498 / 511] 11 / 13 tests; Compiling Rust rlib lib_host v3.0.10 (96 files) [for tool]; 1s darwin-sandbox ... (3 actions, 2 running)\n[499 / 511] 12 / 13 tests; Compiling Rust rlib lib_host v3.0.10 (96 files) [for tool]; 2s darwin-sandbox ... (2 actions running)\n[500 / 511] 12 / 13 tests; Compiling Rust rlib lib_host v3.0.10 (96 files) [for tool]; 3s darwin-sandbox ... (2 actions running)\n[501 / 511] 12 / 13 tests; Compiling Rust rlib lib_host v3.0.10 (96 files) [for tool]; 4s darwin-sandbox ... (2 actions running)\n[502 / 511] 12 / 13 tests; Compiling Rust rlib lib_host v3.0.10 (96 files) [for tool]; 5s darwin-sandbox ... (2 actions, 1 running)\n[502 / 511] 12 / 13 tests; Compiling Rust rlib lib_host v3.0.10 (96 files) [for tool]; 6s darwin-sandbox ... (2 actions running)\n[503 / 511] 12 / 13 tests; Compiling Rust proc-macro lib_host v1.0.230 (28 files) [for tool]; 3s darwin-sandbox ... (2 actions, 1 running)\n[503 / 511] 12 / 13 tests; Compiling Rust proc-macro lib_host v1.0.230 (28 files) [for tool]; 4s darwin-sandbox ... (2 actions running)\n[504 / 511] 12 / 13 tests; Compiling Rust proc-macro lib_host v1.0.230 (28 files) [for tool]; 7s darwin-sandbox ... (2 actions, 1 running)\n[506 / 511] 12 / 13 tests; Compiling Rust proc-macro lib_host v1.0.230 (28 files) [for tool]; 9s darwin-sandbox ... (2 actions, 1 running)\n[507 / 511] 12 / 13 tests; Compiling Rust proc-macro lib_host v1.0.230 (28 files) [for tool]; 10s darwin-sandbox ... (2 actions, 1 running)\n[510 / 512] 13 / 13 tests; [Prepa] Compiling Rust rlib lib v1.0.230 (25 files)\nINFO: Found 17 targets and 13 test targets...\nINFO: Elapsed time: 137.732s, Critical Path: 41.33s\nINFO: 512 processes: 443 internal, 82 darwin-sandbox.\nINFO: Build completed successfully, 512 total actions\ndev-platform bazel test: verified (exit 0)",
+          "record": "records/verification-positives-011.json",
+          "seconds": 144.6,
+          "timed_out": false,
+          "unmet": []
+        }
+      ],
+      "unmet": []
+    }
+  },
+  "cell": {
+    "cell": "verify-macos",
+    "group": "verify",
+    "host": "macos",
+    "runs_on": "xcode-27",
+    "timeout_minutes": 180,
+    "user_namespaces": false
+  },
+  "diagnostic": [],
+  "preflight": {
+    "problems": [],
+    "workspace": [
+      ".git",
+      "qualification"
+    ]
+  },
+  "qualification": {
+    "commit": "4172fbd052f18ee60d45e7cb1554edc4e5593a16",
+    "tree": "493530aeb9d08653a5e8b0de75fd9ca165f63313"
+  },
+  "release": {
+    "archive_sha256": "cb3c13e1d250d1f89267c3df3edbdb289a550fd750270ef68876b987cf3ac530",
+    "source_revision": "7a43721ae10a5f0de1e42b4224b296b12b2d6b7e",
+    "tree_digest_pin": "9d85706d3a6e492d46084a06dc5fd93d298c97ecbde9b12a10a5082e127772f8",
+    "version": "0.18.3"
+  },
+  "runner": {
+    "image": {
+      "ImageOS": "macos27",
+      "ImageVersion": "20261123.0387.2"
+    },
+    "job": "cell",
+    "machine": "arm64",
+    "release": "27.0.0",
+    "run_attempt": "1",
+    "run_id": "48209601376",
+    "runner_environment": "github-hosted",
+    "runner_name": "GitHub Actions 1000024584",
+    "system": "Darwin",
+    "workflow_ref": "syncom-systems/dev-platform/.github/workflows/qualify-release.yml@refs/heads/main"
+  },
+  "schema": "dev-platform.qualification-cell/v1",
+  "setup": {
+    "own-toolchain": {
+      "outcome": "pass",
+      "root": "/Users/runner/work/_temp/q/consumers/own-toolchain",
+      "steps": [
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "install",
+            "--version",
+            "0.18.3",
+            "--profile",
+            "rust-aarch64-none-verify-bazel-9.3"
+          ],
+          "exit": 0,
+          "log": "logs/020-install_--version_0.18.3.log",
+          "output_tail": "created   /Users/runner/work/_temp/q/consumers/own-toolchain/dev-platform.toml (the only file written in the project)\ncli        dev-platform 0.18.3 (/opt/homebrew/Cellar/dev-platform/0.18.3/libexec/src): launcher only: the project's pins select the release\nlocations  job: store /Users/runner/work/_temp/dev-platform/versions; toolchains /Users/runner/work/_temp/dev-platform/toolchains; cache /Users/runner/work/_temp/dev-platform/cache\nproject    /Users/runner/work/_temp/q/consumers/own-toolchain\nexecutes   release 0.18.3 (the pinned release runs; the CLI above only verifies and launches it)\npinned     0.18.3 tree 9d85706d3a6e492d46084a06dc5fd93d298c97ecbde9b12a10a5082e127772f8 archive cb3c13e1d250d1f89267c3df3edbdb289a550fd750270ef68876b987cf3ac530 revision 7a43721ae10a5f0de1e42b4224b296b12b2d6b7e profile rust-aarch64-none-verify-bazel-9.3\nrelease    present: /Users/runner/work/_temp/dev-platform/versions/0.18.3; state verified (verified by the pinned trusted installer at installation; tree digest re-checked now)\ntoolchain  reused: rust-aarch64-none-verify-bazel-9.3 /Users/runner/work/_temp/dev-platform/toolchains/0.18.3/rust-aarch64-none-verify-bazel-9.3 (conformant, diagnostic, identity 15c376d83fc42aed8969ba81388e788c93505e741fe0d0537efae0b4da6d039f)\ndoctor     exit 0\nready      in this shell: eval \"$(dev-platform setup --print-env)\", which prints:\n  export DEV_PLATFORM_STORE=/Users/runner/work/_temp/dev-platform/versions\n  unset DEV_PLATFORM_PYTHON\n  export PATH=/Users/runner/work/_temp/dev-platform/toolchains/0.18.3/rust-aarch64-none-verify-bazel-9.3/bin:/Users/runner/work/_temp/dev-platform/toolchains/0.18.3/rust-aarch64-none-verify-bazel-9.3/rust-dev/bin:\"$PATH\"",
+          "seconds": 11.4,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "setup"
+          ],
+          "exit": 0,
+          "log": "logs/021-setup.log",
+          "output_tail": "cli        dev-platform 0.18.3 (/opt/homebrew/Cellar/dev-platform/0.18.3/libexec/src): launcher only: the project's pins select the release\nlocations  job: store /Users/runner/work/_temp/dev-platform/versions; toolchains /Users/runner/work/_temp/dev-platform/toolchains; cache /Users/runner/work/_temp/dev-platform/cache\nproject    /Users/runner/work/_temp/q/consumers/own-toolchain\nexecutes   release 0.18.3 (the pinned release runs; the CLI above only verifies and launches it)\npinned     0.18.3 tree 9d85706d3a6e492d46084a06dc5fd93d298c97ecbde9b12a10a5082e127772f8 archive cb3c13e1d250d1f89267c3df3edbdb289a550fd750270ef68876b987cf3ac530 revision 7a43721ae10a5f0de1e42b4224b296b12b2d6b7e profile rust-aarch64-none-verify-bazel-9.3\nrelease    present: /Users/runner/work/_temp/dev-platform/versions/0.18.3; state verified (verified by the pinned trusted installer at installation; tree digest re-checked now)\ntoolchain  reused: rust-aarch64-none-verify-bazel-9.3 /Users/runner/work/_temp/dev-platform/toolchains/0.18.3/rust-aarch64-none-verify-bazel-9.3 (conformant, diagnostic, identity 15c376d83fc42aed8969ba81388e788c93505e741fe0d0537efae0b4da6d039f)\ndoctor     exit 0\nready      in this shell: eval \"$(dev-platform setup --print-env)\", which prints:\n  export DEV_PLATFORM_STORE=/Users/runner/work/_temp/dev-platform/versions\n  unset DEV_PLATFORM_PYTHON\n  export PATH=/Users/runner/work/_temp/dev-platform/toolchains/0.18.3/rust-aarch64-none-verify-bazel-9.3/bin:/Users/runner/work/_temp/dev-platform/toolchains/0.18.3/rust-aarch64-none-verify-bazel-9.3/rust-dev/bin:\"$PATH\"",
+          "seconds": 7.4,
+          "timed_out": false
+        }
+      ],
+      "unmet": [],
+      "usable": true
+    },
+    "verify": {
+      "outcome": "pass",
+      "root": "/Users/runner/work/_temp/q/consumers/verify",
+      "steps": [
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "install",
+            "--version",
+            "0.18.3",
+            "--profile",
+            "rust-aarch64-none-verify-bazel-9.3"
+          ],
+          "exit": 0,
+          "log": "logs/007-install_--version_0.18.3.log",
+          "output_tail": "created   /Users/runner/work/_temp/q/consumers/verify/dev-platform.toml (the only file written in the project)\ncli        dev-platform 0.18.3 (/opt/homebrew/Cellar/dev-platform/0.18.3/libexec/src): launcher only: the project's pins select the release\nlocations  job: store /Users/runner/work/_temp/dev-platform/versions; toolchains /Users/runner/work/_temp/dev-platform/toolchains; cache /Users/runner/work/_temp/dev-platform/cache\nproject    /Users/runner/work/_temp/q/consumers/verify\nexecutes   release 0.18.3 (the pinned release runs; the CLI above only verifies and launches it)\npinned     0.18.3 tree 9d85706d3a6e492d46084a06dc5fd93d298c97ecbde9b12a10a5082e127772f8 archive cb3c13e1d250d1f89267c3df3edbdb289a550fd750270ef68876b987cf3ac530 revision 7a43721ae10a5f0de1e42b4224b296b12b2d6b7e profile rust-aarch64-none-verify-bazel-9.3\nrelease    installed: /Users/runner/work/_temp/dev-platform/versions/0.18.3; state verified (verified now, by the pinned trusted installer (provenance, SBOM and build environment attestations; archive, revision and tree digest pins))\ntoolchain  provisioned: rust-aarch64-none-verify-bazel-9.3 /Users/runner/work/_temp/dev-platform/toolchains/0.18.3/rust-aarch64-none-verify-bazel-9.3 (conformant, diagnostic, identity 15c376d83fc42aed8969ba81388e788c93505e741fe0d0537efae0b4da6d039f)\ndoctor     exit 0\nready      in this shell: eval \"$(dev-platform setup --print-env)\", which prints:\n  export DEV_PLATFORM_STORE=/Users/runner/work/_temp/dev-platform/versions\n  unset DEV_PLATFORM_PYTHON\n  export PATH=/Users/runner/work/_temp/dev-platform/toolchains/0.18.3/rust-aarch64-none-verify-bazel-9.3/bin:/Users/runner/work/_temp/dev-platform/toolchains/0.18.3/rust-aarch64-none-verify-bazel-9.3/rust-dev/bin:\"$PATH\"",
+          "seconds": 41.7,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "setup"
+          ],
+          "exit": 0,
+          "log": "logs/008-setup.log",
+          "output_tail": "cli        dev-platform 0.18.3 (/opt/homebrew/Cellar/dev-platform/0.18.3/libexec/src): launcher only: the project's pins select the release\nlocations  job: store /Users/runner/work/_temp/dev-platform/versions; toolchains /Users/runner/work/_temp/dev-platform/toolchains; cache /Users/runner/work/_temp/dev-platform/cache\nproject    /Users/runner/work/_temp/q/consumers/verify\nexecutes   release 0.18.3 (the pinned release runs; the CLI above only verifies and launches it)\npinned     0.18.3 tree 9d85706d3a6e492d46084a06dc5fd93d298c97ecbde9b12a10a5082e127772f8 archive cb3c13e1d250d1f89267c3df3edbdb289a550fd750270ef68876b987cf3ac530 revision 7a43721ae10a5f0de1e42b4224b296b12b2d6b7e profile rust-aarch64-none-verify-bazel-9.3\nrelease    present: /Users/runner/work/_temp/dev-platform/versions/0.18.3; state verified (verified by the pinned trusted installer at installation; tree digest re-checked now)\ntoolchain  reused: rust-aarch64-none-verify-bazel-9.3 /Users/runner/work/_temp/dev-platform/toolchains/0.18.3/rust-aarch64-none-verify-bazel-9.3 (conformant, diagnostic, identity 15c376d83fc42aed8969ba81388e788c93505e741fe0d0537efae0b4da6d039f)\ndoctor     exit 0\nready      in this shell: eval \"$(dev-platform setup --print-env)\", which prints:\n  export DEV_PLATFORM_STORE=/Users/runner/work/_temp/dev-platform/versions\n  unset DEV_PLATFORM_PYTHON\n  export PATH=/Users/runner/work/_temp/dev-platform/toolchains/0.18.3/rust-aarch64-none-verify-bazel-9.3/bin:/Users/runner/work/_temp/dev-platform/toolchains/0.18.3/rust-aarch64-none-verify-bazel-9.3/rust-dev/bin:\"$PATH\"",
+          "seconds": 6.5,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "deps",
+            "lock",
+            "--write"
+          ],
+          "exit": 0,
+          "log": "logs/009-deps_lock_--write.log",
+          "output_tail": "  proc-macro2: - -> 1.0.107\n  quote: - -> 1.0.47\n  serde: - -> 1.0.230\n  serde_core: - -> 1.0.230\n  serde_derive: - -> 1.0.230\n  syn: - -> 3.0.10\n  unicode-ident: - -> 1.0.27\ndev-platform deps lock: 7 crates, dependencies.lock written",
+          "seconds": 1.0,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/Users/runner/work/_temp/q/consumers/verify",
+            "--record",
+            "/Users/runner/work/_temp/evidence/verify-macos/records/setup-verify-lock.json",
+            "lock"
+          ],
+          "exit": 0,
+          "log": "logs/010-bazel_--project_Users_runner_work__temp_q_consumers_verify.log",
+          "output_tail": "<root> (verify_fixture@_)\n\nExtracting Bazel installation...\nStarting local Bazel server (9.3.1) and connecting to it...\n no actions running\n no actions running\n no actions running\n no actions running\n no actions running\n no actions running\n no actions running\n no actions running\ndev-platform bazel lock: verified (exit 0)",
+          "seconds": 17.0,
+          "timed_out": false
+        }
+      ],
+      "unmet": [],
+      "usable": true
+    }
+  },
+  "trial": false
+}

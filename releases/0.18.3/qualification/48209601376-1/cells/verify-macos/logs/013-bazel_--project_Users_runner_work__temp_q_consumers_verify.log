@@ -1,0 +1,19 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //leanbad:weak_options (0 packages loaded, 0 targets configured)
+Analyzing: target //leanbad:weak_options (0 packages loaded, 0 targets configured)
+
+ERROR: /Users/runner/work/_temp/q/consumers/verify/leanbad/BUILD.bazel:15:16: in dp_lean_library rule //leanbad:weak_options: 
+Traceback (most recent call last):
+	File "/Users/runner/Library/Caches/bazel/_bazel_runner/70d78151d7b407b56a647669a5b54205/external/rules_rust+/dev_platform/verify.bzl", line 827, column 26, in _lean_library_impl
+		_lean_options(ctx.label, ctx.attr.options),
+	File "/Users/runner/Library/Caches/bazel/_bazel_runner/70d78151d7b407b56a647669a5b54205/external/rules_rust+/dev_platform/verify.bzl", line 727, column 21, in _lean_options
+		fail("{}: the Lean option {} is not allowed: it weakens the check (ADR 0029)".format(label, name))
+Error in fail: @@//leanbad:weak_options: the Lean option warningAsError is not allowed: it weakens the check (ADR 0029)
+ERROR: /Users/runner/work/_temp/q/consumers/verify/leanbad/BUILD.bazel:15:16: Analysis of target '//leanbad:weak_options' (config: 8f580a7) failed
+ERROR: Analysis of target '//leanbad:weak_options' failed; build aborted
+INFO: Elapsed time: 0.727s, Critical Path: 0.03s
+INFO: 1 process: 1 internal.
+ERROR: Build did NOT complete successfully
+dev-platform bazel build: NOT verified (exit 1)

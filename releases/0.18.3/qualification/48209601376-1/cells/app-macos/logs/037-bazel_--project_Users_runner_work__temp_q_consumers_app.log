@@ -1,0 +1,20 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //deps:itoa_test (0 packages loaded, 0 targets configured)
+Analyzing: target //deps:itoa_test (0 packages loaded, 0 targets configured)
+
+WARNING: Download from https://static.crates.io/crates/itoa/itoa-1.0.19.crate failed: class com.google.devtools.build.lib.bazel.repository.downloader.UnrecoverableHttpException Checksum was 3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4 but wanted 1bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4
+INFO: Repo rules_rust++crates+dpc__itoa-1.0.19 defined by rule _crate_repo in @@rules_rust+//dev_platform:crates.bzl
+ERROR: /Users/runner/Library/Caches/bazel/_bazel_runner/c4f2461475c8d40e93dff652ebc21190/external/rules_rust+/dev_platform/crates.bzl:159:30: An error occurred during the fetch of repository 'rules_rust++crates+dpc__itoa-1.0.19':
+   Traceback (most recent call last):
+	File "/Users/runner/Library/Caches/bazel/_bazel_runner/c4f2461475c8d40e93dff652ebc21190/external/rules_rust+/dev_platform/crates.bzl", line 159, column 30, in _crate_repo_impl
+		rctx.download_and_extract(
+Error in download_and_extract: java.io.IOException: Error downloading [https://static.crates.io/crates/itoa/itoa-1.0.19.crate] to /Users/runner/Library/Caches/bazel/_bazel_runner/c4f2461475c8d40e93dff652ebc21190/external/rules_rust++crates+dpc__itoa-1.0.19/temp17245532254880517798/itoa-1.0.19.crate.tar.gz: Checksum was 3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4 but wanted 1bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4
+ERROR: no such package '@@rules_rust++crates+dpc__itoa-1.0.19//': java.io.IOException: Error downloading [https://static.crates.io/crates/itoa/itoa-1.0.19.crate] to /Users/runner/Library/Caches/bazel/_bazel_runner/c4f2461475c8d40e93dff652ebc21190/external/rules_rust++crates+dpc__itoa-1.0.19/temp17245532254880517798/itoa-1.0.19.crate.tar.gz: Checksum was 3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4 but wanted 1bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4
+ERROR: /Users/runner/Library/Caches/bazel/_bazel_runner/c4f2461475c8d40e93dff652ebc21190/external/rules_rust++crates+crates/BUILD.bazel:4:6: @@rules_rust++crates+crates//:itoa depends on @@rules_rust++crates+dpc__itoa-1.0.19//:lib in repository @@rules_rust++crates+dpc__itoa-1.0.19 which failed to fetch. no such package '@@rules_rust++crates+dpc__itoa-1.0.19//': java.io.IOException: Error downloading [https://static.crates.io/crates/itoa/itoa-1.0.19.crate] to /Users/runner/Library/Caches/bazel/_bazel_runner/c4f2461475c8d40e93dff652ebc21190/external/rules_rust++crates+dpc__itoa-1.0.19/temp17245532254880517798/itoa-1.0.19.crate.tar.gz: Checksum was 3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4 but wanted 1bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4
+ERROR: Analysis of target '//deps:itoa_test' failed; build aborted: Analysis failed
+INFO: Elapsed time: 1.069s, Critical Path: 0.00s
+INFO: 1 process: 1 internal.
+ERROR: Build did NOT complete successfully
+dev-platform bazel build: NOT verified (exit 1)

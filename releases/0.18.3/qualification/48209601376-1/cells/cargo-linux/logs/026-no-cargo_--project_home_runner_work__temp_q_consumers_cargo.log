@@ -1,0 +1,4 @@
+  BUILD.bazel:20: cargo in a Starlark command string: (cargo --version || true) > $@
+  build.rs:2: reads the Cargo path (CARGO): let cargo = std::env::var("CARGO").unwrap_or_default();
+  build.rs:5: Command::new(cargo): let _ = std::process::Command::new("cargo").arg("--version").status();
+dev-platform no-cargo: FAIL: 7 files read, 3 Cargo invocation(s) (ADR 0029: Cargo never executes)

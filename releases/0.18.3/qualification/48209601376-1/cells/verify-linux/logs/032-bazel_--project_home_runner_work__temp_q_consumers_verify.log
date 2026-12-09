@@ -1,0 +1,12 @@
+Extracting Bazel installation...
+Starting local Bazel server (9.3.1) and connecting to it...
+Computing main repo mapping: 
+Computing main repo mapping: 
+Computing main repo mapping: 
+Loading: 
+Loading: 1 packages loaded
+ERROR: 'linux-sandbox' was requested for mnemonic DpLeanReport but no strategy with that identifier was registered. Valid values are: [dynamic_worker, processwrapper-sandbox, standalone, dynamic, remote, worker, sandboxed, local]
+INFO: Elapsed time: 6.115s, Critical Path: 0.00s
+INFO: 0 processes.
+ERROR: Build did NOT complete successfully
+dev-platform bazel build: NOT verified (exit 2)
