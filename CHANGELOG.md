@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+Fixed:
+- The public-boundary scan no longer reads a capitalised final label (`Aesop.Options.Internal`, a Lean identifier in a
+  recorded build log) as an internal host name; lower- and upper-case host names are still refused.
 
 ## 0.18.3
 Fixed:
