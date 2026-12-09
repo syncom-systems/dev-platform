@@ -1,0 +1,32 @@
+{
+  "version": "0.18.3",
+  "state": "verified",
+  "git_tag": "v0.18.3",
+  "source_revision": "7a43721ae10a5f0de1e42b4224b296b12b2d6b7e",
+  "archive": "dev-platform-0.18.3.tar.gz",
+  "archive_sha256": "cb3c13e1d250d1f89267c3df3edbdb289a550fd750270ef68876b987cf3ac530",
+  "tree_digest_pin": "9d85706d3a6e492d46084a06dc5fd93d298c97ecbde9b12a10a5082e127772f8",
+  "release_workflow_run": "https://github.com/syncom-systems/dev-platform/actions/runs/48207387053",
+  "signer": "syncom-systems/dev-platform/.github/workflows/release.yml@refs/tags/v0.18.3",
+  "github_release": {
+    "immutable": true,
+    "prerelease": false,
+    "title": "dev-platform 0.18.3"
+  },
+  "verifier_pins": {
+    "verify_release.py_sha256": "8e1eeda5f22b9aed06bb8d4edec8f41d98caff676a45e0113b2e4b30ecb597df",
+    "trust_policy_sha256": "758d3a8aaba24b2fcdec4a9055db400f1dc85213ed5940ed11e4fc330a09b77a",
+    "install_release.py_sha256": "eed30ef7ded1a066eb2577554ae83debe40a017eaf584e26f1431ad42e1f8d5f",
+    "verify_app_release.py_sha256": "59c6c1f3de4325acfbe4b8b847cfc2cad51f48fe51d5fb78a5d153a968765ca3",
+    "verify_platform_current.py_sha256": "0b47b2fc94440e4bc81a1af9abe3a10f11b8cdd6c65851e65747dac106912b01",
+    "verify_consumer_evidence.py_sha256": "2c5ee2890925d496025d5193e60a0a56953fdbb301f3335845fbb9c63864bbe7",
+    "consumer_run.py_sha256": "0045e6bd5bdd4221a327bcbf4a400ff35ce162c1f18be54d73b6483793a44f27",
+    "homebrew_formula.py_sha256": "18821d21544eb5c6beb764de1b2dc8d42e9fcd6dd0fd274e09837a6aa7c5a766"
+  },
+  "continuity": {
+    "predecessor": "0.18.2",
+    "predecessor_state": "verified",
+    "stage": "full",
+    "admission": "admitted"
+  }
+}
