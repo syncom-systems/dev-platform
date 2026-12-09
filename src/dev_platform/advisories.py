@@ -13,12 +13,6 @@ from . import lifecycle, records
 from .errors import ConfigError
 
 
-def _components(rel: dict, ver: str) -> dict[str, str]:
-    comps = {c["name"]: c["version"] for c in rel.get("sbom_doc", {}).get("components", [])}
-    comps["dev-platform"] = ver
-    return comps
-
-
 def impact(advisory: dict, releases: dict[str, dict], consumer_pins: dict[str, str], policy: dict) -> dict:
     """releases: version -> {sbom_doc, prerelease?}. consumer_pins: consumer name -> platform version."""
     problems = records.validate_advisory(advisory)

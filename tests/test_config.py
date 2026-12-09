@@ -70,10 +70,10 @@ class ConfigTest(unittest.TestCase):
         text = cfg_text([], extra=extra).replace('name = "t"', 'name = "t"\nbazel_only = true') + (
             '\n[[check]]\nid = "c"\nadapter = "cargo"\nstages = ["pre-merge"]\ninputs = ["**"]\n'
         )
-        self.assertIn("the cargo adapter was retired: Cargo never executes", problems(text))
-        # with or without bazel_only (ADR 0029)
+        # there is no cargo adapter (ADR 0029, ADR 0031): the name is not an adapter, with or without bazel_only
+        self.assertIn("adapter: must be one of ['python', 'bazel', 'exec']", problems(text))
         self.assertIn(
-            "the cargo adapter was retired", problems(text.replace("bazel_only = true", "bazel_only = false"))
+            "adapter: must be one of", problems(text.replace("bazel_only = true", "bazel_only = false"))
         )
         for tool in [
             "/usr/bin/cargo",

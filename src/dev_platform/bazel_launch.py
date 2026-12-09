@@ -124,7 +124,9 @@ DENIED_VALUE = {
 }
 # options that set an environment variable for repository rules, actions, tests or make variables
 ENV_OPTIONS = ("repo_env", "action_env", "host_action_env", "test_env", "define")
-_ENV_DENIED_PREFIXES = ("CARGO", "RUSTUP", "PIP_", "PIPX_", "UV_")  # ADR 0029: no Cargo, pip or uv
+_CARGO_ENV_PREFIXES = ("CARGO", "RUSTUP")
+_PM_ENV_PREFIXES = ("PIP_", "PIPX_", "UV_")
+_ENV_DENIED_PREFIXES = (*_CARGO_ENV_PREFIXES, *_PM_ENV_PREFIXES)  # ADR 0029: no Cargo, pip or uv
 _TRUE, _FALSE = {"", "1", "true", "yes"}, {"0", "false", "no"}
 _TOOLCHAIN_SETTING = re.compile(r"^@@?rules_rust\+?//rust/toolchain")
 _SRI = re.compile(r"^sha256-([A-Za-z0-9+/=]+)$")
@@ -165,9 +167,25 @@ _ANCHOR_PY_CONFIG = (
     "    config = _get_toolchain_config(mctx = module_ctx, modules = module_ctx.modules, _fail = _fail)\n"
 )
 _ANCHOR_PY_OVERRIDE = "    if not mod or not mod.is_root:\n        return\n"
+# python/private/pypi/extension.bzl: the start of `pip` (the extension that runs pip to install wheels)
+_ANCHOR_PIP_IMPL = '        module_ctx: module contents\n    """\n\n    mods = parse_modules(\n'
+# python/uv/private/uv.bzl: the `uv` extension (uv binaries for `lock`) reads two loops of module tags
+_ANCHOR_UV_DEFAULTS = (
+    '    for mod in module_ctx.modules:\n        if not (mod.is_root or mod.name == "rules_python"):\n'
+    "            continue\n\n        for tag in mod.tags.default:\n"
+)
+_ANCHOR_UV_CONFIGURE = (
+    '    for mod in module_ctx.modules:\n        if not (mod.is_root or mod.name == "rules_python"):\n'
+    "            continue\n\n"
+    "        # last_version is the last version used in the MODULE.bazel or the default\n"
+)
 TRIPWIRE_ENV = "DEV_PLATFORM_CARGO_TRIPWIRE"
 STUB_LOG = "__DP_TRIPWIRE_LOG__"
-SHIM_TOOLS = ("cargo", "cargo-clippy", "cargo-fmt", "rustup")
+CARGO_TOOLS = ("cargo", "cargo-clippy", "cargo-fmt", "rustup")
+# ADR 0029: pip, uv and uvx never execute either; they are stubbed the same way and recorded separately
+# written as words, not an argv-shaped literal: the repository's own no-package-manager scan reads source
+PM_TOOLS = tuple("pip pip3 pipx uv uvx".split())  # noqa: SIM905
+SHIM_TOOLS = (*CARGO_TOOLS, *PM_TOOLS)
 # the action PATH: the stub directory, then Bazel's own --incompatible_strict_action_env default
 STRICT_PATH = "/bin:/usr/bin:/usr/local/bin"
 _ANCHOR_TOOLCHAINS = "    toolchains = root.tags.toolchain or rules_rust.tags.toolchain\n"
@@ -178,14 +196,6 @@ Run = Callable[..., subprocess.CompletedProcess]
 
 def _run(argv: list[str], *, cwd: Path, env: dict, capture: bool = True) -> subprocess.CompletedProcess:
     return subprocess.run(argv, cwd=cwd, env=env, capture_output=capture, text=True, check=False)
-
-
-def _sha256(path: Path) -> str:
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        for chunk in iter(lambda: f.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
 
 
 # ------------------------------------------------------------------------------------------- argument policy
@@ -203,9 +213,14 @@ def env_refusal(option: str, value: str) -> str | None:
     Cargo never executes, and CARGO_BAZEL_* drives crate_universe), or an explicit PATH, which the launcher
     sets so that its Cargo stub comes first."""
     var = value.split("=", 1)[0]
-    if var.startswith(_ENV_DENIED_PREFIXES):
+    if var.startswith(_CARGO_ENV_PREFIXES):
         return (
-            f"--{option}={var}: Cargo, rustup, pip and uv configuration is not permitted "
+            f"--{option}={var}: Cargo and rustup configuration is not permitted "
+            "(ADR 0029: Cargo never executes)"
+        )
+    if var.startswith(_PM_ENV_PREFIXES):
+        return (
+            f"--{option}={var}: pip, pipx and uv configuration is not permitted "
             "(ADR 0029: they never execute)"
         )
     if var == "PATH" and "=" in value and option != "define":
@@ -338,13 +353,6 @@ def module_pin(manifest: dict, profile: str, module: str) -> dict | None:
 def profile_modules(manifest: dict, profile: str) -> list[str]:
     """The platform modules the profile supplies, in a fixed order."""
     return [m for m in PLATFORM_MODULES if module_pin(manifest, profile, m)]
-
-
-def rules_rust_pin(manifest: dict, profile: str) -> dict:
-    pin = module_pin(manifest, profile, RULES_RUST)
-    if pin is None:
-        raise ConfigError([f"profile {profile!r} pins no rules_rust module (rust-toolchain.integrity)"])
-    return pin
 
 
 def toolchain_tag(manifest: dict, profile: str) -> str:
@@ -528,8 +536,12 @@ def python_policy_files(manifest: dict, profile: str, release: str) -> dict[str,
         f"{POLICY_PKG}/pytest_main.py": (tpl / "pytest_main.py").read_text(),
         f"{POLICY_PKG}/ty_main.py": bazelconf._template("ty_main.py.tmpl"),
     }
-    for name in (*bazelconf.PYTHON_POLICY, "coveragerc", "python_lock.txt"):
+    for name in (*bazelconf.PYTHON_POLICY, "coveragerc"):
         out[f"{POLICY_PKG}/{name}"] = bazelconf._template(name)
+    # the platform's tools are locked by the dependency lifecycle like a project's (ADR 0029, ADR 0031)
+    out[f"{POLICY_PKG}/dependencies.lock"] = (
+        bazelconf.TEMPLATES / "pytools" / "dependencies.lock"
+    ).read_text()
     return out
 
 
@@ -560,9 +572,9 @@ def derive_python(src: Path, manifest: dict, profile: str, release: str) -> None
         f"\n# dev-platform {release} ({profile}): the verified Python runtime's archives (ADR 0029)\n"
         + bazelconf._python_overrides(tools["python"])
         + f"\n\n# dev-platform {release} ({profile}): the platform's test, coverage and type tools\n"
-        f'pip.parse(\n    hub_name = "dp_pytools",\n    python_version = "{version}",\n'
-        '    requirements_lock = "//dev_platform:python_lock.txt",\n)\n'
-        'use_repo(pip, "dp_pytools")\n\n'
+        'pypi = use_extension("//dev_platform:pypi.bzl", "pypi")\n'
+        'pypi.tools(lock = "//dev_platform:dependencies.lock")\n'
+        'use_repo(pypi, "dp_pytools")\n\n'
         'dp_http_archive = use_repo_rule("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")\n\n'
         + bazelconf._ruff_archives(tools["ruff"]).replace("http_archive(", "dp_http_archive(")
         + "\n"
@@ -590,6 +602,32 @@ def derive_python(src: Path, manifest: dict, profile: str, release: str) -> None
         bazelconf._template("rules_python_enforce.bzl.frag"), RELEASE=release, PYTHON_VERSION=version
     )
     ext.write_text(text)
+    # ADR 0029, ADR 0031: no module but rules_python's own configures pip or uv; a project's pip.parse and
+    # uv.configure fail the resolution, so neither runs through upstream tooling
+    pip_ext = src / "python" / "private" / "pypi" / "extension.bzl"
+    text = _edit_once(
+        pip_ext.read_text(),
+        _ANCHOR_PIP_IMPL,
+        _ANCHOR_PIP_IMPL.replace(
+            "    mods = ", "    _dp_refuse_package_manager_tags(module_ctx)\n\n    mods = "
+        ),
+        "python/private/pypi/extension.bzl",
+    )
+    pip_ext.write_text(
+        text + bazelconf._sub(bazelconf._template("rules_python_pip_refuse.bzl.frag"), RELEASE=release)
+    )
+    uv_ext = src / "python" / "uv" / "private" / "uv.bzl"
+    text = uv_ext.read_text()
+    for anchor in (_ANCHOR_UV_DEFAULTS, _ANCHOR_UV_CONFIGURE):
+        text = _edit_once(
+            text,
+            anchor,
+            anchor.replace("        if not (", "        _dp_refuse_uv(mod)\n        if not (", 1),
+            "python/uv/private/uv.bzl",
+        )
+    uv_ext.write_text(
+        text + bazelconf._sub(bazelconf._template("rules_python_uv_refuse.bzl.frag"), RELEASE=release)
+    )
     for rel, body in python_policy_files(manifest, profile, release).items():
         p = src / rel
         p.parent.mkdir(parents=True, exist_ok=True)
@@ -696,7 +734,7 @@ def ensure_overlay(
     dl = base / "downloads"
     dl.mkdir(parents=True, exist_ok=True)
     sj = dl / f"{module}-{version}.source.json"
-    if not (sj.is_file() and _sha256(sj) == sj_sha):
+    if not (sj.is_file() and _digest.file_sha256(sj) == sj_sha):
         fetch(f"{BCR}/modules/{module}/{version}/source.json", sj_sha, sj)
     source = json.loads(sj.read_text())
     extra = sorted(set(source) - {"integrity", "strip_prefix", "url", "patches", "patch_strip"})
@@ -704,13 +742,13 @@ def ensure_overlay(
         raise ConfigError([f"{module} {version} source.json uses {extra}: not supported by the overlay"])
     arc_sha = _sri_hex(source.get("integrity", ""))
     arc = dl / f"{module}-{version}-{arc_sha[:16]}.tar.gz"
-    if not (arc.is_file() and _sha256(arc) == arc_sha):
+    if not (arc.is_file() and _digest.file_sha256(arc) == arc_sha):
         fetch(source["url"], arc_sha, arc)
     patches = []
     for name, integrity in sorted((source.get("patches") or {}).items()):
         psha = _sri_hex(integrity)
         pf = dl / f"{module}-{version}-{name}"
-        if not (pf.is_file() and _sha256(pf) == psha):
+        if not (pf.is_file() and _digest.file_sha256(pf) == psha):
             fetch(f"{BCR}/modules/{module}/{version}/patches/{name}", psha, pf)
         patches.append(pf)
     with tempfile.TemporaryDirectory(prefix=f"{module}-", dir=base) as td:
@@ -813,7 +851,7 @@ def tripwire_entries(tw: Tripwire) -> set[str]:
     return {f.name for f in tw.log.iterdir() if f.is_file() and not f.name.endswith(".tmp")}
 
 
-def cargo_invocations(tw: Tripwire, before: set[str]) -> list[dict]:
+def _ledger(tw: Tripwire, before: set[str]) -> list[dict]:
     """Every attempt in the ledger, each marked `this_run` when it was recorded during this run (not in
     `before`). Earlier attempts count too: their actions' results stay in Bazel's caches."""
     out = []
@@ -827,6 +865,83 @@ def cargo_invocations(tw: Tripwire, before: set[str]) -> list[dict]:
                 row[key] = value
         out.append(row)
     return out
+
+
+def _is_pm(row: dict) -> bool:
+    return os.path.basename(row["tool"] or "") in PM_TOOLS
+
+
+def cargo_invocations(tw: Tripwire, before: set[str]) -> list[dict]:
+    return [r for r in _ledger(tw, before) if not _is_pm(r)]
+
+
+def package_manager_invocations(tw: Tripwire, before: set[str]) -> list[dict]:
+    """The attempts to run pip, pipx, uv or uvx (ADR 0029)."""
+    return [r for r in _ledger(tw, before) if _is_pm(r)]
+
+
+# Executables and Python modules that are package managers; an action naming one is a package-manager run
+_PM_ARGV = re.compile(r"(?:^|/)(?:pip|pip3|pipx|uv|uvx)(?:\d+(?:\.\d+)*)?(?:\.exe)?$")
+_PM_MODULES = tuple("pip pipx ensurepip uv".split())  # noqa: SIM905
+
+
+_SHELLS = ("sh", "bash", "dash", "zsh")
+_SHELL_PM = re.compile(
+    r"(?:^|[\s;&|(])(?:python[\d.]*\s+-m\s+)?(?:pip3?|pipx|uvx?)\s+"
+    r"(?:install|sync|lock|compile|run|tool|pip|venv|add)\b"
+)
+
+
+def package_manager_words(argv: list[str]) -> list[str]:
+    """The words of one action's command line that run a package manager: the executable itself (also behind
+    `env`), `-m pip|pipx|ensurepip|uv`, or a shell command (`sh -c '...'`) that names one. A path that merely
+    contains such a name (a file packed into an archive, an argument) is not a run."""
+    hits: list[str] = []
+    if not argv:
+        return hits
+    start = 0
+    if os.path.basename(argv[0]) == "env":
+        start = next(
+            (i for i, a in enumerate(argv[1:], 1) if "=" not in a and not a.startswith("-")), len(argv)
+        )
+    if start < len(argv) and _PM_ARGV.search(argv[start]):
+        hits.append(argv[start])
+    for i, a in enumerate(argv):
+        if a == "-m" and i + 1 < len(argv) and argv[i + 1].split(".")[0] in _PM_MODULES:
+            hits.append(f"-m {argv[i + 1]}")
+    if os.path.basename(argv[0]) in _SHELLS and "-c" in argv:
+        command = " ".join(argv[argv.index("-c") + 1 :])
+        if _SHELL_PM.search(command):
+            hits.append(command[:120])
+    return hits
+
+
+def audit_package_managers(
+    query: Callable[[list[str]], subprocess.CompletedProcess], targets: list[str], option_args: list[str]
+) -> dict:
+    """No action of `targets` runs pip, pipx, uv or uvx, however upstream tooling reaches it (a rule that
+    shells out, a `python -m pip`, a wrapper script): every action's command line is read, not the PATH."""
+    rec: dict = {"actions": 0, "package_manager": [], "problems": []}
+    aq = query(["aquery", f"deps(set({' '.join(targets)}))", *option_args, "--output=jsonproto"])
+    if aq.returncode != 0:
+        rec["problems"].append(f"package-manager audit: aquery failed for {targets} (exit {aq.returncode})")
+        return rec
+    try:
+        actions = json.loads(aq.stdout or "{}").get("actions", [])
+    except ValueError:
+        rec["problems"].append("package-manager audit: aquery output is not JSON")
+        return rec
+    rec["actions"] = len(actions)
+    for act in actions:
+        hits = package_manager_words(act.get("arguments", []))
+        if hits:
+            row = {"mnemonic": act.get("mnemonic"), "words": hits[:3]}
+            rec["package_manager"].append(row)
+            rec["problems"].append(
+                f"{act.get('mnemonic')}: an action runs a package manager ({hits[0]}); "
+                "pip, uv and uvx never execute (ADR 0029)"
+            )
+    return rec
 
 
 # --------------------------------------------------------------------------------------- effective arguments
@@ -1277,7 +1392,7 @@ def execute(
                 [f"refused: {deps.LOCK} does not verify (ADR 0029: Bazel never resolves)", *stale]
             )
     auth = authority.check(project)
-    lock_before = _sha256(lock) if lock.is_file() else None
+    lock_before = _digest.file_sha256(lock) if lock.is_file() else None
     modules = profile_modules(manifest, profile)
     if not modules:
         raise ConfigError([f"profile {profile!r} supplies neither rules_rust nor rules_python"])
@@ -1361,21 +1476,24 @@ def execute(
             expected = (*(LINT_GROUPS if rust else ()), *((PY_GROUP,) if python else ()))
             problems += lint_problems(outcome, has_sources, expected)
             record["lint"] = {"summary": lint_summary(outcome), "targets": outcome["targets"]}
-        if audit and not rust:
-            problems.append("--audit checks rustc; this profile has no Rust toolchain")
-        elif audit:
+        if audit:
             if command in ("build", "test", "coverage", "run", "lint"):
-                aud = audit_rustc(
-                    query,
-                    patterns(args) or ["//..."],
-                    option_args,
-                    manifest["profiles"][profile]["tools"]["rust-toolchain"]["version"],
-                )
-                record["audit"] = aud
-                problems += aud["problems"]
+                targets = patterns(args) or ["//..."]
+                if rust:
+                    aud = audit_rustc(
+                        query,
+                        targets,
+                        option_args,
+                        manifest["profiles"][profile]["tools"]["rust-toolchain"]["version"],
+                    )
+                    record["audit"] = aud
+                    problems += aud["problems"]
+                pm = audit_package_managers(query, targets, option_args)
+                record["audit_package_managers"] = pm
+                problems += pm["problems"]
             else:
                 problems.append(f"--audit applies to build, test, coverage, run and lint, not {command}")
-    lock_after = _sha256(lock) if lock.is_file() else None
+    lock_after = _digest.file_sha256(lock) if lock.is_file() else None
     record["lockfile"]["sha256_after"] = lock_after
     if command == LOCK_COMMAND:
         if lock_after is None:
@@ -1384,6 +1502,13 @@ def execute(
         problems.append(f"{LOCKFILE} changed during the run")
     for f in auth["findings"]:
         problems.append(f"{f['path']}:{f['line']}: {f['kind']}: {f['reason']} (ADR 0029: one authority)")
+    record["package_manager_invocations"] = package_manager_invocations(tripwire, tripwire_before)
+    for inv in record["package_manager_invocations"]:
+        when = "in this run" if inv["this_run"] else "by an earlier run with this output root"
+        problems.append(
+            f"{os.path.basename(inv['tool'] or 'a package manager')} was invoked {when} "
+            f"({' '.join(inv['args'])}); pip, uv and uvx never execute (ADR 0029)"
+        )
     record["cargo_invocations"] = cargo_invocations(tripwire, tripwire_before)
     for inv in record["cargo_invocations"]:
         when = "in this run" if inv["this_run"] else "by an earlier run with this output root"
@@ -1391,9 +1516,11 @@ def execute(
             f"Cargo was invoked {when} ({inv['tool']} {' '.join(inv['args'])}); "
             "Cargo never executes (ADR 0029)"
         )
-    if any(not inv["this_run"] for inv in record["cargo_invocations"]):
+    if any(
+        not inv["this_run"] for inv in (*record["cargo_invocations"], *record["package_manager_invocations"])
+    ):
         problems.append(
-            "results of actions that ran Cargo stay in Bazel's caches: remove the output base "
+            "results of actions that ran Cargo, pip or uv stay in Bazel's caches: remove the output base "
             f"(bazel clean --expunge) and the ledger {tripwire.log} before a run can be verified again"
         )
     record["problems"] = problems

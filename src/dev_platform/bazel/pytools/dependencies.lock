@@ -1,0 +1,272 @@
+{
+ "crates": [],
+ "declarations_sha256": "6111d2614a611edd6b6956bd26e36e62df5c8142e2f426d454f15dd92381c8f4",
+ "index": "https://index.crates.io/",
+ "platforms": {
+  "aarch64-apple-darwin": {
+   "host": {},
+   "host_triple": "aarch64-apple-darwin",
+   "target": {},
+   "target_triple": "aarch64-apple-darwin"
+  },
+  "x86_64-unknown-linux-gnu": {
+   "host": {},
+   "host_triple": "x86_64-unknown-linux-gnu",
+   "target": {},
+   "target_triple": "x86_64-unknown-linux-gnu"
+  }
+ },
+ "python": {
+  "distributions": [
+   {
+    "dependencies": {},
+    "id": "coverage 7.17.0",
+    "name": "coverage",
+    "version": "7.17.0",
+    "wheels": {
+     "darwin-arm64": {
+      "filename": "coverage-7.17.0-cp315-cp315-macosx_11_0_arm64.whl",
+      "sha256": "66efc0fb99cee34626fc17d3adac9c3cd816bfdad563bb1e983c3ef432f566d4",
+      "url": "https://files.pythonhosted.org/packages/87/db/94697b9ccf4ec94cdad07bf94e2a21b9702247cb212d2d5f18d2b9c3d0de/coverage-7.17.0-cp315-cp315-macosx_11_0_arm64.whl"
+     },
+     "linux-x86_64": {
+      "filename": "coverage-7.17.0-cp315-cp315-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl",
+      "sha256": "aed06129a9f530a948928260d7d2d81c47261355b0127e3c782251b38958463c",
+      "url": "https://files.pythonhosted.org/packages/95/ee/84ed138990ed752abd73db4adffc1842d6152017d8e21809cc109a413fda/coverage-7.17.0-cp315-cp315-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl"
+     }
+    }
+   },
+   {
+    "dependencies": {},
+    "id": "iniconfig 2.3.1",
+    "name": "iniconfig",
+    "version": "2.3.1",
+    "wheels": {
+     "darwin-arm64": {
+      "filename": "iniconfig-2.3.1-py3-none-any.whl",
+      "sha256": "9121e2c1fdb355232495be3194c8dfe87ccc2d5dee45947b78e68f499790d7a7",
+      "url": "https://files.pythonhosted.org/packages/56/43/4ca9e49d27a1fcf6bece6f6aec0ea46bb9112489b93d4b688fb415457bdb/iniconfig-2.3.1-py3-none-any.whl"
+     },
+     "linux-x86_64": {
+      "filename": "iniconfig-2.3.1-py3-none-any.whl",
+      "sha256": "9121e2c1fdb355232495be3194c8dfe87ccc2d5dee45947b78e68f499790d7a7",
+      "url": "https://files.pythonhosted.org/packages/56/43/4ca9e49d27a1fcf6bece6f6aec0ea46bb9112489b93d4b688fb415457bdb/iniconfig-2.3.1-py3-none-any.whl"
+     }
+    }
+   },
+   {
+    "dependencies": {},
+    "id": "packaging 26.4",
+    "name": "packaging",
+    "version": "26.4",
+    "wheels": {
+     "darwin-arm64": {
+      "filename": "packaging-26.4-py3-none-any.whl",
+      "sha256": "81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2",
+      "url": "https://files.pythonhosted.org/packages/ba/7b/5504f91c9c2733f693d7759e50ede5d27119d4da7e5836c46d3b5ff81d56/packaging-26.4-py3-none-any.whl"
+     },
+     "linux-x86_64": {
+      "filename": "packaging-26.4-py3-none-any.whl",
+      "sha256": "81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2",
+      "url": "https://files.pythonhosted.org/packages/ba/7b/5504f91c9c2733f693d7759e50ede5d27119d4da7e5836c46d3b5ff81d56/packaging-26.4-py3-none-any.whl"
+     }
+    }
+   },
+   {
+    "dependencies": {},
+    "id": "pluggy 1.7.0",
+    "name": "pluggy",
+    "version": "1.7.0",
+    "wheels": {
+     "darwin-arm64": {
+      "filename": "pluggy-1.7.0-py3-none-any.whl",
+      "sha256": "7dd7b0d8832ba3cb632c306926ded123429211b83641b35dc5c41ad2d34f9bec",
+      "url": "https://files.pythonhosted.org/packages/40/9e/2b38731e0fc536806f16490e1a12d7f0dc2a1235aa8cc07bcc75416a7daa/pluggy-1.7.0-py3-none-any.whl"
+     },
+     "linux-x86_64": {
+      "filename": "pluggy-1.7.0-py3-none-any.whl",
+      "sha256": "7dd7b0d8832ba3cb632c306926ded123429211b83641b35dc5c41ad2d34f9bec",
+      "url": "https://files.pythonhosted.org/packages/40/9e/2b38731e0fc536806f16490e1a12d7f0dc2a1235aa8cc07bcc75416a7daa/pluggy-1.7.0-py3-none-any.whl"
+     }
+    }
+   },
+   {
+    "dependencies": {},
+    "id": "pygments 2.21.0",
+    "name": "pygments",
+    "version": "2.21.0",
+    "wheels": {
+     "darwin-arm64": {
+      "filename": "pygments-2.21.0-py3-none-any.whl",
+      "sha256": "2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9",
+      "url": "https://files.pythonhosted.org/packages/71/46/17f022dd3e953bf20a04a028a21ec746d942f8d2af30fa0f124fa0e6a684/pygments-2.21.0-py3-none-any.whl"
+     },
+     "linux-x86_64": {
+      "filename": "pygments-2.21.0-py3-none-any.whl",
+      "sha256": "2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9",
+      "url": "https://files.pythonhosted.org/packages/71/46/17f022dd3e953bf20a04a028a21ec746d942f8d2af30fa0f124fa0e6a684/pygments-2.21.0-py3-none-any.whl"
+     }
+    }
+   },
+   {
+    "dependencies": {
+     "darwin-arm64": [
+      {
+       "id": "iniconfig 2.3.1",
+       "specifier": ">=1.0.1"
+      },
+      {
+       "id": "packaging 26.4",
+       "specifier": ">=22"
+      },
+      {
+       "id": "pluggy 1.7.0",
+       "specifier": "<2,>=1.5"
+      },
+      {
+       "id": "pygments 2.21.0",
+       "specifier": ">=2.7.2"
+      }
+     ],
+     "linux-x86_64": [
+      {
+       "id": "iniconfig 2.3.1",
+       "specifier": ">=1.0.1"
+      },
+      {
+       "id": "packaging 26.4",
+       "specifier": ">=22"
+      },
+      {
+       "id": "pluggy 1.7.0",
+       "specifier": "<2,>=1.5"
+      },
+      {
+       "id": "pygments 2.21.0",
+       "specifier": ">=2.7.2"
+      }
+     ]
+    },
+    "id": "pytest 9.1.1",
+    "name": "pytest",
+    "version": "9.1.1",
+    "wheels": {
+     "darwin-arm64": {
+      "filename": "pytest-9.1.1-py3-none-any.whl",
+      "sha256": "37a86b45efb9a47a61a36449063e8e18d0cab3161329fc099eb21783169c4f0c",
+      "url": "https://files.pythonhosted.org/packages/24/25/1de2678b631f5a49215c6c96fff41ba892b0a34df68d6d80292b1b48aa7f/pytest-9.1.1-py3-none-any.whl"
+     },
+     "linux-x86_64": {
+      "filename": "pytest-9.1.1-py3-none-any.whl",
+      "sha256": "37a86b45efb9a47a61a36449063e8e18d0cab3161329fc099eb21783169c4f0c",
+      "url": "https://files.pythonhosted.org/packages/24/25/1de2678b631f5a49215c6c96fff41ba892b0a34df68d6d80292b1b48aa7f/pytest-9.1.1-py3-none-any.whl"
+     }
+    }
+   },
+   {
+    "dependencies": {
+     "darwin-arm64": [
+      {
+       "id": "coverage 7.17.0",
+       "specifier": ">=7.10.6"
+      },
+      {
+       "id": "pluggy 1.7.0",
+       "specifier": ">=1.2"
+      },
+      {
+       "id": "pytest 9.1.1",
+       "specifier": ">=7"
+      }
+     ],
+     "linux-x86_64": [
+      {
+       "id": "coverage 7.17.0",
+       "specifier": ">=7.10.6"
+      },
+      {
+       "id": "pluggy 1.7.0",
+       "specifier": ">=1.2"
+      },
+      {
+       "id": "pytest 9.1.1",
+       "specifier": ">=7"
+      }
+     ]
+    },
+    "id": "pytest-cov 7.1.0",
+    "name": "pytest-cov",
+    "version": "7.1.0",
+    "wheels": {
+     "darwin-arm64": {
+      "filename": "pytest_cov-7.1.0-py3-none-any.whl",
+      "sha256": "a0461110b7865f9a271aa1b51e516c9a95de9d696734a2f71e3e78f46e1d4678",
+      "url": "https://files.pythonhosted.org/packages/9d/7a/d968e294073affff457b041c2be9868a40c1c71f4a35fcc1e45e5493067b/pytest_cov-7.1.0-py3-none-any.whl"
+     },
+     "linux-x86_64": {
+      "filename": "pytest_cov-7.1.0-py3-none-any.whl",
+      "sha256": "a0461110b7865f9a271aa1b51e516c9a95de9d696734a2f71e3e78f46e1d4678",
+      "url": "https://files.pythonhosted.org/packages/9d/7a/d968e294073affff457b041c2be9868a40c1c71f4a35fcc1e45e5493067b/pytest_cov-7.1.0-py3-none-any.whl"
+     }
+    }
+   },
+   {
+    "dependencies": {},
+    "id": "ty 0.0.91",
+    "name": "ty",
+    "version": "0.0.91",
+    "wheels": {
+     "darwin-arm64": {
+      "filename": "ty-0.0.91-py3-none-macosx_11_0_arm64.whl",
+      "sha256": "78e3e66e88a9ae903afe0981ff9bd225d452ade2aeb070715842510dfcbf6de4",
+      "url": "https://files.pythonhosted.org/packages/13/33/be8f62444c7840d1b0928c6d174540c0fe6b1b193ae9324c8249e8ed52b9/ty-0.0.91-py3-none-macosx_11_0_arm64.whl"
+     },
+     "linux-x86_64": {
+      "filename": "ty-0.0.91-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "sha256": "f68bb6bfc8171910335a47c7e84070f28bbbc0326bcd6ef08fe3690d0509556b",
+      "url": "https://files.pythonhosted.org/packages/83/06/dc28cea0796ee0268bf987d1d6f0f168605bec8898dbdbc7676049d2667b/ty-0.0.91-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl"
+     }
+    }
+   }
+  ],
+  "environments": [
+   "darwin-arm64",
+   "linux-x86_64"
+  ],
+  "index": "https://pypi.org/simple/",
+  "python_version": "3.15.1",
+  "roots": [
+   {
+    "extras": [],
+    "id": "coverage 7.17.0",
+    "marker": null,
+    "name": "coverage",
+    "version": "==7.17.0"
+   },
+   {
+    "extras": [],
+    "id": "pytest 9.1.1",
+    "marker": null,
+    "name": "pytest",
+    "version": "==9.1.1"
+   },
+   {
+    "extras": [],
+    "id": "pytest-cov 7.1.0",
+    "marker": null,
+    "name": "pytest-cov",
+    "version": "==7.1.0"
+   },
+   {
+    "extras": [],
+    "id": "ty 0.0.91",
+    "marker": null,
+    "name": "ty",
+    "version": "==0.0.91"
+   }
+  ]
+ },
+ "roots": [],
+ "rust_version": "1.99.1",
+ "schema": "dev-platform.dependencies-lock/v1"
+}

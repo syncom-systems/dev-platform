@@ -11,6 +11,15 @@ _SKIP_DIRS = {"__pycache__"}
 _SKIP_SUFFIXES = (".pyc",)
 
 
+def file_sha256(path: Path) -> str:
+    """sha256 of a file, read in chunks (the one definition: pack, the launcher and verifiers use it)."""
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
 def _entries(root: Path) -> Iterator[tuple[str, bytes]]:
     """Yield (relative path, content) in canonical order. Symlinks are rejected: a pinned tree
     must be self-contained. Bytecode caches are excluded (created after installation)."""

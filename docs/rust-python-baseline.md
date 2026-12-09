@@ -116,7 +116,8 @@ then `dev-platform bazel lock` and commit the lock. Pinning a release never chan
 - Ty checks each first-party target on its own, with the target's dependencies on its search path; third-party
   packages need their type information to be importable from those dependencies.
 - Python dependencies of the project itself are declared in `dependencies.toml` and locked in `dependencies.lock`
-  (ADR 0029); the platform's hub (`dp_pytools`) only carries the test, coverage and type-checking tools.
+  (ADR 0029); the platform's hub (`dp_pytools`) only carries the test, coverage and type-checking tools, which come through the same
+  lifecycle (`pytools/dependencies.toml` and `dependencies.lock`, delivered by the same lock-only `pypi` extension).
 - Conformance proves the files, the hashes and the absence of conflicting settings. It does not prove Bazel's
   repository cache, the host C toolchain or the network at fetch time.
 - Windows is not supported.
@@ -126,6 +127,7 @@ then `dev-platform bazel lock` and commit the lock. Pinning a release never chan
 `python3 tools/admit_baseline.py` prints the profiles for the candidate versions from the publishers' own checksums
 (Rust channel manifest, python-build-standalone `SHA256SUMS`, ruff and Bazel checksum files, Bazel Central Registry) and
 `--write` updates `toolchains/manifest.json`. Closure digests of executed tools are measured on each platform
-(`toolchain measure`) and passed back with `--closures`. The Python tool requirements (`python_tools.in` and `python_lock.txt`) change only in a reviewed change: exact
-versions and every wheel's sha256, taken from the package index's JSON API (PEP 691). No package manager resolves or
-installs them (ADR 0029: Cargo, pip, uv and uvx never run), and a test proves that every requirement is pinned and hashed.
+(`toolchain measure`) and passed back with `--closures`. The platform's Python tools (`src/dev_platform/bazel/pytools/dependencies.toml` and `dependencies.lock`, written with
+`dev-platform deps lock --write`) change only in a reviewed change: exact versions and every wheel's sha256, taken from
+the package index's JSON API (PEP 691). No package manager resolves or
+installs them (ADR 0029: Cargo, pip, uv and uvx never run), and a test proves that every locked wheel is hashed and that the roots equal the manifest's tool versions.

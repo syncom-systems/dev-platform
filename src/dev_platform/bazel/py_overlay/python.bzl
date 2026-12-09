@@ -8,8 +8,8 @@ load("//python:defs.bzl", "py_test")
 
 _PYTEST_MAIN = Label("//dev_platform:pytest_main.py")
 _COVERAGERC = Label("//dev_platform:coveragerc")
-_PYTEST = Label("@dp_pytools//pytest")
-_PYTEST_COV = Label("@dp_pytools//pytest_cov")
+_PYTEST = Label("@dp_pytools//:pytest")
+_PYTEST_COV = Label("@dp_pytools//:pytest_cov")
 
 def _dp_executable_impl(ctx):
     out = ctx.actions.declare_file(ctx.label.name)

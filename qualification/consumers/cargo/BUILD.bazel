@@ -25,3 +25,23 @@ rust_library(
     name = "plain",
     srcs = ["plain.rs"],
 )
+
+# genrules that run uv and pip, ignoring the outcome: the PATH stubs record the attempt (ADR 0029)
+genrule(
+    name = "gen_uv",
+    outs = ["gen_uv.txt"],
+    cmd = "(uv --version || true) > $@",
+)
+
+genrule(
+    name = "gen_pip",
+    outs = ["gen_pip.txt"],
+    cmd = "(pip --version || true) > $@",
+)
+
+# an action that names `python -m pip` on its command line: only the action audit sees it
+genrule(
+    name = "gen_pip_module",
+    outs = ["gen_pip_module.txt"],
+    cmd = "echo python3 -m pip install x > $@",
+)

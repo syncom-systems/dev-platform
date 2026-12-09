@@ -159,6 +159,8 @@ def _launcher_cases(rust: bool, python: bool) -> list:
         ("project rc replaces a platform module", _write(".bazelrc", "common --override_module=rules_rust=/tmp/elsewhere\n"), "test"),
         ("project rc registers its own toolchain", _write(".bazelrc", "common --extra_toolchains=//:mine\n"), "test"),
         ("project rc sets a Cargo variable", _write(".bazelrc", "build --repo_env=CARGO=/usr/bin/cargo\n"), "test"),
+        ("action runs uv (PATH stub)", _append("pylib/BUILD.bazel" if python else "rs/BUILD.bazel", 'genrule(name = "g_uv", outs = ["g_uv.txt"], cmd = "uv pip install x && touch $@")\n'), "test"),
+        ("action runs python -m pip (audit)", _append("pylib/BUILD.bazel" if python else "rs/BUILD.bazel", 'genrule(name = "g_pip", outs = ["g_pip.txt"], cmd = "echo python3 -m pip install x > $@")\n'), "test"),
         ("project rc sets a pip variable", _write(".bazelrc", "build --repo_env=PIP_INDEX_URL=https://example.invalid/simple\n"), "test"),
     ]  # fmt: skip
     if rust:
@@ -176,6 +178,7 @@ def _launcher_cases(rust: bool, python: bool) -> list:
             ("failing Python test", lambda c: _sub(c / "pylib/lib.py", "a + b", "a - b"), "test"),
             ("Python lint finding", _append("pylib/lib.py", "\nimport os\n"), "lint"),
             ("Python type error", _append("pylib/lib.py", "\n\ndef bad() -> int:\n    return 'x'\n"), "lint"),
+            ("project uv.configure", _append("MODULE.bazel", 'uv = use_extension("@rules_python//python/uv:uv.bzl", "uv")\nuv.configure(version = "0.13.5")\n'), "test"),
             ("project pip.parse", _append("MODULE.bazel", 'pip = use_extension("@rules_python//python/extensions:pip.bzl", "pip")\npip.parse(hub_name = "mine", python_version = "3.15.1", requirements_lock = "//:r.txt")\n'), "test"),
         ]  # fmt: skip
     return cases
@@ -254,8 +257,8 @@ def launcher_positive(consumer: Path, profile: str, env: dict, rust: bool, pytho
         ("test", "test", ["--test_output=errors", "//..."]),
         ("lint", "lint", ["//..."]),
     ):
-        # --audit: every rustc an action names is the release's (a Rust profile only)
-        opts = ("--audit",) if rust else ()
+        # --audit: every rustc an action names is the release's, and no action runs a package manager
+        opts = ("--audit",)
         got = launcher(consumer, profile, env, command, args, name, opts=opts)
         steps[name] = got[:2]
         if got[0]:
@@ -290,7 +293,16 @@ def launcher_negatives(profile: str, fixture: Path, env: dict, rust: bool, pytho
             continue
         mutate(consumer)
         args = ["--test_output=errors", "//..."] if command == "test" else ["//..."]
-        code, rec, _ = launcher(consumer, profile, env, command, args, f"neg{i}", root="root-neg")
+        code, rec, _ = launcher(
+            consumer,
+            profile,
+            env,
+            command,
+            args,
+            f"neg{i}",
+            root="root-neg",
+            opts=("--audit",) if command == "test" else (),
+        )
         out.append({"case": name, "rejected": code != 0 or rec.get("verified") is not True,
                     "exit": code, "problems": (rec.get("problems") or [])[:2]})  # fmt: skip
     return out

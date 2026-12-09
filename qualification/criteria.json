@@ -90,6 +90,13 @@
         "macos",
         "linux"
       ]
+    },
+    {
+      "id": "no-package-manager",
+      "hosts": [
+        "macos",
+        "linux"
+      ]
     }
   ],
   "consumers": {
@@ -779,7 +786,8 @@
           "expect": {
             "exit": 0,
             "verified": true,
-            "cargo_invocations": 0
+            "cargo_invocations": 0,
+            "package_manager_invocations": 0
           }
         }
       ]
@@ -1260,6 +1268,126 @@
           "expect": {
             "exit": "nonzero",
             "output": "unsolved goals"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pm-genrule-uv",
+      "group": "cargo",
+      "consumer": "cargo",
+      "hosts": [
+        "macos",
+        "linux"
+      ],
+      "criteria": [
+        "no-package-manager"
+      ],
+      "summary": "a genrule running `uv`: the run is not verified and the attempt is recorded (ADR 0029)",
+      "steps": [
+        {
+          "name": "genrule uv",
+          "do": "bazel",
+          "root": "pm-uv",
+          "args": [
+            "build",
+            "//:gen_uv"
+          ],
+          "expect": {
+            "verified": false,
+            "package_manager_invocations": {
+              "min": 1
+            },
+            "output": "uv was invoked in this run"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pm-genrule-pip",
+      "group": "cargo",
+      "consumer": "cargo",
+      "hosts": [
+        "macos",
+        "linux"
+      ],
+      "criteria": [
+        "no-package-manager"
+      ],
+      "summary": "a genrule running `pip`: the run is not verified and the attempt is recorded (ADR 0029)",
+      "steps": [
+        {
+          "name": "genrule pip",
+          "do": "bazel",
+          "root": "pm-pip",
+          "args": [
+            "build",
+            "//:gen_pip"
+          ],
+          "expect": {
+            "verified": false,
+            "package_manager_invocations": {
+              "min": 1
+            },
+            "output": "pip was invoked in this run"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pm-action-audit",
+      "group": "cargo",
+      "consumer": "cargo",
+      "hosts": [
+        "macos",
+        "linux"
+      ],
+      "criteria": [
+        "no-package-manager"
+      ],
+      "summary": "an action naming `python -m pip` is found by the action audit even though no stub ran (ADR 0029)",
+      "steps": [
+        {
+          "name": "audit",
+          "do": "bazel",
+          "root": "pm-audit",
+          "audit": true,
+          "args": [
+            "build",
+            "//:gen_pip_module"
+          ],
+          "expect": {
+            "verified": false,
+            "output": "an action runs a package manager"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pm-env-refused",
+      "group": "cargo",
+      "consumer": "cargo",
+      "hosts": [
+        "macos",
+        "linux"
+      ],
+      "criteria": [
+        "no-package-manager"
+      ],
+      "summary": "--repo_env=PIP_INDEX_URL=... is refused (ADR 0029)",
+      "steps": [
+        {
+          "name": "repo_env",
+          "do": "bazel",
+          "root": "pm-env",
+          "args": [
+            "build",
+            "--repo_env=PIP_INDEX_URL=https://example.invalid/simple",
+            "//:plain"
+          ],
+          "expect": {
+            "exit": "nonzero",
+            "output": "--repo_env=PIP_INDEX_URL: pip, pipx and uv configuration is not permitted"
           }
         }
       ]

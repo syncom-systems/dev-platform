@@ -1,11 +1,13 @@
 #!/bin/sh
-# dev-platform (ADR 0029): Cargo never executes. This file stands where a `cargo` would be found: in the
-# platform's rules_rust toolchain (rust_toolchain.cargo, CARGO for build scripts, $(CARGO)) and first on the
-# PATH the launcher gives Bazel. It records the attempt for the run record and fails.
+# dev-platform (ADR 0029): Cargo, rustup, pip, pipx, uv and uvx never execute. This file stands where one of them
+# would be found: in the platform's rules_rust toolchain (rust_toolchain.cargo, CARGO for build scripts,
+# $(CARGO)) and first on the PATH the launcher gives Bazel. It records the attempt, named after the tool it
+# stands for, for the run record and fails.
 log='__DP_TRIPWIRE_LOG__'
-echo "dev-platform: Cargo execution refused (ADR 0029): $0 $*" >&2
+tool=${0##*/}
+echo "dev-platform: $tool execution refused (ADR 0029): $0 $*" >&2
 if [ -n "$log" ] && mkdir -p "$log" 2>/dev/null; then
-  f="$log/cargo-$$-$(date +%s)"
+  f="$log/$tool-$$-$(date +%s)"
   {
     printf 'tool\t%s\n' "$0"
     printf 'cwd\t%s\n' "$PWD"

@@ -36,7 +36,6 @@ STATES = (
     "verified-unaccepted",  # trust/v1 releases (before 0.12.0)
     "accepted",  # trust/v1 releases (before 0.12.0)
 )
-OVERLAYS = ("suspended", "revoked")
 # Forward edges only; there is deliberately no edge that targets `accepted`.
 EDGES = {
     "planned": {"implementation-complete"},

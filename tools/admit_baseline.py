@@ -20,7 +20,6 @@ import argparse
 import hashlib
 import json
 import os
-import re
 import sys
 import tarfile
 import tomllib
@@ -30,7 +29,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 MANIFEST = ROOT / "toolchains" / "manifest.json"
-LOCK = ROOT / "src" / "dev_platform" / "bazel" / "python_lock.txt"
+LOCK = ROOT / "src" / "dev_platform" / "bazel" / "pytools" / "dependencies.lock"
 sys.path.insert(0, str(ROOT / "src"))
 from dev_platform import retention  # noqa: E402
 
@@ -455,8 +454,10 @@ def module_pin(name: str, version: str) -> dict:
 
 
 def locked_versions() -> dict[str, str]:
-    text = LOCK.read_text()
-    return {n: v for n, v in re.findall(r"^([a-z][a-z0-9_.-]*)==(\S+)", text, re.M)}
+    """name -> version of the platform's Python tools: the roots of `pytools/dependencies.lock`, which
+    `dev-platform deps lock` writes from `pytools/dependencies.toml` (ADR 0029 decision 4)."""
+    lock = json.loads(LOCK.read_text())["python"]
+    return {r["name"]: r["id"].split(" ")[1] for r in lock["roots"]}
 
 
 def file_closure(sha_by_key: dict[str, str]) -> dict:

@@ -117,7 +117,7 @@ that the record is genuine.
 
 1. `always`/`change` checks must include `pre-merge`: slow-but-mandatory cannot hide in `full`.
 2. `periodic` checks must include `full`. 3. `change` checks must declare `inputs`.
-4. Unique ids. 5. `bazel_only` forbids the cargo adapter and direct cargo. 6. Unknown keys fail.
+4. Unique ids. 5. `bazel_only` forbids direct cargo (there is no cargo adapter). 6. Unknown keys fail.
 
 ## Exit codes
 

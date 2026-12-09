@@ -20,20 +20,12 @@ import tempfile
 from pathlib import Path
 
 from dev_platform import release
-from dev_platform.digest import tree_digest
+from dev_platform.digest import file_sha256, tree_digest
 from dev_platform.errors import ConfigError
 
 MAX_MEMBERS = 20_000
 MAX_BYTES = 256 * 1024 * 1024
 _VERSION = re.compile(r"^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$")
-
-
-def file_sha256(path: Path) -> str:
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        for chunk in iter(lambda: f.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
 
 
 def pack(release_dir: Path, out_file: Path) -> str:
