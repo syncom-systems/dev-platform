@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+## 0.18.3
 Fixed:
 - `toolchain provision` no longer realizes Bazel-managed tools on the host (Lean `.tar.zst`, Verus `.zip` and the
   like): Bazel fetches and digest-checks them, and the host's gzip extractor failed on them ("not a gzip file"),
