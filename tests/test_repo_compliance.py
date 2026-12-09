@@ -45,13 +45,16 @@ def is_package_manager(finding: dict) -> bool:
     return bool(PM_FINDING.search(f"{finding['rule']} {finding['text']}"))
 
 
+FORBIDDEN_TOOLS = frozenset({"uv", "uvx", "pip", "pipx", "cargo", "rustup"})
+
+
 def manifest_offenders(manifest: dict) -> list[tuple[str, str]]:
     """(profile, tool) of every pinned tool that is a package manager, is probed through one, or is a Cargo."""
     return [
         (name, tool)
         for name, profile in manifest["profiles"].items()
         for tool, spec in profile["tools"].items()
-        if tool in ("uv", "uvx", "pip", "pipx", "cargo", "rustup")
+        if tool in FORBIDDEN_TOOLS
         or any(
             nocargo.is_pm_word(a) or nocargo.is_cargo_word(a)
             for a in [(spec.get("probe") or {}).get("argv", [""])[0]]
