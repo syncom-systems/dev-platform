@@ -1,3 +1,3 @@
 """dev-platform: a deterministic development control plane."""
 
-__version__ = "0.18.3"
+__version__ = "0.19.0"
