@@ -106,6 +106,27 @@ class Install(unittest.TestCase):
         self.assertEqual(done, ["rust-dev"])
         self.assertTrue((dev / "rust-dev" / "bin" / "rustc").exists())
 
+    def test_bazel_managed_tools_are_never_realized_on_the_host(self):
+        # Bazel fetches and digest-checks them (ADR 0028); a .tar.zst or .zip source must not reach the
+        # host's gzip extractor, which is what failed provisioning the verification profile in 0.18.2.
+        m = manifest(source())
+        m["profiles"]["p"]["tools"]["lean"] = {
+            "version": "1",
+            "bazel_managed": True,
+            "source": {"k": {"url": "https://example.invalid/lean.tar.zst", "sha256": SHA}},
+        }
+        data = component_archive("rustc-1.0.0-k", {"rustc": {"bin/rustc": b"#!/bin/sh\n"}})
+        fetched = []
+
+        def fetch(url, sha, dest):
+            fetched.append(url)
+            dest.write_bytes(data)
+
+        with mock.patch.object(P, "fetch", fetch):
+            done = P.provision(m, "p", tmpdir(self), key="k")
+        self.assertEqual(done, ["rust-dev"])
+        self.assertTrue(all("lean" not in u for u in fetched))
+
     def test_a_component_whose_hash_differs_is_refused_by_the_real_fetch(self):
         class Resp(io.BytesIO):
             def __enter__(self):

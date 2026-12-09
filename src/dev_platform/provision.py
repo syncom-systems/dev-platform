@@ -137,6 +137,8 @@ def provision(manifest: dict, profile: str, dev: Path, *, key: str | None = None
     (dev / "dl").mkdir(exist_ok=True)
     done = []
     for name, spec in sorted(tools.items()):
+        if spec.get("bazel_managed"):
+            continue  # Bazel fetches and digest-checks these (ADR 0028); the host never holds their bytes
         sources = spec.get("source") or {}
         src = sources.get(key)
         if not src:

@@ -44,6 +44,7 @@ CONSUMERS = HERE / "consumers"
 BUNDLE_SCHEMA = "dev-platform.qualification-cell/v1"
 TAP = "syncom-systems/dev-platform"
 FORMULA = f"{TAP}/dev-platform"
+TAP_WAIT_SECONDS = 900  # the tap merge follows the records merge that starts a qualification run
 TOKEN_VARS = ("GH_TOKEN", "GITHUB_TOKEN")
 # files a consumer may hold besides its own: the pin and the committed locks (ADR 0027)
 ALLOWED_PLATFORM_FILES = ("dev-platform.toml", "dependencies.lock", "MODULE.bazel.lock")
@@ -610,10 +611,23 @@ class Cell:
             [brew, "--repository", TAP], capture_output=True, text=True, env=env
         ).stdout.strip()
         formula = Path(repo) / "Formula" / "dev-platform.rb"
-        text = formula.read_text() if formula.is_file() else ""
-        m = re.search(r'^\s*url "([^"]+)"', text, re.M)
-        current = re.search(r"/v(\d+\.\d+\.\d+)/", m[1]) if m else None
-        historical = not current or current[1] != self.version
+
+        def tap_version() -> tuple[str, str | None]:
+            text = formula.read_text() if formula.is_file() else ""
+            m = re.search(r'^\s*url "([^"]+)"', text, re.M)
+            v = re.search(r"/v(\d+\.\d+\.\d+)/", m[1]) if m else None
+            return text, v[1] if v else None
+
+        # The operator merges the formula to the tap right after the records that start this run. A release
+        # the tap does not offer yet is waited for (bounded); one it still lacks is installed from history.
+        deadline = time.monotonic() + TAP_WAIT_SECONDS
+        text, current = tap_version()
+        while current != self.version and time.monotonic() < deadline:
+            time.sleep(30)
+            self.exec([brew, "tap", TAP], self.work, env, "brew tap (refresh)")
+            subprocess.run([brew, "update", "--force", "--quiet"], capture_output=True, env=env)
+            text, current = tap_version()
+        historical = current != self.version
         if not historical:
             name = FORMULA
         else:  # the documented rollback path: the formula from the tap's history (docs/installation.md §5)

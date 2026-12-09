@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+Fixed:
+- `toolchain provision` no longer realizes Bazel-managed tools on the host (Lean `.tar.zst`, Verus `.zip` and the
+  like): Bazel fetches and digest-checks them, and the host's gzip extractor failed on them ("not a gzip file"),
+  which stopped `setup` of the verification profile.
+- The qualification harness waits (bounded) for the tap to offer a release the operator has just published, instead
+  of taking the rollback path for a release that is moments from being current.
 
 ## 0.18.2
 Fixed:
