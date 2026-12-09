@@ -39,7 +39,7 @@ def source(**over):
         "type": "rust-components",
         "components": [
             {**comp, "install": ["rustc"]},
-            {**comp, "archive": "cargo-1.0.0-k.tar.xz", "bazel_only": True},
+            {**comp, "archive": "llvm-tools-1.0.0-k.tar.xz", "bazel_only": True},
         ],
     }
     return {**base, **over}
@@ -80,6 +80,16 @@ class Validation(unittest.TestCase):
             with self.subTest(why), self.assertRaises(ConfigError) as e:
                 T.validate(manifest(bad))
             self.assertIn(why, "\n".join(e.exception.problems))
+
+    def test_a_cargo_archive_is_refused_wherever_it_is_pinned(self):
+        for name in ("cargo-1.0.0-k.tar.xz", "cargo.tar.xz"):
+            for extra in ({"bazel_only": True}, {"install": ["cargo"]}):
+                bad = source()
+                cargo = {"archive": name, "url": "https://x/c.tar.xz", "sha256": SHA, **extra}
+                bad["components"] = [bad["components"][0], cargo]
+                with self.subTest(name=name, extra=extra), self.assertRaises(ConfigError) as e:
+                    T.validate(manifest(bad))
+                self.assertIn("Cargo archive", "\n".join(e.exception.problems))
 
 
 class Install(unittest.TestCase):
@@ -223,7 +233,8 @@ class Sbom(unittest.TestCase):
         tc = manifest(source())
         sbom = R.make_sbom("1.0.0", "c" * 64, tc)
         refs = sbom["components"][0]["externalReferences"]
-        self.assertEqual([r["comment"] for r in refs], ["k/cargo-1.0.0-k.tar.xz", "k/rustc-1.0.0-k.tar.xz"])
+        names = ["k/llvm-tools-1.0.0-k.tar.xz", "k/rustc-1.0.0-k.tar.xz"]
+        self.assertEqual([r["comment"] for r in refs], names)
         self.assertEqual(V.sbom_matches_manifest(sbom, tc), [])
         sbom["components"][0]["externalReferences"][0]["hashes"][0]["content"] = "e" * 64
         self.assertTrue(V.sbom_matches_manifest(sbom, tc))

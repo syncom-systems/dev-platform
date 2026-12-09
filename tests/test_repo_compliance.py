@@ -50,7 +50,8 @@ FORBIDDEN_TOOLS = frozenset({"uv", "uvx", "pip", "pipx", "cargo", "rustup"})
 
 
 def manifest_offenders(manifest: dict) -> list[tuple[str, str]]:
-    """(profile, tool) of every pinned tool that is a package manager, is probed through one, or is a Cargo."""
+    """(profile, tool) of every pinned tool that is a package manager, is probed through one, is a Cargo, or
+    pins a Cargo archive."""
     return [
         (name, tool)
         for name, profile in manifest["profiles"].items()
@@ -61,6 +62,11 @@ def manifest_offenders(manifest: dict) -> list[tuple[str, str]]:
             for a in [(spec.get("probe") or {}).get("argv", [""])[0]]
         )
         or str(spec.get("purl", "")).startswith(("pkg:pypi/uv@", "pkg:pypi/pip@"))
+        or any(
+            re.match(r"cargo(?:-|\.|$)", c.get("archive", ""))
+            for src in (spec.get("source") or {}).values()
+            for c in src.get("components", [])
+        )
     ]
 
 
@@ -180,6 +186,19 @@ class RepositoryCompliance(unittest.TestCase):
         self.assertEqual(
             sorted(manifest_offenders(manifest)), [("dev-platform", "ruff"), ("dev-platform", "uv")]
         )
+
+    def test_a_manifest_pinning_a_cargo_archive_would_be_caught(self):
+        manifest = json.loads((ROOT / "toolchains/manifest.json").read_text())
+        src = manifest["profiles"]["rust-bazel-9.3"]["tools"]["rust-dev"]["source"]["darwin-arm64"]
+        src["components"].append(
+            {
+                "archive": "cargo-1.99.1-aarch64-apple-darwin.tar.xz",
+                "url": "https://static.rust-lang.org/dist/x/cargo.tar.xz",
+                "sha256": "0" * 64,
+                "bazel_only": True,
+            }
+        )
+        self.assertEqual(manifest_offenders(manifest), [("rust-bazel-9.3", "rust-dev")])
 
 
 if __name__ == "__main__":

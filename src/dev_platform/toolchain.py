@@ -44,6 +44,8 @@ def _validate_components(w: str, src: dict) -> list[str]:
         arc = c.get("archive")
         if not isinstance(arc, str) or "/" in arc or not arc.endswith(".tar.xz"):
             errs.append(f"{cw}.archive: a bare .tar.xz file name is required")
+        elif re.match(r"cargo(?:-|\.|$)", arc):
+            errs.append(f"{cw}.archive: {arc} is a Cargo archive; Cargo is never pinned (ADR 0029)")
         elif arc in seen:
             errs.append(f"{cw}.archive: {arc} is listed twice")
         else:

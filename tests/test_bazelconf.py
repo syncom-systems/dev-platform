@@ -120,9 +120,10 @@ class Rendering(unittest.TestCase):
     def test_bazel_only_rust_components_are_pinned_but_not_installed_on_the_host(self):
         src = MANIFEST["profiles"][MIXED]["tools"]["rust-dev"]["source"]["darwin-arm64"]["components"]
         bazel_only = {c["archive"].split("-1.")[0] for c in src if c.get("bazel_only")}
-        self.assertEqual(bazel_only, {"cargo", "llvm-tools"})
+        self.assertEqual(bazel_only, {"llvm-tools"})  # never a Cargo archive (ADR 0029)
         module = render()["dev-platform/toolchains.MODULE.bazel"]
-        self.assertIn('"cargo-1.99.1-aarch64-apple-darwin.tar.xz"', module)
+        self.assertIn('"llvm-tools-1.99.1-aarch64-apple-darwin.tar.xz"', module)
+        self.assertNotIn("cargo-1.", module)
 
     def test_a_profile_that_cannot_be_rendered_is_refused(self):
         bad = json.loads(json.dumps(MANIFEST))

@@ -200,7 +200,7 @@ def rust_components(version: str) -> dict[str, list[dict]]:
     out: dict[str, list[dict]] = {}
     for key, p in PLATFORMS.items():
         t = p["triple"]
-        # (dist package, directory name inside the archive, host-installed?)
+        # (dist package, directory name inside the archive, host-installed?); no Cargo (ADR 0029)
         wanted = [
             ("rustc", "rustc", True),
             ("rust-std", f"rust-std-{t}", True),
@@ -208,7 +208,6 @@ def rust_components(version: str) -> dict[str, list[dict]]:
             ("rustfmt-preview", "rustfmt-preview", True),
             ("rust-analyzer-preview", "rust-analyzer-preview", True),
             ("rust-src", "rust-src", True),
-            ("cargo", "cargo", False),
             ("llvm-tools-preview", "llvm-tools-preview", False),
         ]
         omit = {  # Cargo plugin shims: the host toolchain has no Cargo interface
