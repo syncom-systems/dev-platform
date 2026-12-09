@@ -885,20 +885,34 @@ _PM_ARGV = re.compile(r"(?:^|/)(?:pip|pip3|pipx|uv|uvx)(?:\d+(?:\.\d+)*)?(?:\.ex
 _PM_MODULES = tuple("pip pipx ensurepip uv".split())  # noqa: SIM905
 
 
+_SHELLS = ("sh", "bash", "dash", "zsh")
+_SHELL_PM = re.compile(
+    r"(?:^|[\s;&|(])(?:python[\d.]*\s+-m\s+)?(?:pip3?|pipx|uvx?)\s+"
+    r"(?:install|sync|lock|compile|run|tool|pip|venv|add)\b"
+)
+
+
 def package_manager_words(argv: list[str]) -> list[str]:
-    """The words of one action's command line that run a package manager: an executable of that name, or
-    `-m pip|pipx|ensurepip|uv`, or the same inside a shell command (`sh -c '... pip install ...'`)."""
-    hits = []
+    """The words of one action's command line that run a package manager: the executable itself (also behind
+    `env`), `-m pip|pipx|ensurepip|uv`, or a shell command (`sh -c '...'`) that names one. A path that merely
+    contains such a name (a file packed into an archive, an argument) is not a run."""
+    hits: list[str] = []
+    if not argv:
+        return hits
+    start = 0
+    if os.path.basename(argv[0]) == "env":
+        start = next(
+            (i for i, a in enumerate(argv[1:], 1) if "=" not in a and not a.startswith("-")), len(argv)
+        )
+    if start < len(argv) and _PM_ARGV.search(argv[start]):
+        hits.append(argv[start])
     for i, a in enumerate(argv):
-        if _PM_ARGV.search(a):
-            hits.append(a)
         if a == "-m" and i + 1 < len(argv) and argv[i + 1].split(".")[0] in _PM_MODULES:
             hits.append(f"-m {argv[i + 1]}")
-        if len(a) > 3 and re.search(
-            r"(?:^|[\s;&|(])(?:python[\d.]*\s+-m\s+)?(?:pip3?|pipx|uvx?)\s+(?:install|sync|lock|compile|run|tool|pip|venv|add)\b",
-            a,
-        ):
-            hits.append(a[:120])
+    if os.path.basename(argv[0]) in _SHELLS and "-c" in argv:
+        command = " ".join(argv[argv.index("-c") + 1 :])
+        if _SHELL_PM.search(command):
+            hits.append(command[:120])
     return hits
 
 

@@ -1031,6 +1031,10 @@ class PackageManagers(unittest.TestCase):
         for cmd in shell:
             self.assertTrue(bl.package_manager_words(["/bin/sh", "-c", cmd]), cmd)
         self.assertFalse(bl.package_manager_words(["/bin/sh", "-c", "echo pipeline && touch out"]))
+        # a file packed into an archive is not a run: the Python zipper names the runtime's own `bin/pip`
+        packed = "runfiles/py/bin/" + "pip=external/py/bin/" + "pip"
+        self.assertFalse(bl.package_manager_words(["zipper", "cC", "out.zip", packed]))
+        self.assertTrue(bl.package_manager_words(["/usr/bin/env", "X=1", "/usr/bin/" + "uv", "sync"]))
         for line in no:
             self.assertFalse(bl.package_manager_words(line.split()), line)
 
