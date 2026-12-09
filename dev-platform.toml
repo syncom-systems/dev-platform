@@ -21,7 +21,10 @@ adapter = "python"
 targets = ["tests"]
 stages = ["pre-commit", "pre-merge", "full"]
 obligation = "change"
-inputs = ["src/**", "tests/**", "fixtures/**", "schemas/**"]
+inputs = [
+  "src/**", "tests/**", "fixtures/**", "schemas/**",
+  "tools/**", ".github/**", "toolchains/**", "qualification/**", "docs/**", "dev-platform.toml",
+]
 
 [[check]]
 id = "lint"

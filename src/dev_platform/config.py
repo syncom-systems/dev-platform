@@ -20,7 +20,7 @@ SCHEMA_VERSION = 1
 ADAPTERS = ("python", "bazel", "exec")
 # retired adapters: still recognised, so a configuration naming one is refused with the reason
 RETIRED_ADAPTERS = {"cargo": "the cargo adapter was retired: Cargo never executes (ADR 0029)"}
-_CARGO_EXEC = re.compile(r"^(?:cargo(?:-[a-z][a-z0-9-]*)?|rustup|maturin|cross)$")
+_CARGO_EXEC = re.compile(r"^(?:cargo(?:-[a-z][a-z0-9-]*)?|rustup|maturin|cross|uvx?|pipx?|pip\d+(?:\.\d+)*)$")
 _VERSION_RE = re.compile(r"^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$")
 _SHA_RE = re.compile(r"^[0-9a-f]{64}$")
 _ID_RE = re.compile(r"^[a-z][a-z0-9_.-]*$")
@@ -371,7 +371,10 @@ def parse(data: dict) -> Config:
         if adapter in RETIRED_ADAPTERS:
             errs.append(f"{w}.adapter: {RETIRED_ADAPTERS[adapter]}")
         if adapter == "exec" and argv and _CARGO_EXEC.match(Path(str(argv[0])).name):
-            errs.append(f"{w}.argv: {Path(str(argv[0])).name} runs Cargo; Cargo never executes (ADR 0029)")
+            errs.append(
+                f"{w}.argv: {Path(str(argv[0])).name} is refused: Cargo never executes, "
+                "nor do uv, uvx and pip (ADR 0029)"
+            )
         if cid and isinstance(adapter, str):
             checks.append(
                 Check(

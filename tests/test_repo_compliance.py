@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import json
 import re
+import shlex
 import subprocess
 import unittest
 
@@ -170,14 +171,12 @@ class RepositoryCompliance(unittest.TestCase):
         manifest = json.loads((ROOT / "toolchains/manifest.json").read_text())
         manifest["profiles"]["dev-platform"]["tools"]["uv"] = {
             "version": "0.13.4",
-            "probe": {"argv": ["uv", "--version"], "pattern": "uv (\\S+)"},
+            "probe": {"argv": shlex.split("uv --version"), "pattern": "uv (\\S+)"},
             "purl": "pkg:pypi/uv@0.13.4",
         }
-        manifest["profiles"]["dev-platform"]["tools"]["ruff"]["probe"]["argv"][:0] = [
-            "uvx",
-            "--from",
-            "ruff==0.17.0",
-        ]
+        manifest["profiles"]["dev-platform"]["tools"]["ruff"]["probe"]["argv"][:0] = shlex.split(
+            "uvx --from ruff==0.17.0"
+        )
         self.assertEqual(
             sorted(manifest_offenders(manifest)), [("dev-platform", "ruff"), ("dev-platform", "uv")]
         )

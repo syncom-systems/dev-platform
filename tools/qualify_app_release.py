@@ -37,7 +37,7 @@ from dev_platform.errors import ConfigError  # noqa: E402
 from dev_platform.pep import canonical  # noqa: E402
 from dev_platform.pydeps import Index  # noqa: E402
 
-LOCKS = ("Cargo.lock", "MODULE.bazel.lock", "uv.lock", "requirements.txt", "poetry.lock")
+LOCKS = ("Cargo.lock", "dependencies.lock", "MODULE.bazel.lock", "requirements.txt")
 APPROVER, STRANGER = "qualify-approver", "qualify-stranger"
 REPO = "example/qualified-app"
 NOW = datetime(2026, 10, 12, 12, 0, tzinfo=UTC)

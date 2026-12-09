@@ -10,7 +10,7 @@
 | Config contract | `config.py`, [schema](../schemas/config-v1.schema.json) | Strict, versioned project policy (`dev-platform.toml`) |
 | Detection | `detect.py` | Discovered facts only |
 | Verification model | `model.py`, `impact.py`, `engine.py` | Stages, obligations, selection, evidence state machine, results |
-| Adapters | `adapters.py` | Check definition -> deterministic command (`bazel`, `python`, `cargo`, `exec`) |
+| Adapters | `adapters.py` | Check definition -> deterministic command (`bazel`, `python`, `exec`; `cargo` is retired and refused, ADR 0029) |
 | Runner routing | `runners.py` | Logical requirement + event trust + infra profile -> runner |
 | Result record | `engine.py`, [schema](../schemas/result-v1.schema.json) | Versioned JSON evidence (`dev-platform.result/v1`) |
 | Assurance evaluation (prototype) | `assurance.py`, [projection schema](../schemas/assurance-projection-v1.schema.json) | Read-only, informational claim and closure evaluation ([details](assurance-evaluation.md)) |

@@ -130,7 +130,7 @@ def app_release_step(c: dict, cd: Path, work: Path, result: Path, env: dict, ver
     `failed` when the consumer's evidence repository cannot be read: the decision is current-state and fails
     closed), also when an unsigned, forged approval is offered. The consumer is never modified beyond its throwaway checkout."""
     out: dict = {}
-    locks = [n for n in ("Cargo.lock", "MODULE.bazel.lock", "uv.lock") if (cd / n).is_file()]
+    locks = [n for n in ("Cargo.lock", "dependencies.lock", "MODULE.bazel.lock") if (cd / n).is_file()]
     if not locks:
         return {"app_release": "skipped: no lock file"}
     art = work / "source.tar"
