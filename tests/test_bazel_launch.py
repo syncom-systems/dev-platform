@@ -241,9 +241,9 @@ class RcScan(unittest.TestCase):
 
     def test_pip_and_uv_environment_options_are_refused(self):
         for var in ("PIP_INDEX_URL", "PIP_REQUIRE_VIRTUALENV", "UV_INDEX_URL", "UV_PYTHON", "PIPX_HOME"):
-            why = BL.env_refusal("repo_env", f"{var}=x")
+            why = bl.env_refusal("repo_env", f"{var}=x")
             self.assertIn("never execute", why or "", var)
-        self.assertIsNone(BL.env_refusal("repo_env", "PIPELINE=1"))
+        self.assertIsNone(bl.env_refusal("repo_env", "PIPELINE=1"))
 
     def test_separate_value_env_option_in_rc(self):
         (self.p / ".bazelrc").write_text("build --repo_env CARGO_BAZEL_REPIN=true\n")
