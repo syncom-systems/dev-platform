@@ -15,24 +15,10 @@
           },
           "purl": "pkg:generic/python"
         },
-        "uv": {
-          "version": "0.13.4",
-          "probe": {
-            "argv": [
-              "uv",
-              "--version"
-            ],
-            "pattern": "uv (\\S+)"
-          },
-          "purl": "pkg:pypi/uv@0.13.4"
-        },
         "ruff": {
           "version": "0.17.0",
           "probe": {
             "argv": [
-              "uvx",
-              "--from",
-              "ruff==0.17.0",
               "ruff",
               "--version"
             ],
@@ -117,6 +103,20 @@
               "libutil.so.1",
               "libgcc_s.so.1"
             ]
+          },
+          "source": {
+            "darwin-arm64": {
+              "url": "https://github.com/astral-sh/ruff/releases/download/0.17.0/ruff-aarch64-apple-darwin.tar.gz",
+              "sha256": "59afe64c227e5f9a39d85c4d6be6e2d8e9a85c55f0887baad9c9e2f775a1c119",
+              "strip": "ruff-aarch64-apple-darwin",
+              "into": "bin"
+            },
+            "linux-x86_64": {
+              "url": "https://github.com/astral-sh/ruff/releases/download/0.17.0/ruff-x86_64-unknown-linux-gnu.tar.gz",
+              "sha256": "c94fc1dc71f054d06d9f1149442dcb471516aa2b7d4b7e8124e05d082d4c91d3",
+              "strip": "ruff-x86_64-unknown-linux-gnu",
+              "into": "bin"
+            }
           }
         }
       }

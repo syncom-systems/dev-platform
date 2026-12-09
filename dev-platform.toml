@@ -26,7 +26,7 @@ inputs = ["src/**", "tests/**", "fixtures/**", "schemas/**"]
 [[check]]
 id = "lint"
 adapter = "exec"
-argv = ["uvx", "--from", "ruff==0.17.0", "ruff", "check", "."]
+argv = ["ruff", "check", "."]
 stages = ["edit", "pre-commit", "pre-merge", "full"]
 obligation = "change"
 inputs = ["**/*.py"]
@@ -34,7 +34,7 @@ inputs = ["**/*.py"]
 [[check]]
 id = "format"
 adapter = "exec"
-argv = ["uvx", "--from", "ruff==0.17.0", "ruff", "format", "--check", "."]
+argv = ["ruff", "format", "--check", "."]
 stages = ["pre-commit", "pre-merge", "full"]
 obligation = "change"
 inputs = ["**/*.py"]

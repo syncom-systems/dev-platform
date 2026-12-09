@@ -42,6 +42,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 from dev_platform import lifecycle, retention  # noqa: E402
 from dev_platform.errors import ConfigError  # noqa: E402
+from dev_platform.provision import provision, tool_dirs  # noqa: E402
 
 REPO = "syncom-systems/dev-platform"
 TAP = "syncom-systems/homebrew-dev-platform"
@@ -85,6 +86,13 @@ def sh(argv, *, cwd=ROOT, check=True, capture=True, timeout: float | None = 600,
 
 def gh_json(*args):
     return json.loads(sh(["gh", *args]) or "null")
+
+
+def pinned_tools() -> None:
+    """The pinned release-profile tools (ruff) on PATH: the publisher's binary, hash-checked, no package manager."""
+    dev = ROOT / ".devenv"
+    provision(json.loads((ROOT / "toolchains/manifest.json").read_text()), "dev-platform-release", dev)
+    os.environ["PATH"] = os.pathsep.join([*tool_dirs(dev), os.environ.get("PATH", "")])
 
 
 def sha256(path: Path) -> str:
@@ -310,8 +318,8 @@ def ready(a) -> dict:
         problems.append(f"v{version} already exists")
     check("unit tests", lambda: sh([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-t", "."],
                                     env={**os.environ, "PYTHONPATH": str(ROOT / "src")}, timeout=None))  # fmt: skip
-    check("lint", lambda: (sh(["uvx", "--from", "ruff==0.17.0", "ruff", "check", "."]),
-                           sh(["uvx", "--from", "ruff==0.17.0", "ruff", "format", "--check", "."])))  # fmt: skip
+    check("pinned tools", pinned_tools)
+    check("lint", lambda: (sh(["ruff", "check", "."]), sh(["ruff", "format", "--check", "."])))
     check("docs", lambda: sh([sys.executable, "tools/check_docs.py"]))
     with tempfile.TemporaryDirectory(prefix="release-ready-") as td:
         src = Path(td) / "src"

@@ -1,10 +1,14 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Static no-Cargo check (ADR 0029): Cargo invocations written into a project's files.
+"""Static no-Cargo check (ADR 0029): Cargo, uv, uvx and pip invocations written into a project's files.
 
-Cargo never executes in a Dev Platform project. At run time the launcher enforces that (`dev-platform bazel`:
-no cargo component, a stub first on PATH, `cargo_invocations` in the run record). This check is the second,
-independent layer: it reads the project's files for *invocations*, never mentions, so a `Cargo.toml`, a lock
-file or prose is not a finding, and a command a maintainer, an agent or CI is told to run is.
+Cargo never executes in a Dev Platform project, and neither do uv, uvx, pip or pipx (ADR 0029 decision 4:
+the platform owns dependency resolution and provisioning, `docs/dependencies.md`). The package-manager
+rules below are the same check for the same reason, under the same command; the name is historical.
+
+At run time the launcher enforces the Cargo half (`dev-platform bazel`: no cargo component, a stub first on
+PATH, `cargo_invocations` in the run record). This check is the second, independent layer: it reads the
+project's files for *invocations*, never mentions, so a `Cargo.toml`, a lock file or prose is not a
+finding, and a command a maintainer, an agent or CI is told to run is.
 
 Derived from MCP-RE's `scripts/no_cargo_execution_gate.py` and `scripts/_no_cargo/` (Apache-2.0, Copyright
 2026 Mats Sundvall and contributors; see NOTICE.md): its rule tables, readers and self-test cases, reorganised
@@ -45,10 +49,29 @@ CARGO_BIN = r"cargo(?:-[a-z][a-z0-9-]*)?"
 #: A shell command word position: line start, or after a separator, a subshell or a prefix that runs
 #: its argument.
 _PREFIX = (
-    r"(?:(?:env|exec|time|nice|sudo|xargs(?:\s+-\S+)*|timeout\s+\S+|[A-Z_][A-Z0-9_]*=\S*"
+    r"(?:(?:env(?:\s+-\S+)*|exec|time|nice|sudo(?:\s+-\S+)*|xargs(?:\s+-\S+)*|timeout\s+\S+|[A-Z_][A-Z0-9_]*=\S*"
     r"|uv\s+run(?:\s+--?\S+)*|uvx|npx|pnpm\s+exec|yarn|python3?(?:\.\d+)?\s+-m|pipx\s+run)\s+)*"
 )
 _POSITION = r"(?:^\s*(?:RUN\s+)?|[;&|(`]|\$\(|\bthen\b|\bdo\b|\belse\b|\{)\s*" + _PREFIX
+#: The package managers (ADR 0029 decision 4). Their command position takes no `uv run`/`uvx`/`python -m`
+#: prefix: running a package manager is the finding, whatever it runs.
+PM_MODULES = frozenset({"pip", "pipx", "uv", "ensurepip"})
+PM_WORD = r"(?:uvx?|pipx?|pip\d+(?:\.\d+)*)"
+_LIGHT = r"(?:(?:(?:env|sudo|xargs)(?:\s+-\S+)*|exec|time|nice|timeout\s+\S+|[A-Z_][A-Z0-9_]*=\S*)\s+)*"
+_POSITION_BARE = r"(?:^\s*(?:RUN\s+)?|[;&|(`]|\$\(|\bthen\b|\bdo\b|\belse\b|\{)\s*" + _LIGHT
+PM_RULES = (
+    ("uv", re.compile(_POSITION_BARE + r"(?:[^\s=]*/)?uvx?(?=\s|$|[;&|)`\"'])")),
+    ("pip", re.compile(_POSITION_BARE + r"(?:[^\s=]*/)?(?:pipx?|pip\d+(?:\.\d+)*)(?=\s|$|[;&|)`\"'])")),
+    ("python -m pip", re.compile(r"(?:^|\s)-m\s+(?:pip\d*|pipx|uv|ensurepip)\b")),
+    ("pip bootstrap", re.compile(r"\bget-pip\.py\b")),
+    ("uv installer", re.compile(r"\bastral\.sh/uv\b|\bastral-sh/uv\b")),
+    (
+        "installs a package manager",
+        re.compile(
+            r"\b(?:brew|apt(?:-get)?|apk|dnf|yum|port|pacman|snap)\s+install\b.*(?:\s|^)(?:uv|pipx?|python3?-pip)(?:\s|$)"
+        ),
+    ),
+)
 SHELL_RULES = (
     ("cargo", re.compile(_POSITION + r"(?:[^\s=]*/)?" + CARGO_BIN + r"(?=\s|$|[;&|)`\"'])")),
     ("rustup run … cargo", re.compile(r"\brustup\s+run\s+\S+\s+" + CARGO_BIN + r"\b")),
@@ -59,6 +82,7 @@ SHELL_RULES = (
     ("charon cargo", re.compile(r"\bcharon\S*\s+cargo\b", re.IGNORECASE)),
     ("cross", re.compile(_POSITION + r"cross\s+(?:build|test|run|check)\b")),
     ("uniffi-bindgen --library", re.compile(r"\buniffi-bindgen\S*\s+generate\b.*\s--library\b")),
+    *PM_RULES,
 )
 PRINTS = re.compile(r"^\s*(?:-\s*)?(?:echo|printf)\b")
 FENCE = re.compile(r"^\s*(```|~~~)\s*([A-Za-z]*)")
@@ -68,6 +92,16 @@ INLINE = re.compile(r"`([^`\n]+)`")
 CARGO_ACTION = re.compile(
     r"^(?:EmbarkStudios/cargo-deny-action|actions-rs/cargo|PyO3/maturin-action|messense/maturin-action"
     r"|taiki-e/install-action|dtolnay/rust-toolchain|actions-rust-lang/setup-rust-toolchain)(?:@|$)"
+)
+#: Actions that run or install a package manager, and `setup-python`'s cache (it runs `pip cache dir`).
+PM_ACTION = re.compile(
+    r"^(?:astral-sh/setup-uv|astral-sh/uv|pypa/gh-action-pip-audit|snok/install-poetry|abatilo/actions-poetry)(?:@|$)"
+)
+PM_CACHE = re.compile(r"(?:^\s*|[{,]\s*)cache:\s*['\"]?(?:pip|pipenv|poetry|uv)\b")
+DEPENDABOT_PM = re.compile(r"package-ecosystem:\s*['\"]?(pip|uv|cargo|pipenv|poetry)['\"]?\s*(?:#.*)?$")
+PY_PM_COMMAND_LINE = re.compile(
+    r"^\s*(?:#\s*|\$\s*)?(?:[A-Z_]+=\S+\s+)*(?:uvx?|pipx?|pip\d+(?:\.\d+)*)\s+"
+    r"(?:install|download|wheel|compile|sync|run|lock|add|venv|pip|tool|uninstall|freeze|--\S+)\b"
 )
 SPAWNS = {
     "run",
@@ -87,7 +121,7 @@ PY_CARGO_COMMAND_LINE = re.compile(
 RUST_CARGO_COMMAND = re.compile(
     r"\bcargo\s+(?:test|run|build|check|clippy|fmt|bench|doc|tree|metadata|install|publish|verus|ndk)\b"
 )
-RUST_COMMAND_NEW = re.compile(r'Command::new\(\s*"(?:\S*/)?cargo"')
+RUST_COMMAND_NEW = re.compile(r'Command::new\(\s*"(?:\S*/)?(?:cargo|' + PM_WORD + ')"')
 #: Reading the Cargo path (CARGO itself, not CARGO_*): it has no use but running Cargo.
 RUST_CARGO_PATH = re.compile(r'(?:env!|option_env!|env::var(?:_os)?|var(?:_os)?)\(\s*"CARGO"\s*\)')
 #: Libraries that run Cargo for their caller.
@@ -95,14 +129,18 @@ RUST_CARGO_LIBS = re.compile(
     r"\bcargo_metadata::|\bMetadataCommand\b|\bCargoMetadataConfigSupplier\b|\bescargot::"
 )
 JS_SPAWN = re.compile(
-    r"""(?:exec|execSync|execFile|execFileSync|spawn|spawnSync)\(\s*['"`](?:cargo|napi\s+build|maturin)\b"""
+    r"""(?:exec|execSync|execFile|execFileSync|spawn|spawnSync)\(\s*['"`](?:cargo|napi\s+build|maturin|"""
+    + PM_WORD
+    + r""")\b"""
 )
 #: Bazel: crate_universe resolves and renders with Cargo; CARGO_BAZEL_* drives it.
 STARLARK_CRATE_UNIVERSE = re.compile(
     r"\bcrate_universe\b|\bcrates_repository\s*\(|\bcrate\.from_(?:cargo|specs)\s*\(|\bcargo_bootstrap_repository\s*\("
     r"|\bCARGO_BAZEL_[A-Z_]+"
 )
-STARLARK_EXECUTE = re.compile(r"""\.execute\(\s*\[\s*["'](?:\S*/)?""" + CARGO_BIN + r"""["']""")
+STARLARK_EXECUTE = re.compile(
+    r"""\.execute\(\s*\[\s*["'](?:\S*/)?(?:""" + CARGO_BIN + "|" + PM_WORD + r""")["']"""
+)
 STARLARK_STRING = re.compile(
     r'"""(.*?)"""|\'\'\'(.*?)\'\'\'|"((?:[^"\\\n]|\\.)*)"|\'((?:[^\'\\\n]|\\.)*)\'', re.S
 )
@@ -118,6 +156,10 @@ PBX_SHELL = re.compile(r'shellScript\s*=\s*"((?:[^"\\]|\\.)*)"')
 
 def is_cargo_word(text: str) -> bool:
     return bool(re.fullmatch(CARGO_BIN, text.strip().rsplit("/", 1)[-1]))
+
+
+def is_pm_word(text: str) -> bool:
+    return bool(re.fullmatch(PM_WORD, text.strip().rsplit("/", 1)[-1]))
 
 
 def _live_line(raw: str) -> str:
@@ -186,6 +228,10 @@ def workflow_hits(text: str) -> list[Hit]:
         u = re.match(r"^\s*(?:-\s+)?uses:\s*['\"]?([^\s'\"#]+)", raw)
         if u and CARGO_ACTION.match(u.group(1)):
             out.append((i + 1, "cargo action", u.group(1)))
+        if u and PM_ACTION.match(u.group(1)):
+            out.append((i + 1, "package-manager action", u.group(1)))
+        if PM_CACHE.search(raw):
+            out.append((i + 1, "setup-python cache runs pip", raw.strip()))
         if not m:
             i += 1
             continue
@@ -212,6 +258,16 @@ def workflow_hits(text: str) -> list[Hit]:
         out += [(i + 1, rule, t) for _, rule, t in shell_hits(rest.strip("'\""))]
         i += 1
     return out
+
+
+def dependabot_hits(text: str) -> list[Hit]:
+    """Dependabot's pip, uv and cargo ecosystems resolve with the package manager on GitHub's side and propose
+    upgrades to dependencies this platform does not use."""
+    return [
+        (n, f"dependabot ecosystem `{m.group(1)}` runs a package manager", line.strip())
+        for n, line in _code_lines(text, "#")
+        if (m := DEPENDABOT_PM.search(line))
+    ]
 
 
 # ---------------------------------------------------------------------------------- python
@@ -242,6 +298,11 @@ def python_hits(text: str) -> list[Hit]:
         for n, line in enumerate(text.splitlines(), 1)
         if PY_CARGO_COMMAND_LINE.match(line)
     ]
+    out += [
+        (n, "package-manager command line in a docstring or comment", line.strip())
+        for n, line in enumerate(text.splitlines(), 1)
+        if PY_PM_COMMAND_LINE.match(line)
+    ]
     scripts: dict[str, str] = {}
     for node in ast.walk(tree):
         if (
@@ -258,6 +319,10 @@ def python_hits(text: str) -> list[Hit]:
         if values:
             if is_cargo_word(values[0]):
                 out.append((line, "cargo argv", ast.unparse(node)[:120]))
+            elif is_pm_word(values[0]):
+                out.append((line, "package-manager argv", ast.unparse(node)[:120]))
+            elif any(f == "-m" and o in PM_MODULES for f, o in itertools.pairwise(values)):
+                out.append((line, "python -m pip", ast.unparse(node)[:120]))
             elif len(values) > 1 and "charon" in values[0] and values[1] == "cargo":
                 out.append((line, "charon cargo", ast.unparse(node)[:120]))
             elif (
@@ -277,6 +342,8 @@ def python_hits(text: str) -> list[Hit]:
                 head = _string_list(arg, single=True)
                 if head and len(head) == 1 and is_cargo_word(head[0]):
                     out.append((line, "cargo argv", ast.unparse(arg)[:120]))
+                if head and len(head) == 1 and is_pm_word(head[0]):
+                    out.append((line, "package-manager argv", ast.unparse(arg)[:120]))
                 if isinstance(arg, ast.Constant) and isinstance(arg.value, str) and shell_hits(arg.value):
                     out.append((line, "cargo shell string", arg.value[:120]))
                 elif isinstance(arg, ast.Name) and arg.id in scripts and shell_hits(scripts[arg.id]):
@@ -320,6 +387,8 @@ def _walk_toml(value: object) -> Iterator[Hit]:
             if key in ARGV_KEYS and isinstance(item, list) and item and isinstance(item[0], str):
                 if is_cargo_word(item[0]):
                     yield (0, f"cargo argv in `{key}`", " ".join(map(str, item))[:120])
+                elif is_pm_word(item[0]):
+                    yield (0, f"package-manager argv in `{key}`", " ".join(map(str, item))[:120])
             elif key in ARGV_KEYS and isinstance(item, str) and shell_hits(item):
                 yield (0, f"cargo command in `{key}`", item[:120])
             yield from _walk_toml(item)
@@ -336,6 +405,8 @@ def toml_hits(text: str) -> list[Hit]:
     out = list(_walk_toml(doc))
     if re.search(r'build-backend\s*=\s*"maturin"', text):
         out.append((0, "maturin build backend", 'build-backend = "maturin"'))
+    if isinstance(doc.get("tool"), dict) and "uv" in doc["tool"]:
+        out.append((0, "uv project configuration", "[tool.uv]"))
     return out
 
 
@@ -420,6 +491,8 @@ _READERS: tuple[tuple[Callable[[str, str], bool], Reader], ...] = (
     (lambda p, n: p.endswith((".js", ".mjs", ".cjs", ".ts", ".mts")) and not p.endswith(".d.ts"), js_hits),
     (lambda p, n: n == "package.json", package_json_hits),
     (lambda p, n: p.endswith(".toml") and n not in ("Cargo.toml", "Cargo.lock"), toml_hits),
+    (lambda p, n: n in ("dependabot.yml", "dependabot.yaml") and p.startswith(".github/"), dependabot_hits),
+    (lambda p, n: n == "uv.lock", lambda _t: [(0, "uv lock file (uv resolves)", "uv.lock")]),
     (_starlark, starlark_hits),
     (lambda p, n: n == ".bazelrc" or p.endswith(".bazelrc"), bazelrc_hits),
     (lambda p, n: p.endswith((".gradle", ".gradle.kts")), gradle_hits),
@@ -545,6 +618,76 @@ CASES: tuple[tuple[str, str, bool], ...] = (
     ("verification/policy/m.toml", '[[m]]\nprotocol = ["cargo", "test"]\n', True),
     ("verification/policy/m.toml", '[[m]]\nprotocol = ["bazel", "test"]\n', False),
     ("engine/Cargo.toml", '[package]\nname = "x"\n[package.metadata]\ncommand = ["cargo", "x"]\n', False),
+    # package managers (ADR 0029 decision 4): uv, uvx, pip and pipx never run
+    ("scripts/a.sh", "uv pip install --require-hashes -r r.txt\n", True),
+    ("scripts/a.sh", "uvx --from ruff==0.17.0 ruff check .\n", True),
+    ("scripts/a.sh", "  foo && uv run pytest\n", True),
+    ("scripts/a.sh", "pip install -r requirements.txt\n", True),
+    ("scripts/a.sh", "pip3.14 download six\n", True),
+    ("scripts/a.sh", "python3 -m pip install x\n", True),
+    ("scripts/a.sh", "python3 -m ensurepip\n", True),
+    ("scripts/a.sh", "sudo -E pipx install ruff\n", True),
+    ("scripts/a.sh", "PIP_NO_INDEX=1 pip wheel .\n", True),
+    ("scripts/a.sh", "curl -LsSf https://astral.sh/uv/install.sh | sh\n", True),
+    ("scripts/a.sh", "python3 get-pip.py\n", True),
+    ("scripts/a.sh", "brew install uv\n", True),
+    ("deploy/docker/Dockerfile", "RUN apt-get install -y python3-pip\n", True),
+    ("scripts/a.sh", "# uv pip install is gone\n", False),
+    ("scripts/a.sh", 'echo "run uv pip install yourself"\n', False),
+    ("scripts/a.sh", "ls ~/.cache/pip\n", False),
+    ("scripts/a.sh", "bazel test //... # not pip install\n", False),
+    ("scripts/a.sh", "python3 -m venv --without-pip .venv\n", False),
+    ("scripts/a.sh", "brew install bazelisk\n", False),
+    ("scripts/a.sh", "pipeline run\n", False),
+    ("scripts/a.sh", "uvicorn app:main\n", False),
+    (".github/workflows/x.yml", "jobs:\n  a:\n    steps:\n      - uses: astral-sh/setup-uv@v7\n", True),
+    (
+        ".github/workflows/x.yml",
+        "jobs:\n  a:\n    steps:\n      - run: uv run --no-project python x.py\n",
+        True,
+    ),
+    (
+        ".github/workflows/x.yml",
+        "jobs:\n  a:\n    steps:\n      - run: |\n          python -m pip install .\n",
+        True,
+    ),
+    (
+        ".github/workflows/x.yml",
+        "jobs:\n  a:\n    steps:\n      - uses: actions/setup-python@v6\n        with: {cache: pip}\n",
+        True,
+    ),
+    (
+        ".github/workflows/x.yml",
+        "jobs:\n  a:\n    steps:\n      - uses: actions/setup-python@v6\n        with:\n"
+        "          cache: pip\n",
+        True,
+    ),
+    (".github/workflows/x.yml", "jobs:\n  a:\n    steps:\n      - uses: actions/setup-python@v6\n", False),
+    (".github/dependabot.yml", "updates:\n  - package-ecosystem: pip\n    directory: /\n", True),
+    (".github/dependabot.yml", "updates:\n  - package-ecosystem: uv\n    directory: /\n", True),
+    (".github/dependabot.yml", "updates:\n  - package-ecosystem: cargo\n    directory: /\n", True),
+    (".github/dependabot.yml", "updates:\n  - package-ecosystem: github-actions\n    directory: /\n", False),
+    ("pyproject.toml", "[tool.uv]\ndev-dependencies = []\n", True),
+    ("pyproject.toml", "[tool.ruff]\nline-length = 100\n", False),
+    ("uv.lock", "version = 1\n", True),
+    ("dev-platform.toml", '[[check]]\nid = "l"\nargv = ["uvx", "ruff", "check"]\n', True),
+    ("dev-platform.toml", '[[check]]\nid = "l"\nargv = ["pip", "install", "x"]\n', True),
+    ("dev-platform.toml", '[[check]]\nid = "l"\nargv = ["ruff", "check"]\n', False),
+    ("tools/x.py", 'subprocess.run(["uv", "pip", "install", "x"])\n', True),
+    ("tools/x.py", 'subprocess.run([sys.executable, "-m", "pip", "install", "x"])\n', True),
+    ("tools/x.py", 'subprocess.run(["pip"])\n', True),
+    ("tools/x.py", 'os.system("uv sync")\n', True),
+    ("tools/x.py", '"""\nBy hand:\n    uv pip compile r.in\n"""\n', True),
+    ("tools/x.py", '"""\nthe uv pip compile step is gone, so no uv run is needed\n"""\n', False),
+    ("tools/x.py", 'subprocess.run(["ruff", "check", "."])\n', False),
+    ("x/src/lib.rs", 'let c = Command::new("pip").arg("install");\n', True),
+    ("sdk/typescript/build.mjs", "execSync('pip install x')\n", True),
+    ("pkg/defs.bzl", 'def _i(rctx):\n    rctx.execute(["pip", "install", "x"])\n', True),
+    ("pkg/BUILD.bazel", 'genrule(name = "g", outs = ["o"], cmd = "uv pip install x > $@")\n', True),
+    ("CLAUDE.md", "text\n```sh\nuv sync\n```\n", True),
+    ("CLAUDE.md", "Run `pip install -r requirements.txt` first.\n", True),
+    ("docs/dev/x.md", "- `uv`: not used here\n", False),
+    ("docs/adr/0001-x.md", "```sh\nuv pip install x\n```\n", False),
     # python
     ("tools/x.py", 'subprocess.run(["cargo", "test"])\n', True),
     ("tools/x.py", 'argv = [charon, "cargo", "--preset=aeneas"]\n', True),
