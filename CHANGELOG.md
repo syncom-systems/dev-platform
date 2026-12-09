@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+## 0.19.0
 Changed (ADR 0029: Cargo, uv, uvx and pip never execute, in this repository too):
 - Development, CI, provisioning and release publication no longer run uv, uvx or pip. `tools/setup_env.py` provisions the
   pinned ruff as the publisher's standalone binary (hash-checked; it has the closure digests the manifest already
