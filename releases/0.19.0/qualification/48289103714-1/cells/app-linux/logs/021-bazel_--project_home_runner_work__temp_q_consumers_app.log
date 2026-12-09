@@ -1,0 +1,225 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+WARNING: Build options --platform_suffix and --platforms have changed, discarding analysis cache (this can be expensive, see https://bazel.build/advanced/performance/iteration-speed).
+Analyzing: target //native:native_so (1 packages loaded, 1 target configured)
+Analyzing: target //native:native_so (1 packages loaded, 1 target configured)
+
+Analyzing: target //native:native_so (1 packages loaded, 452 targets configured)
+
+Analyzing: target //native:native_so (1 packages loaded, 452 targets configured)
+
+Analyzing: target //native:native_so (1 packages loaded, 452 targets configured)
+
+Analyzing: target //native:native_so (1 packages loaded, 452 targets configured)
+
+Analyzing: target //native:native_so (1 packages loaded, 452 targets configured)
+
+Analyzing: target //native:native_so (2 packages loaded, 6575 targets configured)
+
+Analyzing: target //native:native_so (2 packages loaded, 6575 targets configured)
+
+INFO: Analyzed target //native:native_so (3 packages loaded, 6697 targets configured).
+[107 / 110] [Prepa] Writing script external/rules_rust++crates+dpc__ring-0.17.14/build_script-
+[190 / 195] Running Cargo build script ring; 0s linux-sandbox ... (2 actions, 1 running)
+INFO: From Running Cargo build script ring:
+Build Script Warning: In file included from <built-in>:425:
+Build Script Warning: <command line>:3:9: warning: '__ANDROID_API__' macro redefined [-Wmacro-redefined]
+Build Script Warning:     3 | #define __ANDROID_API__ 24
+Build Script Warning:       |         ^
+Build Script Warning: <built-in>:416:9: note: previous definition is here
+Build Script Warning:   416 | #define __ANDROID_API__ __ANDROID_MIN_SDK_VERSION__
+Build Script Warning:       |         ^
+Build Script Warning: 1 warning generated.
+Build Script Warning: In file included from <built-in>:425:
+Build Script Warning: <command line>:3:9: warning: '__ANDROID_API__' macro redefined [-Wmacro-redefined]
+Build Script Warning:     3 | #define __ANDROID_API__ 24
+Build Script Warning:       |         ^
+Build Script Warning: <built-in>:416:9: note: previous definition is here
+Build Script Warning:   416 | #define __ANDROID_API__ __ANDROID_MIN_SDK_VERSION__
+Build Script Warning:       |         ^
+Build Script Warning: 1 warning generated.
+Build Script Warning: In file included from <built-in>:425:
+Build Script Warning: <command line>:3:9: warning: '__ANDROID_API__' macro redefined [-Wmacro-redefined]
+Build Script Warning:     3 | #define __ANDROID_API__ 24
+Build Script Warning:       |         ^
+Build Script Warning: <built-in>:416:9: note: previous definition is here
+Build Script Warning:   416 | #define __ANDROID_API__ __ANDROID_MIN_SDK_VERSION__
+Build Script Warning:       |         ^
+Build Script Warning: 1 warning generated.
+Build Script Warning: In file included from <built-in>:425:
+Build Script Warning: <command line>:3:9: warning: '__ANDROID_API__' macro redefined [-Wmacro-redefined]
+Build Script Warning:     3 | #define __ANDROID_API__ 24
+Build Script Warning:       |         ^
+Build Script Warning: <built-in>:416:9: note: previous definition is here
+Build Script Warning:   416 | #define __ANDROID_API__ __ANDROID_MIN_SDK_VERSION__
+Build Script Warning:       |         ^
+Build Script Warning: 1 warning generated.
+Build Script Warning: In file included from <built-in>:425:
+Build Script Warning: <command line>:3:9: warning: '__ANDROID_API__' macro redefined [-Wmacro-redefined]
+Build Script Warning:     3 | #define __ANDROID_API__ 24
+Build Script Warning:       |         ^
+Build Script Warning: <built-in>:416:9: note: previous definition is here
+Build Script Warning:   416 | #define __ANDROID_API__ __ANDROID_MIN_SDK_VERSION__
+Build Script Warning:       |         ^
+Build Script Warning: 1 warning generated.
+Build Script Warning: In file included from <built-in>:425:
+Build Script Warning: <command line>:3:9: warning: '__ANDROID_API__' macro redefined [-Wmacro-redefined]
+Build Script Warning:     3 | #define __ANDROID_API__ 24
+Build Script Warning:       |         ^
+Build Script Warning: <built-in>:416:9: note: previous definition is here
+Build Script Warning:   416 | #define __ANDROID_API__ __ANDROID_MIN_SDK_VERSION__
+Build Script Warning:       |         ^
+Build Script Warning: 1 warning generated.
+Build Script Warning: In file included from <built-in>:425:
+Build Script Warning: <command line>:3:9: warning: '__ANDROID_API__' macro redefined [-Wmacro-redefined]
+Build Script Warning:     3 | #define __ANDROID_API__ 24
+Build Script Warning:       |         ^
+Build Script Warning: <built-in>:416:9: note: previous definition is here
+Build Script Warning:   416 | #define __ANDROID_API__ __ANDROID_MIN_SDK_VERSION__
+Build Script Warning:       |         ^
+Build Script Warning: 1 warning generated.
+Build Script Warning: In file included from <built-in>:425:
+Build Script Warning: <command line>:3:9: warning: '__ANDROID_API__' macro redefined [-Wmacro-redefined]
+Build Script Warning:     3 | #define __ANDROID_API__ 24
+Build Script Warning:       |         ^
+Build Script Warning: <built-in>:416:9: note: previous definition is here
+Build Script Warning:   416 | #define __ANDROID_API__ __ANDROID_MIN_SDK_VERSION__
+Build Script Warning:       |         ^
+Build Script Warning: 1 warning generated.
+Build Script Warning: In file included from <built-in>:425:
+Build Script Warning: <command line>:3:9: warning: '__ANDROID_API__' macro redefined [-Wmacro-redefined]
+Build Script Warning:     3 | #define __ANDROID_API__ 24
+Build Script Warning:       |         ^
+Build Script Warning: <built-in>:416:9: note: previous definition is here
+Build Script Warning:   416 | #define __ANDROID_API__ __ANDROID_MIN_SDK_VERSION__
+Build Script Warning:       |         ^
+Build Script Warning: 1 warning generated.
+Build Script Warning: In file included from <built-in>:425:
+Build Script Warning: <command line>:3:9: warning: '__ANDROID_API__' macro redefined [-Wmacro-redefined]
+Build Script Warning:     3 | #define __ANDROID_API__ 24
+Build Script Warning:       |         ^
+Build Script Warning: <built-in>:416:9: note: previous definition is here
+Build Script Warning:   416 | #define __ANDROID_API__ __ANDROID_MIN_SDK_VERSION__
+Build Script Warning:       |         ^
+Build Script Warning: 1 warning generated.
+Build Script Warning: In file included from <built-in>:425:
+Build Script Warning: <command line>:3:9: warning: '__ANDROID_API__' macro redefined [-Wmacro-redefined]
+Build Script Warning:     3 | #define __ANDROID_API__ 24
+Build Script Warning:       |         ^
+Build Script Warning: <built-in>:416:9: note: previous definition is here
+Build Script Warning:   416 | #define __ANDROID_API__ __ANDROID_MIN_SDK_VERSION__
+Build Script Warning:       |         ^
+Build Script Warning: 1 warning generated.
+Build Script Warning: In file included from <built-in>:425:
+Build Script Warning: <command line>:3:9: warning: '__ANDROID_API__' macro redefined [-Wmacro-redefined]
+Build Script Warning:     3 | #define __ANDROID_API__ 24
+Build Script Warning:       |         ^
+Build Script Warning: <built-in>:416:9: note: previous definition is here
+Build Script Warning:   416 | #define __ANDROID_API__ __ANDROID_MIN_SDK_VERSION__
+Build Script Warning:       |         ^
+Build Script Warning: 1 warning generated.
+Build Script Warning: In file included from <built-in>:426:
+Build Script Warning: <command line>:3:9: warning: '__ANDROID_API__' macro redefined [-Wmacro-redefined]
+Build Script Warning:     3 | #define __ANDROID_API__ 24
+Build Script Warning:       |         ^
+Build Script Warning: <built-in>:416:9: note: previous definition is here
+Build Script Warning:   416 | #define __ANDROID_API__ __ANDROID_MIN_SDK_VERSION__
+Build Script Warning:       |         ^
+Build Script Warning: 1 warning generated.
+Build Script Warning: In file included from <built-in>:426:
+Build Script Warning: <command line>:3:9: warning: '__ANDROID_API__' macro redefined [-Wmacro-redefined]
+Build Script Warning:     3 | #define __ANDROID_API__ 24
+Build Script Warning:       |         ^
+Build Script Warning: <built-in>:416:9: note: previous definition is here
+Build Script Warning:   416 | #define __ANDROID_API__ __ANDROID_MIN_SDK_VERSION__
+Build Script Warning:       |         ^
+Build Script Warning: 1 warning generated.
+Build Script Warning: In file included from <built-in>:426:
+Build Script Warning: <command line>:3:9: warning: '__ANDROID_API__' macro redefined [-Wmacro-redefined]
+Build Script Warning:     3 | #define __ANDROID_API__ 24
+Build Script Warning:       |         ^
+Build Script Warning: <built-in>:416:9: note: previous definition is here
+Build Script Warning:   416 | #define __ANDROID_API__ __ANDROID_MIN_SDK_VERSION__
+Build Script Warning:       |         ^
+Build Script Warning: 1 warning generated.
+Build Script Warning: In file included from <built-in>:426:
+Build Script Warning: <command line>:3:9: warning: '__ANDROID_API__' macro redefined [-Wmacro-redefined]
+Build Script Warning:     3 | #define __ANDROID_API__ 24
+Build Script Warning:       |         ^
+Build Script Warning: <built-in>:416:9: note: previous definition is here
+Build Script Warning:   416 | #define __ANDROID_API__ __ANDROID_MIN_SDK_VERSION__
+Build Script Warning:       |         ^
+Build Script Warning: 1 warning generated.
+Build Script Warning: In file included from <built-in>:426:
+Build Script Warning: <command line>:3:9: warning: '__ANDROID_API__' macro redefined [-Wmacro-redefined]
+Build Script Warning:     3 | #define __ANDROID_API__ 24
+Build Script Warning:       |         ^
+Build Script Warning: <built-in>:416:9: note: previous definition is here
+Build Script Warning:   416 | #define __ANDROID_API__ __ANDROID_MIN_SDK_VERSION__
+Build Script Warning:       |         ^
+Build Script Warning: 1 warning generated.
+Build Script Warning: In file included from <built-in>:426:
+Build Script Warning: <command line>:3:9: warning: '__ANDROID_API__' macro redefined [-Wmacro-redefined]
+Build Script Warning:     3 | #define __ANDROID_API__ 24
+Build Script Warning:       |         ^
+Build Script Warning: <built-in>:416:9: note: previous definition is here
+Build Script Warning:   416 | #define __ANDROID_API__ __ANDROID_MIN_SDK_VERSION__
+Build Script Warning:       |         ^
+Build Script Warning: 1 warning generated.
+Build Script Warning: In file included from <built-in>:426:
+Build Script Warning: <command line>:3:9: warning: '__ANDROID_API__' macro redefined [-Wmacro-redefined]
+Build Script Warning:     3 | #define __ANDROID_API__ 24
+Build Script Warning:       |         ^
+Build Script Warning: <built-in>:416:9: note: previous definition is here
+Build Script Warning:   416 | #define __ANDROID_API__ __ANDROID_MIN_SDK_VERSION__
+Build Script Warning:       |         ^
+Build Script Warning: 1 warning generated.
+Build Script Warning: In file included from <built-in>:426:
+Build Script Warning: <command line>:3:9: warning: '__ANDROID_API__' macro redefined [-Wmacro-redefined]
+Build Script Warning:     3 | #define __ANDROID_API__ 24
+Build Script Warning:       |         ^
+Build Script Warning: <built-in>:416:9: note: previous definition is here
+Build Script Warning:   416 | #define __ANDROID_API__ __ANDROID_MIN_SDK_VERSION__
+Build Script Warning:       |         ^
+Build Script Warning: 1 warning generated.
+Build Script Warning: In file included from <built-in>:426:
+Build Script Warning: <command line>:3:9: warning: '__ANDROID_API__' macro redefined [-Wmacro-redefined]
+Build Script Warning:     3 | #define __ANDROID_API__ 24
+Build Script Warning:       |         ^
+Build Script Warning: <built-in>:416:9: note: previous definition is here
+Build Script Warning:   416 | #define __ANDROID_API__ __ANDROID_MIN_SDK_VERSION__
+Build Script Warning:       |         ^
+Build Script Warning: 1 warning generated.
+Build Script Warning: In file included from <built-in>:426:
+Build Script Warning: <command line>:3:9: warning: '__ANDROID_API__' macro redefined [-Wmacro-redefined]
+Build Script Warning:     3 | #define __ANDROID_API__ 24
+Build Script Warning:       |         ^
+Build Script Warning: <built-in>:416:9: note: previous definition is here
+Build Script Warning:   416 | #define __ANDROID_API__ __ANDROID_MIN_SDK_VERSION__
+Build Script Warning:       |         ^
+Build Script Warning: 1 warning generated.
+Build Script Warning: In file included from <built-in>:426:
+Build Script Warning: <command line>:3:9: warning: '__ANDROID_API__' macro redefined [-Wmacro-redefined]
+Build Script Warning:     3 | #define __ANDROID_API__ 24
+Build Script Warning:       |         ^
+Build Script Warning: <built-in>:416:9: note: previous definition is here
+Build Script Warning:   416 | #define __ANDROID_API__ __ANDROID_MIN_SDK_VERSION__
+Build Script Warning:       |         ^
+Build Script Warning: 1 warning generated.
+Build Script Warning: In file included from <built-in>:425:
+Build Script Warning: <command line>:3:9: warning: '__ANDROID_API__' macro redefined [-Wmacro-redefined]
+Build Script Warning:     3 | #define __ANDROID_API__ 24
+Build Script Warning:       |         ^
+Build Script Warning: <built-in>:416:9: note: previous definition is here
+Build Script Warning:   416 | #define __ANDROID_API__ __ANDROID_MIN_SDK_VERSION__
+Build Script Warning:       |         ^
+Build Script Warning: 1 warning generated.
+[193 / 195] Compiling Rust rlib lib v0.17.14 (168 files); 0s linux-sandbox
+INFO: Found 1 target...
+Target //native:native_so up-to-date:
+  /home/runner/.cache/bazel/_bazel_runner/d102f37b4f79be1f4596e0856d04e949/execroot/_main/bazel-out/k8-fastbuild-android_arm64/bin/native/libnative.so
+INFO: Elapsed time: 18.375s, Critical Path: 2.65s
+INFO: 84 processes: 111 action cache hit, 76 internal, 8 linux-sandbox.
+INFO: Build completed successfully, 84 total actions
+dev-platform bazel build: verified (exit 0)

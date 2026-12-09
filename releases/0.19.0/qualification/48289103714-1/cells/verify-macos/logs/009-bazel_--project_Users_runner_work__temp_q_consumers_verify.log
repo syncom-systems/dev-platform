@@ -1,0 +1,171 @@
+//extract:arith_model_test                                               PASSED in 0.2s
+//extract:money_model_test                                               PASSED in 0.2s
+//extract:user_model_test                                                PASSED in 0.2s
+//lean:audit_test                                                        PASSED in 0.2s
+//proofs:order_mutant_rejected                                           PASSED in 2.4s
+//proofs:order_proofs                                                    PASSED in 1.7s
+//spec:broken_mutex_rejected                                             PASSED in 1.9s
+//spec:mutex_apalache_rejected                                           PASSED in 6.8s
+//spec:mutex_apalache_test                                               PASSED in 6.8s
+//spec:mutex_tlc_test                                                    PASSED in 1.8s
+//verus:arith_test                                                       PASSED in 0.2s
+//verus:broken_rejected                                                  PASSED in 0.2s
+//verus:user_test                                                        PASSED in 0.2s
+
+Executed 13 out of 13 tests: 13 tests pass.
+There were tests whose specified size is too big. Use the --test_verbose_timeout_warnings command line option to see which ones these are.
+Computing main repo mapping: 
+Loading: 
+Loading: 1 packages loaded
+Analyzing: 30 targets (12 packages loaded, 6 targets configured)
+Analyzing: 30 targets (12 packages loaded, 6 targets configured)
+
+Analyzing: 30 targets (16 packages loaded, 14 targets configured)
+
+Analyzing: 30 targets (16 packages loaded, 14 targets configured)
+
+Analyzing: 30 targets (16 packages loaded, 14 targets configured)
+
+Analyzing: 30 targets (16 packages loaded, 14 targets configured)
+
+Analyzing: 30 targets (16 packages loaded, 14 targets configured)
+
+Analyzing: 30 targets (16 packages loaded, 14 targets configured)
+
+Analyzing: 30 targets (16 packages loaded, 14 targets configured)
+
+Analyzing: 30 targets (31 packages loaded, 476 targets configured)
+
+Analyzing: 30 targets (85 packages loaded, 823 targets configured)
+[5 / 6] checking cached actions
+Analyzing: 30 targets (94 packages loaded, 965 targets configured)
+[7 / 7] no actions running
+Analyzing: 30 targets (94 packages loaded, 965 targets configured)
+[7 / 7] no actions running
+Analyzing: 30 targets (94 packages loaded, 965 targets configured)
+[7 / 7] no actions running
+Analyzing: 30 targets (94 packages loaded, 965 targets configured)
+[7 / 7] no actions running
+Analyzing: 30 targets (94 packages loaded, 965 targets configured)
+[7 / 7] no actions running
+Analyzing: 30 targets (94 packages loaded, 965 targets configured)
+[7 / 7] no actions running
+Analyzing: 30 targets (94 packages loaded, 965 targets configured)
+[7 / 7] no actions running
+Analyzing: 30 targets (94 packages loaded, 965 targets configured)
+[7 / 7] no actions running
+Analyzing: 30 targets (94 packages loaded, 965 targets configured)
+[7 / 7] no actions running
+Analyzing: 30 targets (94 packages loaded, 965 targets configured)
+[7 / 7] no actions running
+Analyzing: 30 targets (96 packages loaded, 3434 targets configured)
+[7 / 7] no actions running
+Analyzing: 30 targets (96 packages loaded, 3434 targets configured)
+[7 / 7] no actions running
+Analyzing: 30 targets (96 packages loaded, 3434 targets configured)
+[7 / 7] no actions running
+Analyzing: 30 targets (96 packages loaded, 3434 targets configured)
+[7 / 7] no actions running
+Analyzing: 30 targets (96 packages loaded, 3434 targets configured)
+[7 / 7] no actions running
+Analyzing: 30 targets (97 packages loaded, 4694 targets configured)
+[7 / 7] no actions running
+Analyzing: 30 targets (97 packages loaded, 4694 targets configured)
+[7 / 7] no actions running
+Analyzing: 30 targets (98 packages loaded, 4694 targets configured)
+[7 / 7] no actions running
+Analyzing: 30 targets (101 packages loaded, 16590 targets configured)
+[7 / 7] no actions running
+Analyzing: 30 targets (101 packages loaded, 16590 targets configured)
+[7 / 7] no actions running
+Analyzing: 30 targets (101 packages loaded, 16590 targets configured)
+[7 / 7] no actions running
+Analyzing: 30 targets (103 packages loaded, 17245 targets configured)
+[7 / 10] checking cached actions
+Analyzing: 30 targets (103 packages loaded, 17245 targets configured)
+[7 / 10] checking cached actions
+Analyzing: 30 targets (117 packages loaded, 18002 targets configured)
+[10 / 15] Creating runfiles tree bazel-out/darwin_arm64-fastbuild/bin/proofs/order_mutant_rejected.sh.runfiles; 0s local
+Analyzing: 30 targets (121 packages loaded, 18577 targets configured)
+[15 / 20] checking cached actions
+Analyzing: 30 targets (121 packages loaded, 18577 targets configured)
+[15 / 20] checking cached actions
+Analyzing: 30 targets (121 packages loaded, 18577 targets configured)
+[17 / 22] Testing //proofs:order_mutant_rejected; 0s darwin-sandbox
+Analyzing: 30 targets (121 packages loaded, 18577 targets configured)
+[17 / 22] Testing //proofs:order_mutant_rejected; 1s darwin-sandbox ... (2 actions, 1 running)
+Analyzing: 30 targets (121 packages loaded, 18577 targets configured)
+[17 / 22] 1 / 7 tests; Testing //proofs:order_mutant_rejected; 2s darwin-sandbox ... (2 actions running)
+Analyzing: 30 targets (126 packages loaded, 18625 targets configured)
+[19 / 22] 2 / 7 tests; checking cached actions
+Analyzing: 30 targets (127 packages loaded, 18632 targets configured)
+[19 / 22] 2 / 7 tests; checking cached actions
+Analyzing: 30 targets (127 packages loaded, 18632 targets configured)
+[29 / 37] 2 / 7 tests; Creating runfiles tree bazel-out/darwin_arm64-fastbuild/bin/spec/broken_mutex_rejected.sh.runfiles; 0s local ... (3 actions, 2 running)
+Analyzing: 30 targets (127 packages loaded, 18632 targets configured)
+[43 / 51] 2 / 7 tests; Checking Lean module Order.Basic (Lean 4.35.0); 1s darwin-sandbox ... (3 actions running)
+Analyzing: 30 targets (127 packages loaded, 18632 targets configured)
+[43 / 51] 2 / 7 tests; Checking Lean module Order.Basic (Lean 4.35.0); 3s darwin-sandbox ... (3 actions running)
+Analyzing: 30 targets (128 packages loaded, 18767 targets configured)
+[43 / 51] 2 / 7 tests; Checking Lean module Order.Basic (Lean 4.35.0); 5s darwin-sandbox ... (3 actions running)
+Analyzing: 30 targets (128 packages loaded, 18767 targets configured)
+[44 / 51] 2 / 7 tests; Testing //spec:mutex_apalache_test; 5s darwin-sandbox ... (3 actions, 2 running)
+Analyzing: 30 targets (128 packages loaded, 18767 targets configured)
+[44 / 51] 2 / 7 tests; Testing //spec:mutex_apalache_test; 6s darwin-sandbox ... (3 actions running)
+Analyzing: 30 targets (128 packages loaded, 18767 targets configured)
+[47 / 51] 4 / 7 tests; Testing //spec:broken_mutex_rejected; 0s darwin-sandbox ... (3 actions running)
+Analyzing: 30 targets (128 packages loaded, 18767 targets configured)
+[47 / 51] 5 / 7 tests; Testing //spec:broken_mutex_rejected; 1s darwin-sandbox ... (3 actions running)
+Analyzing: 30 targets (128 packages loaded, 18767 targets configured)
+[49 / 51] 6 / 7 tests; Running Lean check //lean:audit; 2s darwin-sandbox
+Analyzing: 30 targets (128 packages loaded, 18767 targets configured)
+[49 / 51] 6 / 7 tests; Running Lean check //lean:audit; 5s darwin-sandbox
+Analyzing: 30 targets (129 packages loaded, 19470 targets configured)
+[117 / 225] 6 / 10 tests; Running Lean check //lean:audit; 6s darwin-sandbox ... (2 actions, 1 running)
+INFO: Analyzed 30 targets (129 packages loaded, 19891 targets configured).
+[189 / 390] 6 / 13 tests; Running Lean check //lean:audit; 7s darwin-sandbox ... (2 actions, 1 running)
+[255 / 487] 6 / 13 tests; Running Lean check //lean:audit; 9s darwin-sandbox
+[259 / 493] 6 / 13 tests; Running Lean check //lean:audit; 10s darwin-sandbox
+[333 / 494] 6 / 13 tests; Running Lean check //lean:audit; 11s darwin-sandbox ... (2 actions, 1 running)
+[355 / 494] 6 / 13 tests; Running Lean check //lean:audit; 12s darwin-sandbox ... (2 actions running)
+[435 / 506] 6 / 13 tests; Compiling Rust (without process_wrapper) rlib tinyjson (4 files) [for tool]; 1s darwin-sandbox ... (2 actions running)
+[436 / 506] 6 / 13 tests; Compiling Rust (without process_wrapper) rlib tinyjson (4 files) [for tool]; 1s darwin-sandbox ... (2 actions running)
+[437 / 506] 6 / 13 tests; Compiling Rust (without process_wrapper) bin process_wrapper (6 files) [for tool]; 1s darwin-sandbox ... (2 actions, 1 running)
+[437 / 506] 6 / 13 tests; Compiling Rust (without process_wrapper) bin process_wrapper (6 files) [for tool]; 3s darwin-sandbox ... (3 actions, 2 running)
+[437 / 506] 6 / 13 tests; Compiling Rust (without process_wrapper) bin process_wrapper (6 files) [for tool]; 4s darwin-sandbox ... (3 actions running)
+[438 / 506] 6 / 13 tests; Compiling Rust (without process_wrapper) bin process_wrapper (6 files) [for tool]; 5s darwin-sandbox ... (3 actions, 2 running)
+[440 / 507] 6 / 13 tests; Compiling Rust (without process_wrapper) bin process_wrapper (6 files) [for tool]; 6s darwin-sandbox ... (3 actions, 2 running)
+[444 / 508] 8 / 13 tests; Compiling Rust (without process_wrapper) bin process_wrapper (6 files) [for tool]; 8s darwin-sandbox ... (3 actions, 2 running)
+[447 / 508] 8 / 13 tests; Translating //extract:arith_model with the release's Aeneas; 1s darwin-sandbox ... (3 actions, 2 running)
+[455 / 509] 8 / 13 tests; Compiling Rust bin build_script_ (20 files) [for tool]; 0s darwin-sandbox ... (3 actions running)
+[460 / 509] 8 / 13 tests; Translating //extract:user_model with the release's Aeneas; 0s darwin-sandbox ... (3 actions running)
+[464 / 509] 8 / 13 tests; Compiling Rust bin build_script_host_ (22 files) [for tool]; 0s darwin-sandbox ... (3 actions, 2 running)
+[471 / 510] 8 / 13 tests; Compiling Rust rlib cargo_build_script_runner (2 files) [for tool]; 1s darwin-sandbox ... (3 actions running)
+[475 / 510] 10 / 13 tests; Compiling Rust rlib cargo_build_script_runner (2 files) [for tool]; 2s darwin-sandbox ... (3 actions running)
+[476 / 510] 10 / 13 tests; Verifying //verus:user_verus with the release's Verus; 1s darwin-sandbox ... (3 actions running)
+[479 / 511] 11 / 13 tests; Compiling Rust rlib cargo_build_script_runner (2 files) [for tool]; 2s darwin-sandbox ... (3 actions running)
+[483 / 511] 12 / 13 tests; Compiling Rust bin runner (1 file) [for tool]; 2s darwin-sandbox ... (2 actions running)
+[484 / 511] 12 / 13 tests; Compiling Rust bin runner (1 file) [for tool]; 1s darwin-sandbox ... (2 actions, 1 running)
+[490 / 511] 12 / 13 tests; Compiling Rust rlib lib v1.0.230 (20 files); 0s darwin-sandbox ... (3 actions, 2 running)
+[492 / 511] 12 / 13 tests; Compiling Rust rlib lib v1.0.230 (20 files); 2s darwin-sandbox ... (3 actions running)
+[493 / 511] 12 / 13 tests; Compiling Rust rlib lib v1.0.230 (20 files); 3s darwin-sandbox ... (3 actions, 2 running)
+[494 / 511] 12 / 13 tests; Compiling Rust rlib lib v1.0.230 (20 files); 4s darwin-sandbox ... (3 actions, 2 running)
+[499 / 511] 12 / 13 tests; Compiling Rust rlib lib_host v3.0.10 (96 files) [for tool]; 1s darwin-sandbox ... (2 actions, 1 running)
+[499 / 511] 12 / 13 tests; Compiling Rust rlib lib_host v3.0.10 (96 files) [for tool]; 2s darwin-sandbox ... (2 actions running)
+[500 / 511] 12 / 13 tests; Compiling Rust rlib lib_host v3.0.10 (96 files) [for tool]; 3s darwin-sandbox ... (2 actions running)
+[501 / 511] 12 / 13 tests; Compiling Rust rlib lib_host v3.0.10 (96 files) [for tool]; 5s darwin-sandbox ... (2 actions running)
+[502 / 511] 12 / 13 tests; Compiling Rust rlib lib_host v3.0.10 (96 files) [for tool]; 6s darwin-sandbox ... (2 actions, 1 running)
+[502 / 511] 12 / 13 tests; Compiling Rust rlib lib_host v3.0.10 (96 files) [for tool]; 8s darwin-sandbox ... (2 actions running)
+[503 / 511] 12 / 13 tests; Compiling Rust proc-macro lib_host v1.0.230 (28 files) [for tool]; 5s darwin-sandbox ... (2 actions, 1 running)
+[503 / 511] 12 / 13 tests; Compiling Rust proc-macro lib_host v1.0.230 (28 files) [for tool]; 7s darwin-sandbox ... (2 actions running)
+[504 / 511] 12 / 13 tests; Compiling Rust proc-macro lib_host v1.0.230 (28 files) [for tool]; 8s darwin-sandbox ... (2 actions, 1 running)
+[504 / 511] 12 / 13 tests; Compiling Rust proc-macro lib_host v1.0.230 (28 files) [for tool]; 9s darwin-sandbox ... (2 actions running)
+[506 / 511] 12 / 13 tests; Compiling Rust proc-macro lib_host v1.0.230 (28 files) [for tool]; 10s darwin-sandbox ... (2 actions running)
+[507 / 511] 12 / 13 tests; Compiling Rust proc-macro lib_host v1.0.230 (28 files) [for tool]; 11s darwin-sandbox ... (2 actions, 1 running)
+[509 / 512] 13 / 13 tests; Compiling Rust proc-macro lib_host v1.0.230 (28 files) [for tool]; 12s darwin-sandbox
+[510 / 512] 13 / 13 tests; Compiling Rust rlib lib v1.0.230 (25 files); 0s darwin-sandbox
+INFO: Found 17 targets and 13 test targets...
+INFO: Elapsed time: 137.473s, Critical Path: 50.21s
+INFO: 512 processes: 443 internal, 82 darwin-sandbox.
+INFO: Build completed successfully, 512 total actions
+dev-platform bazel test: verified (exit 0)

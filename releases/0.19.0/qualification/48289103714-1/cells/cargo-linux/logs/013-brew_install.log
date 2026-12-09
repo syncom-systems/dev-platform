@@ -1,0 +1,116 @@
+[34m==>[0m [1mWould install 1 formula:[0m
+syncom-systems/dev-platform/dev-platform 0.19.0
+[34m==>[0m [1mWould install 16 dependencies for dev-platform:[0m
+gh               2.106.1
+ca-certificates  2026-12-03
+mpdecimal        4.0.1
+openssl@4        4.1.1
+ncurses          6.6
+readline         8.3.6
+zlib-ng-compat   2.3.3_1
+sqlite           3.55.0
+xz               5.8.5
+lz4              1.11.1
+zstd             1.6.0
+bzip2            1.0.8
+expat            2.11.0
+libedit          20260512-3.1
+libffi           3.8.3
+python@3.14      3.14.11
+[34m==>[0m [1mInstalling dev-platform from syncom-systems/dev-platform[0m
+[32m==>[0m [1mInstalling dependencies for syncom-systems/dev-platform/dev-platform:[0m [32mgh[39m, [32mca-certificates[39m, [32mmpdecimal[39m, [32mopenssl@4[39m, [32mncurses[39m, [32mreadline[39m, [32mzlib-ng-compat[39m, [32msqlite[39m, [32mxz[39m, [32mlz4[39m, [32mzstd[39m, [32mbzip2[39m, [32mexpat[39m, [32mlibedit[39m, [32mlibffi[39m and [32mpython@3.14[39m[0m
+[32m==>[0m [1mInstalling syncom-systems/dev-platform/dev-platform dependency: [32mgh[39m (2.106.1)[0m
+[34m==>[0m [1mPouring gh--2.106.1.x86_64_linux.bottle.tar.gz[0m
+🍺  /home/linuxbrew/.linuxbrew/Cellar/gh/2.106.1: 252 files, 42.2MB
+[32m==>[0m [1mInstalling syncom-systems/dev-platform/dev-platform dependency: [32mca-certificates[39m (2026-12-03)[0m
+[34m==>[0m [1mPouring ca-certificates--2026-12-03.all.bottle.tar.gz[0m
+🍺  /home/linuxbrew/.linuxbrew/Cellar/ca-certificates/2026-12-03: 5 files, 206KB
+[32m==>[0m [1mInstalling syncom-systems/dev-platform/dev-platform dependency: [32mmpdecimal[39m (4.0.1)[0m
+[34m==>[0m [1mPouring mpdecimal--4.0.1.x86_64_linux.bottle.1.tar.gz[0m
+🍺  /home/linuxbrew/.linuxbrew/Cellar/mpdecimal/4.0.1: 22 files, 828KB
+[32m==>[0m [1mInstalling syncom-systems/dev-platform/dev-platform dependency: [32mopenssl@4[39m (4.1.1)[0m
+[34m==>[0m [1mPouring openssl@4--4.1.1.x86_64_linux.bottle.tar.gz[0m
+🍺  /home/linuxbrew/.linuxbrew/Cellar/openssl@4/4.1.1: 6,882 files, 31.4MB
+[32m==>[0m [1mInstalling syncom-systems/dev-platform/dev-platform dependency: [32mncurses[39m (6.6)[0m
+[34m==>[0m [1mPouring ncurses--6.6.x86_64_linux.bottle.tar.gz[0m
+🍺  /home/linuxbrew/.linuxbrew/Cellar/ncurses/6.6: 4,071 files, 11.7MB
+[32m==>[0m [1mInstalling syncom-systems/dev-platform/dev-platform dependency: [32mreadline[39m (8.3.6)[0m
+[34m==>[0m [1mPouring readline--8.3.6.x86_64_linux.bottle.tar.gz[0m
+🍺  /home/linuxbrew/.linuxbrew/Cellar/readline/8.3.6: 56 files, 3.1MB
+[32m==>[0m [1mInstalling syncom-systems/dev-platform/dev-platform dependency: [32mzlib-ng-compat[39m (2.3.3_1)[0m
+[34m==>[0m [1mPouring zlib-ng-compat--2.3.3_1.x86_64_linux.bottle.1.tar.gz[0m
+🍺  /home/linuxbrew/.linuxbrew/Cellar/zlib-ng-compat/2.3.3_1: 17 files, 628.7KB
+[32m==>[0m [1mInstalling syncom-systems/dev-platform/dev-platform dependency: [32msqlite[39m (3.55.0)[0m
+[34m==>[0m [1mPouring sqlite--3.55.0.x86_64_linux.bottle.tar.gz[0m
+🍺  /home/linuxbrew/.linuxbrew/Cellar/sqlite/3.55.0: 13 files, 5.3MB
+[32m==>[0m [1mInstalling syncom-systems/dev-platform/dev-platform dependency: [32mxz[39m (5.8.5)[0m
+[34m==>[0m [1mPouring xz--5.8.5.x86_64_linux.bottle.tar.gz[0m
+🍺  /home/linuxbrew/.linuxbrew/Cellar/xz/5.8.5: 97 files, 2.9MB
+[32m==>[0m [1mInstalling syncom-systems/dev-platform/dev-platform dependency: [32mlz4[39m (1.11.1)[0m
+[34m==>[0m [1mPouring lz4--1.11.1.x86_64_linux.bottle.tar.gz[0m
+🍺  /home/linuxbrew/.linuxbrew/Cellar/lz4/1.11.1: 28 files, 962.2KB
+[32m==>[0m [1mInstalling syncom-systems/dev-platform/dev-platform dependency: [32mzstd[39m (1.6.0)[0m
+[34m==>[0m [1mPouring zstd--1.6.0.x86_64_linux.bottle.tar.gz[0m
+🍺  /home/linuxbrew/.linuxbrew/Cellar/zstd/1.6.0: 35 files, 3.6MB
+[32m==>[0m [1mInstalling syncom-systems/dev-platform/dev-platform dependency: [32mbzip2[39m (1.0.8)[0m
+[34m==>[0m [1mPouring bzip2--1.0.8.x86_64_linux.bottle.2.tar.gz[0m
+🍺  /home/linuxbrew/.linuxbrew/Cellar/bzip2/1.0.8: 31 files, 619.5KB
+[32m==>[0m [1mInstalling syncom-systems/dev-platform/dev-platform dependency: [32mexpat[39m (2.11.0)[0m
+[34m==>[0m [1mPouring expat--2.11.0.x86_64_linux.bottle.tar.gz[0m
+🍺  /home/linuxbrew/.linuxbrew/Cellar/expat/2.11.0: 23 files, 1MB
+[32m==>[0m [1mInstalling syncom-systems/dev-platform/dev-platform dependency: [32mlibedit[39m (20260512-3.1)[0m
+[34m==>[0m [1mPouring libedit--20260512-3.1.x86_64_linux.bottle.tar.gz[0m
+🍺  /home/linuxbrew/.linuxbrew/Cellar/libedit/20260512-3.1: 61 files, 1.8MB
+[32m==>[0m [1mInstalling syncom-systems/dev-platform/dev-platform dependency: [32mlibffi[39m (3.8.3)[0m
+[34m==>[0m [1mPouring libffi--3.8.3.x86_64_linux.bottle.tar.gz[0m
+🍺  /home/linuxbrew/.linuxbrew/Cellar/libffi/3.8.3: 19 files, 1.3MB
+[32m==>[0m [1mInstalling syncom-systems/dev-platform/dev-platform dependency: [32mpython@3.14[39m (3.14.11)[0m
+[34m==>[0m [1mPouring python@3.14--3.14.11.x86_64_linux.bottle.tar.gz[0m
+🍺  /home/linuxbrew/.linuxbrew/Cellar/python@3.14/3.14.11: 3,370 files, 83.2MB
+[32m==>[0m [1mInstalling [32msyncom-systems/dev-platform/dev-platform[39m[0m
+🍺  /home/linuxbrew/.linuxbrew/Cellar/dev-platform/0.19.0: 102 files, 1.2MB, built in 0 seconds
+[32m==>[0m [1mCaveats[0m
+[34m==>[0m [1mdev-platform[0m
+This is the dev-platform CLI and launcher only. A project's committed pins
+(dev-platform.toml, dev-platform.release-pins.json) select its platform release:
+  dev-platform setup
+installs exactly that release with its own pinned trusted installer (release
+attestations are verified with gh: run `gh auth login` once), provisions its
+toolchains and runs its doctor. `brew upgrade` changes this CLI only; project
+pins, installed releases and CI are unaffected.
+[34m==>[0m [1mTrusted formula syncom-systems/dev-platform/dev-platform[0m
+[32m==>[0m [1mFetching downloads for: [32mdev-platform[39m[0m
+✔︎ Bottle Manifest gh (2.106.1)
+::warning::Landlock ABI 10 or later is required to deny all network access; found ABI 8. Applying the network restrictions supported by this kernel.
+✔︎ Bottle Manifest openssl@4 (4.1.1)
+✔︎ Bottle Manifest ca-certificates (2026-12-03)
+✔︎ Bottle Manifest readline (8.3.6)
+✔︎ Bottle Manifest zlib-ng-compat (2.3.3_1)
+✔︎ Bottle Manifest ncurses (6.6)
+✔︎ Bottle Manifest xz (5.8.5)
+✔︎ Bottle mpdecimal (4.0.1)
+✔︎ Bottle Manifest sqlite (3.55.0)
+✔︎ Bottle Manifest lz4 (1.11.1)
+✔︎ Bottle ca-certificates (2026-12-03)
+✔︎ Bottle zlib-ng-compat (2.3.3_1)
+✔︎ Bottle Manifest zstd (1.6.0)
+✔︎ Bottle gh (2.106.1)
+✔︎ Bottle readline (8.3.6)
+✔︎ Bottle openssl@4 (4.1.1)
+✔︎ Bottle Manifest bzip2 (1.0.8)
+✔︎ Bottle Manifest expat (2.11.0)
+✔︎ Bottle Manifest mpdecimal (4.0.1)
+✔︎ Bottle ncurses (6.6)
+✔︎ Bottle Manifest libffi (3.8.3)
+✔︎ Bottle Manifest python@3.14 (3.14.11)
+✔︎ Formula dev-platform (0.19.0)
+✔︎ Bottle lz4 (1.11.1)
+✔︎ Bottle Manifest libedit (20260512-3.1)
+✔︎ Bottle xz (5.8.5)
+✔︎ Bottle sqlite (3.55.0)
+✔︎ Bottle zstd (1.6.0)
+✔︎ Bottle expat (2.11.0)
+✔︎ Bottle bzip2 (1.0.8)
+✔︎ Bottle libffi (3.8.3)
+✔︎ Bottle libedit (20260512-3.1)
+✔︎ Bottle python@3.14 (3.14.11)

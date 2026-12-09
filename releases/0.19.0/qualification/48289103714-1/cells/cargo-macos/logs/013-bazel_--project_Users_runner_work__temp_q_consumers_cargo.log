@@ -1,0 +1,50 @@
+Extracting Bazel installation...
+Starting local Bazel server (9.3.1) and connecting to it...
+Computing main repo mapping: 
+Computing main repo mapping: 
+Computing main repo mapping: 
+Computing main repo mapping: 
+Loading: 
+Loading: 1 packages loaded
+Analyzing: target //:plain (6 packages loaded, 6 targets configured)
+Analyzing: target //:plain (6 packages loaded, 6 targets configured)
+
+Analyzing: target //:plain (7 packages loaded, 7 targets configured)
+
+Analyzing: target //:plain (21 packages loaded, 8 targets configured)
+
+Analyzing: target //:plain (58 packages loaded, 8 targets configured)
+
+Analyzing: target //:plain (62 packages loaded, 8 targets configured)
+
+Analyzing: target //:plain (85 packages loaded, 468 targets configured)
+
+Analyzing: target //:plain (85 packages loaded, 468 targets configured)
+
+Analyzing: target //:plain (89 packages loaded, 483 targets configured)
+
+Analyzing: target //:plain (89 packages loaded, 483 targets configured)
+
+Analyzing: target //:plain (89 packages loaded, 483 targets configured)
+
+Analyzing: target //:plain (89 packages loaded, 483 targets configured)
+
+Analyzing: target //:plain (89 packages loaded, 483 targets configured)
+
+Analyzing: target //:plain (89 packages loaded, 483 targets configured)
+
+Analyzing: target //:plain (92 packages loaded, 503 targets configured)
+
+Analyzing: target //:plain (92 packages loaded, 503 targets configured)
+
+INFO: Analyzed target //:plain (100 packages loaded, 1118 targets configured).
+[154 / 171] [Prepa] Creating symlink external/rules_rust++rust+rust_macos_aarch64__aarch64-apple-darwin__stable_tools/rust_toolchain/lib/rustlib/aarch64-apple-darwin/lib/libgetopts-7b4cf10fb0e02c69.rmeta
+[168 / 171] [Prepa] Compiling Rust (without process_wrapper) bin process_wrapper (6 files) [for tool]
+[168 / 171] Compiling Rust (without process_wrapper) bin process_wrapper (6 files) [for tool]; 1s darwin-sandbox
+INFO: Found 1 target...
+Target //:plain up-to-date:
+  /Users/runner/work/_temp/q/roots/control/0017e049289e6c48c8bd49683c04854d/execroot/_main/bazel-out/darwin_arm64-fastbuild/bin/libplain-1935506986.rlib
+INFO: Elapsed time: 32.042s, Critical Path: 2.97s
+INFO: 171 processes: 168 internal, 3 darwin-sandbox.
+INFO: Build completed successfully, 171 total actions
+dev-platform bazel build: verified (exit 0)

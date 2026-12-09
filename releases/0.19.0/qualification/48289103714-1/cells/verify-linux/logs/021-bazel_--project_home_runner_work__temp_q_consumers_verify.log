@@ -1,0 +1,17 @@
+bazel-out/k8-fastbuild/bin/leanbad/_lean/sorry/Bad/Sorry.olean.src/Bad/Sorry.lean:1:8: error: declaration uses `sorry`
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //leanbad:sorry (0 packages loaded, 0 targets configured)
+Analyzing: target //leanbad:sorry (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //leanbad:sorry (0 packages loaded, 2 targets configured).
+ERROR: /home/runner/work/_temp/q/consumers/verify/leanbad/BUILD.bazel:4:16: Checking Lean module Bad.Sorry (Lean 4.35.0) failed: (Exit 1): bash failed: error executing DpLeanCheck command (from dp_lean_library rule target //leanbad:sorry) /bin/bash -c ... (remaining 12 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+Target //leanbad:sorry failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 0.670s, Critical Path: 0.27s
+INFO: 2 processes: 2 internal.
+ERROR: Build did NOT complete successfully
+dev-platform bazel build: NOT verified (exit 1)

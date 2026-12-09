@@ -1,0 +1,58 @@
+Extracting Bazel installation...
+Starting local Bazel server (9.3.1) and connecting to it...
+Computing main repo mapping: 
+Computing main repo mapping: 
+Computing main repo mapping: 
+Loading: 
+Loading: 1 packages loaded
+Analyzing: target //extract:tw_llbc (6 packages loaded, 6 targets configured)
+Analyzing: target //extract:tw_llbc (6 packages loaded, 6 targets configured)
+
+Analyzing: target //extract:tw_llbc (7 packages loaded, 6 targets configured)
+
+Analyzing: target //extract:tw_llbc (7 packages loaded, 6 targets configured)
+
+Analyzing: target //extract:tw_llbc (7 packages loaded, 6 targets configured)
+
+Analyzing: target //extract:tw_llbc (7 packages loaded, 6 targets configured)
+
+Analyzing: target //extract:tw_llbc (7 packages loaded, 6 targets configured)
+
+Analyzing: target //extract:tw_llbc (57 packages loaded, 120 targets configured)
+
+Analyzing: target //extract:tw_llbc (96 packages loaded, 1081 targets configured)
+
+INFO: Analyzed target //extract:tw_llbc (106 packages loaded, 1186 targets configured).
+[159 / 169] [Prepa] Compiling Rust (without process_wrapper) bin process_wrapper (6 files) [for tool]
+INFO: From Compiling Rust (without process_wrapper) bin process_wrapper (6 files) [for tool]:
+warning: the gold linker is deprecated and has known bugs with Rust
+  |
+  = help: consider using LLD or ld from GNU binutils instead
+
+warning: 1 warning emitted
+
+INFO: From Compiling Rust bin tw_bs_ (1 file) [for tool]:
+warning: the gold linker is deprecated and has known bugs with Rust
+  |
+  = help: consider using LLD or ld from GNU binutils instead
+
+warning: 1 warning emitted
+
+[163 / 169] Compiling Rust rlib cargo_build_script_runner (2 files) [for tool]; 0s linux-sandbox
+[164 / 169] Compiling Rust bin runner (1 file) [for tool]; 0s linux-sandbox
+INFO: From Compiling Rust bin runner (1 file) [for tool]:
+warning: the gold linker is deprecated and has known bugs with Rust
+  |
+  = help: consider using LLD or ld from GNU binutils instead
+
+warning: 1 warning emitted
+
+INFO: Found 1 target...
+Target //extract:tw_llbc up-to-date:
+  /home/runner/work/_temp/q/roots/charon-cargo/ca9324abaf7d412fcce07a202ad48454/execroot/_main/bazel-out/k8-fastbuild/bin/extract/tw_llbc/tw_user.llbc
+INFO: Elapsed time: 21.936s, Critical Path: 2.71s
+INFO: 169 processes: 161 internal, 8 linux-sandbox.
+INFO: Build completed successfully, 169 total actions
+dev-platform bazel build: NOT verified (exit 1)
+  problem: Cargo was invoked in this run (/home/runner/work/_temp/dev-platform/cache/bazel/cargo-tripwire/dfd8a1f37185ed1d/bin/cargo --version); Cargo never executes (ADR 0029)
+  problem: Cargo was invoked in this run (/home/runner/work/_temp/q/roots/charon-cargo/ca9324abaf7d412fcce07a202ad48454/sandbox/linux-sandbox/6/execroot/_main/bazel-out/k8-fastbuild-ST-2fb6134363d9/bin/external/rules_rust++verify+dp_charon/nightly_toolchain/bin/cargo metadata); Cargo never executes (ADR 0029)
