@@ -1,5 +1,7 @@
 # Owner acceptance of a release: click to approve
 
+> Historical. The `accept` workflow and the `owner-approval` environment described here were removed by [ADR 0024](adr/0024-single-owner-release-authority.md); acceptance is now recorded as in ADR 0030. Kept as the record of the 0.2.1 procedure.
+
 Subject for v0.2.1: archive sha256 `3cc47abb71afcd279383f2c46386f46183f460ff3e91af7656a407030ba42044`, scope
 `platform-baseline` (`releases/0.2.1/ACCEPTANCE-PACKET.md`). Accepting is optional and blocks nothing else. Neither the
 platform nor its agent approves anything: the approval is a click on GitHub by the owner's logged-in account on the

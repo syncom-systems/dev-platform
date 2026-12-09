@@ -1,0 +1,8 @@
+name: ci
+on: push
+jobs:
+  a:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: astral-sh/setup-uv@v10
+      - run: uvx ruff check .

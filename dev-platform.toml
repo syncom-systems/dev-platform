@@ -21,12 +21,15 @@ adapter = "python"
 targets = ["tests"]
 stages = ["pre-commit", "pre-merge", "full"]
 obligation = "change"
-inputs = ["src/**", "tests/**", "fixtures/**", "schemas/**"]
+inputs = [
+  "src/**", "tests/**", "fixtures/**", "schemas/**",
+  "tools/**", ".github/**", "toolchains/**", "qualification/**", "docs/**", "dev-platform.toml",
+]
 
 [[check]]
 id = "lint"
 adapter = "exec"
-argv = ["uvx", "--from", "ruff==0.17.0", "ruff", "check", "."]
+argv = ["ruff", "check", "."]
 stages = ["edit", "pre-commit", "pre-merge", "full"]
 obligation = "change"
 inputs = ["**/*.py"]
@@ -34,7 +37,7 @@ inputs = ["**/*.py"]
 [[check]]
 id = "format"
 adapter = "exec"
-argv = ["uvx", "--from", "ruff==0.17.0", "ruff", "format", "--check", "."]
+argv = ["ruff", "format", "--check", "."]
 stages = ["pre-commit", "pre-merge", "full"]
 obligation = "change"
 inputs = ["**/*.py"]

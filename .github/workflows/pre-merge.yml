@@ -14,17 +14,22 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: {fetch-depth: 0, persist-credentials: false}
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
-        with: {python-version: "3.14"}
-      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
-        with: {version: "0.13.4"}
+        id: py311
+        with: {python-version: "3.11"}  # the oldest supported interpreter, run by path below
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with: {python-version: "3.14"}  # bootstrap only; setup_env.py provisions the pinned ruff
+      - name: Pinned ruff (the publisher's binary, hash-checked; no package manager)
+        run: |
+          python tools/setup_env.py dev-platform-release
+          echo "$PWD/.devenv/ruff/bin" >> "$GITHUB_PATH"
       - name: Full-stage self verification
         run: PYTHONPATH=src python -m dev_platform check --stage full --result result.json
       - name: Qualification criteria under ratified authority (ADR 0030)
         env: {BASE: "${{ github.event.pull_request.base.sha || github.event.before || 'HEAD~1' }}"}
         run: python3 -I qualification/check_criteria.py --base "$BASE"
       - name: Oldest supported Python (3.11) unit tests
-        run: |
-          uv run --python 3.11 --no-project env PYTHONPATH=src python -m unittest discover -s tests
+        env: {PY311: "${{ steps.py311.outputs.python-path }}"}
+        run: PYTHONPATH=src "$PY311" -m unittest discover -s tests
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with: {name: result, path: result.json}
@@ -42,10 +47,10 @@ jobs:
         with: {persist-credentials: false}
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with: {python-version: "3.14"}  # bootstrap only; the verified python is the one setup_env.py extracts
-      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
-        with: {version: "0.13.4"}
       - run: python tools/setup_env.py
-      - run: echo "$PWD/.devenv/venv/bin" >> "$GITHUB_PATH"
+      - run: |
+          echo "$PWD/.devenv/ruff/bin" >> "$GITHUB_PATH"
+          echo "$PWD/.devenv/python/bin" >> "$GITHUB_PATH"
       - name: Measure closures
         run: PYTHONPATH=src python -m dev_platform toolchain measure --profile dev-platform-release | tee measure.json
       - name: Verify closures against the manifest
@@ -80,8 +85,6 @@ jobs:
         with: {persist-credentials: false}
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with: {python-version: "3.14"}  # bootstrap only
-      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
-        with: {version: "0.13.4"}
       - run: python tools/setup_env.py ${{ matrix.profile }}
       - name: Qualify (real execution, then must-be-rejected scenarios)
         shell: bash

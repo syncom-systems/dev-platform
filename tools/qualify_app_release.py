@@ -16,6 +16,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import importlib.util
+import io
 import json
 import os
 import re
@@ -23,14 +24,20 @@ import shutil
 import subprocess
 import sys
 import zipapp
+import zipfile
 from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(ROOT / "src"))
 from recorded_repo import Repo  # noqa: E402
 
-LOCKS = ("Cargo.lock", "MODULE.bazel.lock", "uv.lock", "requirements.txt", "poetry.lock")
+from dev_platform.errors import ConfigError  # noqa: E402
+from dev_platform.pep import canonical  # noqa: E402
+from dev_platform.pydeps import Index  # noqa: E402
+
+LOCKS = ("Cargo.lock", "dependencies.lock", "MODULE.bazel.lock", "requirements.txt")
 APPROVER, STRANGER = "qualify-approver", "qualify-stranger"
 REPO = "example/qualified-app"
 NOW = datetime(2026, 10, 12, 12, 0, tzinfo=UTC)
@@ -54,9 +61,48 @@ class RecordedGitHub(Repo):
         super().sign(path, raw, verified=verified, author=author, committer=committer, **kw)
 
 
+def install_locked(requirements: str, target: Path, index: Index | None = None) -> list[str]:
+    """Install the hash-locked wheels of a requirements file into `target` without pip or uv (ADR 0029): each
+    `name==version` must have a wheel on the index whose sha256 is one of its `--hash` pins; the download is
+    re-hashed before it is unpacked. Anything else is refused: no source distribution, no unpinned requirement."""
+    index = index or Index()
+    entries: list[tuple[str, str, set[str]]] = []
+    text = re.sub(r"\\\n", " ", requirements)  # a pin continued with a backslash is one line
+    for line in text.splitlines():
+        line = line.split(" #", 1)[0].strip()
+        if not line or line.startswith("#"):
+            continue
+        m = re.match(r"([A-Za-z0-9_.-]+)==(\S+)((?:\s+--hash=sha256:[0-9a-f]{64})*)$", line)
+        if not m:
+            raise ConfigError([f"not an exact, hash-pinned requirement: {line[:80]}"])
+        entries.append((m[1], m[2], set(re.findall(r"sha256:([0-9a-f]{64})", m[3]))))
+    if not entries:
+        raise ConfigError(["no pinned requirement found"])
+    installed = []
+    for name, version, pins in entries:
+        if not pins:
+            raise ConfigError([f"{name}=={version}: no --hash pin"])
+        wheel = next(
+            (w for w in index.wheels(canonical(name)) if str(w.version) == version and w.sha256 in pins), None
+        )
+        if wheel is None:
+            raise ConfigError([f"{name}=={version}: no wheel on the index matches a pinned hash"])
+        data = index.get(wheel.url.split("#")[0])
+        if hashlib.sha256(data).hexdigest() != wheel.sha256:
+            raise ConfigError([f"{wheel.filename}: the download does not match its pinned hash"])
+        with zipfile.ZipFile(io.BytesIO(data)) as z:
+            for member in z.namelist():
+                parts = Path(member).parts
+                if member.startswith("/") or ".." in parts:
+                    raise ConfigError([f"{wheel.filename}: unsafe member {member!r}"])
+            z.extractall(target)
+        installed.append(f"{name}=={version}")
+    return installed
+
+
 def _artifact(consumer: Path, work: Path, git) -> tuple[Path, str, str, list[dict]]:
     """The artifact under approval. A hash-locked Python consumer is packaged as a real zipapp with its pinned
-    dependencies installed by `pip --require-hashes`; any other consumer gets a `git archive` stand-in."""
+    dependencies installed by the platform's hash-pinned wheel installer (no pip); any other consumer gets a `git archive` stand-in."""
     req = consumer / "requirements.txt"
     if not (req.is_file() and "--hash=sha256:" in req.read_text()):
         art = work / "source.tar"
@@ -66,15 +112,17 @@ def _artifact(consumer: Path, work: Path, git) -> tuple[Path, str, str, list[dic
     tree = work / "zipapp-tree"
     shutil.rmtree(tree, ignore_errors=True)
     tree.mkdir(parents=True)
-    pip = [sys.executable, "-m", "pip", "install", "--no-deps", "--no-compile", "--only-binary=:all:",
-           "--require-hashes", "--disable-pip-version-check", "--target", str(tree), "-r"]  # fmt: skip
-    ok = subprocess.run([*pip, str(req)], capture_output=True, text=True)
-    if ok.returncode:
-        raise RuntimeError(f"pinned dependencies did not install: {ok.stderr[-300:]}")
+    try:
+        install_locked(req.read_text(), tree)
+    except ConfigError as e:
+        raise RuntimeError(f"pinned dependencies did not install: {e}") from None
     # the lock must actually bind: a wrong hash is refused by the installer itself
-    bad = work / "requirements-bad-hash.txt"
-    bad.write_text(re.sub(r"sha256:[0-9a-f]{8}", "sha256:00000000", req.read_text()))
-    refused = subprocess.run([*pip, str(bad)], capture_output=True, text=True).returncode != 0
+    bad = re.sub(r"sha256:[0-9a-f]{8}", "sha256:00000000", req.read_text())
+    try:
+        install_locked(bad, work / "zipapp-refused")
+        refused = False
+    except ConfigError:
+        refused = True
     extra.append({"case": "dependency with a wrong lock hash is refused at install", "expected": "refused",
                   "actual": "refused" if refused else "installed", "ok": refused})  # fmt: skip
     shutil.copy(consumer / "app.py", tree / "app.py")
@@ -85,7 +133,12 @@ def _artifact(consumer: Path, work: Path, git) -> tuple[Path, str, str, list[dic
     smoke = subprocess.run([sys.executable, str(art)], capture_output=True, text=True)
     extra.append({"case": "built zipapp runs with the locked dependency", "expected": "locked-app 3",
                   "actual": smoke.stdout.strip(), "ok": smoke.stdout.strip() == "locked-app 3"})  # fmt: skip
-    return art, "app.pyz", "zipapp of the application with hash-locked dependencies installed by pip", extra
+    return (
+        art,
+        "app.pyz",
+        "zipapp of the application with hash-locked dependencies installed by the platform's hash-pinned wheel installer",
+        extra,
+    )
 
 
 def _digest(doc) -> str:

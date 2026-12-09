@@ -75,7 +75,19 @@ class ConfigTest(unittest.TestCase):
         self.assertIn(
             "the cargo adapter was retired", problems(text.replace("bazel_only = true", "bazel_only = false"))
         )
-        for tool in ("/usr/bin/cargo", "cargo-ndk", "maturin", "rustup"):
+        for tool in [
+            "/usr/bin/cargo",
+            "cargo-ndk",
+            "maturin",
+            "rustup",
+            "uv",
+            "uvx",
+            "pip",
+            "pip3",
+            "pip3.14",
+            "pipx",
+            "/opt/x/uv",
+        ]:
             exec_text = text.replace('adapter = "cargo"', f'adapter = "exec"\nargv = ["{tool}", "x"]')
             self.assertIn("Cargo never executes", problems(exec_text), tool)
         ok = text.replace('adapter = "cargo"', 'adapter = "exec"\nargv = ["bazel", "test", "//..."]')

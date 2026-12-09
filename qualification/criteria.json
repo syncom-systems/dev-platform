@@ -867,6 +867,47 @@
       ]
     },
     {
+      "id": "no-package-manager-static",
+      "group": "cargo",
+      "consumer": "cargo",
+      "hosts": [
+        "macos",
+        "linux"
+      ],
+      "criteria": [
+        "no-cargo"
+      ],
+      "summary": "`dev-platform no-cargo` flags uv, uvx and pip invocations written in the project's source and workflows (ADR 0029: no package manager runs)",
+      "steps": [
+        {
+          "name": "uv and pip in a script",
+          "do": "dp",
+          "args": [
+            "no-cargo",
+            "--project",
+            "{consumer}"
+          ],
+          "expect": {
+            "exit": "nonzero",
+            "output": "(?s)tools/setup\\.sh:4: uv:.*tools/setup\\.sh:5: pip:"
+          }
+        },
+        {
+          "name": "uv and uvx in a workflow",
+          "do": "dp",
+          "args": [
+            "no-cargo",
+            "--project",
+            "{consumer}"
+          ],
+          "expect": {
+            "exit": "nonzero",
+            "output": "(?s)ci\\.yml:7: package-manager action: astral-sh/setup-uv.*ci\\.yml:8: uv: uvx ruff check"
+          }
+        }
+      ]
+    },
+    {
       "id": "verification-positives",
       "group": "verify",
       "consumer": "verify",

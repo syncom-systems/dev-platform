@@ -25,8 +25,6 @@ jobs:
         with: {fetch-depth: 0, persist-credentials: false}
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with: {python-version: "3.14"}  # bootstrap only
-      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
-        with: {version: "0.13.4"}
       - id: meta
         run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
       - name: Tag must be on main
@@ -36,7 +34,7 @@ jobs:
       - name: Build environment must be certifiable (closure-verified python and ruff)
         env: {VERSION: "${{ steps.meta.outputs.version }}"}
         run: |
-          export PATH="$PWD/.devenv/venv/bin:$PATH" PYTHONPATH=src
+          export PATH="$PWD/.devenv/python/bin:$PWD/.devenv/ruff/bin:$PATH" PYTHONPATH=src
           mkdir out
           python -m dev_platform toolchain verify --profile dev-platform-release --require-certifiable \
             > "out/dev-platform-$VERSION.build-environment.json" || {
@@ -45,11 +43,11 @@ jobs:
               exit 1
             }
       - name: Unit tests (pinned interpreter)
-        run: PATH="$PWD/.devenv/venv/bin:$PATH" python -m unittest discover -t . -s tests
+        run: PATH="$PWD/.devenv/python/bin:$PWD/.devenv/ruff/bin:$PATH" python -m unittest discover -t . -s tests
       - id: pack
         env: {VERSION: "${{ steps.meta.outputs.version }}"}
         run: |
-          export PATH="$PWD/.devenv/venv/bin:$PATH" PYTHONPATH=src
+          export PATH="$PWD/.devenv/python/bin:$PWD/.devenv/ruff/bin:$PATH" PYTHONPATH=src
           python -m dev_platform release build --version "$VERSION" --out dist \
             --source-uri "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" --source-revision "$GITHUB_SHA"
           python -m dev_platform release pack "dist/$VERSION" --out "out/dev-platform-$VERSION.tar.gz"
@@ -63,7 +61,7 @@ jobs:
         env: {VERSION: "${{ steps.meta.outputs.version }}"}
         run: |
           # each by its pinned digest, under a licence checked in the archive; published with the release
-          PATH="$PWD/.devenv/venv/bin:$PATH" PYTHONPATH=src python -m dev_platform release retain \
+          PATH="$PWD/.devenv/python/bin:$PWD/.devenv/ruff/bin:$PATH" PYTHONPATH=src python -m dev_platform release retain \
             --version "$VERSION" --out out
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
@@ -92,8 +90,10 @@ jobs:
         with: {fetch-depth: 0, persist-credentials: false}
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with: {python-version: "3.14"}
-      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
-        with: {version: "0.13.4"}
+      - name: Pinned ruff for the source's own checks (the publisher's binary, hash-checked)
+        run: |
+          python tools/setup_env.py dev-platform-release
+          echo "$PWD/.devenv/ruff/bin" >> "$GITHUB_PATH"
       - name: Predecessor verifies this source (full stage)
         run: |
           mkdir out

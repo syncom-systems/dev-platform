@@ -1,6 +1,21 @@
 # Changelog
 
 ## Unreleased
+Changed (ADR 0029: Cargo, uv, uvx and pip never execute, in this repository too):
+- Development, CI, provisioning and release publication no longer run uv, uvx or pip. `tools/setup_env.py` provisions the
+  pinned ruff as the publisher's standalone binary (hash-checked; it has the closure digests the manifest already
+  pinned); the `setup-uv` steps, `uv run`, the wheel installer environment (`tools/requirements.*`) and the pip
+  Dependabot ecosystem are removed; the hash-locked zipapp of the qualification fixture is built with the platform's own
+  wheel resolver. `toolchains/manifest.json`: the `dev-platform` profile no longer pins `uv` and probes `ruff`
+  directly, and `dev-platform-release` gives `ruff` its pinned source.
+- `dev-platform no-cargo` also reports `uv`, `uvx`, `pip` and `pipx` invocations (shell, workflows, Python, Rust,
+  JavaScript, Starlark, TOML argv, Markdown commands), `python -m pip|ensurepip|uv`, uv and pip installers, `setup-uv`
+  and similar actions, `setup-python`'s `cache: pip`, Dependabot's `pip`, `uv` and `cargo` ecosystems, `uv.lock` and
+  `[tool.uv]`, each with selftest cases.
+- `tests/test_repo_compliance.py` runs that check on this repository, with seeded violations that must be caught.
+- Qualification: the `no-package-manager-static` case (criterion `no-cargo`) runs the check on a consumer that calls
+  uv, uvx and pip.
+
 Fixed:
 - The public-boundary scan no longer reads a capitalised final label (`Aesop.Options.Internal`, a Lean identifier in a
   recorded build log) as an internal host name; lower- and upper-case host names are still refused.

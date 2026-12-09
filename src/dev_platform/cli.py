@@ -644,7 +644,7 @@ def build_parser() -> argparse.ArgumentParser:
     au.add_argument("--record", type=Path, help="write the findings record (refused inside the project)")
     nc = sub.add_parser(
         "no-cargo",
-        help="report Cargo invocations written into the project's files (ADR 0029; static, read-only)",
+        help="report Cargo, uv, uvx and pip invocations written into the project's files (ADR 0029; static)",
     )
     nc.add_argument("--project", type=Path, default=Path("."), help="the project to read")
     nc.add_argument("--record", type=Path, help="write the findings record (refused inside the project)")
@@ -1910,7 +1910,7 @@ def cmd_authority(args) -> int:
 
 
 def cmd_no_cargo(args) -> int:
-    """Static no-Cargo check (ADR 0029): exit 0 with no finding, 1 with any."""
+    """Static no-Cargo, no-uv, no-pip check (ADR 0029): exit 0 with no finding, 1 with any."""
     from dev_platform import nocargo
 
     if args.selftest:
@@ -1934,7 +1934,7 @@ def cmd_no_cargo(args) -> int:
     n = len(rec["findings"])
     print(
         f"dev-platform no-cargo: {'FAIL' if n else 'OK'}: {rec['files_read']} files read, "
-        f"{n} Cargo invocation(s) (ADR 0029: Cargo never executes)"
+        f"{n} Cargo, uv, uvx or pip invocation(s) (ADR 0029: they never execute)"
     )
     return EXIT_UNSATISFIED if n else EXIT_OK
 
