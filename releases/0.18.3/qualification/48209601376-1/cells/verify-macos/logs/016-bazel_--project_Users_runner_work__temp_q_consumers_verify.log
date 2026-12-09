@@ -1,0 +1,66 @@
+Extracting Bazel installation...
+Starting local Bazel server (9.3.1) and connecting to it...
+Computing main repo mapping: 
+Computing main repo mapping: 
+Computing main repo mapping: 
+Computing main repo mapping: 
+Loading: 
+Loading: 1 packages loaded
+Analyzing: target //extract:tw_llbc (6 packages loaded, 6 targets configured)
+Analyzing: target //extract:tw_llbc (6 packages loaded, 6 targets configured)
+
+Analyzing: target //extract:tw_llbc (7 packages loaded, 6 targets configured)
+
+Analyzing: target //extract:tw_llbc (7 packages loaded, 6 targets configured)
+
+Analyzing: target //extract:tw_llbc (7 packages loaded, 6 targets configured)
+
+Analyzing: target //extract:tw_llbc (7 packages loaded, 6 targets configured)
+
+Analyzing: target //extract:tw_llbc (7 packages loaded, 6 targets configured)
+
+Analyzing: target //extract:tw_llbc (7 packages loaded, 6 targets configured)
+
+Analyzing: target //extract:tw_llbc (7 packages loaded, 6 targets configured)
+
+Analyzing: target //extract:tw_llbc (7 packages loaded, 6 targets configured)
+
+Analyzing: target //extract:tw_llbc (10 packages loaded, 117 targets configured)
+
+Analyzing: target //extract:tw_llbc (43 packages loaded, 118 targets configured)
+
+Analyzing: target //extract:tw_llbc (62 packages loaded, 118 targets configured)
+
+Analyzing: target //extract:tw_llbc (66 packages loaded, 118 targets configured)
+
+Analyzing: target //extract:tw_llbc (86 packages loaded, 575 targets configured)
+
+Analyzing: target //extract:tw_llbc (99 packages loaded, 1119 targets configured)
+
+Analyzing: target //extract:tw_llbc (99 packages loaded, 1119 targets configured)
+
+Analyzing: target //extract:tw_llbc (105 packages loaded, 1153 targets configured)
+
+Analyzing: target //extract:tw_llbc (105 packages loaded, 1153 targets configured)
+
+Analyzing: target //extract:tw_llbc (105 packages loaded, 1153 targets configured)
+
+Analyzing: target //extract:tw_llbc (105 packages loaded, 1153 targets configured)
+
+Analyzing: target //extract:tw_llbc (105 packages loaded, 1153 targets configured)
+
+INFO: Analyzed target //extract:tw_llbc (106 packages loaded, 1192 targets configured).
+[165 / 175] [Prepa] Compiling Rust (without process_wrapper) bin process_wrapper (6 files) [for tool]
+[165 / 175] Compiling Rust (without process_wrapper) bin process_wrapper (6 files) [for tool]; 1s darwin-sandbox
+[169 / 175] Compiling Rust rlib cargo_build_script_runner (2 files) [for tool]; 0s darwin-sandbox
+[170 / 175] Compiling Rust bin runner (1 file) [for tool]; 0s darwin-sandbox
+[174 / 175] [Prepa] Extracting //extract:tw_llbc with the release's Charon
+INFO: Found 1 target...
+Target //extract:tw_llbc up-to-date:
+  /Users/runner/work/_temp/q/roots/charon-cargo/70d78151d7b407b56a647669a5b54205/execroot/_main/bazel-out/darwin_arm64-fastbuild/bin/extract/tw_llbc/tw_user.llbc
+INFO: Elapsed time: 50.226s, Critical Path: 4.90s
+INFO: 175 processes: 167 internal, 8 darwin-sandbox.
+INFO: Build completed successfully, 175 total actions
+dev-platform bazel build: NOT verified (exit 1)
+  problem: Cargo was invoked in this run (/Users/runner/work/_temp/q/roots/charon-cargo/70d78151d7b407b56a647669a5b54205/sandbox/darwin-sandbox/6/execroot/_main/bazel-out/darwin_arm64-fastbuild-ST-2fb6134363d9/bin/external/rules_rust++verify+dp_charon/nightly_toolchain/bin/cargo metadata); Cargo never executes (ADR 0029)
+  problem: Cargo was invoked in this run (/Users/runner/work/_temp/dev-platform/cache/bazel/cargo-tripwire/f0321881b80e1b8f/bin/cargo --version); Cargo never executes (ADR 0029)

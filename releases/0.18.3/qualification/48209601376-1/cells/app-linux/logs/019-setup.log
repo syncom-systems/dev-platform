@@ -1,0 +1,12 @@
+cli        dev-platform 0.18.3 (/home/linuxbrew/.linuxbrew/Cellar/dev-platform/0.18.3/libexec/src): launcher only: the project's pins select the release
+locations  job: store /home/runner/work/_temp/dev-platform/versions; toolchains /home/runner/work/_temp/dev-platform/toolchains; cache /home/runner/work/_temp/dev-platform/cache
+project    /home/runner/work/_temp/q/consumers/app
+executes   release 0.18.3 (the pinned release runs; the CLI above only verifies and launches it)
+pinned     0.18.3 tree 9d85706d3a6e492d46084a06dc5fd93d298c97ecbde9b12a10a5082e127772f8 archive cb3c13e1d250d1f89267c3df3edbdb289a550fd750270ef68876b987cf3ac530 revision 7a43721ae10a5f0de1e42b4224b296b12b2d6b7e profile rust-python-ty-mobile-bazel-9.3
+release    present: /home/runner/work/_temp/dev-platform/versions/0.18.3; state verified (verified by the pinned trusted installer at installation; tree digest re-checked now)
+toolchain  reused: rust-python-ty-mobile-bazel-9.3 /home/runner/work/_temp/dev-platform/toolchains/0.18.3/rust-python-ty-mobile-bazel-9.3 (conformant, diagnostic, identity e1dafb9f9a3a9563b27736938ada6f1dfd1964ead5d6b14eec4d39ff64230f9e)
+doctor     exit 0
+ready      in this shell: eval "$(dev-platform setup --print-env)", which prints:
+  export DEV_PLATFORM_STORE=/home/runner/work/_temp/dev-platform/versions
+  export DEV_PLATFORM_PYTHON=/home/runner/work/_temp/dev-platform/toolchains/0.18.3/rust-python-ty-mobile-bazel-9.3/python/bin/python3
+  export PATH=/home/runner/work/_temp/dev-platform/toolchains/0.18.3/rust-python-ty-mobile-bazel-9.3/bin:/home/runner/work/_temp/dev-platform/toolchains/0.18.3/rust-python-ty-mobile-bazel-9.3/python/bin:/home/runner/work/_temp/dev-platform/toolchains/0.18.3/rust-python-ty-mobile-bazel-9.3/ruff/bin:/home/runner/work/_temp/dev-platform/toolchains/0.18.3/rust-python-ty-mobile-bazel-9.3/rust-dev/bin:"$PATH"

@@ -1,0 +1,18 @@
+<root> (qualification_cargo_cu@_)
+
+Extracting Bazel installation...
+Starting local Bazel server (9.3.1) and connecting to it...
+ no actions running
+ no actions running
+ no actions running
+ no actions running
+ no actions running
+ERROR: /home/runner/work/_temp/q/roots/crate-universe/5a35e6e2763fc284fec68195c0ad1cd5/external/rules_rust+/crate_universe/extensions.bzl:990:9: Traceback (most recent call last):
+	File "/home/runner/work/_temp/q/roots/crate-universe/5a35e6e2763fc284fec68195c0ad1cd5/external/rules_rust+/crate_universe/extensions.bzl", line 990, column 9, in _crate_impl
+		fail("dev-platform 0.18.3: crate_universe is not permitted: it resolves and renders dependencies with Cargo (ADR 0029)")
+Error in fail: dev-platform 0.18.3: crate_universe is not permitted: it resolves and renders dependencies with Cargo (ADR 0029)
+ERROR: error evaluating module extension @@rules_rust+//crate_universe:extensions.bzl%crate
+ERROR: Results may be incomplete as 1 extension failed.
+
+dev-platform bazel lock: NOT verified (exit 2)
+  problem: MODULE.bazel:6: extension-use: a module extension the platform does not supply (ADR 0029: one authority)

@@ -1,0 +1,338 @@
+{
+  "cases": {
+    "consumer-setup": {
+      "consumers": {
+        "verify": "pass"
+      },
+      "outcome": "pass"
+    },
+    "isolation": {
+      "consumers": {
+        "verify": []
+      },
+      "outcome": "pass"
+    },
+    "models-upstream-unreachable": {
+      "outcome": "pass",
+      "steps": [
+        {
+          "blocked": [
+            "codeload.github.com"
+          ],
+          "do": "block",
+          "name": "upstream unreachable",
+          "outcome": "pass",
+          "unmet": []
+        },
+        {
+          "do": "reach",
+          "name": "upstream is unreachable",
+          "outcome": "pass",
+          "reached": false,
+          "unmet": []
+        },
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/home/runner/work/_temp/q/consumers/verify",
+            "--record",
+            "/home/runner/work/_temp/evidence/models-linux/records/models-upstream-unreachable-024.json",
+            "test",
+            "--symlink_prefix=/",
+            "--test_output=errors",
+            "//extract:money_check",
+            "//extract:user_check",
+            "//extract:arith_proofs",
+            "//extract:arith_audit_test",
+            "//extract:uses_lake"
+          ],
+          "do": "bazel",
+          "exit": 0,
+          "log": "logs/024-bazel_--project_home_runner_work__temp_q_consumers_verify.log",
+          "name": "models, a proof over one, its axioms, Lake's library as a declared dependency",
+          "outcome": "pass",
+          "output_tail": "[1,795 / 1,863] Checking Lean module Aeneas.Std.Slice (Lean 4.31.0); 11s linux-sandbox ... (3 actions running)\n[1,797 / 1,863] Checking Lean module Aeneas.Std.Core.Iter (Lean 4.31.0); 2s linux-sandbox ... (4 actions, 3 running)\n[1,798 / 1,863] Checking Lean module Aeneas.Std.Core.Iter (Lean 4.31.0); 3s linux-sandbox ... (4 actions running)\n[1,799 / 1,863] Checking Lean module Aeneas.Std.Core.Iter (Lean 4.31.0); 5s linux-sandbox ... (4 actions, 3 running)\n[1,802 / 1,863] Checking Lean module Aeneas.Std.String (Lean 4.31.0); 1s linux-sandbox ... (4 actions, 3 running)\n[1,802 / 1,863] Checking Lean module Aeneas.Std.String (Lean 4.31.0); 2s linux-sandbox ... (4 actions running)\n[1,805 / 1,863] Checking Lean module Aeneas.Tactic.Setup (Lean 4.31.0); 2s linux-sandbox ... (4 actions running)\n[1,807 / 1,863] Checking Lean module Aeneas.Tactic.Conv.Bvify.Bvify (Lean 4.31.0); 2s linux-sandbox ... (4 actions, 3 running)\n[1,807 / 1,863] Checking Lean module Aeneas.Tactic.Conv.Bvify.Bvify (Lean 4.31.0); 3s linux-sandbox ... (4 actions running)\n[1,808 / 1,863] Checking Lean module Aeneas.Tactic.Conv.Bvify.Bvify (Lean 4.31.0); 6s linux-sandbox ... (4 actions, 3 running)\n[1,809 / 1,863] Checking Lean module Aeneas.Tactic.Conv.Bvify.Bvify (Lean 4.31.0); 7s linux-sandbox ... (4 actions running)\n[1,811 / 1,863] Checking Lean module Aeneas.Tactic.Conv.Bvify.Bvify (Lean 4.31.0); 8s linux-sandbox ... (4 actions, 3 running)\n[1,814 / 1,863] Checking Lean module Aeneas.Std.Target (Lean 4.31.0); 1s linux-sandbox ... (2 actions, 1 running)\n[1,815 / 1,863] Checking Lean module Aeneas.Tactic.Conv.Bvify.Lemmas (Lean 4.31.0); 1s linux-sandbox ... (2 actions running)\n[1,816 / 1,863] Checking Lean module Aeneas.Tactic.Conv.Bvify.Lemmas (Lean 4.31.0); 2s linux-sandbox ... (4 actions, 1 running)\n[1,817 / 1,863] Checking Lean module Aeneas.Tactic.Conv.Bvify.Tests (Lean 4.31.0); 1s linux-sandbox ... (4 actions running)\n[1,819 / 1,863] Checking Lean module Aeneas.Tactic.Simp.SimpLists.Tests (Lean 4.31.0); 3s linux-sandbox ... (4 actions running)\n[1,821 / 1,863] Checking Lean module Aeneas.Tactic.Simp.SimpLists.Tests (Lean 4.31.0); 5s linux-sandbox ... (3 actions, 2 running)\n[1,821 / 1,863] Checking Lean module Aeneas.Tactic.Simp.SimpLists.Tests (Lean 4.31.0); 6s linux-sandbox ... (3 actions running)\n[1,823 / 1,863] Checking Lean module Aeneas.Tactic.Solver.BvTac.BvTac (Lean 4.31.0); 6s linux-sandbox ... (4 actions, 2 running)\n[1,824 / 1,863] Checking Lean module Aeneas.Tactic.Solver.BvTac.BvTac (Lean 4.31.0); 7s linux-sandbox ... (4 actions running)\n[1,826 / 1,863] Checking Lean module Aeneas.Do.Tests (Lean 4.31.0); 2s linux-sandbox ... (4 actions, 3 running)\n[1,828 / 1,863] Checking Lean module Aeneas.Tactic.Simproc.BvSimprocs (Lean 4.31.0); 2s linux-sandbox ... (4 actions running)\n[1,830 / 1,863] Checking Lean module Aeneas.Command.Decompose.TestsBig (Lean 4.31.0); 2s linux-sandbox ... (4 actions, 3 running)\n[1,832 / 1,863] Checking Lean module Aeneas.Command.Decompose.TestsBig (Lean 4.31.0); 4s linux-sandbox ... (4 actions, 3 running)\n[1,832 / 1,863] Checking Lean module Aeneas.Command.Decompose.TestsBig (Lean 4.31.0); 5s linux-sandbox ... (4 actions running)\n[1,833 / 1,863] Checking Lean module Aeneas.Command.Decompose.TestsBig (Lean 4.31.0); 7s linux-sandbox ... (4 actions, 3 running)\n[1,834 / 1,863] Checking Lean module Aeneas.Command.Decompose.TestsBig (Lean 4.31.0); 9s linux-sandbox ... (4 actions running)\n[1,836 / 1,863] Checking Lean module Aeneas.Tactic.Step.Step (Lean 4.31.0); 7s linux-sandbox ... (3 actions, 2 running)\n[1,837 / 1,863] Checking Lean module Aeneas.Tactic.Step.Step (Lean 4.31.0); 9s linux-sandbox ... (2 actions running)\n[1,838 / 1,863] Checking Lean module Aeneas.Tactic.Step.Step (Lean 4.31.0); 11s linux-sandbox ... (2 actions, 1 running)\n[1,838 / 1,863] Checking Lean module Aeneas.Tactic.Step.Step (Lean 4.31.0); 13s linux-sandbox ... (2 actions running)\n[1,839 / 1,863] Checking Lean module Aeneas.Tactic.Step.Step (Lean 4.31.0); 15s linux-sandbox\n[1,839 / 1,863] Checking Lean module Aeneas.Tactic.Step.Step (Lean 4.31.0); 23s linux-sandbox\n[1,840 / 1,863] [Prepa] Checking Lean module Aeneas.Tactic.Step.DspecInduction (Lean 4.31.0) ... (3 actions, 0 running)\n[1,840 / 1,863] Checking Lean module Aeneas.Tactic.Step.DspecInduction (Lean 4.31.0); 1s linux-sandbox ... (3 actions running)\n[1,841 / 1,863] Checking Lean module Aeneas.Tactic.Step.DspecInduction (Lean 4.31.0); 4s linux-sandbox ... (2 actions running)\n[1,842 / 1,863] Checking Lean module Aeneas.Tactic.Step.StepStar (Lean 4.31.0); 6s linux-sandbox\n[1,843 / 1,863] [Prepa] Checking Lean module Aeneas.Tactic.Step.Deprecated (Lean 4.31.0)\n[1,843 / 1,863] Checking Lean module Aeneas.Tactic.Step.Deprecated (Lean 4.31.0); 1s linux-sandbox\n[1,844 / 1,863] Checking Lean module Aeneas.Tactic.Step (Lean 4.31.0); 1s linux-sandbox\n[1,845 / 1,863] Checking Lean module Aeneas.Tactic.Step.Tests.HigherOrder (Lean 4.31.0); 1s linux-sandbox ... (4 actions running)\n[1,846 / 1,863] Checking Lean module Aeneas.Tactic.Step.Tests.HigherOrder (Lean 4.31.0); 2s linux-sandbox ... (4 actions, 3 running)\n[1,848 / 1,863] Checking Lean module Aeneas.Tactic.Step.Tests.HigherOrder (Lean 4.31.0); 4s linux-sandbox ... (4 actions, 3 running)\n[1,849 / 1,863] Checking Lean module Aeneas.Tactic.Step.Tests.HigherOrder (Lean 4.31.0); 5s linux-sandbox ... (4 actions, 3 running)\n[1,850 / 1,863] Checking Lean module Aeneas.Tactic.Step.Tests.HigherOrder (Lean 4.31.0); 6s linux-sandbox ... (3 actions running)\n[1,852 / 1,863] Checking Lean module Aeneas.Tactic.Step.Tests.IntroOutputs (Lean 4.31.0); 3s linux-sandbox\n[1,853 / 1,863] [Prepa] Checking Lean module Aeneas.Tactic.Step.Tests (Lean 4.31.0)\n[1,854 / 1,863] [Prepa] Checking Lean module Aeneas.Tactic.Tests (Lean 4.31.0)\n[1,854 / 1,863] Checking Lean module Aeneas.Tactic.Tests (Lean 4.31.0); 1s linux-sandbox\n[1,855 / 1,863] Checking Lean module Aeneas.Tactic (Lean 4.31.0); 1s linux-sandbox\n[1,857 / 1,863] [Prepa] Checking Lean module Arith (Lean 4.31.0) ... (3 actions, 0 running)\n[1,857 / 1,863] Checking Lean module Arith (Lean 4.31.0); 1s linux-sandbox ... (3 actions running)\n[1,860 / 1,863] Checking Lean module ArithProofs (Lean 4.31.0); 1s linux-sandbox\n[1,861 / 1,863] Running Lean check //extract:arith_audit; 1s linux-sandbox\nINFO: Found 4 targets and 1 test target...\nINFO: Elapsed time: 1179.236s, Critical Path: 435.58s\nINFO: 1864 processes: 181 internal, 1684 linux-sandbox.\nINFO: Build completed successfully, 1864 total actions\ndev-platform bazel test: verified (exit 0)",
+          "record": "records/models-upstream-unreachable-024.json",
+          "seconds": 1182.2,
+          "timed_out": false,
+          "unmet": []
+        },
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/home/runner/work/_temp/q/consumers/verify",
+            "--record",
+            "/home/runner/work/_temp/evidence/models-linux/records/models-upstream-unreachable-025.json",
+            "build",
+            "--symlink_prefix=/",
+            "//extract:arith_false"
+          ],
+          "do": "bazel",
+          "exit": 1,
+          "log": "logs/025-bazel_--project_home_runner_work__temp_q_consumers_verify.log",
+          "name": "a false theorem about a model",
+          "outcome": "pass",
+          "output_tail": "bazel-out/k8-fastbuild/bin/extract/_lean/arith_false/ArithFalse.olean.src/ArithFalse.lean:5:66: error: unsolved goals\ncase isFalse\na b : U32\nh\u271d : \u2191a < \u2191b\n\u22a2 False\nComputing main repo mapping: \nLoading: \nLoading: 0 packages loaded\nAnalyzing: target //extract:arith_false (0 packages loaded, 0 targets configured)\nAnalyzing: target //extract:arith_false (0 packages loaded, 0 targets configured)\n\nINFO: Analyzed target //extract:arith_false (0 packages loaded, 2 targets configured).\nERROR: /home/runner/work/_temp/q/consumers/verify/extract/BUILD.bazel:102:16: Checking Lean module ArithFalse (Lean 4.31.0) failed: (Exit 1): bash failed: error executing DpLeanCheck command (from dp_lean_library rule target //extract:arith_false) /bin/bash -c ... (remaining 12 arguments skipped)\n\nUse --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging\nTarget //extract:arith_false failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nINFO: Elapsed time: 2.190s, Critical Path: 1.66s\nINFO: 2 processes: 2 internal.\nERROR: Build did NOT complete successfully\ndev-platform bazel build: NOT verified (exit 1)",
+          "record": "records/models-upstream-unreachable-025.json",
+          "seconds": 5.1,
+          "timed_out": false,
+          "unmet": []
+        }
+      ],
+      "unmet": []
+    },
+    "retained-assets": {
+      "outcome": "pass",
+      "steps": [
+        {
+          "do": "retained",
+          "name": "retained assets",
+          "outcome": "pass",
+          "pins": [
+            "profiles.rust-aarch64-none-verify-bazel-9.3.tools.leanpkg-aeneas.source.darwin-arm64",
+            "profiles.rust-aarch64-none-verify-bazel-9.3.tools.leanpkg-aeneas.source.linux-x86_64",
+            "profiles.rust-aarch64-none-verify-bazel-9.3.tools.leanpkg-aesop.source.darwin-arm64",
+            "profiles.rust-aarch64-none-verify-bazel-9.3.tools.leanpkg-aesop.source.linux-x86_64",
+            "profiles.rust-aarch64-none-verify-bazel-9.3.tools.leanpkg-batteries.source.darwin-arm64",
+            "profiles.rust-aarch64-none-verify-bazel-9.3.tools.leanpkg-batteries.source.linux-x86_64",
+            "profiles.rust-aarch64-none-verify-bazel-9.3.tools.leanpkg-importgraph.source.darwin-arm64",
+            "profiles.rust-aarch64-none-verify-bazel-9.3.tools.leanpkg-importgraph.source.linux-x86_64",
+            "profiles.rust-aarch64-none-verify-bazel-9.3.tools.leanpkg-leansearchclient.source.darwin-arm64",
+            "profiles.rust-aarch64-none-verify-bazel-9.3.tools.leanpkg-leansearchclient.source.linux-x86_64",
+            "profiles.rust-aarch64-none-verify-bazel-9.3.tools.leanpkg-mathlib.source.darwin-arm64",
+            "profiles.rust-aarch64-none-verify-bazel-9.3.tools.leanpkg-mathlib.source.linux-x86_64",
+            "profiles.rust-aarch64-none-verify-bazel-9.3.tools.leanpkg-plausible.source.darwin-arm64",
+            "profiles.rust-aarch64-none-verify-bazel-9.3.tools.leanpkg-plausible.source.linux-x86_64",
+            "profiles.rust-aarch64-none-verify-bazel-9.3.tools.leanpkg-proofwidgets.source.darwin-arm64",
+            "profiles.rust-aarch64-none-verify-bazel-9.3.tools.leanpkg-proofwidgets.source.linux-x86_64",
+            "profiles.rust-aarch64-none-verify-bazel-9.3.tools.leanpkg-qq.source.darwin-arm64",
+            "profiles.rust-aarch64-none-verify-bazel-9.3.tools.leanpkg-qq.source.linux-x86_64"
+          ],
+          "releases": [
+            "0.18.0"
+          ],
+          "steps": [
+            {
+              "argv": [
+                "gh",
+                "release",
+                "download",
+                "v0.18.0",
+                "-R",
+                "syncom-systems/dev-platform",
+                "-p",
+                "dev-platform-0.18.0.retained.json",
+                "-p",
+                "upstream-*",
+                "-D",
+                "/home/runner/work/_temp/q/retained/0.18.0",
+                "--clobber"
+              ],
+              "exit": 0,
+              "log": "logs/022-gh_release_download.log",
+              "output_tail": "",
+              "seconds": 1.0,
+              "timed_out": false
+            },
+            {
+              "argv": [
+                "gh",
+                "attestation",
+                "verify",
+                "/home/runner/work/_temp/q/retained/0.18.0/dev-platform-0.18.0.retained.json",
+                "-R",
+                "syncom-systems/dev-platform",
+                "--signer-workflow",
+                "syncom-systems/dev-platform/.github/workflows/release.yml"
+              ],
+              "exit": 0,
+              "log": "logs/023-attestation.log",
+              "output_tail": "",
+              "seconds": 2.2,
+              "timed_out": false
+            }
+          ],
+          "unmet": []
+        }
+      ],
+      "unmet": []
+    },
+    "tap-install": {
+      "brew_trust_available": true,
+      "brew_trust_run": false,
+      "checks": {
+        "cli_tree_digest": true,
+        "cli_version": true,
+        "formula_sha256": true,
+        "formula_tree_pin": true,
+        "formula_url": true,
+        "installed": true,
+        "trusted_formula_logged": true
+      },
+      "outcome": "pass",
+      "path": "tap",
+      "steps": [
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/bin/brew",
+            "tap",
+            "syncom-systems/dev-platform"
+          ],
+          "exit": 0,
+          "log": "logs/001-brew_tap.log",
+          "output_tail": "\u001b[32m==>\u001b[0m \u001b[1mDownloading Homebrew API data\u001b[0m\n\u2714\ufe0e JSON API packages.x86_64_linux.jws.json\n\u001b[34m==>\u001b[0m \u001b[1mTapping syncom-systems/dev-platform\u001b[0m\nCloning into '/home/linuxbrew/.linuxbrew/Homebrew/Library/Taps/syncom-systems/homebrew-dev-platform'...\nTapped 1 formula (18 files, 121.2KB).",
+          "seconds": 9.9,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/bin/brew",
+            "install",
+            "syncom-systems/dev-platform/dev-platform"
+          ],
+          "exit": 0,
+          "log": "logs/015-brew_install.log",
+          "output_tail": "\ud83c\udf7a  /home/linuxbrew/.linuxbrew/Cellar/bzip2/1.0.8: 31 files, 619.5KB\n\u001b[32m==>\u001b[0m \u001b[1mInstalling syncom-systems/dev-platform/dev-platform dependency: \u001b[32mexpat\u001b[39m (2.11.0)\u001b[0m\n\u001b[34m==>\u001b[0m \u001b[1mPouring expat--2.11.0.x86_64_linux.bottle.tar.gz\u001b[0m\n\ud83c\udf7a  /home/linuxbrew/.linuxbrew/Cellar/expat/2.11.0: 23 files, 1MB\n\u001b[32m==>\u001b[0m \u001b[1mInstalling syncom-systems/dev-platform/dev-platform dependency: \u001b[32mlibedit\u001b[39m (20260512-3.1)\u001b[0m\n\u001b[34m==>\u001b[0m \u001b[1mPouring libedit--20260512-3.1.x86_64_linux.bottle.tar.gz\u001b[0m\n\ud83c\udf7a  /home/linuxbrew/.linuxbrew/Cellar/libedit/20260512-3.1: 61 files, 1.8MB\n\u001b[32m==>\u001b[0m \u001b[1mInstalling syncom-systems/dev-platform/dev-platform dependency: \u001b[32mlibffi\u001b[39m (3.8.3)\u001b[0m\n\u001b[34m==>\u001b[0m \u001b[1mPouring libffi--3.8.3.x86_64_linux.bottle.tar.gz\u001b[0m\n\ud83c\udf7a  /home/linuxbrew/.linuxbrew/Cellar/libffi/3.8.3: 19 files, 1.3MB\n\u001b[32m==>\u001b[0m \u001b[1mInstalling syncom-systems/dev-platform/dev-platform dependency: \u001b[32mpython@3.14\u001b[39m (3.14.10)\u001b[0m\n\u001b[34m==>\u001b[0m \u001b[1mPouring python@3.14--3.14.10.x86_64_linux.bottle.tar.gz\u001b[0m\n\ud83c\udf7a  /home/linuxbrew/.linuxbrew/Cellar/python@3.14/3.14.10: 3,333 files, 82.6MB\n\u001b[32m==>\u001b[0m \u001b[1mInstalling \u001b[32msyncom-systems/dev-platform/dev-platform\u001b[39m\u001b[0m\n\ud83c\udf7a  /home/linuxbrew/.linuxbrew/Cellar/dev-platform/0.18.3: 102 files, 1.2MB, built in 0 seconds\n\u001b[32m==>\u001b[0m \u001b[1mCaveats\u001b[0m\n\u001b[34m==>\u001b[0m \u001b[1mdev-platform\u001b[0m\nThis is the dev-platform CLI and launcher only. A project's committed pins\n(dev-platform.toml, dev-platform.release-pins.json) select its platform release:\n  dev-platform setup\ninstalls exactly that release with its own pinned trusted installer (release\nattestations are verified with gh: run `gh auth login` once), provisions its\ntoolchains and runs its doctor. `brew upgrade` changes this CLI only; project\npins, installed releases and CI are unaffected.\n\u001b[34m==>\u001b[0m \u001b[1mTrusted formula syncom-systems/dev-platform/dev-platform\u001b[0m\n\u001b[32m==>\u001b[0m \u001b[1mFetching downloads for: \u001b[32mdev-platform\u001b[39m\u001b[0m\n\u2714\ufe0e Bottle Manifest gh (2.106.1)\n\u2714\ufe0e Bottle Manifest ca-certificates (2026-12-03)\n\u2714\ufe0e Bottle Manifest mpdecimal (4.0.1)\n\u2714\ufe0e Bottle Manifest openssl@4 (4.1.1)\n\u2714\ufe0e Bottle Manifest ncurses (6.6)\n\u2714\ufe0e Bottle Manifest readline (8.3.6)\n\u2714\ufe0e Bottle Manifest zlib-ng-compat (2.3.3_1)\n::warning::Landlock ABI 10 or later is required to deny all network access; found ABI 8. Applying the network restrictions supported by this kernel.\n\u2714\ufe0e Bottle Manifest sqlite (3.55.0)\n\u2714\ufe0e Bottle Manifest xz (5.8.5)\n\u2714\ufe0e Bottle mpdecimal (4.0.1)\n\u2714\ufe0e Bottle Manifest lz4 (1.11.1)\n\u2714\ufe0e Bottle Manifest zstd (1.6.0)\n\u2714\ufe0e Bottle Manifest bzip2 (1.0.8)\n\u2714\ufe0e Bottle Manifest expat (2.11.0)\n\u2714\ufe0e Bottle ca-certificates (2026-12-03)\n\u2714\ufe0e Bottle ncurses (6.6)\n\u2714\ufe0e Bottle zlib-ng-compat (2.3.3_1)\n\u2714\ufe0e Bottle Manifest libedit (20260512-3.1)\n\u2714\ufe0e Bottle readline (8.3.6)\n\u2714\ufe0e Bottle gh (2.106.1)\n\u2714\ufe0e Bottle Manifest libffi (3.8.3)\n\u2714\ufe0e Bottle sqlite (3.55.0)\n\u2714\ufe0e Bottle lz4 (1.11.1)\n\u2714\ufe0e Bottle Manifest python@3.14 (3.14.10)\n\u2714\ufe0e Formula dev-platform (0.18.3)\n\u2714\ufe0e Bottle openssl@4 (4.1.1)\n\u2714\ufe0e Bottle bzip2 (1.0.8)\n\u2714\ufe0e Bottle xz (5.8.5)\n\u2714\ufe0e Bottle libedit (20260512-3.1)\n\u2714\ufe0e Bottle zstd (1.6.0)\n\u2714\ufe0e Bottle expat (2.11.0)\n\u2714\ufe0e Bottle libffi (3.8.3)\n\u2714\ufe0e Bottle python@3.14 (3.14.10)",
+          "seconds": 33.5,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "--version"
+          ],
+          "exit": 0,
+          "log": "logs/016-version.log",
+          "output_tail": "dev-platform 0.18.3",
+          "seconds": 0.5,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "digest",
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/libexec"
+          ],
+          "exit": 0,
+          "log": "logs/017-digest.log",
+          "output_tail": "9d85706d3a6e492d46084a06dc5fd93d298c97ecbde9b12a10a5082e127772f8",
+          "seconds": 0.5,
+          "timed_out": false
+        }
+      ],
+      "unmet": []
+    }
+  },
+  "cell": {
+    "cell": "models-linux",
+    "group": "models",
+    "host": "linux",
+    "runs_on": "ubuntu-24.04",
+    "timeout_minutes": 330,
+    "user_namespaces": true
+  },
+  "diagnostic": [],
+  "preflight": {
+    "problems": [],
+    "workspace": [
+      ".git",
+      "qualification"
+    ]
+  },
+  "qualification": {
+    "commit": "4172fbd052f18ee60d45e7cb1554edc4e5593a16",
+    "tree": "493530aeb9d08653a5e8b0de75fd9ca165f63313"
+  },
+  "release": {
+    "archive_sha256": "cb3c13e1d250d1f89267c3df3edbdb289a550fd750270ef68876b987cf3ac530",
+    "source_revision": "7a43721ae10a5f0de1e42b4224b296b12b2d6b7e",
+    "tree_digest_pin": "9d85706d3a6e492d46084a06dc5fd93d298c97ecbde9b12a10a5082e127772f8",
+    "version": "0.18.3"
+  },
+  "runner": {
+    "image": {
+      "ImageOS": "ubuntu24",
+      "ImageVersion": "20261129.29.1"
+    },
+    "job": "cell",
+    "machine": "x86_64",
+    "release": "7.0.0-1020-azure",
+    "run_attempt": "1",
+    "run_id": "48209601376",
+    "runner_environment": "github-hosted",
+    "runner_name": "GitHub Actions 1000024577",
+    "system": "Linux",
+    "workflow_ref": "syncom-systems/dev-platform/.github/workflows/qualify-release.yml@refs/heads/main"
+  },
+  "schema": "dev-platform.qualification-cell/v1",
+  "setup": {
+    "verify": {
+      "outcome": "pass",
+      "root": "/home/runner/work/_temp/q/consumers/verify",
+      "steps": [
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "install",
+            "--version",
+            "0.18.3",
+            "--profile",
+            "rust-aarch64-none-verify-bazel-9.3"
+          ],
+          "exit": 0,
+          "log": "logs/018-install_--version_0.18.3.log",
+          "output_tail": "created   /home/runner/work/_temp/q/consumers/verify/dev-platform.toml (the only file written in the project)\ncli        dev-platform 0.18.3 (/home/linuxbrew/.linuxbrew/Cellar/dev-platform/0.18.3/libexec/src): launcher only: the project's pins select the release\nlocations  job: store /home/runner/work/_temp/dev-platform/versions; toolchains /home/runner/work/_temp/dev-platform/toolchains; cache /home/runner/work/_temp/dev-platform/cache\nproject    /home/runner/work/_temp/q/consumers/verify\nexecutes   release 0.18.3 (the pinned release runs; the CLI above only verifies and launches it)\npinned     0.18.3 tree 9d85706d3a6e492d46084a06dc5fd93d298c97ecbde9b12a10a5082e127772f8 archive cb3c13e1d250d1f89267c3df3edbdb289a550fd750270ef68876b987cf3ac530 revision 7a43721ae10a5f0de1e42b4224b296b12b2d6b7e profile rust-aarch64-none-verify-bazel-9.3\nrelease    installed: /home/runner/work/_temp/dev-platform/versions/0.18.3; state verified (verified now, by the pinned trusted installer (provenance, SBOM and build environment attestations; archive, revision and tree digest pins))\ntoolchain  provisioned: rust-aarch64-none-verify-bazel-9.3 /home/runner/work/_temp/dev-platform/toolchains/0.18.3/rust-aarch64-none-verify-bazel-9.3 (conformant, diagnostic, identity 15c376d83fc42aed8969ba81388e788c93505e741fe0d0537efae0b4da6d039f)\ndoctor     exit 0\nready      in this shell: eval \"$(dev-platform setup --print-env)\", which prints:\n  export DEV_PLATFORM_STORE=/home/runner/work/_temp/dev-platform/versions\n  unset DEV_PLATFORM_PYTHON\n  export PATH=/home/runner/work/_temp/dev-platform/toolchains/0.18.3/rust-aarch64-none-verify-bazel-9.3/bin:/home/runner/work/_temp/dev-platform/toolchains/0.18.3/rust-aarch64-none-verify-bazel-9.3/rust-dev/bin:\"$PATH\"",
+          "seconds": 25.2,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "setup"
+          ],
+          "exit": 0,
+          "log": "logs/019-setup.log",
+          "output_tail": "cli        dev-platform 0.18.3 (/home/linuxbrew/.linuxbrew/Cellar/dev-platform/0.18.3/libexec/src): launcher only: the project's pins select the release\nlocations  job: store /home/runner/work/_temp/dev-platform/versions; toolchains /home/runner/work/_temp/dev-platform/toolchains; cache /home/runner/work/_temp/dev-platform/cache\nproject    /home/runner/work/_temp/q/consumers/verify\nexecutes   release 0.18.3 (the pinned release runs; the CLI above only verifies and launches it)\npinned     0.18.3 tree 9d85706d3a6e492d46084a06dc5fd93d298c97ecbde9b12a10a5082e127772f8 archive cb3c13e1d250d1f89267c3df3edbdb289a550fd750270ef68876b987cf3ac530 revision 7a43721ae10a5f0de1e42b4224b296b12b2d6b7e profile rust-aarch64-none-verify-bazel-9.3\nrelease    present: /home/runner/work/_temp/dev-platform/versions/0.18.3; state verified (verified by the pinned trusted installer at installation; tree digest re-checked now)\ntoolchain  reused: rust-aarch64-none-verify-bazel-9.3 /home/runner/work/_temp/dev-platform/toolchains/0.18.3/rust-aarch64-none-verify-bazel-9.3 (conformant, diagnostic, identity 15c376d83fc42aed8969ba81388e788c93505e741fe0d0537efae0b4da6d039f)\ndoctor     exit 0\nready      in this shell: eval \"$(dev-platform setup --print-env)\", which prints:\n  export DEV_PLATFORM_STORE=/home/runner/work/_temp/dev-platform/versions\n  unset DEV_PLATFORM_PYTHON\n  export PATH=/home/runner/work/_temp/dev-platform/toolchains/0.18.3/rust-aarch64-none-verify-bazel-9.3/bin:/home/runner/work/_temp/dev-platform/toolchains/0.18.3/rust-aarch64-none-verify-bazel-9.3/rust-dev/bin:\"$PATH\"",
+          "seconds": 4.0,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "deps",
+            "lock",
+            "--write"
+          ],
+          "exit": 0,
+          "log": "logs/020-deps_lock_--write.log",
+          "output_tail": "  proc-macro2: - -> 1.0.107\n  quote: - -> 1.0.47\n  serde: - -> 1.0.230\n  serde_core: - -> 1.0.230\n  serde_derive: - -> 1.0.230\n  syn: - -> 3.0.10\n  unicode-ident: - -> 1.0.27\ndev-platform deps lock: 7 crates, dependencies.lock written",
+          "seconds": 1.1,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/home/runner/work/_temp/q/consumers/verify",
+            "--record",
+            "/home/runner/work/_temp/evidence/models-linux/records/setup-verify-lock.json",
+            "lock"
+          ],
+          "exit": 0,
+          "log": "logs/021-bazel_--project_home_runner_work__temp_q_consumers_verify.log",
+          "output_tail": "<root> (verify_fixture@_)\n\nExtracting Bazel installation...\nStarting local Bazel server (9.3.1) and connecting to it...\n no actions running\n no actions running\n no actions running\n no actions running\n no actions running\ndev-platform bazel lock: verified (exit 0)",
+          "seconds": 11.3,
+          "timed_out": false
+        }
+      ],
+      "unmet": [],
+      "usable": true
+    }
+  },
+  "trial": false
+}

@@ -1,0 +1,265 @@
+writing out bazel-out/k8-fastbuild/bin/arith/arith_python
+writing bazel-out/k8-fastbuild/bin/arith/arith_python/arith.py
+//arith:arith_test                                                       PASSED in 0.9s
+//crates:ring_test                                                       PASSED in 0.1s
+//crates:serde_test                                                      PASSED in 0.1s
+//fm:fm_test                                                             PASSED in 2.0s
+//fm:wheel_test                                                          PASSED in 2.0s
+
+Executed 5 out of 5 tests: 5 tests pass.
+There were tests whose specified size is too big. Use the --test_verbose_timeout_warnings command line option to see which ones these are.
+Computing main repo mapping: 
+Loading: 
+Loading: 2 packages loaded
+Analyzing: 10 targets (9 packages loaded, 6 targets configured)
+Analyzing: 10 targets (9 packages loaded, 8 targets configured)
+
+Analyzing: 10 targets (70 packages loaded, 23 targets configured)
+
+Analyzing: 10 targets (70 packages loaded, 23 targets configured)
+
+Analyzing: 10 targets (71 packages loaded, 23 targets configured)
+
+Analyzing: 10 targets (106 packages loaded, 535 targets configured)
+
+Analyzing: 10 targets (118 packages loaded, 3088 targets configured)
+
+Analyzing: 10 targets (142 packages loaded, 5628 targets configured)
+
+Analyzing: 10 targets (193 packages loaded, 7924 targets configured)
+
+Analyzing: 10 targets (226 packages loaded, 9427 targets configured)
+
+Analyzing: 10 targets (226 packages loaded, 9427 targets configured)
+
+Analyzing: 10 targets (226 packages loaded, 9427 targets configured)
+
+Analyzing: 10 targets (226 packages loaded, 9427 targets configured)
+
+Analyzing: 10 targets (226 packages loaded, 9427 targets configured)
+
+Analyzing: 10 targets (226 packages loaded, 9427 targets configured)
+
+DEBUG: /home/runner/.cache/bazel/_bazel_runner/d102f37b4f79be1f4596e0856d04e949/external/rules_python+/python/private/py_executable.bzl:1582:14: 
+======================================================================
+WARNING: Target @@//arith:arith_test is using implicit __init__.py creation.
+  This diabolic behavior is deprecated and will be disabled by default in a
+  future release.
+  See https://github.com/bazel-contrib/rules_python/issues/2945
+
+  Ensure all __init__.py files are explicitly created and
+  added to the srcs or deps of your targets.
+
+  Disable implicit creation for your module in MODULE.bazel:
+
+    rules_python_config = use_extension("@rules_python//python/extensions:config.bzl", "config")
+    rules_python_config.explicit_init_py(default = True)
+
+  Or for a specific target by setting:
+
+    legacy_create_init = 0
+
+  Or globally with the following Bazel flag:
+
+    --incompatible_default_to_explicit_init_py
+======================================================================
+DEBUG: /home/runner/.cache/bazel/_bazel_runner/d102f37b4f79be1f4596e0856d04e949/external/rules_python+/python/private/py_executable.bzl:1582:14: 
+======================================================================
+WARNING: Target @@//fm:fm_test is using implicit __init__.py creation.
+  This diabolic behavior is deprecated and will be disabled by default in a
+  future release.
+  See https://github.com/bazel-contrib/rules_python/issues/2945
+
+  Ensure all __init__.py files are explicitly created and
+  added to the srcs or deps of your targets.
+
+  Disable implicit creation for your module in MODULE.bazel:
+
+    rules_python_config = use_extension("@rules_python//python/extensions:config.bzl", "config")
+    rules_python_config.explicit_init_py(default = True)
+
+  Or for a specific target by setting:
+
+    legacy_create_init = 0
+
+  Or globally with the following Bazel flag:
+
+    --incompatible_default_to_explicit_init_py
+======================================================================
+DEBUG: /home/runner/.cache/bazel/_bazel_runner/d102f37b4f79be1f4596e0856d04e949/external/rules_python+/python/private/py_executable.bzl:1582:14: 
+======================================================================
+WARNING: Target @@rules_python+//tools:wheelmaker is using implicit __init__.py creation.
+  This diabolic behavior is deprecated and will be disabled by default in a
+  future release.
+  See https://github.com/bazel-contrib/rules_python/issues/2945
+
+  Ensure all __init__.py files are explicitly created and
+  added to the srcs or deps of your targets.
+
+  Disable implicit creation for your module in MODULE.bazel:
+
+    rules_python_config = use_extension("@rules_python//python/extensions:config.bzl", "config")
+    rules_python_config.explicit_init_py(default = True)
+
+  Or for a specific target by setting:
+
+    legacy_create_init = 0
+
+  Or globally with the following Bazel flag:
+
+    --incompatible_default_to_explicit_init_py
+======================================================================
+DEBUG: /home/runner/.cache/bazel/_bazel_runner/d102f37b4f79be1f4596e0856d04e949/external/rules_python+/python/private/py_executable.bzl:1582:14: 
+======================================================================
+WARNING: Target @@//fm:wheel_test is using implicit __init__.py creation.
+  This diabolic behavior is deprecated and will be disabled by default in a
+  future release.
+  See https://github.com/bazel-contrib/rules_python/issues/2945
+
+  Ensure all __init__.py files are explicitly created and
+  added to the srcs or deps of your targets.
+
+  Disable implicit creation for your module in MODULE.bazel:
+
+    rules_python_config = use_extension("@rules_python//python/extensions:config.bzl", "config")
+    rules_python_config.explicit_init_py(default = True)
+
+  Or for a specific target by setting:
+
+    legacy_create_init = 0
+
+  Or globally with the following Bazel flag:
+
+    --incompatible_default_to_explicit_init_py
+======================================================================
+INFO: Analyzed 10 targets (233 packages loaded, 9887 targets configured).
+[301 / 607] [Prepa] Creating source manifest for @@rules_python+//tools:wheelmaker [for tool]
+[361 / 621] Compiling Rust (without process_wrapper) bin process_wrapper (6 files) [for tool]; 0s linux-sandbox
+INFO: From Compiling Rust (without process_wrapper) bin process_wrapper (6 files) [for tool]:
+warning: the gold linker is deprecated and has known bugs with Rust
+  |
+  = help: consider using LLD or ld from GNU binutils instead
+
+warning: 1 warning emitted
+
+[373 / 621] Compiling Rust rlib cargo_build_script_runner (2 files) [for tool]; 0s linux-sandbox ... (4 actions running)
+[385 / 621] Compiling Rust bin runner (1 file) [for tool]; 0s linux-sandbox ... (4 actions running)
+INFO: From Compiling Rust bin runner (1 file) [for tool]:
+warning: the gold linker is deprecated and has known bugs with Rust
+  |
+  = help: consider using LLD or ld from GNU binutils instead
+
+warning: 1 warning emitted
+
+[399 / 621] Compiling Rust rlib lib_host v1.13.0 (23 files) [for tool]; 1s linux-sandbox ... (4 actions running)
+[410 / 621] Compiling Rust rlib lib_host v1.13.0 (23 files) [for tool]; 2s linux-sandbox ... (4 actions, 3 running)
+[418 / 621] Compiling Rust rlib lib_host v1.13.0 (23 files) [for tool]; 3s linux-sandbox ... (4 actions, 3 running)
+[428 / 621] Compiling Rust bin build_script_ (168 files) [for tool]; 0s linux-sandbox ... (4 actions, 3 running)
+[436 / 621] Running Cargo build script ring; 0s linux-sandbox ... (4 actions, 3 running)
+[443 / 621] Running Cargo build script ring; 1s linux-sandbox ... (4 actions, 3 running)
+[447 / 621] Running Cargo build script ring; 2s linux-sandbox ... (4 actions, 3 running)
+[449 / 621] Running Cargo build script ring; 3s linux-sandbox ... (4 actions running)
+[458 / 621] Running Cargo build script ring; 4s linux-sandbox ... (4 actions running)
+[463 / 621] Running Cargo build script ring; 5s linux-sandbox ... (4 actions running)
+[464 / 621] Running Cargo build script ring; 6s linux-sandbox ... (4 actions, 3 running)
+[467 / 621] Running Cargo build script ring; 8s linux-sandbox ... (4 actions, 3 running)
+[472 / 621] Running Cargo build script ring; 9s linux-sandbox ... (4 actions, 3 running)
+[477 / 621] Running Cargo build script ring; 10s linux-sandbox ... (4 actions running)
+[480 / 621] Running Cargo build script ring; 11s linux-sandbox ... (4 actions running)
+[485 / 621] Running Cargo build script ring; 13s linux-sandbox ... (4 actions running)
+[489 / 621] Running Cargo build script ring; 14s linux-sandbox ... (4 actions running)
+[497 / 621] Compiling Rust rlib lib_host v1.0.230 (20 files) [for tool]; 0s linux-sandbox ... (4 actions, 3 running)
+[501 / 621] Compiling Rust rlib lib_host v3.0.10 (96 files) [for tool]; 1s linux-sandbox ... (4 actions, 3 running)
+[507 / 621] Compiling Rust rlib lib_host v3.0.10 (96 files) [for tool]; 2s linux-sandbox ... (4 actions running)
+[508 / 621] Compiling Rust rlib lib_host v3.0.10 (96 files) [for tool]; 4s linux-sandbox ... (4 actions, 3 running)
+[509 / 621] Compiling Rust rlib lib_host v3.0.10 (96 files) [for tool]; 5s linux-sandbox ... (4 actions running)
+[512 / 621] Compiling Rust rlib lib_host v3.0.10 (96 files) [for tool]; 6s linux-sandbox ... (4 actions running)
+[513 / 621] Compiling Rust rlib lib_host v3.0.10 (96 files) [for tool]; 7s linux-sandbox ... (4 actions running)
+[516 / 621] Compiling Rust rlib lib_host v3.0.10 (96 files) [for tool]; 8s linux-sandbox ... (4 actions running)
+[517 / 621] Compiling Rust rlib lib_host v3.0.10 (96 files) [for tool]; 9s linux-sandbox ... (4 actions running)
+[518 / 621] Compiling Rust rlib lib_host v3.0.10 (96 files) [for tool]; 10s linux-sandbox ... (4 actions running)
+[521 / 621] Compiling Rust rlib lib_host v3.0.10 (96 files) [for tool]; 11s linux-sandbox ... (4 actions running)
+[527 / 621] Compiling Rust rlib lib_host v3.0.10 (96 files) [for tool]; 12s linux-sandbox ... (4 actions running)
+[532 / 621] Compiling Rust rlib lib_host v3.0.10 (96 files) [for tool]; 14s linux-sandbox ... (4 actions running)
+[537 / 621] Compiling Rust rlib lib_host v3.0.10 (96 files) [for tool]; 15s linux-sandbox ... (4 actions running)
+[541 / 621] Compiling Rust rlib lib_host v3.0.10 (96 files) [for tool]; 16s linux-sandbox ... (4 actions running)
+[550 / 621] Compiling Rust bin build_script_ (57 files) [for tool]; 0s linux-sandbox ... (4 actions running)
+[558 / 621] Compiling Rust proc-macro lib_host v0.1.92 (27 files) [for tool]; 1s linux-sandbox ... (4 actions running)
+[567 / 621] Compiling Rust proc-macro lib_host v0.1.92 (27 files) [for tool]; 2s linux-sandbox ... (4 actions running)
+[571 / 621] Compiling Rust proc-macro lib_host v0.1.92 (27 files) [for tool]; 3s linux-sandbox ... (4 actions running)
+[572 / 621] Compiling Rust proc-macro lib_host v0.1.92 (27 files) [for tool]; 4s linux-sandbox ... (4 actions running)
+[575 / 621] Compiling Rust proc-macro lib_host v0.1.92 (27 files) [for tool]; 5s linux-sandbox ... (4 actions, 3 running)
+[577 / 621] Compiling Rust proc-macro lib_host v0.1.92 (27 files) [for tool]; 6s linux-sandbox ... (4 actions, 3 running)
+[577 / 621] Compiling Rust proc-macro lib_host v0.1.92 (27 files) [for tool]; 8s linux-sandbox ... (4 actions running)
+[578 / 621] Compiling Rust proc-macro lib_host v0.1.92 (27 files) [for tool]; 10s linux-sandbox ... (4 actions, 3 running)
+[578 / 621] Compiling Rust proc-macro lib_host v0.1.92 (27 files) [for tool]; 12s linux-sandbox ... (4 actions running)
+[579 / 621] Compiling Rust proc-macro lib_host v0.1.92 (27 files) [for tool]; 13s linux-sandbox ... (4 actions running)
+[581 / 621] Compiling Rust proc-macro lib_host v0.1.92 (27 files) [for tool]; 14s linux-sandbox ... (4 actions running)
+[582 / 621] Compiling Rust rlib lib v2.0.119 (97 files) [for tool]; 9s linux-sandbox ... (4 actions running)
+[583 / 621] Compiling Rust rlib lib v2.0.119 (97 files) [for tool]; 11s linux-sandbox ... (4 actions, 3 running)
+[584 / 621] Compiling Rust rlib lib v2.0.119 (97 files) [for tool]; 12s linux-sandbox ... (4 actions running)
+[585 / 621] Compiling Rust rlib lib v2.0.119 (97 files) [for tool]; 16s linux-sandbox ... (4 actions, 3 running)
+[585 / 621] Compiling Rust rlib lib v2.0.119 (97 files) [for tool]; 17s linux-sandbox ... (4 actions running)
+[586 / 621] Compiling Rust rlib lib v2.0.119 (97 files) [for tool]; 20s linux-sandbox ... (4 actions, 3 running)
+[588 / 621] Compiling Rust rlib lib v2.0.119 (97 files) [for tool]; 21s linux-sandbox ... (4 actions, 3 running)
+INFO: From Compiling Rust bin serde_test (1 file):
+warning: the gold linker is deprecated and has known bugs with Rust
+  |
+  = help: consider using LLD or ld from GNU binutils instead
+
+warning: 1 warning emitted
+
+[596 / 622] Compiling Rust rlib lib_host v0.30.1 (20 files) [for tool]; 2s linux-sandbox ... (4 actions, 3 running)
+[597 / 622] Compiling Rust rlib lib_host v0.30.1 (20 files) [for tool]; 3s linux-sandbox ... (4 actions, 3 running)
+[597 / 622] Compiling Rust rlib lib_host v0.30.1 (20 files) [for tool]; 4s linux-sandbox ... (4 actions running)
+INFO: From Compiling Rust bin ring_test (1 file):
+warning: the gold linker is deprecated and has known bugs with Rust
+  |
+  = help: consider using LLD or ld from GNU binutils instead
+
+warning: 1 warning emitted
+
+[599 / 623] Compiling Rust rlib lib_host v0.30.1 (20 files) [for tool]; 6s linux-sandbox ... (4 actions running)
+[600 / 623] Compiling Rust rlib lib_host v0.30.1 (20 files) [for tool]; 8s linux-sandbox ... (4 actions, 3 running)
+[600 / 623] Compiling Rust rlib lib_host v0.30.1 (20 files) [for tool]; 9s linux-sandbox ... (4 actions running)
+[601 / 623] Compiling Rust rlib lib_host v0.30.1 (20 files) [for tool]; 19s linux-sandbox ... (4 actions, 3 running)
+INFO: From Compiling Rust cdylib arith (1 file):
+warning: the gold linker is deprecated and has known bugs with Rust
+  |
+  = help: consider using LLD or ld from GNU binutils instead
+
+warning: 1 warning emitted
+
+[607 / 623] 2 / 5 tests; Compiling Rust rlib lib_host v0.16.1 (8 files) [for tool]; 12s linux-sandbox ... (2 actions, 1 running)
+[607 / 623] 2 / 5 tests; Compiling Rust rlib lib_host v0.16.1 (8 files) [for tool]; 13s linux-sandbox ... (2 actions running)
+[608 / 623] 2 / 5 tests; Compiling Rust proc-macro lib_host v0.30.1 (1 file) [for tool]; 3s linux-sandbox ... (2 actions running)
+[609 / 623] 2 / 5 tests; Compiling Rust rlib lib_host v0.16.1 (20 files) [for tool]; 2s linux-sandbox ... (2 actions running)
+[610 / 623] 2 / 5 tests; Compiling Rust rlib lib_host v0.16.1 (20 files) [for tool]; 5s linux-sandbox ... (2 actions, 1 running)
+INFO: From Compiling Rust cdylib fastmath_lib (1 file):
+warning: the gold linker is deprecated and has known bugs with Rust
+  |
+  = help: consider using LLD or ld from GNU binutils instead
+
+warning: 1 warning emitted
+
+[614 / 624] 2 / 5 tests; Compiling Rust rlib lib_host v0.16.1 (20 files) [for tool]; 7s linux-sandbox ... (3 actions, 2 running)
+[615 / 625] 2 / 5 tests; Compiling Rust rlib lib_host v0.16.1 (20 files) [for tool]; 8s linux-sandbox ... (3 actions running)
+[620 / 625] 4 / 5 tests; [Prepa] Compiling Rust rlib lib v0.33.0 (108 files) [for tool]
+[620 / 625] 4 / 5 tests; Compiling Rust rlib lib v0.33.0 (108 files) [for tool]; 1s linux-sandbox
+[620 / 625] 4 / 5 tests; Compiling Rust rlib lib v0.33.0 (108 files) [for tool]; 11s linux-sandbox
+[620 / 625] 4 / 5 tests; Compiling Rust rlib lib v0.33.0 (108 files) [for tool]; 41s linux-sandbox
+[621 / 625] 4 / 5 tests; [Prepa] Compiling Rust bin arith_python_uniffi_bindgen (1 file) [for tool]
+INFO: From Compiling Rust bin arith_python_uniffi_bindgen (1 file) [for tool]:
+warning: the gold linker is deprecated and has known bugs with Rust
+  |
+  = help: consider using LLD or ld from GNU binutils instead
+
+warning: 1 warning emitted
+
+INFO: From UniFFI python bindings for //arith:arith_python:
+[625 / 626] 4 / 5 tests; Testing //arith:arith_test; 0s linux-sandbox
+INFO: Found 5 targets and 5 test targets...
+INFO: Elapsed time: 191.271s, Critical Path: 116.53s
+INFO: 626 processes: 399 internal, 232 linux-sandbox.
+INFO: Build completed successfully, 626 total actions
+dev-platform bazel test: verified (exit 0)

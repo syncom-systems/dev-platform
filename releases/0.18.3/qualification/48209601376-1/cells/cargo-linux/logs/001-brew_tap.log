@@ -1,0 +1,10 @@
+[32m==>[0m [1mDownloading Homebrew API data[0m
+✔︎ JSON API packages.x86_64_linux.jws.json
+[34m==>[0m [1mTapping syncom-systems/dev-platform[0m
+Cloning into '/home/linuxbrew/.linuxbrew/Homebrew/Library/Taps/syncom-systems/homebrew-dev-platform'...
+Tapped 1 formula (18 files, 121.1KB).
+It looks like you tapped a private repository. To avoid entering your
+credentials each time you update, you can use git HTTP credential
+caching or issue the following command:
+  cd /home/linuxbrew/.linuxbrew/Homebrew/Library/Taps/syncom-systems/homebrew-dev-platform
+  git remote set-url origin git@github.com:syncom-systems/homebrew-dev-platform.git

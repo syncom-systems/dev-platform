@@ -1,0 +1,17 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //extract:own_sysroot (0 packages loaded, 0 targets configured)
+Analyzing: target //extract:own_sysroot (0 packages loaded, 0 targets configured)
+
+ERROR: /home/runner/work/_temp/q/consumers/verify/extract/BUILD.bazel:59:15: in dp_charon_llbc rule //extract:own_sysroot: 
+Traceback (most recent call last):
+	File "/home/runner/.cache/bazel/_bazel_runner/ca9324abaf7d412fcce07a202ad48454/external/rules_rust+/dev_platform/verify.bzl", line 1366, column 17, in _charon_llbc_impl
+		fail("dp_charon_llbc: the sysroot is the release's (--sysroot=default); it is not a flag to set")
+Error in fail: dp_charon_llbc: the sysroot is the release's (--sysroot=default); it is not a flag to set
+ERROR: /home/runner/work/_temp/q/consumers/verify/extract/BUILD.bazel:59:15: Analysis of target '//extract:own_sysroot' (config: c0ba779) failed
+ERROR: Analysis of target '//extract:own_sysroot' failed; build aborted
+INFO: Elapsed time: 0.230s, Critical Path: 0.00s
+INFO: 1 process: 1 internal.
+ERROR: Build did NOT complete successfully
+dev-platform bazel build: NOT verified (exit 1)

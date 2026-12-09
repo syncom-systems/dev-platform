@@ -1,0 +1,14 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //aar:arith_aar (1 packages loaded, 0 targets configured)
+Analyzing: target //aar:arith_aar (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //aar:arith_aar (1 packages loaded, 1 target configured).
+INFO: Found 1 target...
+Target //aar:arith_aar up-to-date:
+  /Users/runner/Library/Caches/bazel/_bazel_runner/c4f2461475c8d40e93dff652ebc21190/execroot/_main/bazel-out/darwin_arm64-fastbuild/bin/aar/arith_aar.aar
+INFO: Elapsed time: 0.902s, Critical Path: 0.14s
+INFO: 6 processes: 4 internal, 2 darwin-sandbox.
+INFO: Build completed successfully, 6 total actions
+dev-platform bazel build: verified (exit 0)
