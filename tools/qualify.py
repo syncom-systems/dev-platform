@@ -243,7 +243,10 @@ def launcher_positive(consumer: Path, profile: str, env: dict, rust: bool, pytho
     """The project updates its own lock, then test and lint through the launcher: every run is verified, no
     Cargo, pip or uv was invoked, and nothing was written into the project but its lock."""
     steps: dict = {}
-    steps["lock"] = launcher(consumer, profile, env, "lock", [], "lock")[:2]
+    lock = launcher(consumer, profile, env, "lock", [], "lock")
+    steps["lock"] = lock[:2]
+    if lock[0]:
+        sys.stderr.write(lock[2][-3000:])
     before = {p.relative_to(consumer).as_posix() for p in consumer.rglob("*") if p.is_file()}
     for name, command, args in (
         ("test", "test", ["--test_output=errors", "//..."]),
