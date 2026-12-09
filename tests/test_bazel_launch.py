@@ -438,7 +438,9 @@ class PythonOverlayTest(unittest.TestCase):
         self.assertIn(f'"python_{version.replace(".", "_")}"', mod)
         self.assertNotIn('"3.14"', mod)
         self.assertIn("single_version_platform_override", mod)
-        self.assertIn('hub_name = "dp_pytools"', mod)
+        self.assertIn('pypi.tools(lock = "//dev_platform:dependencies.lock")', mod)
+        self.assertIn('use_repo(pypi, "dp_pytools")', mod)
+        self.assertNotIn("pip.parse", mod.split("# dev-platform")[-1])
         self.assertIn("dp_http_archive(", mod)
         # the anchored block keeps its line count: the lockfile records tag locations
         self.assertEqual(PY_MODULE.count("\n"), mod.split("\n# dev-platform")[0].count("\n"))
@@ -455,7 +457,8 @@ class PythonOverlayTest(unittest.TestCase):
             "ruff.toml",
             "ty.toml",
             "coveragerc",
-            "python_lock.txt",
+            "dependencies.lock",
+            "pypi.bzl",
         ):
             self.assertTrue((ov.path / "dev_platform" / name).is_file(), name)
         self.assertNotIn("//dev-platform:", (ov.path / "dev_platform" / "lint.bzl").read_text())

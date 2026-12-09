@@ -528,8 +528,12 @@ def python_policy_files(manifest: dict, profile: str, release: str) -> dict[str,
         f"{POLICY_PKG}/pytest_main.py": (tpl / "pytest_main.py").read_text(),
         f"{POLICY_PKG}/ty_main.py": bazelconf._template("ty_main.py.tmpl"),
     }
-    for name in (*bazelconf.PYTHON_POLICY, "coveragerc", "python_lock.txt"):
+    for name in (*bazelconf.PYTHON_POLICY, "coveragerc"):
         out[f"{POLICY_PKG}/{name}"] = bazelconf._template(name)
+    # the platform's tools are locked by the dependency lifecycle like a project's (ADR 0029, ADR 0031)
+    out[f"{POLICY_PKG}/dependencies.lock"] = (
+        bazelconf.TEMPLATES / "pytools" / "dependencies.lock"
+    ).read_text()
     return out
 
 
@@ -560,9 +564,9 @@ def derive_python(src: Path, manifest: dict, profile: str, release: str) -> None
         f"\n# dev-platform {release} ({profile}): the verified Python runtime's archives (ADR 0029)\n"
         + bazelconf._python_overrides(tools["python"])
         + f"\n\n# dev-platform {release} ({profile}): the platform's test, coverage and type tools\n"
-        f'pip.parse(\n    hub_name = "dp_pytools",\n    python_version = "{version}",\n'
-        '    requirements_lock = "//dev_platform:python_lock.txt",\n)\n'
-        'use_repo(pip, "dp_pytools")\n\n'
+        'pypi = use_extension("//dev_platform:pypi.bzl", "pypi")\n'
+        'pypi.tools(lock = "//dev_platform:dependencies.lock")\n'
+        'use_repo(pypi, "dp_pytools")\n\n'
         'dp_http_archive = use_repo_rule("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")\n\n'
         + bazelconf._ruff_archives(tools["ruff"]).replace("http_archive(", "dp_http_archive(")
         + "\n"

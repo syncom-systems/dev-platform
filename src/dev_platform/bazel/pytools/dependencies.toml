@@ -1,0 +1,11 @@
+# The platform's own Python tools (ADR 0029 decision 4): declared and locked by the platform's dependency
+# lifecycle, like a project's. `dependencies.lock` is written by
+#   python3 -m dev_platform deps lock --write --project src/dev_platform/bazel/pytools \
+#       --manifest toolchains/manifest.json --profile rust-python-ty-bazel-9.3
+# and delivered by the rules_python overlay's lock-only `pypi` extension. The versions equal the manifest's
+# tools; `tools/admit_baseline.py` checks that.
+[python]
+pytest = "==9.1.1"
+pytest-cov = "==7.1.0"
+coverage = "==7.17.0"
+ty = "==0.0.91"

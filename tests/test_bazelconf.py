@@ -93,6 +93,24 @@ class Declarations(unittest.TestCase):
             with self.assertRaises(ConfigError, msg=key):
                 T.validate(bad)
 
+    def test_the_platforms_python_tools_are_locked_by_the_dependency_lifecycle(self):
+        import tomllib
+
+        tools = B.TEMPLATES / "pytools"
+        declared = tomllib.loads((tools / "dependencies.toml").read_text())["python"]
+        lock = json.loads((tools / "dependencies.lock").read_text())["python"]
+        have = {r["name"]: r["id"].split(" ")[1] for r in lock["roots"]}
+        self.assertEqual(set(have), set(declared))
+        for name, version in have.items():
+            self.assertEqual(declared[name], f"=={version}", name)
+            if name in MANIFEST["profiles"][MIXED]["tools"]:
+                self.assertEqual(MANIFEST["profiles"][MIXED]["tools"][name]["version"], version, name)
+        for dist in lock["distributions"]:  # wheels only, every one hash-pinned
+            for wheel in dist["wheels"].values():
+                self.assertRegex(wheel["sha256"], r"^[0-9a-f]{64}$")
+                self.assertTrue(wheel["filename"].endswith(".whl"))
+        self.assertFalse(list(B.TEMPLATES.glob("python_lock*")))  # no pip requirements file
+
     def test_only_the_languages_of_the_profile_are_declared(self):
         self.assertEqual(B.languages(MANIFEST["profiles"][RUST]), {"rust"})
         self.assertEqual(B.languages(MANIFEST["profiles"][PYTHON]), {"python"})

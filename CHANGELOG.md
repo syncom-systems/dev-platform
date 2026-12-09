@@ -5,6 +5,10 @@ Removed (ADR 0031: materialization is retired):
 - `toolchain materialize`, `--bazel-delivery`, the `bazel-config` environment item, the generated-file conformance and
   the Bazel templates. A profile with a `bazel` section is delivered by the launcher. The manifest declares no
   `declared_in` / `bound_to` for such profiles, and validation refuses them.
+- The platform's own `pip.parse` and `python_lock.txt`: its Python tools (pytest, pytest-cov, coverage, ty) are declared in
+  `pytools/dependencies.toml`, locked with `deps lock` and delivered by the same lock-only `pypi` extension as a
+  project's distributions (`pypi.tools`, hub `dp_pytools`). The launcher also refuses `PIP_*`, `PIPX_*` and `UV_*`
+  environment options.
 - Cargo archives from every manifest profile; `toolchain.validate` refuses them structurally.
 - The conformance fixtures and `tools/qualify.py` run through `dev-platform bazel`; `tools/bootstrap_acceptance.py` is removed.
 

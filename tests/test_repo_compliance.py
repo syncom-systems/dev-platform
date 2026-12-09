@@ -133,10 +133,7 @@ class RepositoryCompliance(unittest.TestCase):
                     name, ("uv.lock", "requirements.in", "Pipfile", "Pipfile.lock", "poetry.lock")
                 )
                 if name.startswith("requirements") and name.endswith(".txt"):
-                    self.assertTrue(
-                        f == "src/dev_platform/bazel/python_lock.txt" or False,
-                        f"{f}: a pip requirements file",
-                    )
+                    self.fail(f"{f}: a pip requirements file")
 
     def test_a_regression_would_be_caught(self):
         """Seeded violations: the same scan and classification as above must flag each one."""
