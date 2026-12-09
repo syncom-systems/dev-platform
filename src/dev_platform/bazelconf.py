@@ -542,23 +542,3 @@ def _ruff_select() -> str:
         f'        "@bazel_tools//src/conditions:{key.replace("-", "_")}": ":ruff_{key.replace("-", "_")}",'
         for key in sorted(PLATFORMS)
     )
-
-
-_OWNED = "remove it; the platform declares it"
-_RUST_DECLARATIONS = (
-    (r'bazel_dep\(\s*name\s*=\s*"rules_rust"', "declares rules_rust", _OWNED),
-    (r'use_extension\(\s*"@rules_rust//rust:extensions\.bzl"', "configures the Rust toolchain", _OWNED),
-    (r'_override\(\s*module_name\s*=\s*"rules_rust"', "overrides rules_rust", "remove the override"),
-    (r"register_toolchains\([^)]*@rust_toolchains", "registers a Rust toolchain", _OWNED),
-)
-_PYTHON_DECLARATIONS = (
-    (r'bazel_dep\(\s*name\s*=\s*"rules_python"', "declares rules_python", _OWNED),
-    (
-        r'use_extension\(\s*"@rules_python//python/extensions:python\.bzl"',
-        "configures the Python toolchain",
-        _OWNED,
-    ),
-    (r'_override\(\s*module_name\s*=\s*"rules_python"', "overrides rules_python", "remove the override"),
-    (r"register_toolchains\([^)]*@(python_|pythons_hub)", "registers a Python toolchain", _OWNED),
-    (r'hub_name\s*=\s*"dp_pytools"', "redefines the platform's Python tool hub", "choose another hub name"),
-)

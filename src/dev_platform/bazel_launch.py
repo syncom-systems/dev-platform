@@ -196,14 +196,6 @@ def _run(argv: list[str], *, cwd: Path, env: dict, capture: bool = True) -> subp
     return subprocess.run(argv, cwd=cwd, env=env, capture_output=capture, text=True, check=False)
 
 
-def _sha256(path: Path) -> str:
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        for chunk in iter(lambda: f.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
-
-
 # ------------------------------------------------------------------------------------------- argument policy
 
 
@@ -354,13 +346,6 @@ def module_pin(manifest: dict, profile: str, module: str) -> dict | None:
 def profile_modules(manifest: dict, profile: str) -> list[str]:
     """The platform modules the profile supplies, in a fixed order."""
     return [m for m in PLATFORM_MODULES if module_pin(manifest, profile, m)]
-
-
-def rules_rust_pin(manifest: dict, profile: str) -> dict:
-    pin = module_pin(manifest, profile, RULES_RUST)
-    if pin is None:
-        raise ConfigError([f"profile {profile!r} pins no rules_rust module (rust-toolchain.integrity)"])
-    return pin
 
 
 def toolchain_tag(manifest: dict, profile: str) -> str:
@@ -742,7 +727,7 @@ def ensure_overlay(
     dl = base / "downloads"
     dl.mkdir(parents=True, exist_ok=True)
     sj = dl / f"{module}-{version}.source.json"
-    if not (sj.is_file() and _sha256(sj) == sj_sha):
+    if not (sj.is_file() and _digest.file_sha256(sj) == sj_sha):
         fetch(f"{BCR}/modules/{module}/{version}/source.json", sj_sha, sj)
     source = json.loads(sj.read_text())
     extra = sorted(set(source) - {"integrity", "strip_prefix", "url", "patches", "patch_strip"})
@@ -750,13 +735,13 @@ def ensure_overlay(
         raise ConfigError([f"{module} {version} source.json uses {extra}: not supported by the overlay"])
     arc_sha = _sri_hex(source.get("integrity", ""))
     arc = dl / f"{module}-{version}-{arc_sha[:16]}.tar.gz"
-    if not (arc.is_file() and _sha256(arc) == arc_sha):
+    if not (arc.is_file() and _digest.file_sha256(arc) == arc_sha):
         fetch(source["url"], arc_sha, arc)
     patches = []
     for name, integrity in sorted((source.get("patches") or {}).items()):
         psha = _sri_hex(integrity)
         pf = dl / f"{module}-{version}-{name}"
-        if not (pf.is_file() and _sha256(pf) == psha):
+        if not (pf.is_file() and _digest.file_sha256(pf) == psha):
             fetch(f"{BCR}/modules/{module}/{version}/patches/{name}", psha, pf)
         patches.append(pf)
     with tempfile.TemporaryDirectory(prefix=f"{module}-", dir=base) as td:
@@ -1386,7 +1371,7 @@ def execute(
                 [f"refused: {deps.LOCK} does not verify (ADR 0029: Bazel never resolves)", *stale]
             )
     auth = authority.check(project)
-    lock_before = _sha256(lock) if lock.is_file() else None
+    lock_before = _digest.file_sha256(lock) if lock.is_file() else None
     modules = profile_modules(manifest, profile)
     if not modules:
         raise ConfigError([f"profile {profile!r} supplies neither rules_rust nor rules_python"])
@@ -1487,7 +1472,7 @@ def execute(
                 problems += pm["problems"]
             else:
                 problems.append(f"--audit applies to build, test, coverage, run and lint, not {command}")
-    lock_after = _sha256(lock) if lock.is_file() else None
+    lock_after = _digest.file_sha256(lock) if lock.is_file() else None
     record["lockfile"]["sha256_after"] = lock_after
     if command == LOCK_COMMAND:
         if lock_after is None:

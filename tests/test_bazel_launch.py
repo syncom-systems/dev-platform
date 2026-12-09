@@ -67,7 +67,7 @@ class FakeSources:
 
     def manifest(self) -> dict:
         m = copy.deepcopy(MANIFEST)
-        pin = bl.rules_rust_pin(m, PROFILE)
+        pin = bl.module_pin(m, PROFILE, bl.RULES_RUST)
         pin["source_json_sha256"] = hashlib.sha256(self.source.encode()).hexdigest()
         return m
 
@@ -399,7 +399,7 @@ class OverlayTest(unittest.TestCase):
     def test_source_json_other_than_the_pinned_one_is_refused(self):
         src = FakeSources()
         m = src.manifest()
-        bl.rules_rust_pin(m, PROFILE)["source_json_sha256"] = "0" * 64
+        bl.module_pin(m, PROFILE, bl.RULES_RUST)["source_json_sha256"] = "0" * 64
         with self.assertRaises(ConfigError):
             bl.ensure_overlay(m, PROFILE, "0.17.0", self.cache, fetch=src.fetch)
 
