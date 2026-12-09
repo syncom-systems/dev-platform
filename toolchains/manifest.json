@@ -320,10 +320,6 @@
         "bazel": {
           "version": "9.3.1",
           "bazel_managed": true,
-          "declared_in": {
-            "file": ".bazelversion",
-            "pattern": "(\\S+)"
-          },
           "launcher": "bazelisk",
           "binary_sha256": {
             "darwin-arm64": "19c4958626e0e3a564a61c2e85eeaab97b550a30632b82341191aa61ed0ccc1b",
@@ -530,17 +526,12 @@
         "rust-toolchain": {
           "version": "1.99.1",
           "bazel_managed": true,
-          "declared_in": {
-            "file": "dev-platform/toolchains.MODULE.bazel",
-            "pattern": "versions = \\[\"([^\"]+)\"\\]"
-          },
           "integrity": [
             {
               "kind": "bazel_module",
               "name": "rules_rust",
               "version": "0.74.0",
-              "source_json_sha256": "04eac31b4536eb23dd8e8e8ca7e079d3c1c4ac99934d38aa54bbae36917c7507",
-              "file": "dev-platform/toolchains.MODULE.bazel"
+              "source_json_sha256": "04eac31b4536eb23dd8e8e8ca7e079d3c1c4ac99934d38aa54bbae36917c7507"
             }
           ],
           "purl": "pkg:generic/rust@1.99.1"
@@ -555,10 +546,6 @@
         "bazel": {
           "version": "9.3.1",
           "bazel_managed": true,
-          "declared_in": {
-            "file": ".bazelversion",
-            "pattern": "(\\S+)"
-          },
           "launcher": "bazelisk",
           "binary_sha256": {
             "darwin-arm64": "19c4958626e0e3a564a61c2e85eeaab97b550a30632b82341191aa61ed0ccc1b",
@@ -607,31 +594,16 @@
         "coverage": {
           "version": "7.17.0",
           "bazel_managed": true,
-          "bound_to": "bazel-config",
-          "declared_in": {
-            "file": "dev-platform/python_lock.txt",
-            "pattern": "(?m)^coverage==(\\S+)"
-          },
           "purl": "pkg:pypi/coverage@7.17.0"
         },
         "pytest": {
           "version": "9.1.1",
           "bazel_managed": true,
-          "bound_to": "bazel-config",
-          "declared_in": {
-            "file": "dev-platform/python_lock.txt",
-            "pattern": "(?m)^pytest==(\\S+)"
-          },
           "purl": "pkg:pypi/pytest@9.1.1"
         },
         "pytest-cov": {
           "version": "7.1.0",
           "bazel_managed": true,
-          "bound_to": "bazel-config",
-          "declared_in": {
-            "file": "dev-platform/python_lock.txt",
-            "pattern": "(?m)^pytest\\-cov==(\\S+)"
-          },
           "purl": "pkg:pypi/pytest-cov@7.1.0"
         },
         "python": {
@@ -681,17 +653,12 @@
         "python-runtime": {
           "version": "3.15.1",
           "bazel_managed": true,
-          "declared_in": {
-            "file": "dev-platform/toolchains.MODULE.bazel",
-            "pattern": "python_version = \"([^\"]+)\""
-          },
           "integrity": [
             {
               "kind": "bazel_module",
               "name": "rules_python",
               "version": "2.4.5",
-              "source_json_sha256": "04cc90b07e4f0abba225743fa138e12a3dee6f04a92ec3741112e83fbf100dc1",
-              "file": "dev-platform/toolchains.MODULE.bazel"
+              "source_json_sha256": "04cc90b07e4f0abba225743fa138e12a3dee6f04a92ec3741112e83fbf100dc1"
             }
           ],
           "purl": "pkg:generic/cpython@3.15.1"
@@ -744,11 +711,6 @@
         "ty": {
           "version": "0.0.91",
           "bazel_managed": true,
-          "bound_to": "bazel-config",
-          "declared_in": {
-            "file": "dev-platform/python_lock.txt",
-            "pattern": "(?m)^ty==(\\S+)"
-          },
           "purl": "pkg:pypi/ty@0.0.91"
         }
       },
@@ -759,10 +721,6 @@
         "bazel": {
           "version": "9.3.1",
           "bazel_managed": true,
-          "declared_in": {
-            "file": ".bazelversion",
-            "pattern": "(\\S+)"
-          },
           "launcher": "bazelisk",
           "binary_sha256": {
             "darwin-arm64": "19c4958626e0e3a564a61c2e85eeaab97b550a30632b82341191aa61ed0ccc1b",
@@ -811,31 +769,16 @@
         "coverage": {
           "version": "7.17.0",
           "bazel_managed": true,
-          "bound_to": "bazel-config",
-          "declared_in": {
-            "file": "dev-platform/python_lock.txt",
-            "pattern": "(?m)^coverage==(\\S+)"
-          },
           "purl": "pkg:pypi/coverage@7.17.0"
         },
         "pytest": {
           "version": "9.1.1",
           "bazel_managed": true,
-          "bound_to": "bazel-config",
-          "declared_in": {
-            "file": "dev-platform/python_lock.txt",
-            "pattern": "(?m)^pytest==(\\S+)"
-          },
           "purl": "pkg:pypi/pytest@9.1.1"
         },
         "pytest-cov": {
           "version": "7.1.0",
           "bazel_managed": true,
-          "bound_to": "bazel-config",
-          "declared_in": {
-            "file": "dev-platform/python_lock.txt",
-            "pattern": "(?m)^pytest\\-cov==(\\S+)"
-          },
           "purl": "pkg:pypi/pytest-cov@7.1.0"
         },
         "python": {
@@ -885,17 +828,12 @@
         "python-runtime": {
           "version": "3.15.1",
           "bazel_managed": true,
-          "declared_in": {
-            "file": "dev-platform/toolchains.MODULE.bazel",
-            "pattern": "python_version = \"([^\"]+)\""
-          },
           "integrity": [
             {
               "kind": "bazel_module",
               "name": "rules_python",
               "version": "2.4.5",
-              "source_json_sha256": "04cc90b07e4f0abba225743fa138e12a3dee6f04a92ec3741112e83fbf100dc1",
-              "file": "dev-platform/toolchains.MODULE.bazel"
+              "source_json_sha256": "04cc90b07e4f0abba225743fa138e12a3dee6f04a92ec3741112e83fbf100dc1"
             }
           ],
           "purl": "pkg:generic/cpython@3.15.1"
@@ -1106,17 +1044,12 @@
         "rust-toolchain": {
           "version": "1.99.1",
           "bazel_managed": true,
-          "declared_in": {
-            "file": "dev-platform/toolchains.MODULE.bazel",
-            "pattern": "versions = \\[\"([^\"]+)\"\\]"
-          },
           "integrity": [
             {
               "kind": "bazel_module",
               "name": "rules_rust",
               "version": "0.74.0",
-              "source_json_sha256": "04eac31b4536eb23dd8e8e8ca7e079d3c1c4ac99934d38aa54bbae36917c7507",
-              "file": "dev-platform/toolchains.MODULE.bazel"
+              "source_json_sha256": "04eac31b4536eb23dd8e8e8ca7e079d3c1c4ac99934d38aa54bbae36917c7507"
             }
           ],
           "purl": "pkg:generic/rust@1.99.1"
@@ -1124,11 +1057,6 @@
         "ty": {
           "version": "0.0.91",
           "bazel_managed": true,
-          "bound_to": "bazel-config",
-          "declared_in": {
-            "file": "dev-platform/python_lock.txt",
-            "pattern": "(?m)^ty==(\\S+)"
-          },
           "purl": "pkg:pypi/ty@0.0.91"
         }
       },
@@ -1141,10 +1069,6 @@
         "bazel": {
           "version": "9.3.1",
           "bazel_managed": true,
-          "declared_in": {
-            "file": ".bazelversion",
-            "pattern": "(\\S+)"
-          },
           "launcher": "bazelisk",
           "binary_sha256": {
             "darwin-arm64": "19c4958626e0e3a564a61c2e85eeaab97b550a30632b82341191aa61ed0ccc1b",
@@ -1351,11 +1275,6 @@
         "rust-std-aarch64-unknown-none-softfloat": {
           "version": "1.99.1",
           "bazel_managed": true,
-          "bound_to": "bazel-config",
-          "declared_in": {
-            "file": "dev-platform/toolchains.MODULE.bazel",
-            "pattern": "\"rust-std-([0-9.]+)-aarch64\\-unknown\\-none\\-softfloat\\.tar\\.xz\""
-          },
           "purl": "pkg:generic/rust-std@1.99.1?target=aarch64-unknown-none-softfloat",
           "source": {
             "darwin-arm64": {
@@ -1385,17 +1304,12 @@
         "rust-toolchain": {
           "version": "1.99.1",
           "bazel_managed": true,
-          "declared_in": {
-            "file": "dev-platform/toolchains.MODULE.bazel",
-            "pattern": "versions = \\[\"([^\"]+)\"\\]"
-          },
           "integrity": [
             {
               "kind": "bazel_module",
               "name": "rules_rust",
               "version": "0.74.0",
-              "source_json_sha256": "04eac31b4536eb23dd8e8e8ca7e079d3c1c4ac99934d38aa54bbae36917c7507",
-              "file": "dev-platform/toolchains.MODULE.bazel"
+              "source_json_sha256": "04eac31b4536eb23dd8e8e8ca7e079d3c1c4ac99934d38aa54bbae36917c7507"
             }
           ],
           "purl": "pkg:generic/rust@1.99.1"
@@ -1413,10 +1327,6 @@
         "bazel": {
           "version": "9.3.1",
           "bazel_managed": true,
-          "declared_in": {
-            "file": ".bazelversion",
-            "pattern": "(\\S+)"
-          },
           "launcher": "bazelisk",
           "binary_sha256": {
             "darwin-arm64": "19c4958626e0e3a564a61c2e85eeaab97b550a30632b82341191aa61ed0ccc1b",
@@ -1465,31 +1375,16 @@
         "coverage": {
           "version": "7.17.0",
           "bazel_managed": true,
-          "bound_to": "bazel-config",
-          "declared_in": {
-            "file": "dev-platform/python_lock.txt",
-            "pattern": "(?m)^coverage==(\\S+)"
-          },
           "purl": "pkg:pypi/coverage@7.17.0"
         },
         "pytest": {
           "version": "9.1.1",
           "bazel_managed": true,
-          "bound_to": "bazel-config",
-          "declared_in": {
-            "file": "dev-platform/python_lock.txt",
-            "pattern": "(?m)^pytest==(\\S+)"
-          },
           "purl": "pkg:pypi/pytest@9.1.1"
         },
         "pytest-cov": {
           "version": "7.1.0",
           "bazel_managed": true,
-          "bound_to": "bazel-config",
-          "declared_in": {
-            "file": "dev-platform/python_lock.txt",
-            "pattern": "(?m)^pytest\\-cov==(\\S+)"
-          },
           "purl": "pkg:pypi/pytest-cov@7.1.0"
         },
         "python": {
@@ -1539,17 +1434,12 @@
         "python-runtime": {
           "version": "3.15.1",
           "bazel_managed": true,
-          "declared_in": {
-            "file": "dev-platform/toolchains.MODULE.bazel",
-            "pattern": "python_version = \"([^\"]+)\""
-          },
           "integrity": [
             {
               "kind": "bazel_module",
               "name": "rules_python",
               "version": "2.4.5",
-              "source_json_sha256": "04cc90b07e4f0abba225743fa138e12a3dee6f04a92ec3741112e83fbf100dc1",
-              "file": "dev-platform/toolchains.MODULE.bazel"
+              "source_json_sha256": "04cc90b07e4f0abba225743fa138e12a3dee6f04a92ec3741112e83fbf100dc1"
             }
           ],
           "purl": "pkg:generic/cpython@3.15.1"
@@ -1760,11 +1650,6 @@
         "rust-std-aarch64-unknown-none-softfloat": {
           "version": "1.99.1",
           "bazel_managed": true,
-          "bound_to": "bazel-config",
-          "declared_in": {
-            "file": "dev-platform/toolchains.MODULE.bazel",
-            "pattern": "\"rust-std-([0-9.]+)-aarch64\\-unknown\\-none\\-softfloat\\.tar\\.xz\""
-          },
           "purl": "pkg:generic/rust-std@1.99.1?target=aarch64-unknown-none-softfloat",
           "source": {
             "darwin-arm64": {
@@ -1794,17 +1679,12 @@
         "rust-toolchain": {
           "version": "1.99.1",
           "bazel_managed": true,
-          "declared_in": {
-            "file": "dev-platform/toolchains.MODULE.bazel",
-            "pattern": "versions = \\[\"([^\"]+)\"\\]"
-          },
           "integrity": [
             {
               "kind": "bazel_module",
               "name": "rules_rust",
               "version": "0.74.0",
-              "source_json_sha256": "04eac31b4536eb23dd8e8e8ca7e079d3c1c4ac99934d38aa54bbae36917c7507",
-              "file": "dev-platform/toolchains.MODULE.bazel"
+              "source_json_sha256": "04eac31b4536eb23dd8e8e8ca7e079d3c1c4ac99934d38aa54bbae36917c7507"
             }
           ],
           "purl": "pkg:generic/rust@1.99.1"
@@ -1812,11 +1692,6 @@
         "ty": {
           "version": "0.0.91",
           "bazel_managed": true,
-          "bound_to": "bazel-config",
-          "declared_in": {
-            "file": "dev-platform/python_lock.txt",
-            "pattern": "(?m)^ty==(\\S+)"
-          },
           "purl": "pkg:pypi/ty@0.0.91"
         }
       },
@@ -1832,11 +1707,6 @@
         "android-ndk": {
           "version": "30.0.16248370",
           "bazel_managed": true,
-          "bound_to": "bazel-config",
-          "declared_in": {
-            "file": "dev-platform/toolchains.MODULE.bazel",
-            "pattern": "ndk\\.toolchain\\(version = \"([^\"]+)\""
-          },
           "purl": "pkg:generic/android-ndk@30.0.16248370?release=r30",
           "source": {
             "linux-x86_64": {
@@ -1856,10 +1726,6 @@
         "bazel": {
           "version": "9.3.1",
           "bazel_managed": true,
-          "declared_in": {
-            "file": ".bazelversion",
-            "pattern": "(\\S+)"
-          },
           "launcher": "bazelisk",
           "binary_sha256": {
             "darwin-arm64": "19c4958626e0e3a564a61c2e85eeaab97b550a30632b82341191aa61ed0ccc1b",
@@ -1908,31 +1774,16 @@
         "coverage": {
           "version": "7.17.0",
           "bazel_managed": true,
-          "bound_to": "bazel-config",
-          "declared_in": {
-            "file": "dev-platform/python_lock.txt",
-            "pattern": "(?m)^coverage==(\\S+)"
-          },
           "purl": "pkg:pypi/coverage@7.17.0"
         },
         "pytest": {
           "version": "9.1.1",
           "bazel_managed": true,
-          "bound_to": "bazel-config",
-          "declared_in": {
-            "file": "dev-platform/python_lock.txt",
-            "pattern": "(?m)^pytest==(\\S+)"
-          },
           "purl": "pkg:pypi/pytest@9.1.1"
         },
         "pytest-cov": {
           "version": "7.1.0",
           "bazel_managed": true,
-          "bound_to": "bazel-config",
-          "declared_in": {
-            "file": "dev-platform/python_lock.txt",
-            "pattern": "(?m)^pytest\\-cov==(\\S+)"
-          },
           "purl": "pkg:pypi/pytest-cov@7.1.0"
         },
         "python": {
@@ -1982,17 +1833,12 @@
         "python-runtime": {
           "version": "3.15.1",
           "bazel_managed": true,
-          "declared_in": {
-            "file": "dev-platform/toolchains.MODULE.bazel",
-            "pattern": "python_version = \"([^\"]+)\""
-          },
           "integrity": [
             {
               "kind": "bazel_module",
               "name": "rules_python",
               "version": "2.4.5",
-              "source_json_sha256": "04cc90b07e4f0abba225743fa138e12a3dee6f04a92ec3741112e83fbf100dc1",
-              "file": "dev-platform/toolchains.MODULE.bazel"
+              "source_json_sha256": "04cc90b07e4f0abba225743fa138e12a3dee6f04a92ec3741112e83fbf100dc1"
             }
           ],
           "purl": "pkg:generic/cpython@3.15.1"
@@ -2203,11 +2049,6 @@
         "rust-std-aarch64-apple-ios": {
           "version": "1.99.1",
           "bazel_managed": true,
-          "bound_to": "bazel-config",
-          "declared_in": {
-            "file": "dev-platform/toolchains.MODULE.bazel",
-            "pattern": "\"rust-std-([0-9.]+)-aarch64\\-apple\\-ios\\.tar\\.xz\""
-          },
           "purl": "pkg:generic/rust-std@1.99.1?target=aarch64-apple-ios",
           "source": {
             "darwin-arm64": {
@@ -2237,11 +2078,6 @@
         "rust-std-aarch64-apple-ios-sim": {
           "version": "1.99.1",
           "bazel_managed": true,
-          "bound_to": "bazel-config",
-          "declared_in": {
-            "file": "dev-platform/toolchains.MODULE.bazel",
-            "pattern": "\"rust-std-([0-9.]+)-aarch64\\-apple\\-ios\\-sim\\.tar\\.xz\""
-          },
           "purl": "pkg:generic/rust-std@1.99.1?target=aarch64-apple-ios-sim",
           "source": {
             "darwin-arm64": {
@@ -2271,11 +2107,6 @@
         "rust-std-aarch64-linux-android": {
           "version": "1.99.1",
           "bazel_managed": true,
-          "bound_to": "bazel-config",
-          "declared_in": {
-            "file": "dev-platform/toolchains.MODULE.bazel",
-            "pattern": "\"rust-std-([0-9.]+)-aarch64\\-linux\\-android\\.tar\\.xz\""
-          },
           "purl": "pkg:generic/rust-std@1.99.1?target=aarch64-linux-android",
           "source": {
             "darwin-arm64": {
@@ -2305,11 +2136,6 @@
         "rust-std-x86_64-linux-android": {
           "version": "1.99.1",
           "bazel_managed": true,
-          "bound_to": "bazel-config",
-          "declared_in": {
-            "file": "dev-platform/toolchains.MODULE.bazel",
-            "pattern": "\"rust-std-([0-9.]+)-x86_64\\-linux\\-android\\.tar\\.xz\""
-          },
           "purl": "pkg:generic/rust-std@1.99.1?target=x86_64-linux-android",
           "source": {
             "darwin-arm64": {
@@ -2339,17 +2165,12 @@
         "rust-toolchain": {
           "version": "1.99.1",
           "bazel_managed": true,
-          "declared_in": {
-            "file": "dev-platform/toolchains.MODULE.bazel",
-            "pattern": "versions = \\[\"([^\"]+)\"\\]"
-          },
           "integrity": [
             {
               "kind": "bazel_module",
               "name": "rules_rust",
               "version": "0.74.0",
-              "source_json_sha256": "04eac31b4536eb23dd8e8e8ca7e079d3c1c4ac99934d38aa54bbae36917c7507",
-              "file": "dev-platform/toolchains.MODULE.bazel"
+              "source_json_sha256": "04eac31b4536eb23dd8e8e8ca7e079d3c1c4ac99934d38aa54bbae36917c7507"
             }
           ],
           "purl": "pkg:generic/rust@1.99.1"
@@ -2357,11 +2178,6 @@
         "ty": {
           "version": "0.0.91",
           "bazel_managed": true,
-          "bound_to": "bazel-config",
-          "declared_in": {
-            "file": "dev-platform/python_lock.txt",
-            "pattern": "(?m)^ty==(\\S+)"
-          },
           "purl": "pkg:pypi/ty@0.0.91"
         }
       },
@@ -2395,11 +2211,6 @@
         "aeneas": {
           "version": "nightly-2026.09.07-8d58d14",
           "bazel_managed": true,
-          "bound_to": "bazel-config",
-          "declared_in": {
-            "file": "dev-platform/toolchains.MODULE.bazel",
-            "pattern": "aeneas_version = \"([^\"]+)\""
-          },
           "purl": "pkg:github/AeneasVerif/aeneas@nightly-2026.09.07-8d58d14",
           "source": {
             "darwin-arm64": {
@@ -2417,11 +2228,6 @@
         "apalache": {
           "version": "0.62.3",
           "bazel_managed": true,
-          "bound_to": "bazel-config",
-          "declared_in": {
-            "file": "dev-platform/toolchains.MODULE.bazel",
-            "pattern": "apalache_version = \"([^\"]+)\""
-          },
           "purl": "pkg:github/apalache-mc/apalache@v0.62.3",
           "source": {
             "darwin-arm64": {
@@ -2439,10 +2245,6 @@
         "bazel": {
           "version": "9.3.1",
           "bazel_managed": true,
-          "declared_in": {
-            "file": ".bazelversion",
-            "pattern": "(\\S+)"
-          },
           "launcher": "bazelisk",
           "binary_sha256": {
             "darwin-arm64": "19c4958626e0e3a564a61c2e85eeaab97b550a30632b82341191aa61ed0ccc1b",
@@ -2491,11 +2293,6 @@
         "charon": {
           "version": "nightly-2026.09.04",
           "bazel_managed": true,
-          "bound_to": "bazel-config",
-          "declared_in": {
-            "file": "dev-platform/toolchains.MODULE.bazel",
-            "pattern": "verify\\.charon\\(version = \"([^\"]+)\""
-          },
           "purl": "pkg:github/AeneasVerif/charon@nightly-2026.09.04",
           "source": {
             "darwin-arm64": {
@@ -2513,12 +2310,7 @@
         "jdk": {
           "version": "21.0.13.1+2",
           "bazel_managed": true,
-          "bound_to": "bazel-config",
           "purpose": "the Java runtime of TLC and Apalache; used only by them",
-          "declared_in": {
-            "file": "dev-platform/toolchains.MODULE.bazel",
-            "pattern": "jdk_version = \"([^\"]+)\""
-          },
           "purl": "pkg:generic/temurin@21.0.13.1+2",
           "source": {
             "darwin-arm64": {
@@ -2536,11 +2328,6 @@
         "kani": {
           "version": "0.68.0",
           "bazel_managed": true,
-          "bound_to": "bazel-config",
-          "declared_in": {
-            "file": "dev-platform/toolchains.MODULE.bazel",
-            "pattern": "verify\\.kani\\(version = \"([^\"]+)\""
-          },
           "purl": "pkg:github/model-checking/kani@kani-0.68.0",
           "source": {
             "darwin-arm64": {
@@ -2558,11 +2345,6 @@
         "lean": {
           "version": "4.35.0",
           "bazel_managed": true,
-          "bound_to": "bazel-config",
-          "declared_in": {
-            "file": "dev-platform/toolchains.MODULE.bazel",
-            "pattern": "verify\\.lean\\(version = \"([^\"]+)\""
-          },
           "purl": "pkg:github/leanprover/lean4@v4.35.0",
           "source": {
             "darwin-arm64": {
@@ -2580,12 +2362,7 @@
         "lean-4.31": {
           "version": "4.31.0",
           "bazel_managed": true,
-          "bound_to": "bazel-config",
           "purpose": "Aeneas nightly-2026.09.07-8d58d14's Lean library and the Mathlib it requires are built for Lean 4.31.0; used only for them and the models they check",
-          "declared_in": {
-            "file": "dev-platform/toolchains.MODULE.bazel",
-            "pattern": "repo = \"dp_lean_4_31\", version = \"([^\"]+)\""
-          },
           "purl": "pkg:github/leanprover/lean4@v4.31.0",
           "source": {
             "darwin-arm64": {
@@ -2604,7 +2381,6 @@
           "version": "nightly-2026.09.07-8d58d14",
           "revision": "8d58d14ad655b3d871af1038c203c3f524ab4df9",
           "bazel_managed": true,
-          "bound_to": "bazel-config",
           "lean": "4.31.0",
           "lean_package": "aeneas",
           "lean_libs": [
@@ -2616,10 +2392,6 @@
             "leanpkg-batteries"
           ],
           "lean_options": [],
-          "declared_in": {
-            "file": "dev-platform/toolchains.MODULE.bazel",
-            "pattern": "name = \"dp_leanpkg_aeneas\", package = \"aeneas\", version = \"([^\"]+)\""
-          },
           "purl": "pkg:github/AeneasVerif/aeneas@8d58d14ad655b3d871af1038c203c3f524ab4df9",
           "source": {
             "darwin-arm64": {
@@ -2648,7 +2420,6 @@
           "version": "e3cb2f741431",
           "revision": "e3cb2f741431ce31bf73549fb52316a57368b06f",
           "bazel_managed": true,
-          "bound_to": "bazel-config",
           "lean": "4.31.0",
           "lean_package": "aesop",
           "lean_libs": [
@@ -2658,10 +2429,6 @@
             "leanpkg-batteries"
           ],
           "lean_options": [],
-          "declared_in": {
-            "file": "dev-platform/toolchains.MODULE.bazel",
-            "pattern": "name = \"dp_leanpkg_aesop\", package = \"aesop\", version = \"([^\"]+)\""
-          },
           "purl": "pkg:github/leanprover-community/aesop@e3cb2f741431ce31bf73549fb52316a57368b06f",
           "source": {
             "darwin-arm64": {
@@ -2690,7 +2457,6 @@
           "version": "fa08db58b30e",
           "revision": "fa08db58b30eb033edcdab331bba000827f9f785",
           "bazel_managed": true,
-          "bound_to": "bazel-config",
           "lean": "4.31.0",
           "lean_package": "batteries",
           "lean_libs": [
@@ -2699,10 +2465,6 @@
           ],
           "lean_deps": [],
           "lean_options": [],
-          "declared_in": {
-            "file": "dev-platform/toolchains.MODULE.bazel",
-            "pattern": "name = \"dp_leanpkg_batteries\", package = \"batteries\", version = \"([^\"]+)\""
-          },
           "purl": "pkg:github/leanprover-community/batteries@fa08db58b30eb033edcdab331bba000827f9f785",
           "source": {
             "darwin-arm64": {
@@ -2731,7 +2493,6 @@
           "version": "5c7542ed018c",
           "revision": "5c7542ed018c78194f1e2b903eaf6a792b74c03d",
           "bazel_managed": true,
-          "bound_to": "bazel-config",
           "lean": "4.31.0",
           "lean_package": "importGraph",
           "lean_libs": [
@@ -2739,10 +2500,6 @@
           ],
           "lean_deps": [],
           "lean_options": [],
-          "declared_in": {
-            "file": "dev-platform/toolchains.MODULE.bazel",
-            "pattern": "name = \"dp_leanpkg_importgraph\", package = \"importGraph\", version = \"([^\"]+)\""
-          },
           "purl": "pkg:github/leanprover-community/import-graph@5c7542ed018c78194f1e2b903eaf6a792b74c03d",
           "source": {
             "darwin-arm64": {
@@ -2771,7 +2528,6 @@
           "version": "c5d5b8fe6e51",
           "revision": "c5d5b8fe6e5158def25cd28eb94e4141ad97c843",
           "bazel_managed": true,
-          "bound_to": "bazel-config",
           "lean": "4.31.0",
           "lean_package": "LeanSearchClient",
           "lean_libs": [
@@ -2779,10 +2535,6 @@
           ],
           "lean_deps": [],
           "lean_options": [],
-          "declared_in": {
-            "file": "dev-platform/toolchains.MODULE.bazel",
-            "pattern": "name = \"dp_leanpkg_leansearchclient\", package = \"LeanSearchClient\", version = \"([^\"]+)\""
-          },
           "purl": "pkg:github/leanprover-community/LeanSearchClient@c5d5b8fe6e5158def25cd28eb94e4141ad97c843",
           "source": {
             "darwin-arm64": {
@@ -2811,7 +2563,6 @@
           "version": "v4.31.0",
           "revision": "fabf563a7c95a166b8d7b6efca11c8b4dc9d911f",
           "bazel_managed": true,
-          "bound_to": "bazel-config",
           "lean": "4.31.0",
           "lean_package": "mathlib",
           "lean_libs": [
@@ -2831,10 +2582,6 @@
             "maxSynthPendingDepth=3",
             "pp.unicode.fun=true"
           ],
-          "declared_in": {
-            "file": "dev-platform/toolchains.MODULE.bazel",
-            "pattern": "name = \"dp_leanpkg_mathlib\", package = \"mathlib\", version = \"([^\"]+)\""
-          },
           "purl": "pkg:github/leanprover-community/mathlib4@fabf563a7c95a166b8d7b6efca11c8b4dc9d911f",
           "source": {
             "darwin-arm64": {
@@ -2863,7 +2610,6 @@
           "version": "63045536fe95",
           "revision": "63045536fe95024e6c18fc7b48e03f506701c5bc",
           "bazel_managed": true,
-          "bound_to": "bazel-config",
           "lean": "4.31.0",
           "lean_package": "plausible",
           "lean_libs": [
@@ -2871,10 +2617,6 @@
           ],
           "lean_deps": [],
           "lean_options": [],
-          "declared_in": {
-            "file": "dev-platform/toolchains.MODULE.bazel",
-            "pattern": "name = \"dp_leanpkg_plausible\", package = \"plausible\", version = \"([^\"]+)\""
-          },
           "purl": "pkg:github/leanprover-community/plausible@63045536fe95024e6c18fc7b48e03f506701c5bc",
           "source": {
             "darwin-arm64": {
@@ -2903,7 +2645,6 @@
           "version": "v0.0.102",
           "revision": "24b0d9dc081c5423f8eec7e866c441e5184f29d9",
           "bazel_managed": true,
-          "bound_to": "bazel-config",
           "lean": "4.31.0",
           "lean_package": "proofwidgets",
           "lean_libs": [
@@ -2911,10 +2652,6 @@
           ],
           "lean_deps": [],
           "lean_options": [],
-          "declared_in": {
-            "file": "dev-platform/toolchains.MODULE.bazel",
-            "pattern": "name = \"dp_leanpkg_proofwidgets\", package = \"proofwidgets\", version = \"([^\"]+)\""
-          },
           "purl": "pkg:github/leanprover-community/ProofWidgets4@24b0d9dc081c5423f8eec7e866c441e5184f29d9",
           "source": {
             "darwin-arm64": {
@@ -2943,7 +2680,6 @@
           "version": "f46324995fca",
           "revision": "f46324995fca5f0483b742e4eb4daec7f4ee50d2",
           "bazel_managed": true,
-          "bound_to": "bazel-config",
           "lean": "4.31.0",
           "lean_package": "Qq",
           "lean_libs": [
@@ -2951,10 +2687,6 @@
           ],
           "lean_deps": [],
           "lean_options": [],
-          "declared_in": {
-            "file": "dev-platform/toolchains.MODULE.bazel",
-            "pattern": "name = \"dp_leanpkg_qq\", package = \"Qq\", version = \"([^\"]+)\""
-          },
           "purl": "pkg:github/leanprover-community/quote4@f46324995fca5f0483b742e4eb4daec7f4ee50d2",
           "source": {
             "darwin-arm64": {
@@ -3140,12 +2872,7 @@
         "rust-nightly-charon": {
           "version": "nightly-2026-08-18",
           "bazel_managed": true,
-          "bound_to": "bazel-config",
           "purpose": "Charon nightly-2026.09.04's driver links this nightly's rustc_driver; used only by Charon",
-          "declared_in": {
-            "file": "dev-platform/toolchains.MODULE.bazel",
-            "pattern": "rust_version = \"(nightly-[0-9-]+)\""
-          },
           "purl": "pkg:generic/rust@nightly-2026-08-18",
           "source": {
             "darwin-arm64": {
@@ -3199,12 +2926,7 @@
         "rust-nightly-kani": {
           "version": "nightly-2026-08-21",
           "bazel_managed": true,
-          "bound_to": "bazel-config",
           "purpose": "the compiler of Kani 0.68.0 links this nightly's rustc_driver; used only by Kani",
-          "declared_in": {
-            "file": "dev-platform/toolchains.MODULE.bazel",
-            "pattern": "nightly_version = \"(nightly-[0-9-]+)\""
-          },
           "purl": "pkg:generic/rust@nightly-2026-08-21",
           "source": {
             "darwin-arm64": {
@@ -3258,11 +2980,6 @@
         "rust-std-aarch64-unknown-none-softfloat": {
           "version": "1.99.1",
           "bazel_managed": true,
-          "bound_to": "bazel-config",
-          "declared_in": {
-            "file": "dev-platform/toolchains.MODULE.bazel",
-            "pattern": "\"rust-std-([0-9.]+)-aarch64\\-unknown\\-none\\-softfloat\\.tar\\.xz\""
-          },
           "purl": "pkg:generic/rust-std@1.99.1?target=aarch64-unknown-none-softfloat",
           "source": {
             "darwin-arm64": {
@@ -3292,17 +3009,12 @@
         "rust-toolchain": {
           "version": "1.99.1",
           "bazel_managed": true,
-          "declared_in": {
-            "file": "dev-platform/toolchains.MODULE.bazel",
-            "pattern": "versions = \\[\"([^\"]+)\"\\]"
-          },
           "integrity": [
             {
               "kind": "bazel_module",
               "name": "rules_rust",
               "version": "0.74.0",
-              "source_json_sha256": "04eac31b4536eb23dd8e8e8ca7e079d3c1c4ac99934d38aa54bbae36917c7507",
-              "file": "dev-platform/toolchains.MODULE.bazel"
+              "source_json_sha256": "04eac31b4536eb23dd8e8e8ca7e079d3c1c4ac99934d38aa54bbae36917c7507"
             }
           ],
           "purl": "pkg:generic/rust@1.99.1"
@@ -3310,11 +3022,6 @@
         "tla2tools": {
           "version": "1.7.4",
           "bazel_managed": true,
-          "bound_to": "bazel-config",
-          "declared_in": {
-            "file": "dev-platform/toolchains.MODULE.bazel",
-            "pattern": "verify\\.tla\\(version = \"([^\"]+)\""
-          },
           "purl": "pkg:github/tlaplus/tlaplus@v1.7.4",
           "source": {
             "darwin-arm64": {
@@ -3331,11 +3038,6 @@
           "version": "0.2026.10.18.7d82994",
           "rustc": "1.99.1",
           "bazel_managed": true,
-          "bound_to": "bazel-config",
-          "declared_in": {
-            "file": "dev-platform/toolchains.MODULE.bazel",
-            "pattern": "verify\\.verus\\(version = \"([^\"]+)\""
-          },
           "purl": "pkg:github/verus-lang/verus@release/0.2026.10.18.7d82994",
           "source": {
             "darwin-arm64": {

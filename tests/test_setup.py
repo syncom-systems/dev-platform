@@ -858,14 +858,12 @@ class NothingIsWrittenInSetup(unittest.TestCase):
 
         with mock.patch.object(S, "unsupported_tools", return_value=[]):
             out = self.run_setup(run, project)
-        verifies = [c for c in calls if "verify" in c]
-        self.assertTrue(verifies)
-        for c in verifies:
-            self.assertEqual(c[c.index("--bazel-delivery") + 1], "launcher")
+        self.assertTrue([c for c in calls if "verify" in c])
+        self.assertFalse([c for c in calls if "--bazel-delivery" in c])  # the profile decides, not a flag
         self.assertEqual(out["bazel_delivery"], "launcher")
         self.assertEqual(list(project.iterdir()), [])
 
-    def test_a_project_that_already_holds_the_configuration_is_verified_never_rewritten(self):
+    def test_files_an_earlier_release_generated_are_never_read_or_rewritten(self):
         project, calls = tmpdir(self), []
         (project / "dev-platform").mkdir()
         (project / "dev-platform" / "generated.json").write_text("{}")
@@ -877,9 +875,9 @@ class NothingIsWrittenInSetup(unittest.TestCase):
             return subprocess.CompletedProcess(argv, 0, json.dumps(rec), "")
 
         with mock.patch.object(S, "unsupported_tools", return_value=[]):
-            self.run_setup(run, project)
+            out = self.run_setup(run, project)
+        self.assertEqual(out["bazel_delivery"], "launcher")  # legacy files change nothing (ADR 0028)
         self.assertFalse([c for c in calls if "materialize" in c])
-        self.assertFalse([c for c in calls if "--bazel-delivery" in c])  # legacy files: verified as before
         self.assertEqual({p: p.read_bytes() for p in project.rglob("*") if p.is_file()}, before)
 
 

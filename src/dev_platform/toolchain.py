@@ -86,11 +86,15 @@ def validate(doc: dict) -> dict:
             if t.get("compare", "exact") not in ("exact", "prefix"):
                 errs.append(f"{w}.compare: exact|prefix")
             managed = t.get("bazel_managed", False)
-            if t.get("bound_to", "bazel-config") != "bazel-config" or (t.get("bound_to") and not managed):
-                errs.append(f"{w}.bound_to: only 'bazel-config' on a Bazel-managed tool")
+            launcher_profile = isinstance(prof.get("bazel"), dict)
+            if "bound_to" in t:
+                errs.append(f"{w}.bound_to: retired; the launcher delivers a Bazel profile's tools (ADR 0028)")
             if managed:
-                d = t.get("declared_in") or {}
-                if not (d.get("file") and d.get("pattern")):
+                d = t.get("declared_in")
+                if launcher_profile:
+                    if d is not None:
+                        errs.append(f"{w}.declared_in: a launcher-delivered tool is declared in no project file")
+                elif not (d or {}).get("file") or not (d or {}).get("pattern"):
                     errs.append(f"{w}: bazel_managed tools need declared_in {{file, pattern}}")
                 elif re.compile(d["pattern"]).groups < 1:
                     errs.append(f"{w}.declared_in.pattern needs a capture group")
@@ -185,7 +189,6 @@ STRENGTH = {
     "digest-verified": 1,
     "closure-verified": 2,
     "bazel-locked": 2,
-    "config-locked": 2,
     # ADR 0028: the launcher delivers and verifies these on every `dev-platform bazel` run, not this record
     "launcher-delivered": 1,
 }
@@ -333,11 +336,11 @@ def runtime_env(manifest: dict, profile: str) -> dict[str, str]:
     return env
 
 
-def bazel_delivery(manifest: dict, profile: str, root: Path) -> str:
-    """ "launcher" for a Bazel profile in a project without the legacy generated files (ADR 0027, 0028)."""
-    has_bazel = "bazel" in (manifest.get("profiles", {}).get(profile) or {})
-    legacy = (root / "dev-platform" / "generated.json").is_file()
-    return "launcher" if has_bazel and not legacy else "project"
+def bazel_delivery(manifest: dict, profile: str) -> str:
+    """"launcher" for a profile with a `bazel` section: the launcher derives and verifies its Bazel-managed
+    tools and configuration on every run (ADR 0028). "project" for the older Bazel profiles, whose tools a
+    project declares in its own files."""
+    return "launcher" if "bazel" in (manifest.get("profiles", {}).get(profile) or {}) else "project"
 
 
 def host_certifiable(rec: dict) -> bool:
@@ -354,16 +357,13 @@ def verify_profile(
     root: Path,
     probe: Probe = default_probe,
     linkage=_closure.default_linkage,
-    delivery: str = "project",
 ) -> dict:
     """Return an environment record. conformant only if every required tool is proven.
 
-    `delivery` says where a Bazel profile's Bazel-managed tools and configuration come from. "project": from
-    files in the project (ADR 0025), verified here. "launcher" (ADR 0028, repository isolation): the project
-    holds none of them, `dev-platform bazel` derives and verifies them on every run, so this record lists them
-    as `launcher-delivered` and establishes nothing about them."""
-    if delivery not in ("project", "launcher"):
-        raise ValueError(f"unknown Bazel delivery {delivery!r}")
+    A profile with a `bazel` section (ADR 0028, repository isolation) holds none of its Bazel-managed tools
+    in the project: `dev-platform bazel` derives and verifies them on every run, so this record lists them as
+    `launcher-delivered` and establishes nothing about them. The older Bazel profiles declare them in
+    project files, which are verified here."""
     prof = manifest["profiles"].get(profile)
     if prof is None:
         raise ConfigError(
@@ -373,8 +373,7 @@ def verify_profile(
             ]
         )
     tools = []
-    launcher = delivery == "launcher"
-    config = _bazel_config_entry(manifest, profile, root) if "bazel" in prof and not launcher else None
+    launcher = bazel_delivery(manifest, profile) == "launcher"
     # Launchers (executed tools) are verified before the Bazel-managed tools that depend on them.
     order = sorted(prof["tools"].items(), key=lambda kv: (bool(kv[1].get("bazel_managed")), kv[0]))
     for name, spec in order:
@@ -414,10 +413,6 @@ def verify_profile(
                             entry["identity"] = "none"
                     if entry["identity"] == "bazel-locked" and spec.get("binary_sha256"):
                         _bind_launcher(entry, spec, tools, root)
-                    if spec.get("bound_to") == "bazel-config" and config and config["status"] == "ok":
-                        entry["identity"] = (
-                            "config-locked"  # declared in a file proven equal to the release's
-                        )
         else:
             if "probe" in spec:
                 code, out = probe(spec["probe"]["argv"])
@@ -454,8 +449,6 @@ def verify_profile(
                         entry["status"] = "mismatch"
                         entry["identity"] = "none"
         tools.append(entry)
-    if config:
-        tools.append(config)
     required_ok = all(t["status"] == "ok" for t in tools)
     weak = [t["name"] for t in tools if STRENGTH[t["identity"]] < CERTIFIABLE_STRENGTH]
     identity = {
@@ -482,22 +475,6 @@ def verify_profile(
         "assurance": "certifiable" if required_ok and not weak else "diagnostic",
         "weak_tools": weak,
         "tools": tools,
-    }
-
-
-def _bazel_config_entry(manifest: dict, profile: str, root: Path) -> dict:
-    """The platform-owned Bazel configuration of a project as one verified item (see bazelconf.py)."""
-    from dev_platform import __version__
-
-    rec = _bazelconf.check(manifest, profile, root, __version__)
-    ok = rec["status"] == "ok"
-    return {
-        "name": "bazel-config",
-        "expected": rec["digest"],
-        "observed": rec["digest"] if ok else None,
-        "identity": "config-locked" if ok else "none",
-        "status": "ok" if ok else "mismatch",
-        "config": {"release": rec["release"], "files": rec["files"], "conflicts": rec["conflicts"]},
     }
 
 
@@ -566,12 +543,6 @@ def scope_for(tools: list[dict]) -> dict:
             "the Bazel-managed toolchains and configuration are delivered from outside the repository and "
             "verified by `dev-platform bazel` on every run (ADR 0028); this record establishes nothing "
             "about them"
-        )
-    if any(t["identity"] == "config-locked" for t in tools):
-        lim.append(
-            "the Bazel configuration (module declarations, hashes, formatter, lint and coverage policy) is "
-            "proven equal to what the pinned release generates; Bazel's repository cache, the host C "
-            "toolchain and the network at fetch time are outside the evidence"
         )
     unverified = sorted(
         t["name"]

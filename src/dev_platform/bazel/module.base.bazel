@@ -1,2 +1,0 @@
-# No bazel_dep on platforms or bazel_skylib: rules_rust and rules_python bring the versions they need, and the
-# project keeps declaring the ones it uses. Nothing generated here refers to either module.

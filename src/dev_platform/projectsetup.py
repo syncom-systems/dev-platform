@@ -48,7 +48,6 @@ from dev_platform.errors import (
 from dev_platform.locations import STORE_ENV, Locations
 from dev_platform.prepare import (  # noqa: F401
     child,
-    config_problems,
     first_json,
     interpreter,
     tail,
