@@ -1,5 +1,6 @@
 """ty entry point of the platform's type-check aspect."""
 
+import glob
 import os
 import sys
 
@@ -7,8 +8,12 @@ from ty import find_ty_bin
 
 
 def _binary() -> str:
-    # The wheel installs the binary under `bin/` next to the site-packages root; Bazel extracts it there.
+    # The wheel carries the binary as data: `<wheel>.data/scripts/ty`, in the root of its extracted repository
+    # (an installed wheel would have it under `bin/`; nothing installs wheels here, ADR 0029).
     for entry in sys.path:
+        for candidate in sorted(glob.glob(os.path.join(entry, "ty-*.data", "scripts", "ty"))):
+            if os.path.isfile(candidate):
+                return candidate
         candidate = os.path.join(os.path.dirname(entry.rstrip(os.sep)), "bin", "ty")
         if os.path.isfile(candidate):
             return candidate
@@ -17,4 +22,12 @@ def _binary() -> str:
 
 if __name__ == "__main__":
     binary = _binary()
+    if not os.access(binary, os.X_OK):  # a zip does not always keep the executable bit
+        import shutil
+        import tempfile
+
+        copy = os.path.join(tempfile.mkdtemp(prefix="dp-ty-"), "ty")
+        shutil.copyfile(binary, copy)
+        os.chmod(copy, 0o755)
+        binary = copy
     os.execv(binary, [binary, *sys.argv[1:]])
