@@ -453,12 +453,6 @@
                   ]
                 },
                 {
-                  "archive": "cargo-1.99.1-aarch64-apple-darwin.tar.xz",
-                  "url": "https://static.rust-lang.org/dist/2026-10-15/cargo-1.99.1-aarch64-apple-darwin.tar.xz",
-                  "sha256": "685e563d94db1f003ffa5f5831439eec02569b9950b69867953c8213269c1eaf",
-                  "bazel_only": true
-                },
-                {
                   "archive": "llvm-tools-1.99.1-aarch64-apple-darwin.tar.xz",
                   "url": "https://static.rust-lang.org/dist/2026-10-15/llvm-tools-1.99.1-aarch64-apple-darwin.tar.xz",
                   "sha256": "b348db9d79666aee4b5e2ff4269029fffd16815cbd47f47018cd0b06e4f815f5",
@@ -522,12 +516,6 @@
                   "install": [
                     "rust-src"
                   ]
-                },
-                {
-                  "archive": "cargo-1.99.1-x86_64-unknown-linux-gnu.tar.xz",
-                  "url": "https://static.rust-lang.org/dist/2026-10-15/cargo-1.99.1-x86_64-unknown-linux-gnu.tar.xz",
-                  "sha256": "53f3521949404d595efb06a55c12c5658d4ed1c75566f33d3d514eaebe70bd8a",
-                  "bazel_only": true
                 },
                 {
                   "archive": "llvm-tools-1.99.1-x86_64-unknown-linux-gnu.tar.xz",
@@ -1041,12 +1029,6 @@
                   ]
                 },
                 {
-                  "archive": "cargo-1.99.1-aarch64-apple-darwin.tar.xz",
-                  "url": "https://static.rust-lang.org/dist/2026-10-15/cargo-1.99.1-aarch64-apple-darwin.tar.xz",
-                  "sha256": "685e563d94db1f003ffa5f5831439eec02569b9950b69867953c8213269c1eaf",
-                  "bazel_only": true
-                },
-                {
                   "archive": "llvm-tools-1.99.1-aarch64-apple-darwin.tar.xz",
                   "url": "https://static.rust-lang.org/dist/2026-10-15/llvm-tools-1.99.1-aarch64-apple-darwin.tar.xz",
                   "sha256": "b348db9d79666aee4b5e2ff4269029fffd16815cbd47f47018cd0b06e4f815f5",
@@ -1110,12 +1092,6 @@
                   "install": [
                     "rust-src"
                   ]
-                },
-                {
-                  "archive": "cargo-1.99.1-x86_64-unknown-linux-gnu.tar.xz",
-                  "url": "https://static.rust-lang.org/dist/2026-10-15/cargo-1.99.1-x86_64-unknown-linux-gnu.tar.xz",
-                  "sha256": "53f3521949404d595efb06a55c12c5658d4ed1c75566f33d3d514eaebe70bd8a",
-                  "bazel_only": true
                 },
                 {
                   "archive": "llvm-tools-1.99.1-x86_64-unknown-linux-gnu.tar.xz",
@@ -1298,12 +1274,6 @@
                   ]
                 },
                 {
-                  "archive": "cargo-1.99.1-aarch64-apple-darwin.tar.xz",
-                  "url": "https://static.rust-lang.org/dist/2026-10-15/cargo-1.99.1-aarch64-apple-darwin.tar.xz",
-                  "sha256": "685e563d94db1f003ffa5f5831439eec02569b9950b69867953c8213269c1eaf",
-                  "bazel_only": true
-                },
-                {
                   "archive": "llvm-tools-1.99.1-aarch64-apple-darwin.tar.xz",
                   "url": "https://static.rust-lang.org/dist/2026-10-15/llvm-tools-1.99.1-aarch64-apple-darwin.tar.xz",
                   "sha256": "b348db9d79666aee4b5e2ff4269029fffd16815cbd47f47018cd0b06e4f815f5",
@@ -1367,12 +1337,6 @@
                   "install": [
                     "rust-src"
                   ]
-                },
-                {
-                  "archive": "cargo-1.99.1-x86_64-unknown-linux-gnu.tar.xz",
-                  "url": "https://static.rust-lang.org/dist/2026-10-15/cargo-1.99.1-x86_64-unknown-linux-gnu.tar.xz",
-                  "sha256": "53f3521949404d595efb06a55c12c5658d4ed1c75566f33d3d514eaebe70bd8a",
-                  "bazel_only": true
                 },
                 {
                   "archive": "llvm-tools-1.99.1-x86_64-unknown-linux-gnu.tar.xz",
@@ -1719,12 +1683,6 @@
                   ]
                 },
                 {
-                  "archive": "cargo-1.99.1-aarch64-apple-darwin.tar.xz",
-                  "url": "https://static.rust-lang.org/dist/2026-10-15/cargo-1.99.1-aarch64-apple-darwin.tar.xz",
-                  "sha256": "685e563d94db1f003ffa5f5831439eec02569b9950b69867953c8213269c1eaf",
-                  "bazel_only": true
-                },
-                {
                   "archive": "llvm-tools-1.99.1-aarch64-apple-darwin.tar.xz",
                   "url": "https://static.rust-lang.org/dist/2026-10-15/llvm-tools-1.99.1-aarch64-apple-darwin.tar.xz",
                   "sha256": "b348db9d79666aee4b5e2ff4269029fffd16815cbd47f47018cd0b06e4f815f5",
@@ -1788,12 +1746,6 @@
                   "install": [
                     "rust-src"
                   ]
-                },
-                {
-                  "archive": "cargo-1.99.1-x86_64-unknown-linux-gnu.tar.xz",
-                  "url": "https://static.rust-lang.org/dist/2026-10-15/cargo-1.99.1-x86_64-unknown-linux-gnu.tar.xz",
-                  "sha256": "53f3521949404d595efb06a55c12c5658d4ed1c75566f33d3d514eaebe70bd8a",
-                  "bazel_only": true
                 },
                 {
                   "archive": "llvm-tools-1.99.1-x86_64-unknown-linux-gnu.tar.xz",
@@ -2174,12 +2126,6 @@
                   ]
                 },
                 {
-                  "archive": "cargo-1.99.1-aarch64-apple-darwin.tar.xz",
-                  "url": "https://static.rust-lang.org/dist/2026-10-15/cargo-1.99.1-aarch64-apple-darwin.tar.xz",
-                  "sha256": "685e563d94db1f003ffa5f5831439eec02569b9950b69867953c8213269c1eaf",
-                  "bazel_only": true
-                },
-                {
                   "archive": "llvm-tools-1.99.1-aarch64-apple-darwin.tar.xz",
                   "url": "https://static.rust-lang.org/dist/2026-10-15/llvm-tools-1.99.1-aarch64-apple-darwin.tar.xz",
                   "sha256": "b348db9d79666aee4b5e2ff4269029fffd16815cbd47f47018cd0b06e4f815f5",
@@ -2243,12 +2189,6 @@
                   "install": [
                     "rust-src"
                   ]
-                },
-                {
-                  "archive": "cargo-1.99.1-x86_64-unknown-linux-gnu.tar.xz",
-                  "url": "https://static.rust-lang.org/dist/2026-10-15/cargo-1.99.1-x86_64-unknown-linux-gnu.tar.xz",
-                  "sha256": "53f3521949404d595efb06a55c12c5658d4ed1c75566f33d3d514eaebe70bd8a",
-                  "bazel_only": true
                 },
                 {
                   "archive": "llvm-tools-1.99.1-x86_64-unknown-linux-gnu.tar.xz",
@@ -3123,12 +3063,6 @@
                   ]
                 },
                 {
-                  "archive": "cargo-1.99.1-aarch64-apple-darwin.tar.xz",
-                  "url": "https://static.rust-lang.org/dist/2026-10-15/cargo-1.99.1-aarch64-apple-darwin.tar.xz",
-                  "sha256": "685e563d94db1f003ffa5f5831439eec02569b9950b69867953c8213269c1eaf",
-                  "bazel_only": true
-                },
-                {
                   "archive": "llvm-tools-1.99.1-aarch64-apple-darwin.tar.xz",
                   "url": "https://static.rust-lang.org/dist/2026-10-15/llvm-tools-1.99.1-aarch64-apple-darwin.tar.xz",
                   "sha256": "b348db9d79666aee4b5e2ff4269029fffd16815cbd47f47018cd0b06e4f815f5",
@@ -3192,12 +3126,6 @@
                   "install": [
                     "rust-src"
                   ]
-                },
-                {
-                  "archive": "cargo-1.99.1-x86_64-unknown-linux-gnu.tar.xz",
-                  "url": "https://static.rust-lang.org/dist/2026-10-15/cargo-1.99.1-x86_64-unknown-linux-gnu.tar.xz",
-                  "sha256": "53f3521949404d595efb06a55c12c5658d4ed1c75566f33d3d514eaebe70bd8a",
-                  "bazel_only": true
                 },
                 {
                   "archive": "llvm-tools-1.99.1-x86_64-unknown-linux-gnu.tar.xz",
