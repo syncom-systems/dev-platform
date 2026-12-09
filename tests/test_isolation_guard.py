@@ -409,58 +409,19 @@ class Sinks(unittest.TestCase):
 
 
 class Materialize(unittest.TestCase):
-    """`toolchain materialize` no longer writes Bazel files or entry lines into a project; inspection stays."""
+    """`toolchain materialize` is retired (ADR 0031): nothing of the platform's Bazel configuration is written
+    into a project, by any mode; the launcher delivers it from outside (ADR 0028)."""
 
     def setUp(self):
         self.base, self.proj = make_project(self)
-        self.profile = "python-ty-bazel-9.3"
-        self.manifest = str(ROOT / "toolchains" / "manifest.json")
 
-    def run_materialize(self, *extra):
-        return cli(
-            ["toolchain", "materialize", "--manifest", self.manifest, "--profile", self.profile, *extra],
-            self.proj,
-            {"DEV_PLATFORM_HOME": str(self.base / "home")},
-        )
-
-    def test_every_writing_mode_is_refused_and_the_project_is_unchanged(self):
-        for extra in ((), ("--add-hooks",), ("--create-hooks",), ("--add-hooks", "--create-hooks")):
+    def test_the_command_is_gone_and_the_project_is_unchanged(self):
+        for extra in ((), ("--add-hooks",), ("--create-hooks",), ("--check",), ("--dry-run",)):
             before = snapshot(self.proj)
-            r = self.run_materialize(*extra)
+            r = cli(["toolchain", "materialize", "--profile", "python-ty-bazel-9.3", *extra], self.proj)
             self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
-            self.assertIn("repository isolation", r.stderr)
-            self.assertIn("--check and --dry-run", r.stderr)
+            self.assertIn("invalid choice: 'materialize'", r.stderr)
             self.assertEqual(changed(before, snapshot(self.proj)), {}, extra)
-
-    def test_inspection_writes_nothing(self):
-        for extra in (("--check",), ("--dry-run",), ("--dry-run", "--add-hooks"), ("--check", "--json")):
-            before = snapshot(self.proj)
-            r = self.run_materialize(*extra)
-            self.assertIn(r.returncode, (0, 1), r.stdout + r.stderr)
-            self.assertNotIn("repository isolation", r.stderr)
-            self.assertEqual(changed(before, snapshot(self.proj)), {}, extra)
-
-    def test_a_directory_that_is_not_a_project_can_still_be_rendered_into_for_maintainers(self):
-        out = self.base / "fixture"
-        out.mkdir()
-        before = snapshot(self.proj)
-        r = cli(
-            [
-                "toolchain",
-                "materialize",
-                "--manifest",
-                self.manifest,
-                "--profile",
-                self.profile,
-                "--project",
-                str(out),
-                "--create-hooks",
-            ],
-            self.base,
-        )
-        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertTrue((out / "dev-platform" / "generated.json").exists())
-        self.assertEqual(changed(before, snapshot(self.proj)), {})
 
 
 class StoreLocation(unittest.TestCase):

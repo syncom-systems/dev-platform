@@ -1,6 +1,6 @@
 # 0025 Platform-owned Bazel configuration
 
-Status: Proposed (owner directive, 2026-10-23: the platform is the single authority for development toolchains and
+Status: Superseded by [0031](0031-retire-materialization.md) (originally: Proposed; owner directive, 2026-10-23: the platform is the single authority for development toolchains and
 their configuration; Bazel is the sole build and test orchestrator).
 
 ## Context

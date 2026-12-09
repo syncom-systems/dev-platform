@@ -6,7 +6,6 @@ import argparse
 import json
 import os
 import posixpath
-import re
 import shlex
 import shutil
 import subprocess
@@ -165,13 +164,6 @@ def build_parser() -> argparse.ArgumentParser:
     tv.add_argument("--manifest", type=Path, default=Path("toolchains/manifest.json"))
     tv.add_argument("--profile", required=True)
     tv.add_argument("--require-certifiable", action="store_true", help="exit 1 unless every tool is strong")
-    tv.add_argument(
-        "--bazel-delivery",
-        choices=("project", "launcher"),
-        default="project",
-        help="where a Bazel profile's Bazel-managed tools come from: files in the project (ADR 0025), or the "
-        "launcher, which verifies them on every `dev-platform bazel` run (ADR 0028, repository isolation)",
-    )
     tp = tsub.add_parser(
         "provision", help="realize a profile's pinned tools into a version-keyed local store"
     )
@@ -197,31 +189,6 @@ def build_parser() -> argparse.ArgumentParser:
     tr.add_argument("--project", type=Path, default=Path("."))
     tr.add_argument("--profile", help="default: the project's profile")
     tr.add_argument("--dest", type=Path, required=True)
-    tz = tsub.add_parser(
-        "materialize",
-        help="write the Bazel configuration the release generates (--check: verify it, read-only)",
-    )
-    tz.add_argument("--manifest", type=Path, default=Path("toolchains/manifest.json"))
-    tz.add_argument("--pinned", action="store_true", help="use the manifest of the project's pinned release")
-    tz.add_argument("--project", type=Path, default=Path("."))
-    tz.add_argument("--profile", help="default: the project's profile")
-    tz.add_argument(
-        "--check",
-        action="store_true",
-        help="write nothing; exit 1 on any missing, edited or conflicting file",
-    )
-    tz.add_argument(
-        "--add-hooks",
-        action="store_true",
-        help="append the two entry lines to MODULE.bazel and .bazelrc (created if absent)",
-    )
-    tz.add_argument(
-        "--create-hooks",
-        action="store_true",
-        help="write the entry lines only into MODULE.bazel and .bazelrc files that do not exist yet",
-    )
-    tz.add_argument("--dry-run", action="store_true")
-    tz.add_argument("--json", action="store_true")
     tb = tsub.add_parser(
         "prove-bazel-rust",
         help="prove Bazel uses the declared Rust toolchain, not a host rustc (runs bazel, never cargo)",
@@ -703,9 +670,7 @@ def environment_for(cfg, res, root: Path) -> dict | None:
     if not profile or not res.release:
         return None
     manifest = res.release["toolchains"]
-    env = toolchain.verify_profile(
-        manifest, profile, root, delivery=toolchain.bazel_delivery(manifest, profile, root)
-    )
+    env = toolchain.verify_profile(manifest, profile, root)
     return toolchain.with_host_requirements(env, toolchain.host_requirements(cfg.host_tools))
 
 
@@ -794,43 +759,6 @@ def starter_config(root: Path, platform_lines: list[str]) -> tuple[str, bool]:
             'id = "bazel.test"',
             'adapter = "bazel"',
             'targets = ["//..."]',
-            'stages = ["pre-merge", "full"]',
-            'obligation = "change"',
-            'cost = "slow"',
-            'inputs = ["**"]',
-            "",
-        ]
-    if bazel and (root / "dev-platform" / "bazel.bazelrc").is_file():
-        # The platform's Bazel configuration (`toolchain materialize`) defines lint and coverage policy.
-        for cid, argv in (
-            ("bazel.lint", ["bazel", "build", "--lockfile_mode=error", "--config=dp-lint", "//..."]),
-            ("bazel.coverage", ["bazel", "coverage", "--lockfile_mode=error", "//..."]),
-        ):
-            lines += [
-                "[[check]]",
-                f'id = "{cid}"',
-                'adapter = "exec"',
-                "argv = [" + ", ".join(f'"{a}"' for a in argv) + "]",
-                'stages = ["pre-merge", "full"]',
-                'obligation = "change"',
-                'cost = "slow"',
-                'inputs = ["**"]',
-                "",
-            ]
-    rc = root / "dev-platform" / "bazel.bazelrc"
-    cross = (
-        re.findall(r"^build:(dp-[a-z0-9-]+) --platforms=", rc.read_text(), re.M)
-        if bazel and rc.is_file()
-        else []
-    )
-    for cfg_name in cross:  # one cross-compilation check per target the profile approves
-        argv = ["bazel", "build", "--lockfile_mode=error", f"--config={cfg_name}", "--config=dp-lint",
-                "--build_tag_filters=dp-cross", "//..."]  # fmt: skip
-        lines += [
-            "[[check]]",
-            f'id = "bazel.cross.{cfg_name}"',
-            'adapter = "exec"',
-            "argv = [" + ", ".join(f'"{a}"' for a in argv) + "]",
             'stages = ["pre-merge", "full"]',
             'obligation = "change"',
             'cost = "slow"',
@@ -1125,69 +1053,6 @@ def cmd_affected(args) -> int:
     return EXIT_UNSATISFIED if hit else EXIT_OK
 
 
-def _cmd_materialize(args) -> int:
-    from . import __version__, bazelconf
-
-    project = args.project.resolve()
-    cfg = load(project) if (project / CONFIG_FILENAME).is_file() else None
-    profile = args.profile or (cfg.platform.profile if cfg else None)
-    if not profile:
-        raise ConfigError(["no profile: pass --profile or set [platform].profile in dev-platform.toml"])
-    res = None
-    if args.pinned:
-        if cfg is None:
-            raise ConfigError([f"no {CONFIG_FILENAME} in {project}"])
-        res = _resolve_and_delegate(cfg, args)  # the release's own code renders its own files
-    try:
-        if res is not None:
-            if not res.release:
-                raise ConfigError(["no pinned release resolved (override or self-hosted mode has none)"])
-            manifest = res.release["toolchains"]
-        else:
-            manifest = toolchain.validate(json.loads(args.manifest.read_text()))
-        if profile not in manifest["profiles"]:
-            raise ConfigError(
-                [f"profile {profile!r} is not in the manifest (have {sorted(manifest['profiles'])})"]
-            )
-        if "bazel" not in manifest["profiles"][profile]:
-            raise ConfigError([f"profile {profile!r} has no Bazel configuration to materialize"])
-        if args.check:
-            rec = bazelconf.check(manifest, profile, project, __version__)
-            lines = [f"bazel configuration of {project} for {profile}: {rec['status']}"] + [
-                f"  {c['kind']}: {c['path']}: {c['detail']} -> {c['action']}" for c in rec["conflicts"]
-            ]
-            _emit(args, rec, "\n".join(lines))
-            return EXIT_OK if rec["status"] == "ok" else EXIT_UNSATISFIED
-        if not args.dry_run and (why := pathguard.refusal(project, "toolchain materialize target", project)):
-            raise ConfigError(
-                [
-                    f"{why}. `toolchain materialize` would write Bazel files and entry lines into the "
-                    "repository: only --check and --dry-run are available for a project (the platform's "
-                    "Bazel configuration is not installed into repositories; delivering it from outside is "
-                    "a later milestone)"
-                ]
-            )
-        rep = bazelconf.materialize(
-            manifest,
-            profile,
-            project,
-            __version__,
-            add_hooks=args.add_hooks,
-            create_hooks=args.create_hooks,
-            dry_run=args.dry_run,
-        )
-    finally:
-        if res is not None:
-            res.dispose()
-    lines = [f"profile {profile}, release {__version__}"]
-    lines += [f"  wrote {p}" for p in rep["written"]] + [f"  unchanged {p}" for p in rep["unchanged"]]
-    lines += [f"  added the entry line to {p}" for p in rep["added_hooks"]]
-    lines += [f"  REFUSED {c['path']}: {c['detail']} -> {c['action']}" for c in rep["refused"]]
-    lines += [f"  CONFLICT {c['path']}: {c['detail']} -> {c['action']}" for c in rep["conflicts"]]
-    _emit(args, rep, "\n".join(lines))
-    return EXIT_UNSATISFIED if rep["refused"] or rep["conflicts"] else EXIT_OK
-
-
 def _cmd_prepare(args) -> int:
     """Contract 1 of the bootstrap (`dev_platform.bootstrap`): this release validates its own manifest and
     prepares the profile directory; one JSON record on stdout."""
@@ -1250,8 +1115,6 @@ def cmd_toolchain(args) -> int:
             return EXIT_OK if ok else EXIT_UNSATISFIED
         print(f"then: export PATH={args.dest / 'bin'}:$PATH  and run: dev-platform toolchain verify")
         return EXIT_OK
-    if args.tcmd == "materialize":
-        return _cmd_materialize(args)
     if args.tcmd == "prove-bazel-rust":
         from . import bazel_rust
 
@@ -1271,10 +1134,10 @@ def cmd_toolchain(args) -> int:
         )
         return EXIT_OK
     if args.tcmd == "verify":
-        rec = toolchain.verify_profile(manifest, args.profile, Path.cwd(), delivery=args.bazel_delivery)
+        rec = toolchain.verify_profile(manifest, args.profile, Path.cwd())
         print(json.dumps(rec, indent=2, sort_keys=True))
         strong = rec["assurance"] == "certifiable" or (
-            args.bazel_delivery == "launcher" and toolchain.host_certifiable(rec)
+            toolchain.bazel_delivery(manifest, args.profile) == "launcher" and toolchain.host_certifiable(rec)
         )
         bad = not rec["conformant"] or (args.require_certifiable and not strong)
         return EXIT_UNSATISFIED if bad else EXIT_OK

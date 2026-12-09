@@ -95,7 +95,14 @@ class ToolchainTest(unittest.TestCase):
         def boom(argv):
             raise AssertionError("must not execute compilers/bazel")
 
-        rec = T.verify_profile(MANIFEST, "bz", d, boom, delivery="launcher")
+        # a profile with a `bazel` section: the launcher delivers its Bazel-managed tools (ADR 0028)
+        manifest = {
+            "schema": T.SCHEMA,
+            "profiles": {
+                "lz": {"bazel": {}, "tools": {"bazel": {"version": "8.1.0", "bazel_managed": True}}}
+            },
+        }
+        rec = T.verify_profile(manifest, "lz", d, boom)
         t = rec["tools"][0]
         self.assertEqual(
             (rec["conformant"], t["identity"], t["observed"], t["delivery"]),
@@ -103,8 +110,9 @@ class ToolchainTest(unittest.TestCase):
         )
         self.assertTrue(any("establishes nothing about them" in x for x in rec["scope"]["limitations"]))
         self.assertEqual(list(d.iterdir()), [])
-        with self.assertRaises(ValueError):
-            T.verify_profile(MANIFEST, "bz", d, boom, delivery="elsewhere")
+        self.assertEqual(
+            (T.bazel_delivery(manifest, "lz"), T.bazel_delivery(MANIFEST, "bz")), ("launcher", "project")
+        )
 
     def test_prefix_compare_is_explicit(self):
         m = {

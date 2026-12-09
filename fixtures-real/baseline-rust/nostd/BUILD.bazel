@@ -1,6 +1,8 @@
-load("//dev-platform:rust.bzl", "dp_rust_no_std_library")
+load("@rules_rust//rust:defs.bzl", "rust_library")
 
-dp_rust_no_std_library(
+# `#![no_std]` code that is cross-compiled (`--config=dp-aarch64-none`): no test harness, which needs a hosted target
+rust_library(
     name = "kernel_core",
     srcs = ["src/lib.rs"],
+    tags = ["dp-cross"],
 )

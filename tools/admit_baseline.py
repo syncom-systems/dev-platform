@@ -324,7 +324,7 @@ def lean_sources(v: str = LEAN["version"]) -> dict[str, dict]:
     return out
 
 
-def lean_packages(module_file: str) -> dict[str, dict]:
+def lean_packages() -> dict[str, dict]:
     out = {}
     for tool, repo, commit, version, package, libs, deps, options in LEAN_PACKAGES:
         url = f"https://codeload.github.com/{repo}/tar.gz/{commit}"
@@ -336,21 +336,15 @@ def lean_packages(module_file: str) -> dict[str, dict]:
         retention.check_licence(data, {"upstream_url": url, **retain})  # refuses another licence
         src = {"url": url, "sha256": sha(data), "strip_prefix": prefix, "retain": retain}
         version = version or CHARON["aeneas"]
-        name = "dp_" + tool.replace("-", "_")
         out[tool] = {
             "version": version,
             "revision": commit,
             "bazel_managed": True,
-            "bound_to": "bazel-config",
             "lean": LEAN_COMPAT["version"],
             "lean_package": package,
             "lean_libs": libs,
             "lean_deps": deps,
             "lean_options": options,
-            "declared_in": {
-                "file": module_file,
-                "pattern": rf'name = "{name}", package = "{package}", version = "([^"]+)"',
-            },
             "purl": f"pkg:github/{repo}@{commit}",
             "source": {key: dict(src) for key in PLATFORMS},
         }
@@ -482,7 +476,6 @@ def build(prior: dict, measures: dict) -> dict:
     ruff_src, ruff_bin = ruff_sources_and_binary(v["ruff"])
     bz, bl = bazel_pins(v["bazel"], v["bazelisk"])
     mods = {n: module_pin(n, v[n]) for n in ("rules_rust", "rules_python")}
-    module_file = "dev-platform/toolchains.MODULE.bazel"
     old = prior.get("profiles", {})
 
     def prev(profile: str, tool: str) -> dict:
@@ -492,7 +485,6 @@ def build(prior: dict, measures: dict) -> dict:
 
     def tools_for(profile: str, langs: tuple[str, ...]) -> dict:
         locked = locked_versions()
-        lock_file = "dev-platform/python_lock.txt"
         t: dict = {
             "bazelisk": {
                 "version": v["bazelisk"],
@@ -504,7 +496,6 @@ def build(prior: dict, measures: dict) -> dict:
             "bazel": {
                 "version": v["bazel"],
                 "bazel_managed": True,
-                "declared_in": {"file": ".bazelversion", "pattern": r"(\S+)"},
                 "launcher": "bazelisk",
                 "binary_sha256": bz,
                 "purl": f"pkg:github/bazelbuild/bazel@{v['bazel']}",
@@ -516,11 +507,6 @@ def build(prior: dict, measures: dict) -> dict:
                 t[f"rust-std-{triple}"] = {
                     "version": rv,
                     "bazel_managed": True,
-                    "bound_to": "bazel-config",
-                    "declared_in": {
-                        "file": module_file,
-                        "pattern": rf'"rust-std-([0-9.]+)-{re.escape(triple)}\.tar\.xz"',
-                    },
                     "purl": f"pkg:generic/rust-std@{rv}?target={triple}",
                     "source": target_std(rv, triple),
                 }
@@ -529,8 +515,6 @@ def build(prior: dict, measures: dict) -> dict:
                 t["android-ndk"] = {
                     "version": version,
                     "bazel_managed": True,
-                    "bound_to": "bazel-config",
-                    "declared_in": {"file": module_file, "pattern": r'ndk\.toolchain\(version = "([^"]+)"'},
                     "purl": f"pkg:generic/android-ndk@{version}?release={NDK['release']}",
                     "source": ndk_sources(),
                 }
@@ -539,17 +523,13 @@ def build(prior: dict, measures: dict) -> dict:
                 t["kani"] = {
                     "version": kv,
                     "bazel_managed": True,
-                    "bound_to": "bazel-config",
-                    "declared_in": {"file": module_file, "pattern": r'verify\.kani\(version = "([^"]+)"'},
                     "purl": f"pkg:github/model-checking/kani@kani-{kv}",
                     "source": kani_sources(),
                 }
                 t["rust-nightly-kani"] = {
                     "version": f"nightly-{night}",
                     "bazel_managed": True,
-                    "bound_to": "bazel-config",
                     "purpose": f"the compiler of Kani {kv} links this nightly's rustc_driver; used only by Kani",
-                    "declared_in": {"file": module_file, "pattern": r'nightly_version = "(nightly-[0-9-]+)"'},
                     "purl": f"pkg:generic/rust@nightly-{night}",
                     "source": nightly_components(night, ("rustc", "rust-std")),
                 }
@@ -558,64 +538,47 @@ def build(prior: dict, measures: dict) -> dict:
                 t["tla2tools"] = {
                     "version": TLA["version"],
                     "bazel_managed": True,
-                    "bound_to": "bazel-config",
-                    "declared_in": {"file": module_file, "pattern": r'verify\.tla\(version = "([^"]+)"'},
                     "purl": f"pkg:github/tlaplus/tlaplus@v{TLA['version']}",
                     "source": jar,
                 }
                 t["apalache"] = {
                     "version": TLA["apalache"],
                     "bazel_managed": True,
-                    "bound_to": "bazel-config",
-                    "declared_in": {"file": module_file, "pattern": r'apalache_version = "([^"]+)"'},
                     "purl": f"pkg:github/apalache-mc/apalache@v{TLA['apalache']}",
                     "source": ap,
                 }
                 t["lean"] = {
                     "version": LEAN["version"],
                     "bazel_managed": True,
-                    "bound_to": "bazel-config",
-                    "declared_in": {"file": module_file, "pattern": r'verify\.lean\(version = "([^"]+)"'},
                     "purl": f"pkg:github/leanprover/lean4@v{LEAN['version']}",
                     "source": lean_sources(),
                 }
                 t[LEAN_COMPAT["tool"]] = {
                     "version": LEAN_COMPAT["version"],
                     "bazel_managed": True,
-                    "bound_to": "bazel-config",
                     "purpose": f"Aeneas {CHARON['aeneas']}'s Lean library and the Mathlib it requires are built for "
                     f"Lean {LEAN_COMPAT['version']}; used only for them and the models they check",
-                    "declared_in": {
-                        "file": module_file,
-                        "pattern": r'repo = "dp_lean_4_31", version = "([^"]+)"',
-                    },
                     "purl": f"pkg:github/leanprover/lean4@v{LEAN_COMPAT['version']}",
                     "source": lean_sources(LEAN_COMPAT["version"]),
                 }
-                t.update(lean_packages(module_file))
+                t.update(lean_packages())
                 ch, ae = charon_sources()
                 t["charon"] = {
                     "version": CHARON["release"],
                     "bazel_managed": True,
-                    "bound_to": "bazel-config",
-                    "declared_in": {"file": module_file, "pattern": r'verify\.charon\(version = "([^"]+)"'},
                     "purl": f"pkg:github/AeneasVerif/charon@{CHARON['release']}",
                     "source": ch,
                 }
                 t["rust-nightly-charon"] = {
                     "version": f"nightly-{CHARON['nightly']}",
                     "bazel_managed": True,
-                    "bound_to": "bazel-config",
                     "purpose": f"Charon {CHARON['release']}'s driver links this nightly's rustc_driver; used only by Charon",
-                    "declared_in": {"file": module_file, "pattern": r'rust_version = "(nightly-[0-9-]+)"'},
                     "purl": f"pkg:generic/rust@nightly-{CHARON['nightly']}",
                     "source": nightly_components(CHARON["nightly"], ("rustc", "rust-std")),
                 }
                 t["aeneas"] = {
                     "version": CHARON["aeneas"],
                     "bazel_managed": True,
-                    "bound_to": "bazel-config",
-                    "declared_in": {"file": module_file, "pattern": r'aeneas_version = "([^"]+)"'},
                     "purl": f"pkg:github/AeneasVerif/aeneas@{CHARON['aeneas']}",
                     "source": ae,
                 }
@@ -623,25 +586,20 @@ def build(prior: dict, measures: dict) -> dict:
                     "version": VERUS["release"],
                     "rustc": VERUS["rustc"],
                     "bazel_managed": True,
-                    "bound_to": "bazel-config",
-                    "declared_in": {"file": module_file, "pattern": r'verify\.verus\(version = "([^"]+)"'},
                     "purl": f"pkg:github/verus-lang/verus@release/{VERUS['release']}",
                     "source": verus_sources(),
                 }
                 t["jdk"] = {
                     "version": TLA["jdk"].removeprefix("jdk-"),
                     "bazel_managed": True,
-                    "bound_to": "bazel-config",
                     "purpose": "the Java runtime of TLC and Apalache; used only by them",
-                    "declared_in": {"file": module_file, "pattern": r'jdk_version = "([^"]+)"'},
                     "purl": f"pkg:generic/temurin@{TLA['jdk'].removeprefix('jdk-')}",
                     "source": jdk,
                 }
             t["rust-toolchain"] = {
                 "version": rv,
                 "bazel_managed": True,
-                "declared_in": {"file": module_file, "pattern": r'versions = \["([^"]+)"\]'},
-                "integrity": [{**mods["rules_rust"], "file": module_file}],
+                "integrity": [mods["rules_rust"]],
                 "purl": f"pkg:generic/rust@{rv}",
             }
             t["rust-dev"] = {
@@ -674,8 +632,7 @@ def build(prior: dict, measures: dict) -> dict:
             t["python-runtime"] = {
                 "version": pv,
                 "bazel_managed": True,
-                "declared_in": {"file": module_file, "pattern": r'python_version = "([^"]+)"'},
-                "integrity": [{**mods["rules_python"], "file": module_file}],
+                "integrity": [mods["rules_python"]],
                 "purl": f"pkg:generic/cpython@{pv}",
             }
             t["ruff"] = {
@@ -690,8 +647,6 @@ def build(prior: dict, measures: dict) -> dict:
                 t[name] = {
                     "version": locked[name],
                     "bazel_managed": True,
-                    "bound_to": "bazel-config",
-                    "declared_in": {"file": lock_file, "pattern": rf"(?m)^{re.escape(name)}==(\S+)"},
                     "purl": f"pkg:pypi/{name}@{locked[name]}",
                 }
         return dict(sorted(t.items()))

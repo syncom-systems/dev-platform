@@ -79,17 +79,6 @@ def unsupported_tools(manifest: dict, profile: str, key: str) -> list[str]:
     return sorted(n for n, t in tools.items() if t.get("source") and key not in t["source"])
 
 
-def config_problems(rec: dict) -> str:
-    """The actionable conflicts of the platform-owned Bazel configuration, from an environment record."""
-    cfg = next((t for t in rec.get("tools", []) if t.get("name") == "bazel-config"), None)
-    if not cfg or cfg.get("status") == "ok":
-        return ""
-    lines = [
-        f"  {c['kind']}: {c['path']}: {c['detail']} -> {c['action']}" for c in cfg["config"]["conflicts"]
-    ]
-    return "\nthe project's Bazel configuration conflicts with the pinned release:\n" + "\n".join(lines)
-
-
 def prepare(
     manifest: dict, version: str, profile: str, project: Path, dest: Path, cenv: dict, run: Run
 ) -> dict:
@@ -126,8 +115,6 @@ def _prepare(manifest, version, profile, project, dest, cenv, run, mf) -> dict:
 
     def verify() -> tuple[subprocess.CompletedProcess, dict]:
         argv = ["toolchain", "verify", "--manifest", str(mf), "--profile", profile, "--require-certifiable"]
-        if bazel_delivery == "launcher":
-            argv += ["--bazel-delivery", "launcher"]
         r = run(child(*argv, python=interpreter(manifest, profile, dest)), env=with_path(cenv, dest),
                 cwd=str(project))  # fmt: skip
         return r, first_json(r.stdout or "")
@@ -136,10 +123,8 @@ def _prepare(manifest, version, profile, project, dest, cenv, run, mf) -> dict:
         return {k: rec.get(k) for k in ("conformant", "assurance", "identity_digest")}
 
     # Repository isolation (ADR 0027, 0028): a Bazel profile's Bazel-managed tools and configuration are not
-    # files of the project; `dev-platform bazel` derives and verifies them on every run. A project that still
-    # holds the legacy generated files (ADR 0025) is verified against them as before.
-    bazel_delivery = bazel_delivery_of(manifest, profile, project)
-    if bazel_delivery == "launcher":
+    # files of the project; `dev-platform bazel` derives and verifies them on every run.
+    if bazel_delivery_of(manifest, profile) == "launcher":
         out["bazel_delivery"] = "launcher"  # the Bazel-managed part is verified per run, not by this record
 
     if dest.is_dir():
@@ -155,6 +140,6 @@ def _prepare(manifest, version, profile, project, dest, cenv, run, mf) -> dict:
     if r.returncode or not rec.get("conformant"):
         raise PrepareError(
             f"release {version} provisioned {profile} in {dest}, but it is not a conformant, certifiable "
-            f"environment ({facts(rec) if rec else tail(r, 300)}){config_problems(rec)}"
+            f"environment ({facts(rec) if rec else tail(r, 300)})"
         )
     return {**out, "action": "provisioned", **facts(rec), "python": interpreter(manifest, profile, dest)}

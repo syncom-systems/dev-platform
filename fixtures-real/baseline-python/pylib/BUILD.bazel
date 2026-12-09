@@ -1,5 +1,5 @@
+load("@rules_python//dev_platform:python.bzl", "dp_py_test")
 load("@rules_python//python:defs.bzl", "py_library")
-load("//dev-platform:python.bzl", "dp_py_test")
 
 py_library(
     name = "lib",

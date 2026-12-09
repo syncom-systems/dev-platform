@@ -9,7 +9,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from dev_platform.bazelconf import BAZELRC_HOOK, MODULE_HOOK, OUT_DIR
+# What releases before 0.17.0 generated into a project (ADR 0025, retired by ADR 0028 and 0031)
+OUT_DIR = "dev-platform"
+MODULE_HOOK = f'include("//{OUT_DIR}:toolchains.MODULE.bazel")'
+BAZELRC_HOOK = f"import %workspace%/{OUT_DIR}/bazel.bazelrc"
 
 PINS_FILE = "dev-platform.release-pins.json"
 INFRA_PROFILE = ".dev-platform/infra-profile.json"

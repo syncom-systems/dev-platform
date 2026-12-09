@@ -80,7 +80,9 @@ def _lock_tamper_of(module: str):
     def tamper(c: Path) -> None:
         lock = json.loads((c / "MODULE.bazel.lock").read_text())
         hit = [k for k in lock["registryFileHashes"] if f"/{module}/" in k and k.endswith("source.json")]
-        assert hit, f"{module} is not in the resolved graph"
+        # an overridden platform module has no registry entry: tamper with every registry hash the lock holds
+        hit = hit or list(lock["registryFileHashes"])
+        assert hit, "the lock records no registry file"
         for k in hit:
             lock["registryFileHashes"][k] = "0" * 64
         (c / "MODULE.bazel.lock").write_text(json.dumps(lock, indent=2))
@@ -136,46 +138,6 @@ def _retarget(rel: str, pattern: str, repl: str):
     return mutate
 
 
-def _baseline_cases(rust: bool, python: bool, targets: tuple = ()) -> list:
-    """Platform-owned Bazel configuration (bazelconf.py): each independent or edited setting must fail
-    conformance (`environment`); a failing test or a lint finding must fail a check."""
-    cases = [
-        ("generated file edited by hand", _append("dev-platform/bazel.bazelrc", "\nbuild --jobs=1\n"), "environment"),
-        ("declared bazel version differs", _write(".bazelversion", "9.2.0\n"), "environment"),
-    ]  # fmt: skip
-    if rust:
-        cases += [
-            ("resolved graph tampered (rules_rust)", _lock_tamper_of("rules_rust"), "environment"),
-            ("second Rust toolchain declared", _append("MODULE.bazel", 'bazel_dep(name = "rules_rust", version = "0.60.0")\n'), "environment"),
-            ("compiler pinned outside the platform", _write("rust-toolchain.toml", '[toolchain]\nchannel = "1.80.0"\n'), "environment"),
-            ("independent formatter policy", _write("rustfmt.toml", "max_width = 60\n"), "environment"),
-            ("failing Rust test", lambda c: _sub(c / "rs/src/lib.rs", "assert_eq!(super::add(2, 3), 5)", "assert_eq!(super::add(2, 3), 6)"), "check"),
-            ("Rust lint finding", _append("rs/src/lib.rs", "pub fn lint(a: i32) -> i32 {\n    return a;\n}\n"), "check"),
-            ("Rust formatting finding", _append("rs/src/lib.rs", "pub fn ugly( a:i32 )->i32{a}\n"), "check"),
-        ]  # fmt: skip
-    if targets:
-        module = "dev-platform/toolchains.MODULE.bazel"
-        triple = targets[0]
-        cases += [
-            ("cross-target archive hash tampered", _retarget(module, rf'("rust-std-[\d.]+-{triple}\.tar\.xz": ")[0-9a-f]{{64}}', r"\g<1>" + "0" * 64), "environment"),
-            ("cross-target archive pin missing", _retarget(module, rf'\s*"rust-std-[\d.]+-{triple}\.tar\.xz": "[0-9a-f]{{64}}",', ""), "environment"),
-            ("cross target removed from the toolchain", lambda c: _sub(c / module, f'extra_target_triples = ["{triple}"]', "extra_target_triples = []"), "environment"),
-            ("unsupported cross target declared", lambda c: _sub(c / module, f'extra_target_triples = ["{triple}"]', 'extra_target_triples = ["aarch64-unknown-linux-gnu"]'), "environment"),
-            ("hosted code in the no_std crate", _append("nostd/src/lib.rs", "\nextern crate std;\n\npub fn hosted() -> std::string::String {\n    std::string::String::new()\n}\n"), "check"),
-        ]  # fmt: skip
-    if python:
-        cases += [
-            ("resolved graph tampered (rules_python)", _lock_tamper_of("rules_python"), "environment"),
-            ("independent Python version", _append(".bazelrc", "\nbuild --@rules_python//python/config_settings:python_version=3.11\n"), "environment"),
-            ("independent linter policy", _write("ruff.toml", "line-length = 60\n"), "environment"),
-            ("independent type-checker policy", _write("pyproject.toml", "[tool.ty]\nstrict = false\n"), "environment"),
-            ("failing Python test", lambda c: _sub(c / "pylib/lib.py", "a + b", "a - b"), "check"),
-            ("Python lint finding", _append("pylib/lib.py", "\nimport os\n"), "check"),
-            ("Python type error", _append("pylib/lib.py", "\n\ndef bad() -> int:\n    return 'x'\n"), "check"),
-        ]  # fmt: skip
-    return cases
-
-
 BASELINE = {
     "rust-bazel-9.3": (True, False),
     "python-ty-bazel-9.3": (False, True),
@@ -187,8 +149,38 @@ BASELINE_TARGETS = {
     "rust-aarch64-none-bazel-9.3": ("aarch64-unknown-none-softfloat",),
     "rust-python-ty-aarch64-none-bazel-9.3": ("aarch64-unknown-none-softfloat",),
 }
-for _p, (_r, _py) in BASELINE.items():
-    NEGATIVE[_p] = _baseline_cases(_r, _py, BASELINE_TARGETS.get(_p, ()))
+
+
+def _launcher_cases(rust: bool, python: bool) -> list:
+    """Profiles with a `bazel` section are delivered by the launcher (ADR 0028): each of these changes to the
+    project must end in a run that is not verified. (name, mutation, launcher command)."""
+    cases = [
+        ("undeclared module change (lockfile_mode=error)", lambda c: _append("MODULE.bazel", 'bazel_dep(name = "yaml-cpp", version = "0.8.0")\n')(c), "test"),
+        ("project rc replaces a platform module", _write(".bazelrc", "common --override_module=rules_rust=/tmp/elsewhere\n"), "test"),
+        ("project rc registers its own toolchain", _write(".bazelrc", "common --extra_toolchains=//:mine\n"), "test"),
+        ("project rc sets a Cargo variable", _write(".bazelrc", "build --repo_env=CARGO=/usr/bin/cargo\n"), "test"),
+        ("project rc sets a pip variable", _write(".bazelrc", "build --repo_env=PIP_INDEX_URL=https://example.invalid/simple\n"), "test"),
+    ]  # fmt: skip
+    if rust:
+        cases += [
+            ("resolved graph tampered (rules_rust)", _lock_tamper_of("rules_rust"), "test"),
+            ("second Rust toolchain declared", _append("MODULE.bazel", 'rust = use_extension("@rules_rust//rust:extensions.bzl", "rust")\nrust.toolchain(versions = ["1.80.0"])\n'), "test"),
+            ("failing Rust test", lambda c: _sub(c / "rs/src/lib.rs", "assert_eq!(super::add(2, 3), 5)", "assert_eq!(super::add(2, 3), 6)"), "test"),
+            ("Rust lint finding", _append("rs/src/lib.rs", "pub fn lint(a: i32) -> i32 {\n    return a;\n}\n"), "lint"),
+            ("Rust formatting finding", _append("rs/src/lib.rs", "pub fn ugly( a:i32 )->i32{a}\n"), "lint"),
+        ]  # fmt: skip
+    if python:
+        cases += [
+            ("resolved graph tampered (rules_python)", _lock_tamper_of("rules_python"), "test"),
+            ("second Python runtime declared", _append("MODULE.bazel", 'python = use_extension("@rules_python//python/extensions:python.bzl", "python")\npython.toolchain(python_version = "3.11")\n'), "test"),
+            ("failing Python test", lambda c: _sub(c / "pylib/lib.py", "a + b", "a - b"), "test"),
+            ("Python lint finding", _append("pylib/lib.py", "\nimport os\n"), "lint"),
+            ("Python type error", _append("pylib/lib.py", "\n\ndef bad() -> int:\n    return 'x'\n"), "lint"),
+            ("project pip.parse", _append("MODULE.bazel", 'pip = use_extension("@rules_python//python/extensions:pip.bzl", "pip")\npip.parse(hub_name = "mine", python_version = "3.15.1", requirements_lock = "//:r.txt")\n'), "test"),
+        ]  # fmt: skip
+    return cases
+
+
 NEGATIVE["rust-bazel"] = _bazel_cases("8.4.1", "1.85.0", "1.84.0", "abseil-cpp", "20250127.1")
 NEGATIVE["rust-bazel-9"] = _bazel_cases("9.1.0", "1.99.1", "1.99.0", "yaml-cpp", "0.8.0")
 
@@ -219,22 +211,6 @@ def negative_cases(profile: str, consumer: Path, genv: dict, env: dict, py: list
     return out
 
 
-def prepare_baseline(consumer: Path, profile: str, env: dict, py: list) -> dict:
-    """What a project does once per pinned release: materialize the platform's Bazel configuration, then
-    resolve the module graph (the existing lockfile machinery, unchanged)."""
-    manifest = json.loads((ROOT / "toolchains" / "manifest.json").read_text())
-    sys.path.insert(0, str(ROOT / "src"))
-    from dev_platform import __version__, bazelconf, toolchain
-
-    # In process: the CLI's `toolchain materialize` writes nothing into a project (ADR 0027); this fixture is
-    # a throwaway qualification consumer, not a project.
-    bazelconf.materialize(manifest, profile, consumer, __version__, add_hooks=True)
-
-    benv = {**env, **toolchain.runtime_env(manifest, profile)}
-    run(["bazel", "mod", "deps", "--lockfile_mode=update"], consumer, benv)
-    return benv
-
-
 def _ar_members(path: Path) -> dict[str, bytes]:
     """Members of a GNU ar archive (an rlib is one)."""
     data = path.read_bytes()
@@ -248,10 +224,82 @@ def _ar_members(path: Path) -> dict[str, bytes]:
     return out
 
 
-def cross_compile(consumer: Path, benv: dict, profile: str) -> dict:
-    """Real Bazel cross-compilation for every approved extra target of the profile: the build succeeds with the
-    platform's toolchain, rustc was run with `--target=<triple>`, and the code objects of the produced rlib are
-    ELF objects for the target's architecture (EM_AARCH64 for aarch64)."""
+def launcher(consumer: Path, profile: str, env: dict, command: str, args: list[str], tag: str,
+             root: str = "root", extra_env: dict | None = None, opts: tuple = ()) -> tuple[int, dict, str]:  # fmt: skip
+    """`dev-platform bazel` (ADR 0028) in `consumer` with its own output root: (exit, run record, output)."""
+    record = WORK / "records" / f"{profile}.{tag}.json"
+    record.parent.mkdir(parents=True, exist_ok=True)
+    record.unlink(missing_ok=True)
+    argv = [sys.executable, "-m", "dev_platform", "bazel", "--project", str(consumer), "--profile", profile,
+            "--manifest", str(ROOT / "toolchains" / "manifest.json"), "--cache", str(WORK / "cache"),
+            "--output-user-root", str(WORK / root), "--repository-cache", str(WORK / "repository-cache"),
+            "--record", str(record), *opts, command, *args]  # fmt: skip
+    r = run(argv, ROOT, {**env, **(extra_env or {})}, check=False)
+    rec = (
+        json.loads(record.read_text()) if record.is_file() else {"verified": False, "problems": ["no record"]}
+    )
+    return r.returncode, rec, r.stdout + r.stderr
+
+
+def launcher_positive(consumer: Path, profile: str, env: dict, rust: bool, python: bool) -> dict:
+    """The project updates its own lock, then test and lint through the launcher: every run is verified, no
+    Cargo, pip or uv was invoked, and nothing was written into the project but its lock."""
+    steps: dict = {}
+    lock = launcher(consumer, profile, env, "lock", [], "lock")
+    steps["lock"] = lock[:2]
+    if lock[0]:
+        sys.stderr.write(lock[2][-3000:])
+    before = {p.relative_to(consumer).as_posix() for p in consumer.rglob("*") if p.is_file()}
+    for name, command, args in (
+        ("test", "test", ["--test_output=errors", "//..."]),
+        ("lint", "lint", ["//..."]),
+    ):
+        # --audit: every rustc an action names is the release's (a Rust profile only)
+        opts = ("--audit",) if rust else ()
+        got = launcher(consumer, profile, env, command, args, name, opts=opts)
+        steps[name] = got[:2]
+        if got[0]:
+            sys.stderr.write(f"--- {name} ---\n{got[2][-3000:]}\n")
+    after = {p.relative_to(consumer).as_posix() for p in consumer.rglob("*") if p.is_file()}
+    out = {"steps": {}, "written": sorted(after - before)}
+    ok = not out["written"]
+    for name, (code, rec) in steps.items():
+        entry = {"exit": code, "verified": rec.get("verified"),
+                 "cargo_invocations": len(rec.get("cargo_invocations") or []),
+                 "package_manager_invocations": len(rec.get("package_manager_invocations") or [])}  # fmt: skip
+        if name == "lint":
+            entry["lint"] = (rec.get("lint") or {}).get("summary")
+        out["steps"][name] = entry
+        ok = ok and code == 0 and rec.get("verified") is True and not entry["cargo_invocations"] \
+            and not entry["package_manager_invocations"]  # fmt: skip
+    out["ok"] = ok
+    return out
+
+
+def launcher_negatives(profile: str, fixture: Path, env: dict, rust: bool, python: bool) -> list[dict]:
+    """Each mutation of a fresh copy of the fixture must end in a launcher run that is not verified."""
+    out = []
+    for i, (name, mutate, command) in enumerate(_launcher_cases(rust, python)):
+        consumer = WORK / "negative" / f"{i}"
+        rmtree(consumer)
+        shutil.copytree(ROOT / fixture, consumer, ignore=shutil.ignore_patterns("bazel-*", "target"))
+        # the project's own lock first (a clean state), then the mutation
+        code, rec, _ = launcher(consumer, profile, env, "lock", [], f"neg{i}-lock", root="root-neg")
+        if code != 0:
+            out.append({"case": name, "rejected": False, "why": "the clean fixture did not lock"})
+            continue
+        mutate(consumer)
+        args = ["--test_output=errors", "//..."] if command == "test" else ["//..."]
+        code, rec, _ = launcher(consumer, profile, env, command, args, f"neg{i}", root="root-neg")
+        out.append({"case": name, "rejected": code != 0 or rec.get("verified") is not True,
+                    "exit": code, "problems": (rec.get("problems") or [])[:2]})  # fmt: skip
+    return out
+
+
+def launcher_cross(consumer: Path, profile: str, env: dict) -> dict:
+    """Real Bazel cross-compilation for every approved extra target of the profile, through the launcher: the
+    build is verified, rustc was run with `--target=<triple>`, and the code objects of the produced rlib are ELF
+    objects for the target's architecture (EM_AARCH64 for aarch64)."""
     sys.path.insert(0, str(ROOT / "src"))
     from dev_platform import bazelconf
 
@@ -261,75 +309,41 @@ def cross_compile(consumer: Path, benv: dict, profile: str) -> dict:
     for triple in bazelconf.extra_targets(manifest["profiles"][profile]):
         cfg = bazelconf.TARGETS[triple]["config"]
         t: dict = {"triple": triple, "config": cfg}
-        base = ["bazel"]
-        built = run(
-            [*base, "build", "--lockfile_mode=error", f"--config={cfg}", "//nostd:kernel_core"],
-            consumer,
-            benv,
-            check=False,
+        code, brec, _ = launcher(
+            consumer, profile, env, "build", [f"--config={cfg}", "//nostd:kernel_core"], "cross"
         )
-        t["build_exit"] = built.returncode
-        files = run(
-            [
-                *base,
-                "cquery",
-                "--lockfile_mode=error",
-                f"--config={cfg}",
-                "--output=files",
-                "//nostd:kernel_core",
-            ],
-            consumer,
-            benv,
-            check=False,
-        ).stdout.split()
-        rlibs = [consumer / f for f in files if f.endswith(".rlib")]
-        t["rlib"] = [str(r.relative_to(consumer)) for r in rlibs]
-        aq = run(
-            [
-                *base,
-                "aquery",
-                "--lockfile_mode=error",
-                f"--config={cfg}",
-                "--output=text",
-                'mnemonic("Rustc", //nostd:kernel_core)',
-            ],
-            consumer,
-            benv,
-            check=False,
-        ).stdout
+        t["build_exit"], t["verified"] = code, brec.get("verified")
+        _, _, files = launcher(consumer, profile, env, "cquery",
+                               [f"--config={cfg}", "--output=files", "//nostd:kernel_core"], "cross-files")  # fmt: skip
+        rlibs = [consumer / f for f in files.split() if f.endswith(".rlib")]
+        _, _, aq = launcher(consumer, profile, env, "aquery",
+                            [f"--config={cfg}", "--output=text", "mnemonic(\"Rustc\", //nostd:kernel_core)"], "cross-aq")  # fmt: skip
         t["rustc_target_flag"] = f"--target={triple}" in aq
         elf = []
         for r in rlibs:
-            if not r.is_file():
-                continue
-            for name, blob in _ar_members(r).items():
-                if blob[:4] == b"\x7fELF":
-                    elf.append(
-                        {"member": name, "class": blob[4], "machine": int.from_bytes(blob[18:20], "little")}
-                    )
+            if r.is_file():
+                for name, blob in _ar_members(r).items():
+                    if blob[:4] == b"\x7fELF":
+                        elf.append({"member": name, "class": blob[4],
+                                    "machine": int.from_bytes(blob[18:20], "little")})  # fmt: skip
         t["objects"] = elf
         want = machines[triple.split("-")[0]]
-        t["ok"] = bool(
-            built.returncode == 0
-            and rlibs
-            and t["rustc_target_flag"]
-            and elf
-            and all(e["machine"] == want and e["class"] == 2 for e in elf)
-        )
+        t["ok"] = bool(code == 0 and brec.get("verified") and rlibs and t["rustc_target_flag"] and elf
+                       and all(e["machine"] == want and e["class"] == 2 for e in elf))  # fmt: skip
         rec["targets"].append(t)
         rec["ok"] = rec["ok"] and t["ok"]
     return rec
 
 
-DECOYS = ("rustc", "cargo", "rustup", "rustdoc", "clippy-driver", "python", "python3", "pip", "pip3",
-          "pytest", "coverage", "ruff", "ty")  # fmt: skip
+DECOYS = ("rustc", "cargo", "rustup", "rustdoc", "clippy-driver", "python", "python3", "pip", "pip3", "pipx",
+          "uv", "uvx", "pytest", "coverage", "ruff", "ty")  # fmt: skip
 
 
-def host_independence(consumer: Path, benv: dict, rust: bool, python: bool) -> dict:
-    """Build, test and lint with decoy compilers, interpreters and tools first on PATH and as the action
-    PATH: a host tool that was used is recorded and fails (exit 97), so it cannot go unnoticed."""
+def host_independence(consumer: Path, profile: str, env: dict) -> dict:
+    """Test and lint through the launcher with decoy compilers, interpreters and package managers on the
+    inherited PATH: the launcher puts its own stubs first, so a host tool that was used is recorded and fails
+    (exit 97); a decoy that ran anyway is in the log."""
     import tempfile
-    import uuid
 
     with tempfile.TemporaryDirectory(prefix="dp-decoy-") as td:
         decoy, log = Path(td) / "decoy", Path(td) / "decoy.log"
@@ -339,17 +353,51 @@ def host_independence(consumer: Path, benv: dict, rust: bool, python: bool) -> d
             p = decoy / name
             p.write_text(f'#!/bin/sh\necho "$0 $*" >> "{log}"\nexit 97\n')
             p.chmod(0o755)
-        bazel = shutil.which("bazel", path=benv.get("PATH"))
-        assert bazel, "bazel is not on PATH"
-        env = {**benv, "PATH": f"{decoy}:{Path(bazel).parent}:/usr/bin:/bin"}
-        flags = ["--lockfile_mode=error", f"--action_env=PATH={decoy}:/usr/bin:/bin",
-                 f"--action_env=DP_PROOF_NONCE={uuid.uuid4().hex}"]  # fmt: skip
-        steps = {"test": ["bazel", "test", *flags, "--test_output=errors", "//..."],
-                 "lint": ["bazel", "build", *flags, "--config=dp-lint", "//..."]}  # fmt: skip
-        results = {k: run(v, consumer, env, check=False).returncode for k, v in steps.items()}
+        penv = {"PATH": f"{decoy}:{env.get('PATH', '')}"}
+        results = {}
+        for name, command, args in (
+            ("test", "test", ["--test_output=errors", "//..."]),
+            ("lint", "lint", ["//..."]),
+        ):
+            code, rec, _ = launcher(
+                consumer, profile, env, command, args, f"decoy-{name}", root="root-decoy", extra_env=penv
+            )
+            results[name] = {"exit": code, "verified": rec.get("verified")}
         invoked = [ln for ln in log.read_text().splitlines() if ln.strip()]
-    return {"exit": results, "decoy_invocations": invoked[:5],
-            "ok": not invoked and all(c == 0 for c in results.values())}  # fmt: skip
+    return {"results": results, "decoy_invocations": invoked[:5],
+            "ok": not invoked and all(r["exit"] == 0 and r["verified"] for r in results.values())}  # fmt: skip
+
+
+def baseline_main(a, consumer: Path, version: str, env: dict, py: list, genv: dict) -> int:
+    """A profile with a `bazel` section (ADR 0028): real execution through the launcher, never plain `bazel`.
+    The project updates its own lock; test and lint are verified runs with no Cargo, pip or uv invocation;
+    decoy host tools are never used; extra targets are cross-compiled for the right architecture; and each
+    must-be-rejected change ends in a run that is not verified."""
+    rust, python = BASELINE[a.profile]
+    summary: dict = {
+        "profile": a.profile,
+        "platform": f"{sys.platform}-{os.uname().machine}",
+        "delivery": "launcher",
+    }
+    summary["launcher"] = launcher_positive(consumer, a.profile, env, rust, python)
+    ok = summary["launcher"]["ok"]
+    if ok:
+        summary["host_independence"] = host_independence(consumer, a.profile, env)
+        ok = summary["host_independence"]["ok"]
+    if ok and a.profile in BASELINE_TARGETS:
+        summary["cross_compile"] = launcher_cross(consumer, a.profile, env)
+        ok = summary["cross_compile"]["ok"]
+    if a.negative and ok:
+        summary["negative"] = launcher_negatives(a.profile, a.fixture, env, rust, python)
+        ok = all(n["rejected"] for n in summary["negative"])
+    if a.app_release:
+        # the application-release chain runs over a certified `dev-platform check` result; a launcher profile's
+        # verified evidence is the run record (ADR 0028), which the chain does not take
+        summary["app_release"] = {"skipped": "a launcher-delivered profile: evidence is the run record"}
+    if a.out:
+        a.out.write_text(json.dumps({"summary": summary}, indent=2, sort_keys=True) + "\n")
+    print(json.dumps(summary, indent=2, sort_keys=True))
+    return 0 if ok else 1
 
 
 def main(argv=None) -> int:
@@ -380,26 +428,10 @@ def main(argv=None) -> int:
     )
     genv = {**env, "GIT_AUTHOR_NAME": "q", "GIT_AUTHOR_EMAIL": "q@example.invalid",
             "GIT_COMMITTER_NAME": "q", "GIT_COMMITTER_EMAIL": "q@example.invalid"}  # fmt: skip
-    benv = None
-    if a.profile in BASELINE:
-        benv = prepare_baseline(consumer, a.profile, env, py)
-        run(
-            [
-                *py,
-                "init",
-                "--project",
-                str(consumer),
-                "--platform-version",
-                version,
-                "--profile",
-                a.profile,
-                "--force",
-            ],
-            ROOT,
-            env,
-        )  # fmt: skip  (again, now that the configuration exists: adds the lint and coverage checks)
     for cmd in (["init", "-q"], ["add", "-A"], ["commit", "-qm", "fixture"]):
         run(["git", *cmd], consumer, genv)
+    if a.profile in BASELINE:
+        return baseline_main(a, consumer, version, env, py, genv)
     result = consumer.parent / f"{a.profile}.result.json"
     r = run(
         [*py, "check", "--project", str(consumer), "--stage", "full", "--result", str(result)]
@@ -440,12 +472,6 @@ def main(argv=None) -> int:
         proof = json.loads(proof_file.read_text()) if proof_file.is_file() else {"ok": False}
         summary["bazel_rust_toolchain"] = proof
         ok = bool(proof.get("ok"))
-    if benv is not None and ok:
-        summary["host_independence"] = host_independence(consumer, benv, *BASELINE[a.profile])
-        ok = summary["host_independence"]["ok"]
-    if benv is not None and ok and a.profile in BASELINE_TARGETS:
-        summary["cross_compile"] = cross_compile(consumer, benv, a.profile)
-        ok = summary["cross_compile"]["ok"]
     if a.negative and ok:
         summary["negative"] = negative_cases(a.profile, consumer, genv, env, py)
         ok = all(n["rejected"] for n in summary["negative"])

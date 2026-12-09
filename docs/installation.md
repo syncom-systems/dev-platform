@@ -238,10 +238,8 @@ engine's `git diff` works on a private copy of the index). The check is made imm
 against another process swapping a path in between.
 
 **Unavailable until the external CI, Bazel and hook architecture exists** (none of them can be installed into a repository):
-- `toolchain materialize` writes nothing into a project (`--check` and `--dry-run` remain); the platform-managed Bazel
-  configuration for releases up to 0.18.0, and therefore Bazel profiles in a project that does not already hold
-  `dev-platform/generated.json` (`toolchain prepare` of those releases refuses them; later releases deliver it
-  through the launcher);
+- `toolchain materialize` (retired in 0.20.0, ADR 0031): Bazel profiles are delivered by the launcher, which writes
+  nothing into a project;
 - the central CI path: `dev-platform workflow` previews a caller workflow, and `consumer-pilot.yml` / `tools/consumer_run.py`
   still read `dev-platform.release-pins.json`; no workflow is installed;
 - hooks of any kind, and runner configuration in a repository;
