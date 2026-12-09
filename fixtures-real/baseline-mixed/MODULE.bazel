@@ -1,8 +1,11 @@
 module(name = "dp_mixed", version = "0.1.0")
 
 # The project's own build-system dependencies, as an existing workspace declares them: the platform's
-# generated module must resolve with these and neither duplicate nor change them.
+# verified rules must resolve with these and neither duplicate nor change them.
 bazel_dep(name = "platforms", version = "1.1.0")
 bazel_dep(name = "bazel_skylib", version = "1.9.2")
 
-include("//dev-platform:toolchains.MODULE.bazel")
+# The platform supplies these modules, verified, from outside this repository (ADR 0028): the declared
+# versions are the ones the pinned release carries.
+bazel_dep(name = "rules_rust", version = "0.74.0")
+bazel_dep(name = "rules_python", version = "2.4.5")

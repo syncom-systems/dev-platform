@@ -1,0 +1,37 @@
+# 0031 Retire materialization
+
+Status: Ratified (owner authorization, 2026-12-09: the audit findings are "completion and cleanup obligations under our
+existing architecture"). Supersedes [ADR 0025](0025-platform-owned-bazel-configuration.md). Completes
+[ADR 0028](0028-external-bazel-toolchain-delivery.md) (Design C) and [ADR 0029](0029-sole-development-environment-authority.md).
+
+## Context
+ADR 0025 had the platform render its Bazel configuration (`MODULE.bazel` fragments, `.bazelrc`, lint and test rules,
+tool policy files) into a project's `dev-platform/` directory and hook it into the project's `MODULE.bazel` and
+`.bazelrc`. ADR 0027 forbade that write; ADR 0028 replaced it with the launcher, which derives verified overlays of
+`rules_rust` and `rules_python` and passes them to Bazel from outside the repository. Materialization stayed in the code
+as a superseded path: `toolchain materialize`, `--bazel-delivery`, the `bazel-config` conformance item and its
+findings, the templates, `bound_to` / `declared_in` declarations in the manifest, and the conformance fixtures, which
+still exercised it.
+
+## Decision
+1. **Materialization is removed.** The command `toolchain materialize`, the `--bazel-delivery` option, the
+   `bazel-config` environment item and the generated-file conformance (`missing`, `stale`, `foreign`, `unexpected`,
+   `hook`, the independent-declaration findings) no longer exist. A profile with a `bazel` section is delivered by the
+   launcher; that is decided by the profile, not by an option.
+2. **No project-file declarations.** In such a profile no tool has `declared_in` or `bound_to`, and manifest validation
+   refuses them. Profiles without a `bazel` section keep the project-declared reconciliation they always had.
+3. **Templates are deleted.** Only the sources the launcher derives from (overlay fragments, the Python tool lock) stay
+   under `src/dev_platform/bazel/`.
+4. **Conformance fixtures are launcher-driven.** `tools/qualify.py` runs a baseline profile through
+   `dev-platform bazel` only: lock, test and lint are verified runs with no Cargo, pip or uv invocation and nothing
+   written into the project; host-independence runs with decoy tools on `PATH`; cross-compilation is checked on the
+   produced objects; each must-be-rejected change must end in a run that is not verified. The fixtures declare
+   `bazel_dep` on the platform's rules modules and load the rules from them; they contain no generated files.
+5. **Historical evidence is untouched.** Published releases, their records and ADR 0025 itself are immutable; releases up
+   to 0.19.0 keep the behavior they shipped.
+
+## Consequences
+- Pinning a release never changes a project and no platform-generated file exists in one.
+- Upgrading a project is a version change in two `bazel_dep` lines and `dev-platform bazel lock`.
+- `tools/bootstrap_acceptance.py`, which accepted the materialized flow, is removed; acceptance is the automated
+  qualification of ADR 0030.

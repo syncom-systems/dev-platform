@@ -166,7 +166,6 @@ class Validation(unittest.TestCase):
         problems = B.validate_profile(bad, NONE)
         self.assertTrue(any("not an approved target" in p for p in problems), problems)
 
-
     def test_the_pinned_xcode_is_required_for_apple_targets_only(self):
         xcode = MANIFEST["profiles"][MOBILE]["bazel"]["xcode"]
         bad = json.loads(json.dumps(MANIFEST))
@@ -181,16 +180,16 @@ class Validation(unittest.TestCase):
             any("only for profiles with Apple targets" in p for p in B.validate_profile(bad, NONE))
         )
 
-
     def test_a_target_without_its_pinned_archive_is_rejected(self):
         bad = json.loads(json.dumps(MANIFEST))
         del bad["profiles"][NONE]["tools"][f"rust-std-{TRIPLE}"]
-        self.assertTrue(any(f"needs the Bazel-managed tool rust-std-{TRIPLE}" in p for p in B.validate_profile(bad, NONE)))
+        self.assertTrue(
+            any(f"needs the Bazel-managed tool rust-std-{TRIPLE}" in p for p in B.validate_profile(bad, NONE))
+        )
         bad = json.loads(json.dumps(MANIFEST))
         src = bad["profiles"][NONE]["tools"][f"rust-std-{TRIPLE}"]["source"]["linux-x86_64"]
         src["components"][0]["archive"] = "rust-std-1.99.1-other.tar.xz"
         self.assertTrue(any("bazel_only component" in p for p in B.validate_profile(bad, NONE)))
-
 
     def test_a_target_archive_is_not_installed_on_the_host(self):
         from dev_platform import provision
@@ -200,7 +199,6 @@ class Validation(unittest.TestCase):
             done = provision.provision({"profiles": {"p": {"tools": std}}}, "p", Path(d), key="darwin-arm64")
         self.assertEqual(done, [])
         fetch.assert_not_called()
-
 
     def test_android_targets_need_the_pinned_ndk(self):
         prof = MANIFEST["profiles"][MOBILE]
@@ -225,7 +223,6 @@ class Validation(unittest.TestCase):
         bad["profiles"][NONE]["tools"]["android-ndk"] = ndk
         self.assertTrue(any("only for profiles with Android" in p for p in B.validate_profile(bad, NONE)))
 
-
     def test_kani_comes_with_its_nightly_and_only_through_the_launcher(self):
         prof = MANIFEST["profiles"][VERIFY]
         self.assertEqual(B.validate_profile(MANIFEST, VERIFY), [])
@@ -247,7 +244,6 @@ class Validation(unittest.TestCase):
         bad["profiles"][NONE]["tools"]["rust-nightly-kani"] = prof["tools"]["rust-nightly-kani"]
         self.assertTrue(any("pinned only with a tool" in p for p in B.validate_profile(bad, NONE)))
 
-
     def test_tla_tools_run_on_the_pinned_jdk(self):
         prof = MANIFEST["profiles"][VERIFY]
         tools = prof["tools"]
@@ -261,7 +257,6 @@ class Validation(unittest.TestCase):
         del bad["profiles"][VERIFY]["tools"]["jdk"]
         self.assertTrue(any("jdk" in p for p in B.validate_profile(bad, VERIFY)))
 
-
     def test_lean_is_the_official_archive(self):
         prof = MANIFEST["profiles"][VERIFY]
         lean = prof["tools"]["lean"]
@@ -274,7 +269,6 @@ class Validation(unittest.TestCase):
         del bad["profiles"][VERIFY]["tools"]["lean"]["source"]["linux-x86_64"]
         self.assertTrue(any("lean" in p for p in B.validate_profile(bad, VERIFY)))
 
-
     def test_verus_runs_on_the_release_rust(self):
         prof = MANIFEST["profiles"][VERIFY]
         verus = prof["tools"]["verus"]
@@ -286,7 +280,6 @@ class Validation(unittest.TestCase):
         bad = json.loads(json.dumps(MANIFEST))
         bad["profiles"][VERIFY]["tools"]["verus"]["rustc"] = "1.98.0"
         self.assertTrue(any("verus is built for Rust 1.98.0" in p for p in B.validate_profile(bad, VERIFY)))
-
 
     def test_charon_and_aeneas_are_a_pair_with_charons_nightly(self):
         prof = MANIFEST["profiles"][VERIFY]
@@ -307,7 +300,6 @@ class Validation(unittest.TestCase):
         bad = json.loads(json.dumps(MANIFEST))
         del bad["profiles"][VERIFY]["tools"]["aeneas"]
         self.assertTrue(any("pinned as a pair" in p for p in B.validate_profile(bad, VERIFY)))
-
 
     def test_lean_packages_and_their_lean_are_declared_from_the_manifest(self):
         prof = MANIFEST["profiles"][VERIFY]
@@ -334,7 +326,6 @@ class Validation(unittest.TestCase):
             self.assertIn(f'\\"{lib}\\": \\"dp_leanpkg_', line)
         # Aeneas's library is the pinned Aeneas's
         self.assertEqual(tools["leanpkg-aeneas"]["version"], tools["aeneas"]["version"])
-
 
     def test_lean_package_rules_are_enforced(self):
         def problems(edit):
@@ -369,7 +360,6 @@ class Validation(unittest.TestCase):
                 for p in problems(lambda t: t["leanpkg-qq"]["source"]["linux-x86_64"].update(sha256="0" * 64))
             )
         )
-
 
     def test_charons_nightly_is_a_toolchain_on_the_nightly_channel_with_the_cargo_stub(self):
         decl = B.verify_declaration(MANIFEST["profiles"][VERIFY], "//dev_platform:verify.bzl")

@@ -13,7 +13,7 @@ revision). Superseded records stay in place.
 | [0005](0005-logical-runners-and-trust-routing.md) | Logical runner requirements and trust-based routing | Ratified |
 | [0006](0006-verification-semantics.md) | Verification semantics: obligation is independent of cost | Ratified |
 | [0007](0007-agent-independence.md) | Agent independence | Ratified |
-| [0008](0008-implementation-language-and-config-format.md) | Implementation language and configuration format | Proposed |
+| [0008](0008-implementation-language-and-config-format.md) | Implementation language and configuration format | Superseded by 0031 |
 | [0009](0009-distribution-and-integrity.md) | Distribution and integrity | Superseded by 0011, 0014 |
 | [0010](0010-unified-platform-and-toolchain-releases.md) | Unified platform and toolchain releases | Ratified |
 | [0011](0011-supply-chain-dependency-model.md) | Supply-chain dependency model | Ratified |
@@ -30,9 +30,10 @@ revision). Superseded records stay in place.
 | [0022](0022-homebrew-cli-and-project-setup.md) | Homebrew distribution of the CLI and project-aware setup | Proposed |
 | [0023](0023-infrastructure-capabilities-in-the-public-platform.md) | Generic infrastructure capabilities in the public platform; organization data stays private | Proposed |
 | [0024](0024-single-owner-release-authority.md) | Single-owner release authority: verified releases, no approval records | Proposed |
-| [0025](0025-platform-owned-bazel-configuration.md) | Platform-owned Bazel configuration for Rust and Python | Proposed |
+| [0025](0025-platform-owned-bazel-configuration.md) | Platform-owned Bazel configuration for Rust and Python | Superseded by 0031 |
 | [0026](0026-stable-bootstrap-contract.md) | Stable bootstrap contract: the launcher verifies and runs, the release validates and prepares itself | Proposed |
 | [0027](0027-repository-isolation.md) | Repository isolation: one pin file in the project, everything else external | Ratified |
 | [0028](0028-external-bazel-toolchain-delivery.md) | External Bazel toolchain delivery: the project stays root, the launcher enforces | Proposed (candidate; prototype experimental) |
 | [0029](0029-sole-development-environment-authority.md) | Dev Platform as the sole development environment authority | Ratified (owner ruling 2026-12-07; implementation in progress) |
 | [0030](0030-automated-release-qualification.md) | Automated release qualification in Dev Platform CI | Ratified (owner decision 2026-12-08; amends 0029 §3, §8, step 14) |
+| [0031](0031-retire-materialization.md) | Retire materialization | Ratified (owner authorization 2026-12-09) |

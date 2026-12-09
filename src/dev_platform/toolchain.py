@@ -88,12 +88,12 @@ def validate(doc: dict) -> dict:
             managed = t.get("bazel_managed", False)
             launcher_profile = isinstance(prof.get("bazel"), dict)
             if "bound_to" in t:
-                errs.append(f"{w}.bound_to: retired; the launcher delivers a Bazel profile's tools (ADR 0028)")
+                errs.append(f"{w}.bound_to: retired; the launcher delivers a Bazel profile's tools")
             if managed:
                 d = t.get("declared_in")
                 if launcher_profile:
                     if d is not None:
-                        errs.append(f"{w}.declared_in: a launcher-delivered tool is declared in no project file")
+                        errs.append(f"{w}.declared_in: a launcher-delivered tool is declared in no file")
                 elif not (d or {}).get("file") or not (d or {}).get("pattern"):
                     errs.append(f"{w}: bazel_managed tools need declared_in {{file, pattern}}")
                 elif re.compile(d["pattern"]).groups < 1:
@@ -337,7 +337,7 @@ def runtime_env(manifest: dict, profile: str) -> dict[str, str]:
 
 
 def bazel_delivery(manifest: dict, profile: str) -> str:
-    """"launcher" for a profile with a `bazel` section: the launcher derives and verifies its Bazel-managed
+    """ "launcher" for a profile with a `bazel` section: the launcher derives and verifies its Bazel-managed
     tools and configuration on every run (ADR 0028). "project" for the older Bazel profiles, whose tools a
     project declares in its own files."""
     return "launcher" if "bazel" in (manifest.get("profiles", {}).get(profile) or {}) else "project"

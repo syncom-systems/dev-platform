@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+Removed (ADR 0031: materialization is retired):
+- `toolchain materialize`, `--bazel-delivery`, the `bazel-config` environment item, the generated-file conformance and
+  the Bazel templates. A profile with a `bazel` section is delivered by the launcher. The manifest declares no
+  `declared_in` / `bound_to` for such profiles, and validation refuses them.
+- Cargo archives from every manifest profile; `toolchain.validate` refuses them structurally.
+- The conformance fixtures and `tools/qualify.py` run through `dev-platform bazel`; `tools/bootstrap_acceptance.py` is removed.
 
 ## 0.19.0
 Changed (ADR 0029: Cargo, uv, uvx and pip never execute, in this repository too):

@@ -1,5 +1,6 @@
+load("@bazel_skylib//rules:write_file.bzl", "write_file")
+load("@rules_python//dev_platform:python.bzl", "dp_py_test")
 load("@rules_python//python:defs.bzl", "py_library")
-load("//dev-platform:python.bzl", "dp_py_test")
 
 py_library(
     name = "lib",
@@ -12,8 +13,6 @@ dp_py_test(
     srcs = ["test_lib.py"],
     deps = [":lib"],
 )
-
-load("@bazel_skylib//rules:write_file.bzl", "write_file")
 
 config_setting(
     name = "on_linux",

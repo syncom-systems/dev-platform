@@ -98,7 +98,9 @@ class ToolchainTest(unittest.TestCase):
         # a profile with a `bazel` section: the launcher delivers its Bazel-managed tools (ADR 0028)
         manifest = {
             "schema": T.SCHEMA,
-            "profiles": {"lz": {"bazel": {}, "tools": {"bazel": {"version": "8.1.0", "bazel_managed": True}}}},
+            "profiles": {
+                "lz": {"bazel": {}, "tools": {"bazel": {"version": "8.1.0", "bazel_managed": True}}}
+            },
         }
         rec = T.verify_profile(manifest, "lz", d, boom)
         t = rec["tools"][0]

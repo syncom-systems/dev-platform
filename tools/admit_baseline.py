@@ -336,7 +336,6 @@ def lean_packages() -> dict[str, dict]:
         retention.check_licence(data, {"upstream_url": url, **retain})  # refuses another licence
         src = {"url": url, "sha256": sha(data), "strip_prefix": prefix, "retain": retain}
         version = version or CHARON["aeneas"]
-        name = "dp_" + tool.replace("-", "_")
         out[tool] = {
             "version": version,
             "revision": commit,
@@ -486,7 +485,6 @@ def build(prior: dict, measures: dict) -> dict:
 
     def tools_for(profile: str, langs: tuple[str, ...]) -> dict:
         locked = locked_versions()
-        lock_file = "dev-platform/python_lock.txt"
         t: dict = {
             "bazelisk": {
                 "version": v["bazelisk"],

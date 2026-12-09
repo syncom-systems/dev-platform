@@ -1,6 +1,21 @@
-load("//dev-platform:rust.bzl", "dp_rust_library")
+load("@rules_rust//rust:defs.bzl", "rust_doc", "rust_doc_test", "rust_library", "rust_test")
 
-dp_rust_library(
+rust_library(
     name = "demo",
     srcs = ["src/lib.rs"],
+)
+
+rust_test(
+    name = "demo_test",
+    crate = ":demo",
+)
+
+rust_doc(
+    name = "demo_doc",
+    crate = ":demo",
+)
+
+rust_doc_test(
+    name = "demo_doctest",
+    crate = ":demo",
 )

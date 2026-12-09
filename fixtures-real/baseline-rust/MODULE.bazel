@@ -1,3 +1,5 @@
 module(name = "dp_rust", version = "0.1.0")
 
-include("//dev-platform:toolchains.MODULE.bazel")
+# The platform supplies these modules, verified, from outside this repository (ADR 0028): the declared
+# versions are the ones the pinned release carries.
+bazel_dep(name = "rules_rust", version = "0.74.0")

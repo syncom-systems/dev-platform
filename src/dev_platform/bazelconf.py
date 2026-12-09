@@ -544,24 +544,6 @@ def _ruff_select() -> str:
     )
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 _OWNED = "remove it; the platform declares it"
 _RUST_DECLARATIONS = (
     (r'bazel_dep\(\s*name\s*=\s*"rules_rust"', "declares rules_rust", _OWNED),
@@ -580,15 +562,3 @@ _PYTHON_DECLARATIONS = (
     (r"register_toolchains\([^)]*@(python_|pythons_hub)", "registers a Python toolchain", _OWNED),
     (r'hub_name\s*=\s*"dp_pytools"', "redefines the platform's Python tool hub", "choose another hub name"),
 )
-
-
-
-
-
-
-
-
-
-
-
-
