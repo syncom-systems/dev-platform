@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+## 0.20.0
 Added (ADR 0031): the launcher records `package_manager_invocations` (pip, pipx, uv and uvx stubs first on PATH, like
 Cargo), `--audit` also reads every action's command line for a package manager (`audit_package_managers`), the
 rules_python overlay refuses `pip.*` and `uv.*` tags of any module but its own.
