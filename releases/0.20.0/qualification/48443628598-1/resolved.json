@@ -1,0 +1,54 @@
+{
+  "identity": {
+    "archive": "dev-platform-0.20.0.tar.gz",
+    "archive_sha256": "286aef401527aedb9b9905d8efa1623b12cc11ff82b39276478186704b29dad8",
+    "continuity": {
+      "admission": "admitted",
+      "predecessor": "0.19.0",
+      "predecessor_state": "verified",
+      "stage": "full"
+    },
+    "git_tag": "v0.20.0",
+    "github_release": {
+      "immutable": true,
+      "prerelease": false,
+      "title": "dev-platform 0.20.0"
+    },
+    "release_workflow_run": "https://github.com/syncom-systems/dev-platform/actions/runs/48437530035",
+    "signer": "syncom-systems/dev-platform/.github/workflows/release.yml@refs/tags/v0.20.0",
+    "source_revision": "00985a9b10f07744f8dae55d6196782937e34095",
+    "state": "verified",
+    "tree_digest_pin": "f3552825f6c2b48ac4630529c718e37c9afe1ea77ebfb17b450b0aa333aa95ab",
+    "verifier_pins": {
+      "consumer_run.py_sha256": "0045e6bd5bdd4221a327bcbf4a400ff35ce162c1f18be54d73b6483793a44f27",
+      "homebrew_formula.py_sha256": "18821d21544eb5c6beb764de1b2dc8d42e9fcd6dd0fd274e09837a6aa7c5a766",
+      "install_release.py_sha256": "eed30ef7ded1a066eb2577554ae83debe40a017eaf584e26f1431ad42e1f8d5f",
+      "trust_policy_sha256": "14101e5e14ccb3d8ee90f8983d2b5c1de95459322c96109ac63b4bcda575991f",
+      "verify_app_release.py_sha256": "59c6c1f3de4325acfbe4b8b847cfc2cad51f48fe51d5fb78a5d153a968765ca3",
+      "verify_consumer_evidence.py_sha256": "2c5ee2890925d496025d5193e60a0a56953fdbb301f3335845fbb9c63864bbe7",
+      "verify_platform_current.py_sha256": "0b47b2fc94440e4bc81a1af9abe3a10f11b8cdd6c65851e65747dac106912b01",
+      "verify_release.py_sha256": "8e1eeda5f22b9aed06bb8d4edec8f41d98caff676a45e0113b2e4b30ecb597df"
+    },
+    "version": "0.20.0"
+  },
+  "published": {
+    "published_at": "2026-12-10T00:17:24Z",
+    "release_id": 475996379,
+    "tag_commit": "00985a9b10f07744f8dae55d6196782937e34095"
+  },
+  "qualification": {
+    "commit": "84209ebd68474c3b835f8e4e3f0d91dca7494e3f",
+    "tree": "305f69d9f2d9ae4eb5de4e5ff868043fd697133e"
+  },
+  "schema": "dev-platform.qualification-resolved/v1",
+  "trial": false,
+  "trigger": {
+    "GITHUB_EVENT_NAME": "workflow_dispatch",
+    "GITHUB_REF": "refs/heads/main",
+    "GITHUB_RUN_ATTEMPT": "1",
+    "GITHUB_RUN_ID": "48443628598",
+    "GITHUB_SHA": "84209ebd68474c3b835f8e4e3f0d91dca7494e3f"
+  },
+  "version": "0.20.0",
+  "why": "dispatch on main"
+}

@@ -1,0 +1,2 @@
+config error: refused: these options are not permitted in a verified run
+config error: argument --repo_env=CARGO=/usr/bin/true: --repo_env=CARGO: Cargo and rustup configuration is not permitted (ADR 0029: Cargo never executes)

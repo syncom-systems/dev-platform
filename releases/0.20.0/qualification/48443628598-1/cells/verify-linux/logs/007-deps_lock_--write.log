@@ -1,0 +1,8 @@
+  proc-macro2: - -> 1.0.107
+  quote: - -> 1.0.47
+  serde: - -> 1.0.230
+  serde_core: - -> 1.0.230
+  serde_derive: - -> 1.0.230
+  syn: - -> 3.0.10
+  unicode-ident: - -> 1.0.27
+dev-platform deps lock: 7 crates, dependencies.lock written

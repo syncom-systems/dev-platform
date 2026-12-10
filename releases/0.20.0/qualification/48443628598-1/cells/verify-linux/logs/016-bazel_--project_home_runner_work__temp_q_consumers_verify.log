@@ -1,0 +1,21 @@
+bazel-out/k8-fastbuild/bin/leanbad/_lean/lake/Bad/Lake.olean.src/Bad/Lake.lean:1:0: error: unknown module prefix 'Lake'
+
+No directory 'Lake' or file 'Lake.olean' in the search path entries:
+bazel-out/k8-fastbuild/bin/leanbad/_lean/lake
+/home/runner/.cache/bazel/_bazel_runner/ca9324abaf7d412fcce07a202ad48454/external/rules_rust++verify+dp_lean/lean/lib/lean
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //leanbad:lake (0 packages loaded, 0 targets configured)
+Analyzing: target //leanbad:lake (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //leanbad:lake (0 packages loaded, 2 targets configured).
+ERROR: /home/runner/work/_temp/q/consumers/verify/leanbad/BUILD.bazel:24:16: Checking Lean module Bad.Lake (Lean 4.35.0) failed: (Exit 1): bash failed: error executing DpLeanCheck command (from dp_lean_library rule target //leanbad:lake) /bin/bash -c ... (remaining 12 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+Target //leanbad:lake failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 0.429s, Critical Path: 0.18s
+INFO: 2 processes: 2 internal.
+ERROR: Build did NOT complete successfully
+dev-platform bazel build: NOT verified (exit 1)

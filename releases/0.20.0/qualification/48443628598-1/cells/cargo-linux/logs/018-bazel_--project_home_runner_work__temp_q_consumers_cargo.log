@@ -1,0 +1,21 @@
+Extracting Bazel installation...
+Starting local Bazel server (9.3.1) and connecting to it...
+Computing main repo mapping: 
+Computing main repo mapping: 
+Computing main repo mapping: 
+Loading: 
+Loading: 1 packages loaded
+Analyzing: target //:gen_pip_module (6 packages loaded, 6 targets configured)
+Analyzing: target //:gen_pip_module (6 packages loaded, 6 targets configured)
+
+INFO: Analyzed target //:gen_pip_module (7 packages loaded, 8 targets configured).
+INFO: Found 1 target...
+Target //:gen_pip_module up-to-date:
+  /home/runner/work/_temp/q/roots/pm-audit/05ad207b46955961bc5f22f21d1fe38a/execroot/_main/bazel-out/k8-fastbuild/bin/gen_pip_module.txt
+INFO: Elapsed time: 5.075s, Critical Path: 0.03s
+INFO: 2 processes: 1 internal, 1 linux-sandbox.
+INFO: Build completed successfully, 2 total actions
+dev-platform bazel build: NOT verified (exit 1)
+  rustc: []
+  problem: no Rustc action found for ['//:gen_pip_module'] (aquery exit 0)
+  problem: Genrule: an action runs a package manager (source external/bazel_tools/tools/genrule/genrule-setup.sh; echo python3 -m pip install x > bazel-out/k8-fastbuild/bin/g); pip, uv and uvx never execute (ADR 0029)

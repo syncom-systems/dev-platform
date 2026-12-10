@@ -1,0 +1,11 @@
+bazel-out/darwin_arm64-fastbuild/bin/aar/arith_aar.aar
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //aar:arith_aar (0 packages loaded, 0 targets configured)
+INFO: Analyzed target //aar:arith_aar (0 packages loaded, 0 targets configured).
+INFO: Found 1 target...
+INFO: Elapsed time: 0.936s, Critical Path: 0.00s
+INFO: 0 processes.
+INFO: Build completed successfully, 0 total actions
+dev-platform bazel cquery: verified (exit 0)

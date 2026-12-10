@@ -1,0 +1,16 @@
+<root> (qualification_cargo_rr@_)
+
+Extracting Bazel installation...
+Starting local Bazel server (9.3.1) and connecting to it...
+ no actions running
+ no actions running
+ no actions running
+ no actions running
+ no actions running
+ no actions running
+ no actions running
+ no actions running
+ no actions running
+dev-platform bazel lock: NOT verified (exit 1)
+  problem: MODULE.bazel:6: repository-fetch: a repository fetched by the project, not the platform (ADR 0029: one authority)
+  problem: rr/defs.bzl:6: repository-rule: a project-defined repository rule provisions outside the platform (ADR 0029: one authority)
