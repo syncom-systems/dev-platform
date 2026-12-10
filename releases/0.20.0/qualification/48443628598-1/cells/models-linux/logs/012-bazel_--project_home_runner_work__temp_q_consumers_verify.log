@@ -1,0 +1,21 @@
+bazel-out/k8-fastbuild/bin/extract/_lean/arith_false/ArithFalse.olean.src/ArithFalse.lean:5:66: error: unsolved goals
+case isFalse
+a b : U32
+h✝ : ↑a < ↑b
+⊢ False
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //extract:arith_false (0 packages loaded, 0 targets configured)
+Analyzing: target //extract:arith_false (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //extract:arith_false (0 packages loaded, 2 targets configured).
+ERROR: /home/runner/work/_temp/q/consumers/verify/extract/BUILD.bazel:102:16: Checking Lean module ArithFalse (Lean 4.31.0) failed: (Exit 1): bash failed: error executing DpLeanCheck command (from dp_lean_library rule target //extract:arith_false) /bin/bash -c ... (remaining 12 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+Target //extract:arith_false failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 2.266s, Critical Path: 1.74s
+INFO: 2 processes: 2 internal.
+ERROR: Build did NOT complete successfully
+dev-platform bazel build: NOT verified (exit 1)

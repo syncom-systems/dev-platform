@@ -1,0 +1,42 @@
+Extracting Bazel installation...
+Starting local Bazel server (9.3.1) and connecting to it...
+Computing main repo mapping: 
+Computing main repo mapping: 
+Computing main repo mapping: 
+Loading: 
+Loading: 1 packages loaded
+Analyzing: target //:plain (6 packages loaded, 6 targets configured)
+Analyzing: target //:plain (6 packages loaded, 6 targets configured)
+
+Analyzing: target //:plain (36 packages loaded, 8 targets configured)
+
+Analyzing: target //:plain (85 packages loaded, 468 targets configured)
+
+Analyzing: target //:plain (92 packages loaded, 499 targets configured)
+
+Analyzing: target //:plain (92 packages loaded, 499 targets configured)
+
+Analyzing: target //:plain (92 packages loaded, 499 targets configured)
+
+Analyzing: target //:plain (92 packages loaded, 499 targets configured)
+
+Analyzing: target //:plain (92 packages loaded, 499 targets configured)
+
+Analyzing: target //:plain (92 packages loaded, 499 targets configured)
+
+INFO: Analyzed target //:plain (100 packages loaded, 1113 targets configured).
+[172 / 175] [Prepa] Compiling Rust (without process_wrapper) bin process_wrapper (6 files) [for tool]
+INFO: From Compiling Rust (without process_wrapper) bin process_wrapper (6 files) [for tool]:
+warning: the gold linker is deprecated and has known bugs with Rust
+  |
+  = help: consider using LLD or ld from GNU binutils instead
+
+warning: 1 warning emitted
+
+INFO: Found 1 target...
+Target //:plain up-to-date:
+  /home/runner/work/_temp/q/roots/control/05ad207b46955961bc5f22f21d1fe38a/execroot/_main/bazel-out/k8-fastbuild/bin/libplain-1935506986.rlib
+INFO: Elapsed time: 22.488s, Critical Path: 1.25s
+INFO: 175 processes: 172 internal, 3 linux-sandbox.
+INFO: Build completed successfully, 175 total actions
+dev-platform bazel build: verified (exit 0)

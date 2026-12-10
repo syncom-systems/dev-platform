@@ -1,0 +1,65 @@
+Extracting Bazel installation...
+Starting local Bazel server (9.3.1) and connecting to it...
+Computing main repo mapping: 
+Computing main repo mapping: 
+Computing main repo mapping: 
+Loading: 
+Loading: 1 packages loaded
+Analyzing: target //:lib (6 packages loaded, 6 targets configured)
+Analyzing: target //:lib (6 packages loaded, 6 targets configured)
+
+Analyzing: target //:lib (35 packages loaded, 8 targets configured)
+
+Analyzing: target //:lib (61 packages loaded, 8 targets configured)
+
+Analyzing: target //:lib (62 packages loaded, 8 targets configured)
+
+Analyzing: target //:lib (86 packages loaded, 476 targets configured)
+
+Analyzing: target //:lib (86 packages loaded, 476 targets configured)
+
+Analyzing: target //:lib (93 packages loaded, 507 targets configured)
+
+Analyzing: target //:lib (93 packages loaded, 507 targets configured)
+
+Analyzing: target //:lib (93 packages loaded, 507 targets configured)
+
+Analyzing: target //:lib (93 packages loaded, 507 targets configured)
+
+Analyzing: target //:lib (93 packages loaded, 507 targets configured)
+
+Analyzing: target //:lib (97 packages loaded, 628 targets configured)
+
+INFO: Analyzed target //:lib (105 packages loaded, 1137 targets configured).
+[179 / 188] [Prepa] Compiling Rust (without process_wrapper) bin process_wrapper (6 files) [for tool]
+INFO: From Compiling Rust (without process_wrapper) bin process_wrapper (6 files) [for tool]:
+warning: the gold linker is deprecated and has known bugs with Rust
+  |
+  = help: consider using LLD or ld from GNU binutils instead
+
+warning: 1 warning emitted
+
+INFO: From Compiling Rust bin bs_ (1 file) [for tool]:
+warning: the gold linker is deprecated and has known bugs with Rust
+  |
+  = help: consider using LLD or ld from GNU binutils instead
+
+warning: 1 warning emitted
+
+[184 / 188] [Prepa] Compiling Rust bin runner (1 file) [for tool]
+INFO: From Compiling Rust bin runner (1 file) [for tool]:
+warning: the gold linker is deprecated and has known bugs with Rust
+  |
+  = help: consider using LLD or ld from GNU binutils instead
+
+warning: 1 warning emitted
+
+INFO: Found 1 target...
+Target //:lib up-to-date:
+  /home/runner/work/_temp/q/roots/build-script/05ad207b46955961bc5f22f21d1fe38a/execroot/_main/bazel-out/k8-fastbuild/bin/liblib-913316490.rlib
+INFO: Elapsed time: 50.320s, Critical Path: 2.61s
+INFO: 188 processes: 181 internal, 7 linux-sandbox.
+INFO: Build completed successfully, 188 total actions
+dev-platform bazel build: NOT verified (exit 1)
+  problem: Cargo was invoked in this run (/home/runner/work/_temp/dev-platform/cache/bazel/cargo-tripwire/862f10d83edd94d3/bin/cargo --version); Cargo never executes (ADR 0029)
+  problem: Cargo was invoked in this run (/home/runner/work/_temp/q/roots/build-script/05ad207b46955961bc5f22f21d1fe38a/sandbox/linux-sandbox/6/execroot/_main/bazel-out/k8-fastbuild/bin/external/rules_rust++rust+rust_linux_x86_64__x86_64-unknown-linux-gnu__stable_tools/rust_toolchain/bin/cargo metadata); Cargo never executes (ADR 0029)

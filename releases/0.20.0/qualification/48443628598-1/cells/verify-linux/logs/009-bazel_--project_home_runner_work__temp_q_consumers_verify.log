@@ -1,0 +1,150 @@
+//extract:arith_model_test                                               PASSED in 0.1s
+//extract:money_model_test                                               PASSED in 0.0s
+//extract:user_model_test                                                PASSED in 0.1s
+//lean:audit_test                                                        PASSED in 0.1s
+//proofs:order_mutant_rejected                                           PASSED in 1.0s
+//proofs:order_proofs                                                    PASSED in 1.0s
+//spec:broken_mutex_rejected                                             PASSED in 2.8s
+//spec:mutex_apalache_rejected                                           PASSED in 6.3s
+//spec:mutex_apalache_test                                               PASSED in 6.7s
+//spec:mutex_tlc_test                                                    PASSED in 2.6s
+//verus:arith_test                                                       PASSED in 0.0s
+//verus:broken_rejected                                                  PASSED in 0.1s
+//verus:user_test                                                        PASSED in 0.1s
+
+Executed 13 out of 13 tests: 13 tests pass.
+There were tests whose specified size is too big. Use the --test_verbose_timeout_warnings command line option to see which ones these are.
+Computing main repo mapping: 
+Loading: 
+Loading: 1 packages loaded
+Analyzing: 30 targets (12 packages loaded, 6 targets configured)
+Analyzing: 30 targets (12 packages loaded, 6 targets configured)
+
+Analyzing: 30 targets (69 packages loaded, 14 targets configured)
+
+Analyzing: 30 targets (69 packages loaded, 14 targets configured)
+
+Analyzing: 30 targets (70 packages loaded, 14 targets configured)
+
+Analyzing: 30 targets (70 packages loaded, 14 targets configured)
+
+Analyzing: 30 targets (70 packages loaded, 14 targets configured)
+
+Analyzing: 30 targets (70 packages loaded, 14 targets configured)
+
+Analyzing: 30 targets (70 packages loaded, 14 targets configured)
+
+Analyzing: 30 targets (70 packages loaded, 14 targets configured)
+
+Analyzing: 30 targets (70 packages loaded, 14 targets configured)
+
+Analyzing: 30 targets (70 packages loaded, 14 targets configured)
+
+Analyzing: 30 targets (70 packages loaded, 14 targets configured)
+
+Analyzing: 30 targets (72 packages loaded, 476 targets configured)
+[7 / 7] no actions running
+Analyzing: 30 targets (74 packages loaded, 2948 targets configured)
+[7 / 7] no actions running
+Analyzing: 30 targets (74 packages loaded, 2948 targets configured)
+[7 / 7] no actions running
+Analyzing: 30 targets (75 packages loaded, 14827 targets configured)
+[7 / 10] checking cached actions
+Analyzing: 30 targets (100 packages loaded, 15772 targets configured)
+[7 / 10] Checking Lean module Order.Basic (Lean 4.35.0); 0s linux-sandbox
+Analyzing: 30 targets (102 packages loaded, 15816 targets configured)
+[8 / 10] Checking Lean module Order.Total (Lean 4.35.0); 0s linux-sandbox
+Analyzing: 30 targets (102 packages loaded, 15816 targets configured)
+[9 / 10] Running Lean check //lean:audit; 0s linux-sandbox
+Analyzing: 30 targets (102 packages loaded, 15816 targets configured)
+[10 / 10] no actions running
+Analyzing: 30 targets (103 packages loaded, 15898 targets configured)
+[10 / 10] no actions running
+Analyzing: 30 targets (126 packages loaded, 17163 targets configured)
+[36 / 40] 1 / 5 tests; Testing //spec:mutex_tlc_test; 0s linux-sandbox ... (4 actions running)
+Analyzing: 30 targets (126 packages loaded, 17206 targets configured)
+[36 / 40] 1 / 8 tests; Testing //spec:mutex_tlc_test; 1s linux-sandbox ... (4 actions running)
+Analyzing: 30 targets (126 packages loaded, 17206 targets configured)
+[36 / 40] 1 / 8 tests; Testing //spec:mutex_tlc_test; 2s linux-sandbox ... (4 actions running)
+Analyzing: 30 targets (126 packages loaded, 17206 targets configured)
+[207 / 256] 3 / 8 tests; Testing //spec:mutex_apalache_rejected; 3s linux-sandbox ... (3 actions, 2 running)
+Analyzing: 30 targets (126 packages loaded, 17206 targets configured)
+[221 / 256] 3 / 8 tests; Testing //spec:mutex_apalache_rejected; 5s linux-sandbox ... (4 actions, 3 running)
+Analyzing: 30 targets (126 packages loaded, 17206 targets configured)
+[222 / 256] 3 / 8 tests; Testing //spec:mutex_apalache_rejected; 6s linux-sandbox ... (4 actions, 3 running)
+Analyzing: 30 targets (126 packages loaded, 17206 targets configured)
+[226 / 257] 6 / 8 tests; Compiling Rust (without process_wrapper) bin process_wrapper (6 files) [for tool]; 2s linux-sandbox
+INFO: From Compiling Rust (without process_wrapper) bin process_wrapper (6 files) [for tool]:
+warning: the gold linker is deprecated and has known bugs with Rust
+  |
+  = help: consider using LLD or ld from GNU binutils instead
+
+warning: 1 warning emitted
+
+Analyzing: 30 targets (126 packages loaded, 17206 targets configured)
+[230 / 257] 6 / 8 tests; Compiling Rust bin build_script_ (25 files) [for tool]; 0s linux-sandbox ... (4 actions running)
+Analyzing: 30 targets (126 packages loaded, 17206 targets configured)
+[236 / 258] 6 / 8 tests; Compiling Rust rlib cargo_build_script_runner (2 files) [for tool]; 1s linux-sandbox ... (4 actions running)
+Analyzing: 30 targets (126 packages loaded, 17206 targets configured)
+[243 / 258] 7 / 8 tests; Compiling Rust bin runner (1 file) [for tool]; 0s linux-sandbox
+INFO: From Compiling Rust bin runner (1 file) [for tool]:
+warning: the gold linker is deprecated and has known bugs with Rust
+  |
+  = help: consider using LLD or ld from GNU binutils instead
+
+warning: 1 warning emitted
+
+Analyzing: 30 targets (126 packages loaded, 17206 targets configured)
+[249 / 258] 7 / 8 tests; Compiling Rust rlib lib v1.0.230 (20 files); 0s linux-sandbox ... (2 actions running)
+Analyzing: 30 targets (127 packages loaded, 18477 targets configured)
+[249 / 258] 7 / 8 tests; Compiling Rust rlib lib v1.0.230 (20 files); 1s linux-sandbox ... (2 actions running)
+Analyzing: 30 targets (127 packages loaded, 18477 targets configured)
+[252 / 258] 7 / 8 tests; Compiling Rust rlib lib_host v3.0.10 (96 files) [for tool]; 0s linux-sandbox
+Analyzing: 30 targets (127 packages loaded, 18477 targets configured)
+[252 / 258] 7 / 8 tests; Compiling Rust rlib lib_host v3.0.10 (96 files) [for tool]; 1s linux-sandbox
+Analyzing: 30 targets (127 packages loaded, 18477 targets configured)
+[252 / 258] 7 / 8 tests; Compiling Rust rlib lib_host v3.0.10 (96 files) [for tool]; 2s linux-sandbox
+Analyzing: 30 targets (127 packages loaded, 18477 targets configured)
+[252 / 258] 7 / 8 tests; Compiling Rust rlib lib_host v3.0.10 (96 files) [for tool]; 3s linux-sandbox
+Analyzing: 30 targets (127 packages loaded, 18477 targets configured)
+[253 / 258] 7 / 8 tests; Compiling Rust proc-macro lib_host v1.0.230 (28 files) [for tool]; 0s linux-sandbox
+Analyzing: 30 targets (127 packages loaded, 18477 targets configured)
+[253 / 258] 7 / 8 tests; Compiling Rust proc-macro lib_host v1.0.230 (28 files) [for tool]; 1s linux-sandbox
+Analyzing: 30 targets (127 packages loaded, 18477 targets configured)
+[253 / 258] 7 / 8 tests; Compiling Rust proc-macro lib_host v1.0.230 (28 files) [for tool]; 4s linux-sandbox
+Analyzing: 30 targets (128 packages loaded, 18706 targets configured)
+[263 / 270] 7 / 10 tests; Compiling Rust proc-macro lib_host v1.0.230 (28 files) [for tool]; 5s linux-sandbox ... (3 actions running)
+Analyzing: 30 targets (128 packages loaded, 18706 targets configured)
+[268 / 270] 9 / 10 tests; Translating //extract:money_model with the release's Aeneas; 0s linux-sandbox
+Analyzing: 30 targets (128 packages loaded, 18706 targets configured)
+[271 / 271] 10 / 10 tests; no actions running
+Analyzing: 30 targets (128 packages loaded, 18706 targets configured)
+[271 / 271] 10 / 10 tests; no actions running
+INFO: Analyzed 30 targets (129 packages loaded, 19884 targets configured).
+[463 / 499] 10 / 13 tests; Compiling Rust (without process_wrapper) rlib tinyjson (4 files) [for tool]; 0s linux-sandbox ... (2 actions, 1 running)
+[474 / 507] 10 / 13 tests; Compiling Rust (without process_wrapper) bin process_wrapper (6 files) [for tool]; 1s linux-sandbox ... (3 actions, 2 running)
+INFO: From Compiling Rust (without process_wrapper) bin process_wrapper (6 files) [for tool]:
+warning: the gold linker is deprecated and has known bugs with Rust
+  |
+  = help: consider using LLD or ld from GNU binutils instead
+
+warning: 1 warning emitted
+
+[493 / 510] 12 / 13 tests; Compiling Rust rlib cargo_build_script_runner (2 files) [for tool]; 0s linux-sandbox ... (3 actions running)
+INFO: From Compiling Rust bin runner (1 file) [for tool]:
+warning: the gold linker is deprecated and has known bugs with Rust
+  |
+  = help: consider using LLD or ld from GNU binutils instead
+
+warning: 1 warning emitted
+
+[503 / 510] 13 / 13 tests; Compiling Rust rlib lib v1.0.230 (20 files); 0s linux-sandbox ... (2 actions running)
+[506 / 510] 13 / 13 tests; Compiling Rust rlib lib_host v3.0.10 (96 files) [for tool]; 1s linux-sandbox
+[507 / 510] 13 / 13 tests; [Prepa] Compiling Rust proc-macro lib_host v1.0.230 (28 files) [for tool]
+[507 / 510] 13 / 13 tests; Compiling Rust proc-macro lib_host v1.0.230 (28 files) [for tool]; 1s linux-sandbox
+[508 / 510] 13 / 13 tests; [Prepa] Compiling Rust rlib lib v1.0.230 (25 files)
+INFO: Found 17 targets and 13 test targets...
+INFO: Elapsed time: 71.823s, Critical Path: 20.01s
+INFO: 510 processes: 441 internal, 82 linux-sandbox.
+INFO: Build completed successfully, 510 total actions
+dev-platform bazel test: verified (exit 0)

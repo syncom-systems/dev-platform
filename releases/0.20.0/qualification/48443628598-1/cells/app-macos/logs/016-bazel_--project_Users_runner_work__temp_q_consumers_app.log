@@ -1,0 +1,30 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+WARNING: Build options --platform_suffix and --platforms have changed, discarding analysis cache (this can be expensive, see https://bazel.build/advanced/performance/iteration-speed).
+Analyzing: target //arith:jniLibs (0 packages loaded, 0 targets configured)
+Analyzing: target //arith:jniLibs (0 packages loaded, 54 targets configured)
+
+Analyzing: target //arith:jniLibs (0 packages loaded, 1014 targets configured)
+
+INFO: Analyzed target //arith:jniLibs (1 packages loaded, 1502 targets configured).
+[383 / 451] Compiling Rust rlib lib v1.12.2 (32 files); 0s darwin-sandbox ... (3 actions running)
+[384 / 451] Compiling Rust rlib lib v1.12.2 (32 files); 1s darwin-sandbox ... (3 actions, 2 running)
+[400 / 451] Compiling Rust rlib lib v0.17.2 (39 files); 0s darwin-sandbox ... (3 actions running)
+[408 / 451] Compiling Rust rlib lib v0.2.191 (444 files); 0s darwin-sandbox ... (3 actions running)
+[413 / 451] Running Cargo build script libc; 0s darwin-sandbox ... (3 actions running)
+[419 / 451] Compiling Rust rlib lib v0.17.2 (39 files); 0s darwin-sandbox ... (3 actions, 2 running)
+[430 / 451] Compiling Rust rlib lib v1.0.230 (20 files); 0s darwin-sandbox ... (3 actions running)
+[433 / 451] Compiling Rust rlib lib v1.0.230 (20 files); 1s darwin-sandbox ... (3 actions running)
+[437 / 451] Compiling Rust rlib lib v1.1.6 (318 files); 0s darwin-sandbox ... (3 actions running)
+[440 / 451] Compiling Rust rlib lib v1.1.6 (318 files); 1s darwin-sandbox ... (3 actions running)
+[444 / 451] Compiling Rust rlib lib v1.0.230 (20 files); 1s darwin-sandbox ... (2 actions running)
+[447 / 451] [Prepa] Compiling Rust rlib lib v0.33.0 (4 files)
+[449 / 451] Compiling Rust cdylib arith_android (1 file); 0s darwin-sandbox
+INFO: Found 1 target...
+Target //arith:jniLibs up-to-date:
+  /Users/runner/Library/Caches/bazel/_bazel_runner/c4f2461475c8d40e93dff652ebc21190/execroot/_main/bazel-out/darwin_arm64-fastbuild/bin/arith/jniLibs
+INFO: Elapsed time: 17.252s, Critical Path: 5.44s
+INFO: 222 processes: 229 action cache hit, 167 internal, 55 darwin-sandbox.
+INFO: Build completed successfully, 222 total actions
+dev-platform bazel build: verified (exit 0)
