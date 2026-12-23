@@ -382,14 +382,16 @@ def host_independence(consumer: Path, profile: str, env: dict) -> dict:
 
 def launcher_check(consumer: Path, profile: str, env: dict, py: list, genv: dict) -> dict:
     """`dev-platform check` of the installed release over the starter `bazel` check: it runs the launcher, is
-    admitted on a pass and blocked on a failing test, and writes nothing into the project."""
+    admitted on a pass and blocked on a failing test, and writes nothing into the project. With
+    `impact = "bazel"` (ADR 0032) it runs for a source its targets use and not for a file they do not."""
     cenv = {**env, "DEV_PLATFORM_CACHE": str(WORK / "cache")}
     commit_all(consumer, genv, "the project's lock")
 
-    def check(tag: str) -> dict:
+    def check(tag: str, *scope: str) -> dict:
         res = WORK / "records" / f"{profile}.{tag}.json"
         res.unlink(missing_ok=True)
-        r = run([*py, "check", "--project", str(consumer), "--stage", "full", "--result", str(res)],
+        r = run([*py, "check", "--project", str(consumer), "--result", str(res),
+                 *(scope or ("--stage", "full"))],
                 ROOT, cenv, check=False)  # fmt: skip
         doc = json.loads(res.read_text()) if res.is_file() else {"checks": []}
         rows = [c for c in doc["checks"] if c["adapter"] == "bazel"]
@@ -398,6 +400,8 @@ def launcher_check(consumer: Path, profile: str, env: dict, py: list, genv: dict
             "exit": r.returncode,
             "admission": doc.get("admission"),
             "outcomes": [c["outcome"] for c in rows],
+            "selected": [c["selected"] for c in rows],
+            "reasons": [r for c in rows for r in c["reasons"]],
             "launcher": bool(rows) and all("dev_platform" in c.get("command", []) for c in rows),
             "verified": "dev-platform bazel test: verified" in out,
             "tail": out[-2000:],
@@ -413,13 +417,23 @@ def launcher_check(consumer: Path, profile: str, env: dict, py: list, genv: dict
         _sub(consumer / broken, "a + b", "a - b")
     bad = check("check-negative")
     run(["git", "checkout", "-q", "--", broken], consumer, genv)
-    ok = (good["exit"] == 0 and good["admission"] == "admitted" and good["launcher"] and good["verified"]
+    _sub(consumer / "dev-platform.toml", 'adapter = "bazel"\n', 'adapter = "bazel"\nimpact = "bazel"\n')
+    (consumer / "unrelated").mkdir()
+    (consumer / "unrelated" / "BUILD.bazel").write_text('exports_files(["note.txt"])\n')
+    (consumer / "unrelated" / "note.txt").write_text("x\n")
+    commit_all(consumer, genv, "graph impact")
+    reached = check("impact-reached", "--stage", "pre-merge", "--changed", broken)
+    unreached = check("impact-unreached", "--stage", "pre-merge", "--changed", "unrelated/note.txt")
+    graph = (reached["selected"] == [True] and "in the build graph" in reached["reasons"][0]
+             and reached["admission"] == "admitted" and unreached["selected"] == [False])  # fmt: skip
+    ok = (graph and good["exit"] == 0 and good["admission"] == "admitted" and good["launcher"] and good["verified"]
           and not written and bad["exit"] == 1 and bad["admission"] == "blocked" and bad["launcher"])  # fmt: skip
     if not ok:
-        sys.stderr.write(f"--- check ---\n{good['tail']}\n--- check-negative ---\n{bad['tail']}\n")
-    for x in (good, bad):
+        for x in (good, bad, reached, unreached):
+            sys.stderr.write(f"--- check ---\n{x['tail']}\n")
+    for x in (good, bad, reached, unreached):
         del x["tail"]
-    return {"ok": ok, "positive": good, "negative": bad, "written": written}
+    return {"ok": ok, "positive": good, "negative": bad, "written": written, "impact": [reached, unreached]}
 
 
 def baseline_main(a, consumer: Path, version: str, env: dict, py: list, genv: dict) -> int:

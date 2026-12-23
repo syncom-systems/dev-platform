@@ -1,0 +1,7 @@
+{
+  "name": "dev-platform",
+  "description": "Run and explain a project's dev-platform checks. A thin adapter over the CLI: it enforces nothing.",
+  "author": {"name": "syncom-systems"},
+  "repository": "https://github.com/syncom-systems/dev-platform",
+  "license": "MIT"
+}

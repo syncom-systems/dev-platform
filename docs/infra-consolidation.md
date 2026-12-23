@@ -22,7 +22,8 @@ private repository), **C** consumer-specific (the consumer repository).
 | GitHub-hosted runner classes | G | templates in `infra_config`, `dev-platform workflow` preview |
 | Organization runner inventory, placement, cache endpoints, credential bindings, repository assignments, the current policy, releases | O | stays private |
 | Organization trust tiers per ref and their projection; capacity; rules stricter than the public admission verdict | O | stays private (projects onto `dev-platform.infra/v1`) |
-| Live enforcement inspection that encodes organization rules | O (for now) | stays private; uses `pr-check --facts` |
+| Enforcement of admission: protected environments, pull-request reachability, where pull-request jobs ran (issue #141) | G | `dev-platform infra discover --enforcement`, `dev-platform infra enforcement` (`infra_enforce`) |
+| Live enforcement inspection that encodes organization rules | O | stays private; may use `infra enforcement` and `pr-check --facts` |
 | Observed state, assessments, change procedures, handoffs, private CLI distribution | O | stays private |
 | Workflows, requirements, `[infra]` and platform pins | C | each consumer |
 

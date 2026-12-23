@@ -90,6 +90,7 @@ class Check:
     argv: tuple[str, ...] = ()
     runner: str | None = None
     description: str = ""
+    impact: str = "inputs"  # or "bazel": the build graph decides where it can (ADR 0032)
 
 
 @dataclass(frozen=True)
@@ -320,6 +321,7 @@ def parse(data: dict) -> Config:
         "argv",
         "runner",
         "description",
+        "impact",
     }
     for i, c in enumerate(raw_checks):
         if not isinstance(c, dict):
@@ -364,6 +366,11 @@ def parse(data: dict) -> Config:
             errs.append(f"{w}.inputs: a change-triggered check must declare inputs")
         if adapter == "bazel" and not targets:
             errs.append(f"{w}.targets: bazel adapter requires targets")
+        impact = c.get("impact", "inputs")
+        if impact not in ("inputs", "bazel"):
+            errs.append(f"{w}.impact: must be 'inputs' or 'bazel'")
+        elif impact == "bazel" and (adapter != "bazel" or obligation is not Obligation.CHANGE):
+            errs.append(f"{w}.impact: 'bazel' is for a change-triggered check of the bazel adapter")
         if adapter == "exec" and not argv:
             errs.append(f"{w}.argv: exec adapter requires argv")
         if adapter == "exec" and argv and _CARGO_EXEC.match(Path(str(argv[0])).name):
@@ -384,6 +391,7 @@ def parse(data: dict) -> Config:
                     argv,
                     runner,
                     c.get("description", ""),
+                    impact,
                 )
             )
 

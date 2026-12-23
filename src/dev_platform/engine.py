@@ -10,7 +10,7 @@ import tempfile
 from collections.abc import Callable
 from pathlib import Path
 
-from dev_platform import __version__, identity, isolation, toolchain
+from dev_platform import __version__, identity, impact_graph, isolation, toolchain
 from dev_platform.adapters import PYTHON, Command, command_for
 from dev_platform.config import Config
 from dev_platform.impact import select
@@ -147,6 +147,7 @@ def build(
     environment: dict | None = None,
     exec_env: dict[str, str] | None = None,
     execution: dict | None = None,
+    base_env: dict[str, str] | None = None,
 ) -> dict:
     # A previous record is history; an entry becomes current evidence only if its identity still applies.
     prev_summary, prev_entries = (
@@ -167,10 +168,15 @@ def build(
         offered = load_profile(infra.profile_path if infra.profile is not None else None)
     else:
         offered = load_profile(infra_profile)
-    selection = {s.check.id: s for s in select(cfg, stage, changed)}
     delivery = toolchain.bazel_delivery(
         (resolution.release or {}).get("toolchains") or {}, cfg.platform.profile or ""
     )
+    # Only an executing run asks the build graph (a query runs Bazel); a dry run selects by `inputs`.
+    graph = None
+    if execute and delivery == "launcher":
+        env = tuple(sorted((exec_env or {}).items()))
+        graph = impact_graph.Graph(root, impact_graph.make_runner(root, base_env), env)
+    selection = {s.check.id: s for s in select(cfg, stage, changed, graph)}
 
     checks, regressions = [], []
     for c in cfg.checks:

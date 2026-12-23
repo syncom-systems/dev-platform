@@ -10,6 +10,7 @@ import posixpath
 import re
 from dataclasses import dataclass
 from functools import cache
+from typing import Protocol
 
 from dev_platform.config import CONFIG_FILENAME, Check, Config
 from dev_platform.model import Obligation, Stage
@@ -52,8 +53,17 @@ def is_config(path: str) -> bool:
     return posixpath.normpath(path) == CONFIG_FILENAME
 
 
-def select(cfg: Config, stage: Stage, changed: tuple[str, ...] | None) -> list[Selected]:
-    """Decide, for every check defined at `stage`, whether it is owed and why."""
+class ImpactGraph(Protocol):
+    """`impact_graph.Graph`: (reached | unreached | undeclared | unknown, why)."""
+
+    def decide(self, check: Check, path: str) -> tuple[str, str]: ...
+
+
+def select(
+    cfg: Config, stage: Stage, changed: tuple[str, ...] | None, graph: ImpactGraph | None = None
+) -> list[Selected]:
+    """Decide, for every check defined at `stage`, whether it is owed and why. `graph` answers for the checks
+    with `impact = "bazel"`; without one, or where it has no answer, their `inputs` do."""
     candidates = [c for c in cfg.checks if stage in c.stages]
     reasons: dict[str, list[str]] = {c.id: [] for c in candidates}
 
@@ -88,12 +98,32 @@ def select(cfg: Config, stage: Stage, changed: tuple[str, ...] | None) -> list[S
                             reasons[c.id].append(f"global input {g} changed ({path})")
                     continue
                 hit = False
+                ignored = matches(path, cfg.impact_ignore)
                 for c in candidates:
                     p = matches(path, c.inputs)
+                    if c.impact == "bazel":
+                        if graph is None:
+                            verdict, why = "unknown", "build graph not queried"
+                        elif reasons[c.id]:
+                            hit = hit or bool(p)
+                            continue  # already owed: no query can change that
+                        else:
+                            verdict, why = graph.decide(c, path)
+                        if verdict == "reached" or (verdict == "undeclared" and not ignored):
+                            hit = True
+                            reasons[c.id].append(why)
+                            continue
+                        if verdict != "unknown":
+                            hit = hit or bool(p)  # the graph accounts for it: not an unmapped path
+                            continue
+                        if p:
+                            hit = True
+                            reasons[c.id].append(f"{path} matches input {p} ({why})")
+                        continue
                     if p:
                         hit = True
                         reasons[c.id].append(f"{path} matches input {p}")
-                if not hit and not matches(path, cfg.impact_ignore):
+                if not hit and not ignored:
                     for c in candidates:
                         if owed_by_change(c):
                             reasons[c.id].append(f"unmapped path {path}: impact unknown, fail closed")

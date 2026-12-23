@@ -7,6 +7,16 @@ Fixed:
   without the release's toolchains and without the Cargo and package-manager stubs. No `bazel-*` links are left in the
   project. `tools/consumer_run.py` no longer asks for the plain-`bazel` Rust proof of such a profile.
 
+Added:
+- `infra discover --enforcement` and `infra enforcement` (issue #141): whether GitHub enforces the admission rules a
+  profile declares (protected environments, pull-request reachability, where recent pull-request jobs ran, token and fork
+  settings). Read-only, `unknown` is never `pass`, and exit status 5 is new for it.
+- `impact = "bazel"` for a change-triggered `bazel` check (ADR 0032, issue #16): `check` asks the build graph whether a
+  changed path reaches the check's targets, and falls back to `inputs` where the graph has no answer. Opt-in; checks
+  without it are selected as before.
+- A Claude Code plugin, `integrations/claude-code` (issue #18): the skills `explain` and `check` over the CLI's JSON. No
+  hook, permission or rule of its own, and not part of a release.
+
 Qualification: the cases `check-launcher` and `check-launcher-refuses` run `dev-platform check` as a consumer does.
 
 ## 0.20.0

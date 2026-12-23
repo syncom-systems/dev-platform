@@ -866,7 +866,7 @@ def _plan(args, execute: bool) -> tuple[dict, int]:
         or None,
         scratch=infra_scratch,
     )
-    execution, executor, scratch = None, engine.subprocess_executor, None
+    execution, executor, scratch, env = None, engine.subprocess_executor, None, None
     if getattr(args, "isolate_env", False):
         profile = (
             res.release["toolchains"]["profiles"].get(cfg.platform.profile or "", {}) if res.release else {}
@@ -895,6 +895,7 @@ def _plan(args, execute: bool) -> tuple[dict, int]:
         exec_env=exec_env_for(cfg, res),
         executor=executor,
         execution=execution,
+        base_env=env,
     )
     if scratch:
         shutil.rmtree(scratch, ignore_errors=True)

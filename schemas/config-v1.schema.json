@@ -39,6 +39,7 @@
         "inputs": {"type": "array", "items": {"type": "string"}},
         "targets": {"type": "array", "items": {"type": "string"}},
         "argv": {"type": "array", "items": {"type": "string"}},
-        "runner": {"type": "string"}, "description": {"type": "string"}}}}
+        "runner": {"type": "string"}, "description": {"type": "string"},
+        "impact": {"enum": ["inputs", "bazel"], "default": "inputs", "description": "bazel: the build graph decides which changed paths reach this check (ADR 0032); bazel adapter, change obligation"}}}}
   }
 }

@@ -43,6 +43,20 @@ mapped path can allow an affected check to remain unselected, even without evide
 but does not declare, matched by another check's `inputs` or by `impact.ignore`, does not select it.
 Nothing measures the read set; `full` runs every check regardless.
 
+**The build graph instead of globs.** A change-triggered `bazel` check may set `impact = "bazel"`
+([ADR 0032](adr/0032-bazel-graph-impact.md)). When `check` runs it for a launcher-delivered profile, each changed path is
+looked up in what the check's targets depend on:
+
+| The graph says | Effect |
+|---|---|
+| reached: a file the targets depend on, a file read outside the graph, a removed file or a changed BUILD file of a package they use | selected, whatever `inputs` and `impact.ignore` say |
+| not reached | not selected for that path, even if `inputs` matches |
+| no target declares it, in a package the targets use, or no package owns it | selected, unless `impact.ignore` matches |
+| no answer (failed or slow query, a project module extension) | the check's `inputs` decide, as without `impact` |
+
+`inputs = ["**"]` is the usual companion. It also bounds evidence reuse, which the graph does not change: any change makes
+an earlier result stale. `explain` runs no Bazel, so it selects by `inputs` and may list more than `check` runs.
+
 **Path coordinates.** Configuration patterns (`impact.global`, `impact.ignore`, check `inputs`) and explicit
 `--changed` paths are relative to the project (the directory holding `dev-platform.toml`); `./` segments are
 normalized, and an absolute path or one that leaves the project makes the whole change set unknown, never dropped.
@@ -124,4 +138,4 @@ that the record is genuine.
 ## Exit codes
 
 `0` ok; `1` check failed or obligation unsatisfied; `2` usage/config error; `3` platform
-resolution/integrity error. Explaining (`explain`, `check --dry-run`) exits 0 if it could plan.
+resolution/integrity error; `5` unknown (`infra enforcement`: something could not be read or observed). Explaining (`explain`, `check --dry-run`) exits 0 if it could plan.
