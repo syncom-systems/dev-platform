@@ -14,6 +14,8 @@ Added:
 - `impact = "bazel"` for a change-triggered `bazel` check (ADR 0032, issue #16): `check` asks the build graph whether a
   changed path reaches the check's targets, and falls back to `inputs` where the graph has no answer. Opt-in; checks
   without it are selected as before.
+- A Claude Code plugin, `integrations/claude-code` (issue #18): the skills `explain` and `check` over the CLI's JSON. No
+  hook, permission or rule of its own, and not part of a release.
 
 Qualification: the cases `check-launcher` and `check-launcher-refuses` run `dev-platform check` as a consumer does.
 

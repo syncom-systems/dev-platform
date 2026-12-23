@@ -1,0 +1,12 @@
+{
+  "name": "dev-platform",
+  "owner": {"name": "syncom-systems"},
+  "description": "Claude Code integration of Dev Platform",
+  "plugins": [
+    {
+      "name": "dev-platform",
+      "source": "./integrations/claude-code",
+      "description": "Run and explain a project's dev-platform checks"
+    }
+  ]
+}

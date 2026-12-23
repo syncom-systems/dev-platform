@@ -10,7 +10,7 @@ Everything marked *(planned)* is design only.
 | Platform release | immutable directory: `src/`, `release.json` (toolchain profiles), `sbom.cdx.json`; built by `dev-platform release build` | sha256 tree digest pinned by consumers; provenance, SBOM and build-environment attestations from `release.yml`, verified by the trusted installer ([release trust](release-trust.md)) |
 | Launcher | the same package; entry point `dev-platform` | Homebrew tap `syncom-systems/homebrew-dev-platform` (since 0.9.0, [homebrew.md](homebrew.md), [installation](installation.md)): formula sha256 = archive digest, test = tree digest; `dev-platform setup` installs a project's pinned release with the trusted installer |
 | Reusable GitHub workflow | `.github/workflows/consumer-pilot.yml` (`workflow_call`; [consumer integration](consumer-integration.md)). `check.yml` is an unfinished placeholder that fails closed (no bootstrap): do not use it | consumers reference it by full commit SHA, never a branch or floating tag |
-| Skills / Claude Code plugin | *(planned)* `integrations/` directory in the same release | covered by the same release digest |
+| Skills / Claude Code plugin | `integrations/claude-code/`, installed from this repository; not part of a release | none: it runs the project's pinned CLI and enforces nothing (ADR 0007) |
 
 ## Store
 
