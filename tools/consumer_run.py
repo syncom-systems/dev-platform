@@ -100,6 +100,16 @@ def read_pins(consumer: Path) -> tuple[dict, dict, list[str]]:
     return pins, cfg, problems
 
 
+def proves_rust(release: Path, profile: str) -> bool:
+    """Whether the plain-`bazel` toolchain proof applies: a rust-bazel profile whose toolchain the project declares.
+    A profile with a `bazel` section is delivered by the launcher, which establishes the toolchain on every run of
+    a `bazel` check (ADR 0028); plain `bazel` there would show the rules' default compiler."""
+    if not profile.startswith("rust-bazel"):
+        return False
+    manifest = json.loads((release / "release.json").read_text()).get("toolchains") or {}
+    return "bazel" not in ((manifest.get("profiles") or {}).get(profile) or {})
+
+
 def bazel_targets(cfg: dict) -> list[str]:
     """The consumer's own Bazel check targets, in order, without duplicates."""
     seen: list[str] = []
@@ -288,7 +298,7 @@ def main(argv: list[str] | None = None) -> int:
         rec["steps"]["problems"] = ["no result record produced"]
         return finish(1)
     proof = None
-    if cfg["platform"]["profile"].startswith("rust-bazel"):
+    if proves_rust(work / "store" / ver, cfg["platform"]["profile"]):
         proof = ev / "bazel-rust-proof.json"
         # exactly the consumer's own Bazel check targets, never the whole workspace
         targ = [x for t in bazel_targets(cfg) for x in ("--target", t)]

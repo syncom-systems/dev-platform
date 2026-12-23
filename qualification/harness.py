@@ -53,6 +53,8 @@ _SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
 _SHA = re.compile(r"^[0-9a-f]{64}$")
 _REV = re.compile(r"^[0-9a-f]{40}$")
 _IDENTITY = re.compile(r"^releases/(\d+\.\d+\.\d+)/identity\.json$")
+# the documented way to use a prepared project in a shell (docs/installation.md)
+SHELL_ENV = 'cli="$1"; shift; exports="$("$cli" setup --print-env)" && eval "$exports" && exec "$cli" "$@"'
 _EXPECT_KEYS = frozenset(
     {
         "exit",
@@ -807,7 +809,10 @@ class Cell:
             else:
                 record = None
                 argv = [a.replace("{consumer}", str(root)) for a in step["args"]]
-            r = self.dp(argv, root, env=env)
+            if step.get("shell_env"):
+                r = self.exec(["/bin/sh", "-c", SHELL_ENV, "sh", self.cli, *argv], root, env, step["name"])
+            else:
+                r = self.dp(argv, root, env=env)
             rec = json.loads(record.read_text()) if record is not None and record.is_file() else None
             extra["path_cargo_ran"] = marker.exists()
             lock = root / "dependencies.lock"

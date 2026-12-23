@@ -10,7 +10,7 @@ import tempfile
 from collections.abc import Callable
 from pathlib import Path
 
-from dev_platform import __version__, identity, isolation
+from dev_platform import __version__, identity, isolation, toolchain
 from dev_platform.adapters import PYTHON, Command, command_for
 from dev_platform.config import Config
 from dev_platform.impact import select
@@ -168,6 +168,9 @@ def build(
     else:
         offered = load_profile(infra_profile)
     selection = {s.check.id: s for s in select(cfg, stage, changed)}
+    delivery = toolchain.bazel_delivery(
+        (resolution.release or {}).get("toolchains") or {}, cfg.platform.profile or ""
+    )
 
     checks, regressions = [], []
     for c in cfg.checks:
@@ -195,7 +198,7 @@ def build(
                 "reason": r.reason,
             }
         if s is not None and s.selected:
-            cmd = command_for(c, root)
+            cmd = command_for(c, root, bazel_delivery=delivery)
             if exec_env:
                 cmd = Command(cmd.argv, (*cmd.env, *sorted(exec_env.items())))
             entry["command"] = list(cmd.argv)

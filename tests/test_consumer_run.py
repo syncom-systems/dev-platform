@@ -105,6 +105,14 @@ class Tools(unittest.TestCase):
 
 
 class Targets(unittest.TestCase):
+    def test_the_plain_bazel_proof_applies_to_project_declared_toolchains_only(self):
+        d = tmpdir(self)
+        profiles = {"rust-bazel-9": {"tools": {}}, "rust-bazel-9.3": {"tools": {}, "bazel": {}}}
+        (d / "release.json").write_text(json.dumps({"toolchains": {"profiles": profiles}}))
+        self.assertTrue(C.proves_rust(d, "rust-bazel-9"))
+        self.assertFalse(C.proves_rust(d, "rust-bazel-9.3"))  # the launcher establishes it (ADR 0028)
+        self.assertFalse(C.proves_rust(d, "python"))
+
     def test_the_proof_examines_only_the_consumers_own_bazel_targets(self):
         cfg = {"check": [
             {"adapter": "bazel", "targets": ["//a:t", "//b:t"]},

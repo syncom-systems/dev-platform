@@ -4,6 +4,8 @@
 
 - **Check**: one authoritative definition (`[[check]]`, unique id) with an adapter, the stages it is
   executed at, an obligation, a cost, and impact inputs.
+  For a profile the launcher delivers, a `bazel` check is a run of `dev-platform bazel test` and passes only when that
+  run is verified ([ADR 0028](adr/0028-external-bazel-toolchain-delivery.md)).
 - **Stage**: `edit` -> `pre-commit` -> `pre-merge` -> `full`. Stages say *where* a check may run.
   `pre-merge` and `full` are admission stages.
 - **Obligation**: `always` (owed at every admission), `change` (owed when the change can reach the
