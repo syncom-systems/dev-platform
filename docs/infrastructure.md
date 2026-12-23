@@ -99,3 +99,23 @@ Discovery never requests secrets, writes nothing and records what it may not rea
 report as `unknown`, never as compliant. Each difference names who may act on it (`infra` or `repository`) and a
 finding names what a remediation needs; applying one is a separate, authorized change. There is deliberately no
 `apply` command.
+
+### Does GitHub enforce the admission rules?
+```sh
+dev-platform infra discover --owner my-org --repo app --enforcement > snapshot.json   # also environments and recent runs
+dev-platform infra enforcement snapshot.json --repo app --infra-profile profile.json --workflows .github/workflows
+```
+`infra enforcement` is offline: the same snapshot, profile and workflow files always give the same verdict. It exits 0
+(`pass`), 1 (`fail`) or 5 (`unknown`: nothing failed, but something could not be read, resolved or observed).
+
+| Check | Passes when |
+|---|---|
+| `protected-environment` | every job that can select a non-public runner declares an environment listed in `admission.protected_environments`, and that environment exists with required reviewers or a branch restriction that does not admit every branch |
+| `pull-request-reachable` | no such job is reachable from a pull request, its reviews or its comments, also through a local reusable workflow. An environment or a guarded `runs-on` does not excuse it |
+| `runtime`, `observed` | no job of the newest pull-request runs (`--runs`, per event) ran on a self-hosted runner, and every pull-request job was seen running |
+| `default-token`, `fork-approval` | the default `GITHUB_TOKEN` is read-only, and a public repository requires approval for all external contributors |
+
+- `unknown` also covers a `runs-on` expression, a runner group whose members the snapshot does not hold, a called workflow in
+  another repository, a job that only ever was skipped, and an executed job in a group that is not GitHub's own.
+- The runtime part is strict: it also fails for a self-hosted runner the profile declares `trust: public`.
+- It covers the workflow files you supply and the runs that were read, nothing else.

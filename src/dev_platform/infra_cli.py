@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 from dev_platform import infra_authz, infra_config, infra_release
-from dev_platform.errors import EXIT_OK, EXIT_UNSATISFIED, ConfigError
+from dev_platform.errors import EXIT_OK, EXIT_UNKNOWN, EXIT_UNSATISFIED, ConfigError
 
 CONFIG = Path("config/infra.v1.json")
 POLICY = Path("authorization/current.v1.json")
@@ -112,6 +112,21 @@ def add_operator_parsers(isub) -> None:
     )
     ds.add_argument("--owner", required=True)
     ds.add_argument("--repo", action="append", default=[], help="repository name (repeatable)")
+    ds.add_argument(
+        "--enforcement",
+        action="store_true",
+        help="also read environments, protected branches and the jobs of recent pull-request runs",
+    )
+    ds.add_argument("--runs", type=int, default=20, help="with --enforcement: newest runs per event (1-100)")
+    en = isub.add_parser(
+        "enforcement",
+        help="does GitHub enforce the profile's admission rules? pass (exit 0), fail (1) or unknown (5) over "
+        "a snapshot from `discover --enforcement` (offline)",
+    )
+    en.add_argument("snapshot", type=Path)
+    en.add_argument("--repo", required=True, help="repository name in the snapshot")
+    en.add_argument("--infra-profile", type=Path, required=True, help="dev-platform.infra/v1 incl. admission")
+    en.add_argument("--workflows", type=Path, default=Path(".github/workflows"))
     au = isub.add_parser("audit", help="generic findings over a snapshot (offline)")
     au.add_argument("snapshot", type=Path)
     df = isub.add_parser("drift", help="desired configuration versus a snapshot (offline)")
@@ -482,14 +497,28 @@ def cmd_doctor(args) -> int:
 
 
 def cmd_discover(args) -> int:
-    from dev_platform import infra_observe
+    from dev_platform import infra_enforce, infra_observe
 
     try:
         snap = infra_observe.discover(args.owner, args.repo)
+        if args.enforcement:
+            infra_enforce.observe(snap, runs=args.runs)
     except ValueError as e:
         raise ConfigError([str(e)]) from None
     _print(snap)
     return EXIT_OK
+
+
+def cmd_enforcement(args) -> int:
+    from dev_platform import infra_enforce
+
+    files = {str(p): p.read_text() for p in sorted(args.workflows.glob("*.y*ml"))}
+    try:
+        out = infra_enforce.verify(_load(args.snapshot), args.repo, _load(args.infra_profile), files)
+    except ValueError as e:
+        raise ConfigError([str(e)]) from None
+    _print(out)
+    return {"pass": EXIT_OK, "fail": EXIT_UNSATISFIED}.get(out["verdict"], EXIT_UNKNOWN)
 
 
 def cmd_audit(args) -> int:
@@ -516,6 +545,7 @@ COMMANDS = {
     "store": cmd_store,
     "doctor": cmd_doctor,
     "discover": cmd_discover,
+    "enforcement": cmd_enforcement,
     "audit": cmd_audit,
     "drift": cmd_drift,
 }

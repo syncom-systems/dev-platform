@@ -124,4 +124,4 @@ that the record is genuine.
 ## Exit codes
 
 `0` ok; `1` check failed or obligation unsatisfied; `2` usage/config error; `3` platform
-resolution/integrity error. Explaining (`explain`, `check --dry-run`) exits 0 if it could plan.
+resolution/integrity error; `5` unknown (`infra enforcement`: something could not be read or observed). Explaining (`explain`, `check --dry-run`) exits 0 if it could plan.

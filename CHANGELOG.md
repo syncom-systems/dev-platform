@@ -7,6 +7,11 @@ Fixed:
   without the release's toolchains and without the Cargo and package-manager stubs. No `bazel-*` links are left in the
   project. `tools/consumer_run.py` no longer asks for the plain-`bazel` Rust proof of such a profile.
 
+Added:
+- `infra discover --enforcement` and `infra enforcement` (issue #141): whether GitHub enforces the admission rules a
+  profile declares (protected environments, pull-request reachability, where recent pull-request jobs ran, token and fork
+  settings). Read-only, `unknown` is never `pass`, and exit status 5 is new for it.
+
 Qualification: the cases `check-launcher` and `check-launcher-refuses` run `dev-platform check` as a consumer does.
 
 ## 0.20.0
