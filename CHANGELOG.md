@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+Fixed:
+- `check` runs a `bazel` check of a launcher-delivered profile through the pinned release's `dev-platform bazel test`
+  (ADR 0028, amendment of 2026-12-23), so it passes only on a verified run. Up to 0.20.0 it ran plain `bazel test`,
+  without the release's toolchains and without the Cargo and package-manager stubs. No `bazel-*` links are left in the
+  project. `tools/consumer_run.py` no longer asks for the plain-`bazel` Rust proof of such a profile.
+
+Qualification: the cases `check-launcher` and `check-launcher-refuses` run `dev-platform check` as a consumer does.
 
 ## 0.20.0
 Added (ADR 0031): the launcher records `package_manager_invocations` (pip, pipx, uv and uvx stubs first on PATH, like

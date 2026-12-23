@@ -2,7 +2,7 @@
 
 Status: Proposed — candidate architecture (owner decision, 2026-11-03, issue #190: Design C is the authorized
 direction; Design B is not). The prototype (`dev-platform bazel`, `src/dev_platform/bazel_launch.py`) is
-experimental: not released, not used by any consumer, and not yet part of `check` or a workflow. `install` and
+experimental: not used by any consumer. `check` runs it (amendment of 2026-12-23 below). `install` and
 `setup` use it (2026-12-08): `toolchain prepare` of a Bazel profile in a project without `dev-platform/generated.json`
 verifies the host tools (`toolchain verify --bazel-delivery launcher`) and reports the Bazel-managed tools and the Bazel
 configuration as `launcher-delivered`, which that record does not verify; `dev-platform bazel` verifies them on every run
@@ -71,7 +71,7 @@ isolated scratch directories (#190, comments of 2026-11-02 and 2026-11-03).
    root declaration it uses rules_rust's default compiler). CI follows the same rule: a job may state a
    platform-verified result only from a record with `verified: true` produced in that job by the release's
    `dev-platform bazel`, uploaded with the job's evidence; steps that call `bazel` directly are project checks.
-   Wiring the record into `check`, the result record and the consumer workflow is a later change.
+   `check` runs its `bazel` checks through the launcher (amendment of 2026-12-23).
 6. **The committed lockfile is verified, never updated.** Every run passes `--lockfile_mode=error`; a project without
    `MODULE.bazel.lock` is refused with the instruction to create and commit one. The lock is the project's: it creates
    and updates it itself (`bazel mod deps --lockfile_mode=update`); a lock produced that way verifies under the
@@ -134,7 +134,7 @@ Negative tests (scratch root project with its own lock):
   decision.
 - **Lint scope:** `lint` covers rustfmt and clippy for Rust; Python (ruff, ty) is not part of the prototype.
 - **Not covered:** Python (rules_python), `dependencies.toml` and application dependency locks (#190, later), Linux
-  hosts, `check`/workflow integration, remote execution and remote caches.
+  hosts, remote execution and remote caches.
 - **Platform changes to rules_rust's module dependencies** would invalidate every project lock (decision 6); the
   derivation keeps upstream's dependencies unchanged.
 
@@ -154,3 +154,16 @@ Negative tests (scratch root project with its own lock):
   `dev-platform/` directory and hook lines (ADR 0025) become unnecessary; removing them is the project's change.
 - Each release qualifies one patched rules_rust per profile; a rules_rust bump re-qualifies the anchors.
 - The `rust.toolchain` a project may still declare must equal the release's or be removed: a mismatch fails the build.
+
+## Amendment (2026-12-23): `check` runs the launcher
+Decision 5 left wiring `check` to a later change, and ADR 0031 then removed every other delivery path. Until this
+amendment a `bazel` check still ran plain `bazel test`, so an admitted result said nothing about the release's toolchains.
+
+1. For a profile with a `bazel` section, the `bazel` adapter runs the pinned release's own `dev-platform bazel test` over the
+   check's targets. The check passes only when that run is verified, because the launcher exits 0 for nothing else.
+   A profile without a `bazel` section keeps plain `bazel`: its project declares its tools in its own files.
+2. The run leaves no `bazel-*` links in the project (`--symlink_prefix=/`, ADR 0027). An `exec` check that reads
+   `bazel-bin` must ask Bazel for the path instead (`dev-platform bazel info bazel-bin`).
+3. An `exec` check that names `bazel` stays the project's own build (decision 5): it is no verified run.
+4. Certification is unchanged. The environment record still lists the Bazel-managed tools as `launcher-delivered`, a weak
+   identity, so a run of such a profile is admitted but never certified.

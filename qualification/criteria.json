@@ -120,6 +120,9 @@
     "own-toolchain": {
       "profile": "rust-aarch64-none-verify-bazel-9.3",
       "bazel_lock": false
+    },
+    "check": {
+      "profile": "rust-bazel-9.3"
     }
   },
   "groups": {
@@ -134,7 +137,8 @@
       "consumers": [
         "cargo",
         "cargo-cu",
-        "cargo-rr"
+        "cargo-rr",
+        "check"
       ]
     },
     "verify": {
@@ -1388,6 +1392,71 @@
           "expect": {
             "exit": "nonzero",
             "output": "--repo_env=PIP_INDEX_URL: pip, pipx and uv configuration is not permitted"
+          }
+        }
+      ]
+    },
+    {
+      "id": "check-launcher",
+      "group": "cargo",
+      "consumer": "check",
+      "hosts": [
+        "macos",
+        "linux"
+      ],
+      "criteria": [
+        "no-cargo",
+        "isolation"
+      ],
+      "summary": "`dev-platform check` runs the starter `bazel` check through the launcher: the run is verified, the change admitted (ADR 0028)",
+      "steps": [
+        {
+          "name": "check",
+          "do": "dp",
+          "shell_env": true,
+          "args": [
+            "check",
+            "--project",
+            "{consumer}",
+            "--stage",
+            "full"
+          ],
+          "expect": {
+            "exit": 0,
+            "tests_passed": 1,
+            "output": "(?s)(dev-platform bazel test: verified.*admission: admitted|admission: admitted.*dev-platform bazel test: verified)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "check-launcher-refuses",
+      "group": "cargo",
+      "consumer": "cargo",
+      "hosts": [
+        "macos",
+        "linux"
+      ],
+      "criteria": [
+        "no-cargo",
+        "no-package-manager"
+      ],
+      "summary": "`dev-platform check` of a project whose actions run Cargo and uv is blocked: the launcher records the attempts (ADR 0028, ADR 0029)",
+      "steps": [
+        {
+          "name": "check",
+          "do": "dp",
+          "shell_env": true,
+          "args": [
+            "check",
+            "--project",
+            "{consumer}",
+            "--stage",
+            "full"
+          ],
+          "expect": {
+            "exit": "nonzero",
+            "output": "(?s)uv was invoked in this run.*Cargo was invoked in this run"
           }
         }
       ]

@@ -380,6 +380,48 @@ def host_independence(consumer: Path, profile: str, env: dict) -> dict:
             "ok": not invoked and all(r["exit"] == 0 and r["verified"] for r in results.values())}  # fmt: skip
 
 
+def launcher_check(consumer: Path, profile: str, env: dict, py: list, genv: dict) -> dict:
+    """`dev-platform check` of the installed release over the starter `bazel` check: it runs the launcher, is
+    admitted on a pass and blocked on a failing test, and writes nothing into the project."""
+    cenv = {**env, "DEV_PLATFORM_CACHE": str(WORK / "cache")}
+    commit_all(consumer, genv, "the project's lock")
+
+    def check(tag: str) -> dict:
+        res = WORK / "records" / f"{profile}.{tag}.json"
+        res.unlink(missing_ok=True)
+        r = run([*py, "check", "--project", str(consumer), "--stage", "full", "--result", str(res)],
+                ROOT, cenv, check=False)  # fmt: skip
+        doc = json.loads(res.read_text()) if res.is_file() else {"checks": []}
+        rows = [c for c in doc["checks"] if c["adapter"] == "bazel"]
+        out = r.stdout + r.stderr
+        return {
+            "exit": r.returncode,
+            "admission": doc.get("admission"),
+            "outcomes": [c["outcome"] for c in rows],
+            "launcher": bool(rows) and all("dev_platform" in c.get("command", []) for c in rows),
+            "verified": "dev-platform bazel test: verified" in out,
+            "tail": out[-2000:],
+        }
+
+    good = check("check")
+    written = run(["git", "status", "--porcelain", "--ignored"], consumer, genv).stdout.split("\n")
+    written = [w for w in written if w and not w.endswith("__pycache__/")]
+    broken = next(p for p in ("rs/src/lib.rs", "pylib/lib.py") if (consumer / p).is_file())
+    if broken.endswith(".rs"):
+        _sub(consumer / broken, "assert_eq!(super::add(2, 3), 5)", "assert_eq!(super::add(2, 3), 6)")
+    else:
+        _sub(consumer / broken, "a + b", "a - b")
+    bad = check("check-negative")
+    run(["git", "checkout", "-q", "--", broken], consumer, genv)
+    ok = (good["exit"] == 0 and good["admission"] == "admitted" and good["launcher"] and good["verified"]
+          and not written and bad["exit"] == 1 and bad["admission"] == "blocked" and bad["launcher"])  # fmt: skip
+    if not ok:
+        sys.stderr.write(f"--- check ---\n{good['tail']}\n--- check-negative ---\n{bad['tail']}\n")
+    for x in (good, bad):
+        del x["tail"]
+    return {"ok": ok, "positive": good, "negative": bad, "written": written}
+
+
 def baseline_main(a, consumer: Path, version: str, env: dict, py: list, genv: dict) -> int:
     """A profile with a `bazel` section (ADR 0028): real execution through the launcher, never plain `bazel`.
     The project updates its own lock; test and lint are verified runs with no Cargo, pip or uv invocation;
@@ -393,6 +435,9 @@ def baseline_main(a, consumer: Path, version: str, env: dict, py: list, genv: di
     }
     summary["launcher"] = launcher_positive(consumer, a.profile, env, rust, python)
     ok = summary["launcher"]["ok"]
+    if ok:
+        summary["check"] = launcher_check(consumer, a.profile, env, py, genv)
+        ok = summary["check"]["ok"]
     if ok:
         summary["host_independence"] = host_independence(consumer, a.profile, env)
         ok = summary["host_independence"]["ok"]

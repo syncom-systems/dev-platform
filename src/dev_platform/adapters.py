@@ -13,6 +13,7 @@ from dev_platform.config import Check
 from dev_platform.errors import ConfigError
 
 PYTHON = "{python}"  # substituted with the running interpreter at execution time
+PACKAGE_ROOT = Path(__file__).resolve().parents[1]
 
 
 @dataclass(frozen=True)
@@ -33,6 +34,18 @@ def _bazel(check: Check, root: Path) -> Command:
     return Command(("bazel", "test", "--lockfile_mode=error", "--test_output=errors", *check.targets))
 
 
+def _bazel_launcher(check: Check, root: Path) -> Command:
+    """A profile the launcher delivers (ADR 0028): the running release's own `dev-platform bazel`, which exits
+    0 only for a verified run. `-P` keeps the project (the working directory) off the interpreter's module
+    path, `-B` leaves the release's tree unwritten, and `--symlink_prefix=/` leaves no `bazel-*` links in the
+    project."""
+    return Command(
+        (PYTHON, "-P", "-B", "-m", "dev_platform", "bazel", "--project", ".",
+         "test", "--symlink_prefix=/", "--test_output=errors", *check.targets),
+        (("PYTHONPATH", str(PACKAGE_ROOT)),),
+    )  # fmt: skip
+
+
 def _exec(check: Check, root: Path) -> Command:
     return Command(check.argv)
 
@@ -40,7 +53,11 @@ def _exec(check: Check, root: Path) -> Command:
 _ADAPTERS = {"python": _python, "bazel": _bazel, "exec": _exec}
 
 
-def command_for(check: Check, root: Path) -> Command:
+def command_for(check: Check, root: Path, *, bazel_delivery: str = "project") -> Command:
+    """`bazel_delivery` is the profile's (`toolchain.bazel_delivery`): plain `bazel` runs only for the older
+    profiles, whose tools a project declares in its own files."""
+    if check.adapter == "bazel" and bazel_delivery == "launcher":
+        return _bazel_launcher(check, root)
     try:
         return _ADAPTERS[check.adapter](check, root)
     except KeyError:
