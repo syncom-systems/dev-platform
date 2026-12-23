@@ -34,16 +34,19 @@ def _bazel(check: Check, root: Path) -> Command:
     return Command(("bazel", "test", "--lockfile_mode=error", "--test_output=errors", *check.targets))
 
 
-def _bazel_launcher(check: Check, root: Path) -> Command:
-    """A profile the launcher delivers (ADR 0028): the running release's own `dev-platform bazel`, which exits
-    0 only for a verified run. `-P` keeps the project (the working directory) off the interpreter's module
-    path, `-B` leaves the release's tree unwritten, and `--symlink_prefix=/` leaves no `bazel-*` links in the
-    project."""
+def launcher(*args: str) -> Command:
+    """The running release's own `dev-platform bazel` (ADR 0028), which exits 0 only for a verified run. `-P`
+    keeps the project (the working directory) off the interpreter's module path and `-B` leaves the release's
+    tree unwritten."""
     return Command(
-        (PYTHON, "-P", "-B", "-m", "dev_platform", "bazel", "--project", ".",
-         "test", "--symlink_prefix=/", "--test_output=errors", *check.targets),
+        (PYTHON, "-P", "-B", "-m", "dev_platform", "bazel", "--project", ".", *args),
         (("PYTHONPATH", str(PACKAGE_ROOT)),),
-    )  # fmt: skip
+    )
+
+
+def _bazel_launcher(check: Check, root: Path) -> Command:
+    """A profile the launcher delivers. `--symlink_prefix=/` leaves no `bazel-*` links in the project."""
+    return launcher("test", "--symlink_prefix=/", "--test_output=errors", *check.targets)
 
 
 def _exec(check: Check, root: Path) -> Command:

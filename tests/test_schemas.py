@@ -58,6 +58,7 @@ class SchemaContractTest(unittest.TestCase):
                 "argv",
                 "runner",
                 "description",
+                "impact",
             },
         )
 
