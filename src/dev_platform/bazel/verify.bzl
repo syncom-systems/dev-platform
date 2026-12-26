@@ -674,11 +674,15 @@ LeanToolchainInfo = provider(
     fields = {"lean": "the lean binary", "files": "depset of its files", "version": "its version"},
 )
 
+# Canonical names start with the module whose extension made the repository. This file's own module is the release's
+# overlay, so a project's extension of the same name does not match.
+_RELEASE_REPOS = Label("//dev_platform:verify.bzl").workspace_name + "+verify+"
+
 def _release_lean_repo(label, what):
-    # the release's Lean repositories only (canonical name "<rules_rust>+verify+dp_lean[_M_m]"): a Lean a project
-    # declared would carry a self-declared version past the same-Lean check
+    # the release's Lean repositories only ("<rules_rust>+verify+dp_lean[_M_m]"): a Lean a project declared would carry
+    # a self-declared version past the same-Lean check
     repo = label.workspace_name
-    if not (repo.endswith("+verify+dp_lean") or "+verify+dp_lean_" in repo) or "+verify+dp_leanpkg_" in repo:
+    if repo != _RELEASE_REPOS + "dp_lean" and not repo.startswith(_RELEASE_REPOS + "dp_lean_"):
         fail("dev-platform: {} {}; only the release's Lean repositories may (ADR 0029)".format(label, what))
 
 def _lean_toolchain_impl(ctx):
@@ -895,7 +899,7 @@ def _lean_module_impl(ctx):
             modules = [module],
             lean_version = lean.version,
             project_modules = depset(
-                [] if "+verify+dp_leanpkg_" in ctx.label.workspace_name else [module],
+                [] if ctx.label.workspace_name.startswith(_RELEASE_REPOS + "dp_leanpkg_") else [module],
                 transitive = [d[LeanInfo].project_modules for d in ctx.attr.deps],
             ),
         ),
