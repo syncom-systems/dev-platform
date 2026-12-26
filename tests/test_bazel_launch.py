@@ -176,6 +176,7 @@ class ArgumentPolicy(unittest.TestCase):
             "--@@rules_rust+//rust/toolchain/channel=nightly",
             "--strategy_regexp=Checking Lean=local",
             "--strategy=DpLeanCheck=standalone",
+            "--strategy=DpLeanProofGate=local",
             "--strategy=DpLeanReport=local",
         ):
             self.assertIsNotNone(bl.refusal(arg), arg)
@@ -581,6 +582,20 @@ class PythonOverlayTest(unittest.TestCase):
         self.assertIn("dp_kani_test", files["dev_platform/verify.bzl"])
         self.assertNotIn("dev_platform/verify.bzl", bl.policy_files(MANIFEST, PROFILE, "0.17.0"))
 
+    def test_the_verify_profile_ships_every_program_of_the_proof_gate(self):
+        files = bl.policy_files(MANIFEST, "rust-aarch64-none-verify-bazel-9.3", "0.17.0")
+        gate = {p.removeprefix("dev_platform/lean_gate/") for p in files if "/lean_gate/" in p}
+        source = bl.bazelconf.TEMPLATES / "lean_gate"
+        lean = {p.relative_to(source).as_posix() for p in source.rglob("*.lean")}
+        self.assertEqual(gate, lean | {"BUILD.bazel"})
+        build = files["dev_platform/lean_gate/BUILD.bazel"]
+        for program in lean:
+            self.assertIn(f'"{program}"', build)
+        rules = files["dev_platform/verify.bzl"]
+        for program in (p for p in lean if "/" not in p):
+            self.assertIn(f"//dev_platform/lean_gate:{program}", rules)
+        self.assertFalse([p for p in bl.policy_files(MANIFEST, PROFILE, "0.17.0") if "lean_gate" in p])
+
     def test_missing_anchor_or_changed_patch_fails_closed(self):
         files = dict(PY_FILES, **{"python/private/python.bzl": "def parse_modules():\n    pass\n"})
         src = FakePySources(files)
@@ -601,6 +616,7 @@ class PythonOverlayTest(unittest.TestCase):
     def test_leans_actions_always_run_sandboxed(self):
         rust = bl.enforced_flags("build", Path("/rr"))
         self.assertIn(f"--strategy=DpLeanCheck={bl.lean_sandbox()}", rust)
+        self.assertIn(f"--strategy=DpLeanProofGate={bl.lean_sandbox()}", rust)
         self.assertIn(f"--strategy=DpLeanReport={bl.lean_sandbox()}", rust)
         full = bl.argv("bazel", "build", ["--spawn_strategy=local", "//..."], Path("/rr"), Path("/rc"))
         self.assertGreater(

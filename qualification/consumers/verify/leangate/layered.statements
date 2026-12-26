@@ -1,0 +1,1 @@
+Use.total_bounded	e129b4754cfac9a2-56dd5722e2d6	∀ (a b : Base.Amount), Use.total a b ≤ 2000

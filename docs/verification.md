@@ -161,6 +161,8 @@ dp_golden_test(name = "audit_test", report = ":audit", golden = "register.golden
 - **Cargo is trapped.** Lean can run processes while it elaborates, so each Lean action puts a recording `cargo`
   and `rustup` first on its `PATH` and fails if either ran.
 - **Golden test.** `dp_golden_test` passes only when the report equals its golden file byte for byte.
+- **For a suite, use the [proof gate](#the-proof-gate).** An axiom audit covers the theorems it names, and says nothing
+  about whether their premises can hold or whether a definition changed under them.
 
 ### What a Lean check can reach
 
@@ -221,6 +223,56 @@ the file changing. A project's Lean sources are trusted not to do this; a review
   - An undeclared import fails, because the module's object file is not visible.
   - A golden file that omitted `Quot.sound` failed the audit test.
 - **No Cargo.** All are verified with no Cargo invocations.
+
+### The proof gate
+
+`dp_lean_proof_gate` ([ADR 0033](adr/0033-lean-proof-gate.md)) judges a whole Lean suite: a `dp_lean_library` and every
+library of the project it depends on. A build shows that Lean accepted the files. The gate shows what they claim, and
+that the claim was not changed or emptied.
+
+```starlark
+load("@rules_rust//dev_platform:verify.bzl", "dp_lean_library", "dp_lean_proof_gate")
+
+dp_lean_proof_gate(
+    name = "proof_gate",
+    library = ":order",
+    theorems = ["Order.sorted_unique"],           # the claim, by full name
+    relations = {"Order.Next": "determinate"},    # inputs -> outcome -> Prop; or "total", "total_determinate"
+    decisions = ["Order.admit"],                  # every outcome must be reached by some input
+    statements = "proof_gate.statements",         # recorded, committed and reviewed
+    definitions = "proof_gate.definitions",
+)
+```
+
+Create the two recorded files empty, then `dev-platform bazel run //pkg:proof_gate_record` fills them. It records
+nothing while the suite has any other problem.
+
+| The test refuses for | When |
+|---|---|
+| `facts` | the declarations of a module were not read, or not to the end |
+| `replay` | the kernel, asked again, does not accept every declaration of a module; or a module brings a program that acts on Lean or the world (an elaborator, an initializer, `IO`) |
+| `declaration` | a declaration anywhere in the suite uses `sorry`, an axiom beyond `propext`, `Classical.choice` and `Quot.sound`, or is opaque, unsafe, partial, `implemented_by` or `extern` |
+| `register` | nothing is registered, or a registered name is no theorem of the suite |
+| `vacuity` | a registered theorem has a hypothesis, or a variable of a type Lean finds no instance for, and no theorem `<name>.witness` shows that they can hold together |
+| `determinacy`, `totality`, `emptiness` | a declared relation lacks the theorem its kind owes: `<name>.determinate`, `<name>.total`, `<name>.related_somewhere` |
+| `outcome` | an outcome of a declared decision is not shown to be reached: `<name>.reaches_<constructor>`, or `<name>.holds_somewhere` and `<name>.fails_somewhere` for a predicate |
+| `statement` | what a registered theorem states differs from the recorded file |
+| `definition` | a definition or inductive type differs from the recorded file, was added or was removed |
+
+- **The refusal says what to prove.** For a missing or different theorem it prints the exact statement owed.
+- **Cost.** One kernel check per module, each a cached action, so a change repeats it for that module and what depends
+  on it. A module takes about as long to check again as its proofs took the kernel the first time.
+- **A new Lean version may change the recorded digests** where Lean prints or elaborates something differently. The
+  statements stay readable in the recorded file, so the diff shows whether a claim changed.
+- **What an accepted suite does not establish** is printed with every pass: first that a statement says what its author
+  meant, and that the recorded files are the ratified ones. Whoever may change those files may change the claim, so
+  review them as the claim.
+- **`rejects`** makes a target a negative control: the suite must be refused for exactly the named categories, each with
+  the named text.
+
+The fixtures are `fixtures-real/verify/leangate`: five accepted suites (two also on Lean 4.31), and 23 with one defect
+each that compile and must be refused for the stated reason. A new way to get a false or empty claim past the gate
+belongs there first.
 
 ### More than one Lean, and Mathlib
 

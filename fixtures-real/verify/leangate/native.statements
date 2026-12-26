@@ -1,0 +1,2 @@
+Native.next_twice	5d6bb15d89b11a0c-266336ff5f78	∀ (n : Nat), Native.next (Native.twice n) = 2 * n + 1
+Native.twice_eq	096cf2fc70f2ebce-a812993e7509	∀ (n : Nat), Native.twice n = 2 * n

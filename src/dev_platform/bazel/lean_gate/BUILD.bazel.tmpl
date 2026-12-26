@@ -1,0 +1,28 @@
+# The programs of the Lean proof gate (dp_lean_proof_gate in //dev_platform:verify.bzl).
+load("//dev_platform:verify.bzl", "dp_lean_library")
+
+package(default_visibility = ["//visibility:public"])
+
+exports_files([
+    "environment_facts.lean",
+    "judge.lean",
+    "kernel_replay.lean",
+    "premise_witnesses.lean",
+    "specification_obligations.lean",
+])
+
+dp_lean_library(
+    name = "judge",
+    srcs = [
+        "ProofGate/Facts.lean",
+        "ProofGate/Judge.lean",
+        "ProofGate/Record.lean",
+        "ProofGate/Sha256.lean",
+    ],
+    modules = {
+        "ProofGate.Facts": [],
+        "ProofGate.Judge": ["ProofGate.Facts", "ProofGate.Record"],
+        "ProofGate.Record": ["ProofGate.Facts", "ProofGate.Sha256"],
+        "ProofGate.Sha256": [],
+    },
+)

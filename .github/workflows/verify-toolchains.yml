@@ -9,6 +9,7 @@ on:
   pull_request:
     paths:
       - "src/dev_platform/bazel/verify.bzl"
+      - "src/dev_platform/bazel/lean_gate/**"
       - "src/dev_platform/bazelconf.py"
       - "src/dev_platform/bazel_launch.py"
       - "toolchains/manifest.json"

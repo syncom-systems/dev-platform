@@ -8,6 +8,10 @@ Fixed:
   project. `tools/consumer_run.py` no longer asks for the plain-`bazel` Rust proof of such a profile.
 
 Added:
+- `dp_lean_proof_gate` (ADR 0033): a test that a Lean suite proves the theorems it registers. It reads every compiled
+  declaration, has the kernel check them again, refuses `sorry`, foreign axioms and unchecked declarations, asks for a
+  witness that each theorem's premises can hold, and compares what the theorems state and what every definition is with
+  two recorded files. `<name>_record` writes those. The verify profile ships it; its fixtures are `//leangate`.
 - `infra discover --enforcement` and `infra enforcement` (issue #141): whether GitHub enforces the admission rules a
   profile declares (protected environments, pull-request reachability, where recent pull-request jobs ran, token and fork
   settings). Read-only, `unknown` is never `pass`, and exit status 5 is new for it.
@@ -18,6 +22,7 @@ Added:
   hook, permission or rule of its own, and not part of a release.
 
 Qualification: the cases `check-launcher` and `check-launcher-refuses` run `dev-platform check` as a consumer does.
+`lean-proof-gate` runs the proof gate on its 30 suites and shows that the gate's own test can fail.
 
 ## 0.20.0
 Added (ADR 0031): the launcher records `package_manager_invocations` (pip, pipx, uv and uvx stubs first on PATH, like

@@ -41,10 +41,25 @@ NEGATIVES = [
     ("lean importing Lake", "build", "//leanbad:lake", r"unknown module prefix 'Lake'"),
     ("lean reaching the network", "build", "//leanbad:network", r"no network while checking"),
     ("golden file differs", "test", "//lean:audit_wrong_golden", r"the report differs from its golden file"),
+    ("proof gate: a defect", "test", "//leangate:defect_undeclared", r"declaration: Spec\.cheat is axiom"),
+    (
+        "proof gate: a sound suite declared defective",
+        "test",
+        "//leangate:sound_declared_defective",
+        r"not refused for the expected reasons",
+    ),
+    (
+        "proof gate: nothing is recorded for a refused suite",
+        "run",
+        "//leangate:defect_undeclared_record",
+        r"nothing recorded: the suite has problems no record can answer",
+    ),
     ("charon user sysroot", "build", "//extract:own_sysroot", r"the sysroot is the release's"),
 ]
 # tests every positive run must pass: a test silently dropped from the fixture fails the evidence
 POSITIVE_TESTS = 13
+# the proof gate on each of its suites, accepted and defective (manual: not in //...)
+GATE_SUITES = 30
 # Aeneas's models type-checked against Aeneas's library (and Mathlib), a proof over one, and its axiom audit
 MODEL_TARGETS = [
     "//extract:money_check",
@@ -159,6 +174,8 @@ def main() -> int:
 
     if a.models != "only":
         step("positive: every test", ["test", *flags, "//..."], "root", True, tests=POSITIVE_TESTS)
+        suites = ["test", *flags, "//leangate:suites"]
+        step("positive: every suite of the proof gate", suites, "root", True, tests=GATE_SUITES)
     if a.models != "no":
         step(
             "models checked by Lean, a proof over one, its axioms",
