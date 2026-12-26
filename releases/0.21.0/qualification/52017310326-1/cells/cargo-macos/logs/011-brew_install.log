@@ -1,0 +1,26 @@
+[34m==>[0m [1mWould install 1 formula:[0m
+syncom-systems/dev-platform/dev-platform 0.21.0
+[34m==>[0m [1mWould upgrade 1 dependency for dev-platform:[0m
+gh 2.107.0 -> 2.108.0
+[34m==>[0m [1mInstalling dev-platform from syncom-systems/dev-platform[0m
+[32m==>[0m [1mUpgrading syncom-systems/dev-platform/dev-platform dependency: [32mgh[39m (2.107.0 -> 2.108.0)[0m
+[34m==>[0m [1mPouring gh--2.108.0.arm64_golden_gate.bottle.tar.gz[0m
+🍺  /opt/homebrew/Cellar/gh/2.108.0: 252 files, 40.1MB
+[32m==>[0m [1mInstalling [32msyncom-systems/dev-platform/dev-platform[39m[0m
+🍺  /opt/homebrew/Cellar/dev-platform/0.21.0: 104 files, 1.2MB, built in 5 seconds
+[32m==>[0m [1mCaveats[0m
+Bash completion has been installed to:
+  /opt/homebrew/etc/bash_completion.d
+[34m==>[0m [1mdev-platform[0m
+This is the dev-platform CLI and launcher only. A project's committed pins
+(dev-platform.toml, dev-platform.release-pins.json) select its platform release:
+  dev-platform setup
+installs exactly that release with its own pinned trusted installer (release
+attestations are verified with gh: run `gh auth login` once), provisions its
+toolchains and runs its doctor. `brew upgrade` changes this CLI only; project
+pins, installed releases and CI are unaffected.
+[34m==>[0m [1mTrusted formula syncom-systems/dev-platform/dev-platform[0m
+[32m==>[0m [1mFetching downloads for: [32mdev-platform[39m[0m
+✔︎ Bottle Manifest gh (2.108.0)
+✔︎ Formula dev-platform (0.21.0)
+✔︎ Bottle gh (2.108.0)
