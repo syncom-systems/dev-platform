@@ -1054,6 +1054,62 @@
       ]
     },
     {
+      "id": "lean-proof-gate",
+      "group": "verify",
+      "consumer": "verify",
+      "hosts": [
+        "macos",
+        "linux"
+      ],
+      "criteria": [
+        "verification-toolchains"
+      ],
+      "summary": "the proof gate accepts its sound suites, refuses each defective one for its stated reason, and its test can fail",
+      "steps": [
+        {
+          "name": "every suite",
+          "do": "bazel",
+          "args": [
+            "test",
+            "--test_output=errors",
+            "//leangate:suites"
+          ],
+          "expect": {
+            "exit": 0,
+            "verified": true,
+            "cargo_invocations": 0,
+            "tests_passed": 30
+          }
+        },
+        {
+          "name": "a defect nobody declared",
+          "do": "bazel",
+          "args": [
+            "test",
+            "--test_output=errors",
+            "//leangate:defect_undeclared"
+          ],
+          "expect": {
+            "exit": "nonzero",
+            "output": "declaration: Spec\\.cheat is axiom"
+          }
+        },
+        {
+          "name": "a sound suite declared defective",
+          "do": "bazel",
+          "args": [
+            "test",
+            "--test_output=errors",
+            "//leangate:sound_declared_defective"
+          ],
+          "expect": {
+            "exit": "nonzero",
+            "output": "not refused for the expected reasons"
+          }
+        }
+      ]
+    },
+    {
       "id": "charon-cargo",
       "group": "verify",
       "consumer": "verify",

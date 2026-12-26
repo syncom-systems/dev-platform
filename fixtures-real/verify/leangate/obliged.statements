@@ -1,0 +1,2 @@
+Spec.closed	11a41135ee8e38c2-8f30151c958b	Spec.specF 1000 = 2000
+Spec.target	3d95ed7e98d36aaa-36bedf2d44b7	∀ (n : Nat), Spec.specF n = 2 * n

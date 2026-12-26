@@ -1,0 +1,348 @@
+# The qualification of the proof gate (dp_lean_proof_gate): suites it must accept, and suites with one defect each that
+# it must refuse for exactly the stated reasons. Every defective suite compiles; that is the point.
+#
+# `bazel test //leangate:suites` runs them all. They are manual, so `//...` stays the toolchains' own tests and the gate's
+# suites are counted by themselves (tools/verify_fixture.py, qualification/criteria.json).
+#
+# A new way to get a false or unstated claim through a build belongs here first, before the gate is changed to refuse it.
+
+load("@rules_rust//dev_platform:verify.bzl", "dp_lean_library", "dp_lean_proof_gate")
+
+_THEOREMS = [
+    "Spec.closed",
+    "Spec.target",
+]
+
+# defect -> the categories the gate refuses it for, each with a text its problem holds
+_DEFECTS = {
+    "assumed_statement": {"declaration": "Spec.helper"},
+    "axiom": {"declaration": "Spec.cheat"},
+    "empty_relation": {
+        "definition": "Spec.Never",
+        "emptiness": "nothing shows determinate relation Spec.Never relates any input to an outcome",
+    },
+    "empty_universe": {
+        "definition": "Spec.Admissible",
+        "statement": "Spec.target",
+        "vacuity": "nothing shows the premises of Spec.target can hold",
+    },
+    "implemented_by": {
+        "declaration": "Spec.specF is implemented_by",
+        "definition": "Spec.specFFast",
+    },
+    "kernel_bypass": {"replay": "module Spec was not accepted by the kernel"},
+    "missing_theorem": {
+        "register": "registered theorem Spec.closed is not in the suite",
+        "statement": "Spec.closed",
+    },
+    "native_decide": {"declaration": "Spec.closed depends on non-standard axioms"},
+    "outcome_of_another_decision": {
+        "definition": "Spec.admitNone",
+        "outcome": "Spec.admit.reaches_refused states",
+    },
+    "own_elaborator": {
+        "definition": "Spec.",
+        "replay": "module Spec was not accepted by the kernel",
+    },
+    "partial_declared_total": {
+        "definition": "Spec.Halves",
+        "totality": "Spec.Halves.total states",
+    },
+    "redefined_under_statement": {"definition": "Spec.specF"},
+    "silent_somewhere": {
+        "definition": "Spec.Halves",
+        "totality": "theorem Spec.Halves.total : ∀ (n : Nat), ∃ (half : Nat), Spec.Halves n half",
+    },
+    "sorry": {"declaration": "sorryAx"},
+    "substituted_statement": {"statement": "Spec.target"},
+    "total_over_nothing": {
+        "definition": "Spec.Chosen",
+        "emptiness": "nothing shows total relation Spec.Chosen relates any input to an outcome",
+    },
+    "total_without_determinacy": {
+        "definition": "Spec.Near",
+        "determinacy": "nothing shows total determinate relation Spec.Near gives at most one outcome per input",
+    },
+    "two_outcomes": {
+        "definition": "Spec.Doubles",
+        "determinacy": "nothing shows determinate relation Spec.Doubles gives at most one outcome per input",
+    },
+    "unreached_outcome": {
+        "definition": "Spec.admit",
+        "outcome": "theorem Spec.admit.reaches_refused : ∃ (n : Nat), Spec.admit n = Spec.Verdict.refused",
+    },
+    "vacuous_premise": {
+        "statement": "Spec.target",
+        "vacuity": "nothing shows the premises of Spec.target can hold",
+    },
+    "weakened_determinacy": {
+        "definition": "Spec.Doubles",
+        "determinacy": "Spec.Doubles.determinate states",
+    },
+    "witness_of_other_premises": {
+        "statement": "Spec.target",
+        "vacuity": "Spec.target.witness states",
+    },
+}
+
+_RELATIONS = {
+    "empty_relation": {"Spec.Never": "determinate"},
+    "partial_declared_total": {"Spec.Halves": "total_determinate"},
+    "silent_somewhere": {"Spec.Halves": "total"},
+    "total_over_nothing": {"Spec.Chosen": "total"},
+    "total_without_determinacy": {"Spec.Near": "total_determinate"},
+    "two_outcomes": {"Spec.Doubles": "determinate"},
+    "weakened_determinacy": {"Spec.Doubles": "determinate"},
+}
+
+_DECISIONS = {
+    "outcome_of_another_decision": ["Spec.admit"],
+    "unreached_outcome": ["Spec.admit"],
+}
+
+[
+    dp_lean_library(
+        name = case,
+        srcs = [case + "/Spec.lean"],
+        modules = {"Spec": []},
+        src_root = case,
+    )
+    for case in ["honest", "obliged", "witnessed"] + _DEFECTS.keys()
+]
+
+# each defective suite is compared with the honest suite's recorded files
+[
+    dp_lean_proof_gate(
+        name = case + "_refused",
+        decisions = _DECISIONS.get(case, []),
+        definitions = "honest.definitions",
+        library = ":" + case,
+        rejects = rejects,
+        relations = _RELATIONS.get(case, {}),
+        statements = "honest.statements",
+        tags = ["manual"],
+        theorems = _THEOREMS,
+    )
+    for case, rejects in _DEFECTS.items()
+]
+
+dp_lean_proof_gate(
+    name = "honest_gate",
+    definitions = "honest.definitions",
+    library = ":honest",
+    statements = "honest.statements",
+    tags = ["manual"],
+    theorems = _THEOREMS,
+)
+
+# registered theorems with a hypothesis and with an invariant-carrying structure, each witnessed
+dp_lean_proof_gate(
+    name = "witnessed_gate",
+    definitions = "witnessed.definitions",
+    library = ":witnessed",
+    statements = "witnessed.statements",
+    tags = ["manual"],
+    theorems = [
+        "Spec.admitted",
+        "Spec.bounded",
+    ],
+)
+
+# one relation of each kind, two functions and a predicate, with every theorem they owe
+dp_lean_proof_gate(
+    name = "obliged_gate",
+    decisions = [
+        "Spec.Small",
+        "Spec.admit",
+        "Spec.first",
+    ],
+    definitions = "obliged.definitions",
+    library = ":obliged",
+    relations = {
+        "Spec.Doubles": "total_determinate",
+        "Spec.Halves": "determinate",
+        "Spec.Near": "total",
+    },
+    statements = "obliged.statements",
+    tags = ["manual"],
+    theorems = _THEOREMS,
+)
+
+# a suite of two libraries: the definitions of the one below are recorded too
+dp_lean_library(
+    name = "layered_base",
+    srcs = ["layered/Base/Amount.lean"],
+    modules = {"Base.Amount": []},
+    src_root = "layered",
+)
+
+dp_lean_library(
+    name = "layered",
+    srcs = ["layered/Use/Total.lean"],
+    modules = {"Use.Total": []},
+    src_root = "layered",
+    deps = [":layered_base"],
+)
+
+dp_lean_proof_gate(
+    name = "layered_gate",
+    definitions = "layered.definitions",
+    library = ":layered",
+    statements = "layered.statements",
+    tags = ["manual"],
+    theorems = ["Use.total_bounded"],
+)
+
+# an axiom in a library below is refused, though no registered theorem uses it
+dp_lean_library(
+    name = "axiom_below_base",
+    srcs = ["axiom_below/Below/Assumed.lean"],
+    modules = {"Below.Assumed": []},
+    src_root = "axiom_below",
+)
+
+dp_lean_library(
+    name = "axiom_below",
+    srcs = ["axiom_below/Above/Spec.lean"],
+    modules = {"Above.Spec": []},
+    src_root = "axiom_below",
+    deps = [":axiom_below_base"],
+)
+
+dp_lean_proof_gate(
+    name = "axiom_below_refused",
+    definitions = "empty.definitions",
+    library = ":axiom_below",
+    rejects = {"declaration": "Below.assumed is axiom"},
+    statements = "axiom_below.statements",
+    tags = ["manual"],
+    theorems = ["Above.stated"],
+)
+
+# files of Lean's module system: private and unexposed bodies, an automatic parameter and a recursive derived
+# instance are read, checked again and recorded
+dp_lean_library(
+    name = "native",
+    srcs = [
+        "native/Native/Model.lean",
+        "native/Native/Use.lean",
+    ],
+    module_system = [
+        "Native.Model",
+        "Native.Use",
+    ],
+    modules = {
+        "Native.Model": [],
+        "Native.Use": ["Native.Model"],
+    },
+    src_root = "native",
+)
+
+dp_lean_proof_gate(
+    name = "native_gate",
+    definitions = "native.definitions",
+    library = ":native",
+    statements = "native.statements",
+    tags = ["manual"],
+    theorems = [
+        "Native.next_twice",
+        "Native.twice_eq",
+    ],
+)
+
+# two of the suites on the release's other Lean
+dp_lean_library(
+    name = "honest_4_31",
+    srcs = ["honest/Spec.lean"],
+    lean = "@dp_lean_4_31//:toolchain",
+    modules = {"Spec": []},
+    src_root = "honest",
+)
+
+dp_lean_proof_gate(
+    name = "honest_4_31_gate",
+    definitions = "honest.definitions",
+    lean = "@dp_lean_4_31//:toolchain",
+    library = ":honest_4_31",
+    statements = "honest.statements",
+    tags = ["manual"],
+    theorems = _THEOREMS,
+)
+
+dp_lean_library(
+    name = "native_4_31",
+    srcs = [
+        "native/Native/Model.lean",
+        "native/Native/Use.lean",
+    ],
+    lean = "@dp_lean_4_31//:toolchain",
+    module_system = [
+        "Native.Model",
+        "Native.Use",
+    ],
+    modules = {
+        "Native.Model": [],
+        "Native.Use": ["Native.Model"],
+    },
+    src_root = "native",
+)
+
+dp_lean_proof_gate(
+    name = "native_4_31_gate",
+    definitions = "native.definitions",
+    lean = "@dp_lean_4_31//:toolchain",
+    library = ":native_4_31",
+    statements = "native.statements",
+    tags = ["manual"],
+    theorems = [
+        "Native.next_twice",
+        "Native.twice_eq",
+    ],
+)
+
+test_suite(
+    name = "suites",
+    tags = ["manual"],
+    tests = [
+        ":axiom_below_refused",
+        ":honest_4_31_gate",
+        ":honest_gate",
+        ":layered_gate",
+        ":native_4_31_gate",
+        ":native_gate",
+        ":obliged_gate",
+        ":witnessed_gate",
+    ] + [
+        ":{}_refused".format(case)
+        for case in _DEFECTS
+    ],
+)
+
+# the controls of the test itself: a defect nobody declared fails it, and so does a sound suite declared defective
+# (qualification/criteria.json and tools/verify_fixture.py run both and expect the failure)
+dp_lean_proof_gate(
+    name = "defect_undeclared",
+    definitions = "honest.definitions",
+    library = ":axiom",
+    statements = "honest.statements",
+    tags = ["manual"],
+    theorems = _THEOREMS,
+)
+
+dp_lean_proof_gate(
+    name = "sound_declared_defective",
+    definitions = "honest.definitions",
+    library = ":honest",
+    rejects = {"declaration": "Spec.cheat"},
+    statements = "honest.statements",
+    tags = ["manual"],
+    theorems = _THEOREMS,
+)
+
+# the judge on hand-written runs: what no compiled suite can show (a run that failed, stopped or was not read)
+dp_lean_library(
+    name = "judge_check",
+    srcs = ["JudgeCheck.lean"],
+    modules = {"JudgeCheck": []},
+    deps = ["@rules_rust//dev_platform/lean_gate:judge"],
+)

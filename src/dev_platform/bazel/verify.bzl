@@ -665,6 +665,7 @@ LeanInfo = provider(
         "roots": "depset of LEAN_PATH roots (exec paths) holding them",
         "modules": "the module names this library defines",
         "lean_version": "the version of the Lean that compiled them",
+        "project_modules": "depset of the modules, of this library and its dependencies, that are not a release package's",
     },
 )
 
@@ -673,11 +674,15 @@ LeanToolchainInfo = provider(
     fields = {"lean": "the lean binary", "files": "depset of its files", "version": "its version"},
 )
 
+# Canonical names start with the module whose extension made the repository. This file's own module is the release's
+# overlay, so a project's extension of the same name does not match.
+_RELEASE_REPOS = Label("//dev_platform:verify.bzl").workspace_name + "+verify+"
+
 def _release_lean_repo(label, what):
-    # the release's Lean repositories only (canonical name "<rules_rust>+verify+dp_lean[_M_m]"): a Lean a project
-    # declared would carry a self-declared version past the same-Lean check
+    # the release's Lean repositories only ("<rules_rust>+verify+dp_lean[_M_m]"): a Lean a project declared would carry
+    # a self-declared version past the same-Lean check
     repo = label.workspace_name
-    if not (repo.endswith("+verify+dp_lean") or "+verify+dp_lean_" in repo) or "+verify+dp_leanpkg_" in repo:
+    if repo != _RELEASE_REPOS + "dp_lean" and not repo.startswith(_RELEASE_REPOS + "dp_lean_"):
         fail("dev-platform: {} {}; only the release's Lean repositories may (ADR 0029)".format(label, what))
 
 def _lean_toolchain_impl(ctx):
@@ -792,9 +797,10 @@ def _lean_library_impl(ctx):
     prefix = base + ctx.attr.src_root + "/" if ctx.attr.src_root else base
     srcs = {}
     for f in ctx.files.srcs:
-        if not f.short_path.startswith(prefix) or not f.short_path.endswith(".lean"):
+        path = f.short_path.split("/", 2)[2] if f.short_path.startswith("../") else f.short_path  # ../<repository>/<path>
+        if not path.startswith(prefix) or not path.endswith(".lean"):
             fail("source {} is not a .lean file under {}".format(f.short_path, prefix))
-        srcs[f.short_path[len(prefix):-len(".lean")].replace("/", ".")] = f
+        srcs[path[len(prefix):-len(".lean")].replace("/", ".")] = f
     for m in graph:
         if m not in srcs:
             fail("module {} has no source file".format(m))
@@ -835,6 +841,7 @@ def _lean_library_impl(ctx):
             roots = depset([root] if root else [], transitive = [dep_roots]),
             modules = graph.keys(),
             lean_version = lean.version,
+            project_modules = depset(graph.keys(), transitive = [d[LeanInfo].project_modules for d in ctx.attr.deps]),
         ),
     ]
 
@@ -891,6 +898,10 @@ def _lean_module_impl(ctx):
             roots = depset([root], transitive = [dep_roots]),
             modules = [module],
             lean_version = lean.version,
+            project_modules = depset(
+                [] if ctx.label.workspace_name.startswith(_RELEASE_REPOS + "dp_leanpkg_") else [module],
+                transitive = [d[LeanInfo].project_modules for d in ctx.attr.deps],
+            ),
         ),
     ]
 
@@ -945,6 +956,7 @@ def _lean_lake_impl(ctx):
             roots = depset([ctx.label.workspace_root + "/lake"]),
             modules = ["Lake"],
             lean_version = ctx.attr.version,
+            project_modules = depset(),
         ),
     ]
 
@@ -954,6 +966,285 @@ dp_lean_lake = rule(
     attrs = {"srcs": attr.label_list(allow_files = True, mandatory = True), "version": attr.string(mandatory = True)},
     provides = [LeanInfo],
 )
+
+# --------------------------------------------------------------------------------------------- Lean proof gate
+
+LeanProofGateInfo = provider(
+    doc = "What the proof gate found in a suite.",
+    fields = {
+        "problems": "file: one problem per line (`category: text`), then how many",
+        "statements": "file: a line per registered theorem",
+        "definitions": "file: a line per definition and inductive type",
+    },
+)
+
+_RELATION_KINDS = ["determinate", "total", "total_determinate"]
+
+# Lean has no limit of its own, and one runaway elaboration can take a machine's memory. Above it Lean aborts, which
+# is a fault of the run and never a verdict.
+_LEAN_GATE_LIMITS = ["--memory=14336", "--threads=1"]
+
+def _lean_gate_resources(_os, _inputs):
+    return {"cpu": 1, "memory": 2000}
+
+def _lean_library_path(lean):
+    return lean.lean.path[:-len("/bin/lean")] + "/lib/lean"
+
+def _lean_gate_read(ctx, lean, info, program, name, args):
+    """Runs one reading program over the compiled suite. Its output and its exit status are files: a refusal is a
+    verdict, made by the judge. A Lean ended by a signal says nothing about the suite and fails the action."""
+    log = ctx.actions.declare_file("{}.gate/{}.log".format(ctx.label.name, name))
+    status = ctx.actions.declare_file("{}.gate/{}.status".format(ctx.label.name, name))
+    ctx.actions.run_shell(
+        command = _TRAP_SET + 'set -eu; L="$1"; P="$2"; O="$3"; S="$4"; shift 4; stage="$O.src"; rm -rf "$stage"; ' +
+                  'mkdir -p "$stage"; cp "$P" "$stage/Program.lean"; rc=0; ' +
+                  '"$L" {} --run "$stage/Program.lean" "$@" > "$O" 2>&1 || rc=$?; rm -rf "$stage"; '.format(" ".join(_LEAN_GATE_LIMITS)) +
+                  'if [ "$rc" -ge 128 ]; then cat "$O" >&2; echo "dev-platform: Lean was ended by signal $((rc - 128))" >&2; exit 1; fi; ' +
+                  'echo "$rc" > "$S"\n' + _TRAP_CHECK,
+        arguments = [lean.lean.path, program.path, log.path, status.path] + args,
+        inputs = depset([program], transitive = [lean.files, info.oleans]),
+        tools = [lean.lean],
+        outputs = [log, status],
+        env = {"LEAN_PATH": ":".join([_lean_library_path(lean)] + info.roots.to_list())},
+        execution_requirements = _LEAN_EXEC,
+        mnemonic = "DpLeanProofGate",
+        resource_set = _lean_gate_resources,
+        progress_message = "Reading the compiled proofs of {} ({})".format(ctx.attr.library.label, name),
+    )
+    return [log, status]
+
+def _lean_proof_gate_report_impl(ctx):
+    lean, info = ctx.attr.lean[LeanToolchainInfo], ctx.attr.library[LeanInfo]
+    _same_lean(ctx.label, lean, [ctx.attr.library])
+    for relation, kind in ctx.attr.relations.items():
+        if kind not in _RELATION_KINDS:
+            fail("{}: relation {} is declared {}; a relation is one of {}".format(ctx.label, relation, kind, ", ".join(_RELATION_KINDS)))
+    modules = sorted(info.project_modules.to_list())
+    declared = ["{}:{}".format(kind, relation) for relation, kind in sorted(ctx.attr.relations.items())]
+    declared += ["decision:" + d for d in ctx.attr.decisions]
+    runs = [
+        ("facts", _lean_gate_read(ctx, lean, info, ctx.file._facts, "facts", modules)),
+        ("premises", _lean_gate_read(ctx, lean, info, ctx.file._premises, "premises", modules + ["theorem:" + t for t in ctx.attr.theorems])),
+    ]
+    if declared:
+        runs.append(("obligations", _lean_gate_read(ctx, lean, info, ctx.file._obligations, "obligations", modules + declared)))
+    runs += [("replay\t" + m, _lean_gate_read(ctx, lean, info, ctx.file._replay, "replay." + m, [m])) for m in modules]
+
+    request = ctx.actions.declare_file(ctx.label.name + ".gate/request")
+    ctx.actions.write(request, "".join(
+        ["module\t{}\n".format(m) for m in modules] +
+        ["theorem\t{}\n".format(t) for t in ctx.attr.theorems] +
+        ["relation\t{}\t{}\n".format(kind, relation) for relation, kind in sorted(ctx.attr.relations.items())] +
+        ["decision\t{}\n".format(d) for d in ctx.attr.decisions] +
+        ["{}\t{}\t{}\n".format(what, files[0].path, files[1].path) for what, files in runs],
+    ))
+    problems, statements, definitions = [
+        ctx.actions.declare_file("{}.{}".format(ctx.label.name, what))
+        for what in ("problems", "statements", "definitions")
+    ]
+
+    # the judge runs on the release's default Lean, whichever Lean the suite uses, and sees nothing of the suite but
+    # what the reading programs wrote
+    judge_lean, judge = ctx.attr._judge_lean[LeanToolchainInfo], ctx.attr._judge[LeanInfo]
+    ctx.actions.run_shell(
+        command = _TRAP_SET + 'set -eu; stage="$4.src"; rm -rf "$stage"; mkdir -p "$stage"; cp "$2" "$stage/Judge.lean"; ' +
+                  '"$1" {} --run "$stage/Judge.lean" "$3" "$4" "$5" "$6"; rm -rf "$stage"\n'.format(" ".join(_LEAN_GATE_LIMITS)) + _TRAP_CHECK,
+        arguments = [judge_lean.lean.path, ctx.file._judge_main.path, request.path, problems.path, statements.path, definitions.path],
+        inputs = depset(
+            [ctx.file._judge_main, request] + [f for _, files in runs for f in files],
+            transitive = [judge_lean.files, judge.oleans],
+        ),
+        tools = [judge_lean.lean],
+        outputs = [problems, statements, definitions],
+        env = {"LEAN_PATH": ":".join([_lean_library_path(judge_lean)] + judge.roots.to_list())},
+        execution_requirements = _LEAN_EXEC,
+        mnemonic = "DpLeanProofGate",
+        resource_set = _lean_gate_resources,
+        progress_message = "Judging the proofs of {}".format(ctx.attr.library.label),
+    )
+    return [
+        DefaultInfo(files = depset([problems, statements, definitions])),
+        LeanProofGateInfo(problems = problems, statements = statements, definitions = definitions),
+    ]
+
+_dp_lean_proof_gate_report = rule(
+    implementation = _lean_proof_gate_report_impl,
+    attrs = dict({
+        "library": attr.label(providers = [LeanInfo], mandatory = True),
+        "theorems": attr.string_list(mandatory = True),
+        "relations": attr.string_dict(),
+        "decisions": attr.string_list(),
+        "_facts": attr.label(default = "//dev_platform/lean_gate:environment_facts.lean", allow_single_file = True),
+        "_replay": attr.label(default = "//dev_platform/lean_gate:kernel_replay.lean", allow_single_file = True),
+        "_premises": attr.label(default = "//dev_platform/lean_gate:premise_witnesses.lean", allow_single_file = True),
+        "_obligations": attr.label(default = "//dev_platform/lean_gate:specification_obligations.lean", allow_single_file = True),
+        "_judge": attr.label(default = "//dev_platform/lean_gate:judge", providers = [LeanInfo]),
+        "_judge_main": attr.label(default = "//dev_platform/lean_gate:judge.lean", allow_single_file = True),
+        "_judge_lean": attr.label(default = "@dp_lean//:toolchain", providers = [LeanToolchainInfo], cfg = "exec"),
+    }, **_LEAN_ATTR),
+)
+
+# The verdict of the test: the judge's problems, and the two recorded files compared line by line. With `rejects` it
+# is a negative control: exactly the named categories, each with its text.
+_LEAN_GATE_TEST = """#!/bin/bash
+set -uo pipefail
+R="${RUNFILES_DIR:-$0.runfiles}/_main"
+T="${TEST_TMPDIR:-$(mktemp -d)}"
+if ! tail -n 1 "$R/@PROBLEMS@" | grep -qE '^judged: [0-9]+ problems$'; then
+  echo "dev-platform proof gate: the suite was not judged to its end"; exit 1
+fi
+sed '$d' "$R/@PROBLEMS@" | grep -v '^does not establish: ' > "$T/found"
+compare() { # category, recorded, measured
+  if ! diff -u -L "recorded: $2" -L "the suite" "$R/$2" "$R/$3" > "$T/diff"; then
+    sed "s/^/$1: /" "$T/diff" >> "$T/found"
+  fi
+}
+compare statement "@STATEMENTS@" "@MEASURED_STATEMENTS@"
+compare definition "@DEFINITIONS@" "@MEASURED_DEFINITIONS@"
+cat "$T/found"
+if [ ! -s "$R/@REJECTS@" ]; then
+  if [ -s "$T/found" ]; then
+    echo "dev-platform proof gate: refused"
+    echo "If only a recorded file differs and the change of the claim is meant: dev-platform bazel run @RECORD@"
+    exit 1
+  fi
+  echo "dev-platform proof gate: accepted @COUNT@ registered theorems. The verdict does not establish:"
+  sed -n 's/^does not establish: /  - /p' "$R/@PROBLEMS@"
+  exit 0
+fi
+cut -d: -f1 "$T/found" | sort -u > "$T/categories"
+cut -f1 "$R/@REJECTS@" | sort -u > "$T/expected"
+if ! diff -u -L "categories expected" -L "categories found" "$T/expected" "$T/categories"; then
+  echo "dev-platform proof gate: not refused for the expected reasons"; exit 1
+fi
+while IFS="$(printf '\t')" read -r category text; do
+  if ! grep "^$category: " "$T/found" | grep -qF -- "$text"; then
+    echo "dev-platform proof gate: no $category problem says: $text"; exit 1
+  fi
+done < "$R/@REJECTS@"
+echo "dev-platform proof gate: refused as expected"
+"""
+
+def _lean_proof_gate_test_impl(ctx):
+    report = ctx.attr.report[LeanProofGateInfo]
+    rejects = ctx.actions.declare_file(ctx.label.name + ".rejects")
+    ctx.actions.write(rejects, "".join(["{}\t{}\n".format(c, t) for c, t in ctx.attr.rejects.items()]))
+    script, text = ctx.actions.declare_file(ctx.label.name + ".sh"), _LEAN_GATE_TEST
+    for key, value in {
+        "PROBLEMS": report.problems.short_path,
+        "MEASURED_STATEMENTS": report.statements.short_path,
+        "MEASURED_DEFINITIONS": report.definitions.short_path,
+        "STATEMENTS": ctx.file.statements.short_path,
+        "DEFINITIONS": ctx.file.definitions.short_path,
+        "REJECTS": rejects.short_path,
+        "COUNT": str(ctx.attr.count),
+        "RECORD": "//{}:{}_record".format(ctx.label.package, ctx.label.name),
+    }.items():
+        text = text.replace("@{}@".format(key), value)
+    ctx.actions.write(script, text, is_executable = True)
+    files = [report.problems, report.statements, report.definitions, ctx.file.statements, ctx.file.definitions, rejects]
+    return [DefaultInfo(executable = script, runfiles = ctx.runfiles(files = files))]
+
+_dp_lean_proof_gate_test = rule(
+    implementation = _lean_proof_gate_test_impl,
+    test = True,
+    attrs = {
+        "report": attr.label(providers = [LeanProofGateInfo], mandatory = True),
+        "statements": attr.label(allow_single_file = True, mandatory = True),
+        "definitions": attr.label(allow_single_file = True, mandatory = True),
+        "rejects": attr.string_dict(),
+        "count": attr.int(),
+    },
+)
+
+def _lean_proof_gate_record_impl(ctx):
+    report = ctx.attr.report[LeanProofGateInfo]
+    script = ctx.actions.declare_file(ctx.label.name + ".sh")
+    lines = [
+        "#!/bin/bash",
+        "set -euo pipefail",
+        'R="${RUNFILES_DIR:-$0.runfiles}/_main"',
+        'if ! tail -n 1 "$R/{0}" | grep -qx "judged: 0 problems"; then cat "$R/{0}" >&2; echo "dev-platform proof gate: nothing recorded: the suite has problems no record can answer" >&2; exit 1; fi'.format(report.problems.short_path),
+    ]
+    for recorded, measured in ((ctx.file.statements, report.statements), (ctx.file.definitions, report.definitions)):
+        if not recorded.is_source or recorded.short_path.startswith("../"):
+            fail("{}: {} is not a file of this project".format(ctx.label, recorded.short_path))
+        lines.append('cat "$R/{}" > "${{BUILD_WORKSPACE_DIRECTORY:?run it with dev-platform bazel run}}/{}"'.format(measured.short_path, recorded.short_path))
+        lines.append('echo "recorded {}"'.format(recorded.short_path))
+    ctx.actions.write(script, "\n".join(lines) + "\n", is_executable = True)
+    files = [report.problems, report.statements, report.definitions]
+    return [DefaultInfo(executable = script, runfiles = ctx.runfiles(files = files))]
+
+_dp_lean_proof_gate_record = rule(
+    implementation = _lean_proof_gate_record_impl,
+    executable = True,
+    attrs = {
+        "report": attr.label(providers = [LeanProofGateInfo], mandatory = True),
+        "statements": attr.label(allow_single_file = True, mandatory = True),
+        "definitions": attr.label(allow_single_file = True, mandatory = True),
+    },
+)
+
+def dp_lean_proof_gate(
+        name,
+        library,
+        theorems,
+        statements,
+        definitions,
+        relations = {},
+        decisions = [],
+        rejects = {},
+        lean = Label("@dp_lean//:toolchain"),
+        **kwargs):
+    """The proof gate of a Lean suite (docs/verification.md): a test, and `<name>_record`, which writes what it compares
+    against.
+
+    Args:
+      name: the test.
+      library: a dp_lean_library. It and every library of the project it depends on are the suite.
+      theorems: the registered theorems, by full name. One with a hypothesis, or a variable of a type Lean finds no
+        instance for, needs a theorem `<its name>.witness`; the refusal prints the statement to prove.
+      statements: the recorded file of what each registered theorem states.
+      definitions: the recorded file of every definition and inductive type.
+      relations: relation (`inputs -> outcome -> Prop`) to its kind: `determinate` (at most one outcome per input),
+        `total` (at least one) or `total_determinate` (exactly one).
+      decisions: functions and predicates whose every outcome some input must reach.
+      rejects: a negative control: the gate must refuse the suite for exactly these categories, each to a text one of
+        its problems holds.
+      lean: the release's Lean the library uses.
+      **kwargs: common attributes of the test.
+    """
+    tags = kwargs.pop("tags", [])
+    report = name + "_report"
+    _dp_lean_proof_gate_report(
+        name = report,
+        library = library,
+        theorems = theorems,
+        relations = relations,
+        decisions = decisions,
+        lean = lean,
+        testonly = True,
+        tags = ["manual"],
+    )
+    _dp_lean_proof_gate_test(
+        name = name,
+        report = ":" + report,
+        statements = statements,
+        definitions = definitions,
+        rejects = rejects,
+        count = len({t: None for t in theorems}),
+        tags = tags,
+        **kwargs
+    )
+    if not rejects:
+        _dp_lean_proof_gate_record(
+            name = name + "_record",
+            report = ":" + report,
+            statements = statements,
+            definitions = definitions,
+            testonly = True,
+            tags = ["manual"],
+        )
 
 # ------------------------------------------------------------------------------------------- Lean packages
 

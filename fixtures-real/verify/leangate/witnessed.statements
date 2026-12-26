@@ -1,0 +1,2 @@
+Spec.admitted	ec9ba19fd425a2e6-6645a1f5597c	∀ (input : Spec.Admissible), Spec.specF input.value ≤ 20
+Spec.bounded	24bc6f3a7d246f2b-6d4bff3fa741	∀ (n : Nat), n ≤ 10 → Spec.specF n ≤ 20

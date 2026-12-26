@@ -105,7 +105,7 @@ DENIED = {
 }
 # Lean finds imports through LEAN_PATH (whole output directories): only the sandbox limits a module to its
 # declared imports, so the platform's Lean actions always run sandboxed (verify.bzl)
-SANDBOXED_MNEMONICS = ("DpLeanCheck", "DpLeanReport")
+SANDBOXED_MNEMONICS = ("DpLeanCheck", "DpLeanProofGate", "DpLeanReport")
 # The host's real sandbox, never the `sandboxed` fallback: processwrapper-sandbox (taken when Linux has no
 # unprivileged user namespaces) lays out declared inputs but leaves the network open. Where it is unavailable,
 # Bazel refuses the action instead of running it with less isolation.
@@ -402,6 +402,10 @@ def policy_files(manifest: dict, profile: str, release: str) -> dict[str, str]:
         out[f"{POLICY_PKG}/android.bzl"] = bazelconf._template("android.bzl")
     if bazelconf.verify_tools(prof):
         out[f"{POLICY_PKG}/verify.bzl"] = bazelconf._template("verify.bzl")
+        gate = bazelconf.TEMPLATES / "lean_gate"
+        for f in sorted(gate.rglob("*.lean")):
+            out[f"{POLICY_PKG}/lean_gate/{f.relative_to(gate).as_posix()}"] = f.read_text(encoding="utf-8")
+        out[f"{POLICY_PKG}/lean_gate/BUILD.bazel"] = head + (gate / "BUILD.bazel.tmpl").read_text()
     if bazelconf.apple_targets(prof):
         out[f"{POLICY_PKG}/apple.bzl"] = bazelconf._template("apple.bzl").replace(
             "@@XCODE_VERSION@@", prof["bazel"]["xcode"]["build"]
