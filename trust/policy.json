@@ -13,9 +13,9 @@
   "require_environment_evidence": true,
   "continuity": {
     "predecessor": {
-      "version": "0.19.0",
-      "archive_sha256": "f01e6153c9e89478696d794a9866f985a538e51f60f2121286ed2b9175eea120",
-      "tree_digest": "bb256d82abd31736d368951c5f3ebc4f3683fe6c856ed7d4efcd3195eb8b6945"
+      "version": "0.20.0",
+      "archive_sha256": "286aef401527aedb9b9905d8efa1623b12cc11ff82b39276478186704b29dad8",
+      "tree_digest": "f3552825f6c2b48ac4630529c718e37c9afe1ea77ebfb17b450b0aa333aa95ab"
     }
   }
 }

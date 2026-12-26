@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+## 0.21.0
 Fixed:
 - `check` runs a `bazel` check of a launcher-delivered profile through the pinned release's `dev-platform bazel test`
   (ADR 0028, amendment of 2026-12-23), so it passes only on a verified run. Up to 0.20.0 it ran plain `bazel test`,
