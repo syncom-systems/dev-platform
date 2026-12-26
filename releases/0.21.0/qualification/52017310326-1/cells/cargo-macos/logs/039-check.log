@@ -1,0 +1,65 @@
+stage full  platform pinned 0.21.0
+changes: UNKNOWN (fail closed: all owed checks selected)
+  PASS    bazel.test [change, slow] -> verified
+            why: full validation runs every check
+admission: admitted
+certified: no (tool identity too weak for certification (below closure level; unsupported platform?): bazel, rust-toolchain)
+cli        dev-platform 0.21.0 (/opt/homebrew/Cellar/dev-platform/0.21.0/libexec/src): launcher only: the project's pins select the release
+locations  job: store /Users/runner/work/_temp/dev-platform/versions; toolchains /Users/runner/work/_temp/dev-platform/toolchains; cache /Users/runner/work/_temp/dev-platform/cache
+project    /Users/runner/work/_temp/q/consumers/check
+executes   release 0.21.0 (the pinned release runs; the CLI above only verifies and launches it)
+pinned     0.21.0 tree c3d9fdf9b162994ea0d8ddb75f91ba9fddbd04ebb0fd6557ba99fc7b42c147d5 archive 05f17ffc718b56d674c856deca55c9a2091b24c91f91da78430350564d682088 revision a502928cb8dfc8a5d36670616ca97a4c737648e7 profile rust-bazel-9.3
+release    present: /Users/runner/work/_temp/dev-platform/versions/0.21.0; state verified (verified by the pinned trusted installer at installation; tree digest re-checked now)
+toolchain  reused: rust-bazel-9.3 /Users/runner/work/_temp/dev-platform/toolchains/0.21.0/rust-bazel-9.3 (conformant, diagnostic, identity 99f9214299ff9f9dce03f5d39f10da8fbb074c578d7340b63e37ff3b6e76941a)
+doctor     exit 0
+ready      in this shell: eval "$(dev-platform setup --print-env)", which prints:
+  export DEV_PLATFORM_STORE=/Users/runner/work/_temp/dev-platform/versions
+  unset DEV_PLATFORM_PYTHON
+  export PATH=/Users/runner/work/_temp/dev-platform/toolchains/0.21.0/rust-bazel-9.3/bin:/Users/runner/work/_temp/dev-platform/toolchains/0.21.0/rust-bazel-9.3/rust-dev/bin:"$PATH"
+Computing main repo mapping: 
+Loading: 
+Loading: 1 packages loaded
+Analyzing: 2 targets (6 packages loaded, 6 targets configured)
+Analyzing: 2 targets (6 packages loaded, 6 targets configured)
+
+Analyzing: 2 targets (62 packages loaded, 9 targets configured)
+
+Analyzing: 2 targets (76 packages loaded, 105 targets configured)
+
+Analyzing: 2 targets (87 packages loaded, 472 targets configured)
+
+Analyzing: 2 targets (87 packages loaded, 472 targets configured)
+
+Analyzing: 2 targets (91 packages loaded, 487 targets configured)
+
+Analyzing: 2 targets (91 packages loaded, 487 targets configured)
+
+Analyzing: 2 targets (91 packages loaded, 487 targets configured)
+
+Analyzing: 2 targets (91 packages loaded, 487 targets configured)
+
+Analyzing: 2 targets (91 packages loaded, 487 targets configured)
+
+Analyzing: 2 targets (94 packages loaded, 605 targets configured)
+
+Analyzing: 2 targets (94 packages loaded, 605 targets configured)
+
+Analyzing: 2 targets (94 packages loaded, 605 targets configured)
+
+Analyzing: 2 targets (94 packages loaded, 605 targets configured)
+
+INFO: Analyzed 2 targets (104 packages loaded, 1145 targets configured).
+[106 / 176] [Prepa] Creating symlink external/rules_rust++rust+rust_macos_aarch64__aarch64-apple-darwin__stable_tools/rust_toolchain/lib/rustlib/aarch64-apple-darwin/lib/libaddr2line-08f0edee42a4c49b.rmeta [for tool]
+[126 / 176] [Prepa] Creating symlink external/rules_rust++rust+rust_macos_aarch64__aarch64-apple-darwin__stable_tools/rust_toolchain/lib/rustlib/aarch64-apple-darwin/bin/gcc-ld/ld64.lld [for tool]
+[170 / 176] Compiling Rust (without process_wrapper) rlib tinyjson (4 files) [for tool]; 1s darwin-sandbox
+[171 / 176] Compiling Rust (without process_wrapper) bin process_wrapper (6 files) [for tool]; 0s darwin-sandbox
+[172 / 176] [Prepa] runfiles for @@rules_rust+//util/process_wrapper:process_wrapper
+INFO: Found 1 target and 1 test target...
+INFO: Elapsed time: 36.966s, Critical Path: 4.81s
+INFO: 177 processes: 172 internal, 6 darwin-sandbox.
+INFO: Build completed successfully, 177 total actions
+//:lib_test                                                              PASSED in 0.1s
+
+Executed 1 out of 1 test: 1 test passes.
+There were tests whose specified size is too big. Use the --test_verbose_timeout_warnings command line option to see which ones these are.
+dev-platform bazel test: verified (exit 0)

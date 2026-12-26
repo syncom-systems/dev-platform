@@ -1,0 +1,32 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+WARNING: Build options --platform_suffix and --platforms have changed, discarding analysis cache (this can be expensive, see https://bazel.build/advanced/performance/iteration-speed).
+Analyzing: target //arith:jniLibs (0 packages loaded, 0 targets configured)
+Analyzing: target //arith:jniLibs (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //arith:jniLibs (1 packages loaded, 1502 targets configured).
+[377 / 396] Running Cargo build script rustix; 0s darwin-sandbox ... (3 actions, 2 running)
+[396 / 415] Running Cargo build script rustix; 1s darwin-sandbox ... (3 actions, 2 running)
+[401 / 423] Compiling Rust rlib lib v1.0.105 (36 files); 0s darwin-sandbox ... (3 actions, 2 running)
+[406 / 430] Compiling Rust rlib lib v0.2.192 (469 files); 1s darwin-sandbox ... (3 actions, 2 running)
+[412 / 431] Compiling Rust rlib lib v1.0.230 (20 files); 2s darwin-sandbox ... (3 actions, 2 running)
+[418 / 441] Compiling Rust rlib lib v1.0.230 (20 files); 3s darwin-sandbox ... (3 actions running)
+[422 / 445] Compiling Rust rlib lib v0.33.0 (22 files); 0s darwin-sandbox ... (3 actions running)
+[428 / 449] Compiling Rust rlib lib v2.15.0 (33 files); 0s darwin-sandbox ... (3 actions, 2 running)
+[432 / 451] Compiling Rust rlib lib v1.0.230 (20 files); 1s darwin-sandbox ... (3 actions, 2 running)
+[433 / 451] Compiling Rust rlib lib v1.0.230 (20 files); 2s darwin-sandbox ... (3 actions running)
+[434 / 451] Compiling Rust rlib lib v1.0.230 (20 files); 3s darwin-sandbox ... (3 actions running)
+[437 / 451] Compiling Rust rlib lib v1.1.7 (318 files); 2s darwin-sandbox ... (3 actions running)
+[440 / 451] Compiling Rust rlib lib v1.1.7 (318 files); 0s darwin-sandbox ... (3 actions running)
+[442 / 451] Compiling Rust rlib lib v1.1.7 (318 files); 1s darwin-sandbox ... (2 actions running)
+[444 / 451] Compiling Rust rlib lib v1.1.7 (318 files); 2s darwin-sandbox ... (2 actions running)
+[447 / 451] Compiling Rust rlib lib v0.33.0 (4 files); 0s darwin-sandbox
+[449 / 451] Compiling Rust cdylib arith_android (1 file); 0s darwin-sandbox
+INFO: Found 1 target...
+Target //arith:jniLibs up-to-date:
+  /Users/runner/Library/Caches/bazel/_bazel_runner/c4f2461475c8d40e93dff652ebc21190/execroot/_main/bazel-out/darwin_arm64-fastbuild/bin/arith/jniLibs
+INFO: Elapsed time: 20.289s, Critical Path: 8.75s
+INFO: 222 processes: 229 action cache hit, 167 internal, 55 darwin-sandbox.
+INFO: Build completed successfully, 222 total actions
+dev-platform bazel build: verified (exit 0)
