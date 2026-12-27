@@ -30,7 +30,8 @@ dp_golden_test(
     tags = ["manual"],
 )
 
-# a check program that reads a file of the project: it sees the files in `data`
+# a check program that reads a file of the project: it sees the files in `data`. The test is manual, so `//...` stays
+# the toolchains' own tests; it has a case of its own.
 dp_lean_report(
     name = "names",
     src = "Names.lean",
@@ -42,6 +43,7 @@ dp_golden_test(
     name = "names_test",
     golden = "names.golden",
     report = ":names",
+    tags = ["manual"],
 )
 
 # negative, built one by one: the same program without the file declared does not find it

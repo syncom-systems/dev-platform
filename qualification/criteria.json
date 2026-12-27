@@ -945,7 +945,7 @@
             "exit": 0,
             "verified": true,
             "cargo_invocations": 0,
-            "tests_passed": 14
+            "tests_passed": 13
           }
         }
       ]
@@ -1001,18 +1001,6 @@
           }
         },
         {
-          "name": "lean report reading an undeclared file",
-          "do": "bazel",
-          "args": [
-            "build",
-            "//lean:names_undeclared"
-          ],
-          "expect": {
-            "exit": "nonzero",
-            "output": "no such file or directory"
-          }
-        },
-        {
           "name": "charon user sysroot",
           "do": "bazel",
           "args": [
@@ -1061,6 +1049,48 @@
           ],
           "expect": {
             "output": "a project-defined Lean"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lean-report-data",
+      "group": "verify",
+      "consumer": "verify",
+      "hosts": [
+        "macos",
+        "linux"
+      ],
+      "criteria": [
+        "verification-toolchains"
+      ],
+      "summary": "a Lean check program reads the project's files it declares, and does not find one it does not declare",
+      "steps": [
+        {
+          "name": "a declared file",
+          "do": "bazel",
+          "args": [
+            "test",
+            "--test_output=errors",
+            "//lean:names_test"
+          ],
+          "expect": {
+            "exit": 0,
+            "verified": true,
+            "cargo_invocations": 0,
+            "tests_passed": 1
+          }
+        },
+        {
+          "name": "lean report reading an undeclared file",
+          "do": "bazel",
+          "args": [
+            "build",
+            "//lean:names_undeclared"
+          ],
+          "expect": {
+            "exit": "nonzero",
+            "output": "no such file or directory"
           }
         }
       ]

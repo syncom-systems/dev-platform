@@ -63,7 +63,7 @@ NEGATIVES = [
     ("charon user sysroot", "build", "//extract:own_sysroot", r"the sysroot is the release's"),
 ]
 # tests every positive run must pass: a test silently dropped from the fixture fails the evidence
-POSITIVE_TESTS = 14
+POSITIVE_TESTS = 13
 # the proof gate on each of its suites, accepted and defective (manual: not in //...)
 GATE_SUITES = 30
 # Aeneas's models type-checked against Aeneas's library (and Mathlib), a proof over one, and its axiom audit
@@ -182,6 +182,8 @@ def main() -> int:
         step("positive: every test", ["test", *flags, "//..."], "root", True, tests=POSITIVE_TESTS)
         suites = ["test", *flags, "//leangate:suites"]
         step("positive: every suite of the proof gate", suites, "root", True, tests=GATE_SUITES)
+        names = ["test", *flags, "//lean:names_test"]
+        step("positive: a lean report reads its declared file", names, "root", True, tests=1)
     if a.models != "no":
         step(
             "models checked by Lean, a proof over one, its axioms",
