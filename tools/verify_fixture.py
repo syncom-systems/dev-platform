@@ -60,6 +60,12 @@ NEGATIVES = [
         "//leangate:defect_undeclared_record",
         r"nothing recorded: the suite has problems no record can answer",
     ),
+    (
+        "lean replay of an unchecked proof",
+        "build",
+        "//leangate:kernel_bypass_replay",
+        r"declaration type mismatch",
+    ),
     ("charon user sysroot", "build", "//extract:own_sysroot", r"the sysroot is the release's"),
 ]
 # tests every positive run must pass: a test silently dropped from the fixture fails the evidence
@@ -184,6 +190,8 @@ def main() -> int:
         step("positive: every suite of the proof gate", suites, "root", True, tests=GATE_SUITES)
         names = ["test", *flags, "//lean:names_test"]
         step("positive: a lean report reads its declared file", names, "root", True, tests=1)
+        other = ["test", *flags, "//leangate:other_rules"]
+        step("positive: module-system code evaluated, and replayed", other, "root", True, tests=4)
     if a.models != "no":
         step(
             "models checked by Lean, a proof over one, its axioms",

@@ -6,7 +6,7 @@
 #
 # A new way to get a false or unstated claim through a build belongs here first, before the gate is changed to refuse it.
 
-load("@rules_rust//dev_platform:verify.bzl", "dp_lean_library", "dp_lean_proof_gate")
+load("@rules_rust//dev_platform:verify.bzl", "dp_golden_test", "dp_lean_library", "dp_lean_proof_gate", "dp_lean_replay", "dp_lean_report")
 
 _THEOREMS = [
     "Spec.closed",
@@ -83,6 +83,12 @@ _DEFECTS = {
         "statement": "Spec.target",
         "vacuity": "Spec.target.witness states",
     },
+}
+
+# suffix of a target -> the release's Lean it uses (4.35 is the default)
+_LEANS = {
+    "": None,
+    "_4_31": "@dp_lean_4_31//:toolchain",
 }
 
 _RELATIONS = {
@@ -345,4 +351,56 @@ dp_lean_library(
     srcs = ["JudgeCheck.lean"],
     modules = {"JudgeCheck": []},
     deps = ["@rules_rust//dev_platform/lean_gate:judge"],
+)
+
+# the suites used by the other Lean rules: a check program evaluates the module system's definitions, hidden bodies
+# included, and dp_lean_replay has the kernel check a library that no gate judges
+[
+    dp_lean_report(
+        name = "native_evaluated" + suffix,
+        src = "NativeEvaluated.lean",
+        lean = lean,
+        tags = ["manual"],
+        deps = [":native" + suffix],
+    )
+    for suffix, lean in _LEANS.items()
+]
+
+[
+    dp_lean_replay(
+        name = "native_replay" + suffix,
+        lean = lean,
+        library = ":native" + suffix,
+        tags = ["manual"],
+    )
+    for suffix, lean in _LEANS.items()
+]
+
+[
+    dp_golden_test(
+        name = "{}{}_test".format(report, suffix),
+        golden = report + ".golden",
+        report = ":" + report + suffix,
+        tags = ["manual"],
+    )
+    for report in ["native_evaluated", "native_replay"]
+    for suffix in _LEANS
+]
+
+test_suite(
+    name = "other_rules",
+    tags = ["manual"],
+    tests = [
+        ":native_evaluated_4_31_test",
+        ":native_evaluated_test",
+        ":native_replay_4_31_test",
+        ":native_replay_test",
+    ],
+)
+
+# negative: the declaration that skipped the kernel when it was compiled
+dp_lean_replay(
+    name = "kernel_bypass_replay",
+    library = ":kernel_bypass",
+    tags = ["manual"],
 )

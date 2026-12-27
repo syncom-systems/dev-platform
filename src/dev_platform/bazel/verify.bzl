@@ -700,7 +700,11 @@ dp_lean_toolchain = rule(
 )
 
 # a module of the module system (`module` header) compiles to these parts, all of which an importer may read
-_MODULE_PARTS = [".olean", ".olean.server", ".olean.private", ".ir"]
+def _module_parts(lean):
+    parts = [".olean", ".olean.server", ".olean.private", ".ir"]
+
+    # Lean 4.31 does not write it, 4.35 does: without it, code that a definition's compilation split off is not found
+    return parts + ([".ir.sig"] if int(lean.version.split(".")[1]) >= 35 else [])
 
 def _module_path(module):
     return module.replace(".", "/")
@@ -756,6 +760,10 @@ def _lean_compile(ctx, lean, src, module, module_system, outs, inputs, lean_path
     # a module that is (not) in the module system writes (only) the parts declared for it
     check = ('if [ -e "$O.server" ]; then echo "dev-platform: {} uses the module system; declare it" >&2; exit 1; fi; '
              .format(module)) if not module_system else ""
+    # a part the rules do not know would be dropped by the sandbox, and missed only by whoever needs it
+    known = [o.path for o in outs]
+    check += ('for f in "${{O%.olean}}".*; do case " {} " in *" $f "*) ;; *.src) ;; *) echo "dev-platform: Lean {} wrote $f for {}, ' +
+              'which the rules do not pass on" >&2; exit 1;; esac; done; ').format(" ".join(known), lean.version, module)
     # files the module reads at elaboration (include_str), laid out as in its package: "<copy>=<path in package>"
     root = src.path[:-len(_module_path(module) + ".lean")]
     staged = ["{}={}".format(f.path, f.path[len(root):]) for f in data if f.path.startswith(root)]
@@ -776,9 +784,9 @@ def _lean_compile(ctx, lean, src, module, module_system, outs, inputs, lean_path
         progress_message = "Checking Lean module {} (Lean {})".format(module, lean.version),
     )
 
-def _module_outputs(ctx, prefix, module, module_system):
+def _module_outputs(ctx, lean, prefix, module, module_system):
     base = "{}/{}".format(prefix, _module_path(module))
-    return [ctx.actions.declare_file(base + ext) for ext in (_MODULE_PARTS if module_system else [".olean"])]
+    return [ctx.actions.declare_file(base + ext) for ext in (_module_parts(lean) if module_system else [".olean"])]
 
 def _closure(module, graph, memo):
     # transitive imports within the library, iteratively (Starlark has no recursion)
@@ -824,7 +832,7 @@ def _lean_library_impl(ctx):
             fail("heavy_modules names {}, which is not a module of this library".format(m))
     dep_oleans = depset(transitive = [d[LeanInfo].oleans for d in ctx.attr.deps])
     dep_roots = depset(transitive = [d[LeanInfo].roots for d in ctx.attr.deps])
-    outs = {m: _module_outputs(ctx, "_lean/" + ctx.label.name, m, m in ctx.attr.module_system) for m in graph}
+    outs = {m: _module_outputs(ctx, lean, "_lean/" + ctx.label.name, m, m in ctx.attr.module_system) for m in graph}
     root, memo = None, {}
     for m in graph:
         if root == None:
@@ -888,7 +896,7 @@ def _lean_module_impl(ctx):
     lean = ctx.attr.lean[LeanToolchainInfo]
     _same_lean(ctx.label, lean, ctx.attr.deps)
     module = ctx.label.name
-    outs = _module_outputs(ctx, "lib", module, ctx.attr.module_system)
+    outs = _module_outputs(ctx, lean, "lib", module, ctx.attr.module_system)
     root = outs[0].path[:-len(_module_path(module) + ".olean")].rstrip("/")
     dep_oleans = depset(transitive = [d[LeanInfo].oleans for d in ctx.attr.deps])
     dep_roots = depset(transitive = [d[LeanInfo].roots for d in ctx.attr.deps])
@@ -1008,7 +1016,7 @@ def _lean_gate_resources(_os, _inputs):
 def _lean_library_path(lean):
     return lean.lean.path[:-len("/bin/lean")] + "/lib/lean"
 
-def _lean_gate_read(ctx, lean, info, program, name, args):
+def _lean_gate_read(ctx, lean, info, program, name, args, heavy = False):
     """Runs one reading program over the compiled suite. Its output and its exit status are files: a refusal is a
     verdict, made by the judge. A Lean ended by a signal says nothing about the suite and fails the action."""
     log = ctx.actions.declare_file("{}.gate/{}.log".format(ctx.label.name, name))
@@ -1026,10 +1034,60 @@ def _lean_gate_read(ctx, lean, info, program, name, args):
         env = {"LEAN_PATH": ":".join([_lean_library_path(lean)] + info.roots.to_list())},
         execution_requirements = _LEAN_EXEC,
         mnemonic = "DpLeanProofGate",
-        resource_set = _lean_gate_resources,
+        resource_set = _lean_heavy_resources if heavy else _lean_gate_resources,
         progress_message = "Reading the compiled proofs of {} ({})".format(ctx.attr.library.label, name),
     )
     return [log, status]
+
+# <report> then <module> <log> <status> for each: a module counts as replayed only if its run ended well and its last
+# line says so, for that module
+_LEAN_REPLAY_COLLECT = """set -eu
+out="$1"; shift
+: > "$out"
+refused=0
+while [ $# -gt 0 ]; do
+  last="$(tail -n 1 "$2")"
+  if [ "$(cat "$3")" = 0 ] && grep -qF '"k":"replayed"' <<< "$last" && grep -qF '"module":"'"$1"'"' <<< "$last"; then
+    echo "replayed $1" >> "$out"
+  else
+    echo "dev-platform: the kernel replay refused $1:" >&2; cat "$2" >&2; refused=1
+  fi
+  shift 3
+done
+exit "$refused"
+"""
+
+def _lean_replay_impl(ctx):
+    lean, info = ctx.attr.lean[LeanToolchainInfo], ctx.attr.library[LeanInfo]
+    _same_lean(ctx.label, lean, [ctx.attr.library])
+    modules = sorted(info.project_modules.to_list())
+    for m in ctx.attr.heavy_modules:
+        if m not in modules:
+            fail("heavy_modules names {}, which is not a module of the library".format(m))
+    runs = [_lean_gate_read(ctx, lean, info, ctx.file._replay, m, [m], heavy = m in ctx.attr.heavy_modules) for m in modules]
+    out = ctx.actions.declare_file(ctx.label.name + ".txt")
+
+    ctx.actions.run_shell(
+        command = _LEAN_REPLAY_COLLECT,
+        arguments = [out.path] + [a for m, files in zip(modules, runs) for a in [m, files[0].path, files[1].path]],
+        inputs = [f for files in runs for f in files],
+        outputs = [out],
+        mnemonic = "DpLeanReplay",
+        progress_message = "Collecting the kernel replay of {}".format(ctx.attr.library.label),
+    )
+    return [DefaultInfo(files = depset([out]))]
+
+dp_lean_replay = rule(
+    implementation = _lean_replay_impl,
+    doc = """Has the kernel check every declaration of a library again, module by module, private parts and the project's
+libraries it depends on included. The report has a line `replayed <module>` for each; a refused module fails the build.
+The proof gate does this for the library it judges; this rule is for modules that no gate judges.""",
+    attrs = dict({
+        "library": attr.label(providers = [LeanInfo], mandatory = True),
+        "heavy_modules": attr.string_list(doc = "as in dp_lean_library, for the replay"),
+        "_replay": attr.label(default = "//dev_platform/lean_gate:kernel_replay.lean", allow_single_file = True),
+    }, **_LEAN_ATTR),
+)
 
 def _lean_proof_gate_report_impl(ctx):
     lean, info = ctx.attr.lean[LeanToolchainInfo], ctx.attr.library[LeanInfo]

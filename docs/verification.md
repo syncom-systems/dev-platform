@@ -164,6 +164,10 @@ dp_golden_test(name = "audit_test", report = ":audit", golden = "register.golden
   from the root of the workspace (`IO.FS.lines "pkg/names.txt"`). A file it does not name is not there.
 - **Heavy modules.** `heavy_modules` names the modules whose check takes many gigabytes, such as large kernel
   computations. Bazel reserves 20 GB for each, so on a machine with up to 48 GB no two run side by side.
+- **Replay.** `dp_lean_replay(name = "replay", library = ":order")` has the kernel check every declaration of a library
+  again, private parts and the project's libraries it depends on included. Its report has a line `replayed <module>` for
+  each, and a refused module fails the build. The [proof gate](#the-proof-gate) does this for the library it judges;
+  this rule is for modules that no gate judges.
 - **Golden test.** `dp_golden_test` passes only when the report equals its golden file byte for byte.
 - **For a suite, use the [proof gate](#the-proof-gate).** An axiom audit covers the theorems it names, and says nothing
   about whether their premises can hold or whether a definition changed under them.
