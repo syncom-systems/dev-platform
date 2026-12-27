@@ -43,6 +43,12 @@ NEGATIVES = [
     ("golden file differs", "test", "//lean:audit_wrong_golden", r"the report differs from its golden file"),
     ("proof gate: a defect", "test", "//leangate:defect_undeclared", r"declaration: Spec\.cheat is axiom"),
     (
+        "lean report reading an undeclared file",
+        "build",
+        "//lean:names_undeclared",
+        r"no such file or directory",
+    ),
+    (
         "proof gate: a sound suite declared defective",
         "test",
         "//leangate:sound_declared_defective",
@@ -176,6 +182,8 @@ def main() -> int:
         step("positive: every test", ["test", *flags, "//..."], "root", True, tests=POSITIVE_TESTS)
         suites = ["test", *flags, "//leangate:suites"]
         step("positive: every suite of the proof gate", suites, "root", True, tests=GATE_SUITES)
+        names = ["test", *flags, "//lean:names_test"]
+        step("positive: a lean report reads its declared file", names, "root", True, tests=1)
     if a.models != "no":
         step(
             "models checked by Lean, a proof over one, its axioms",

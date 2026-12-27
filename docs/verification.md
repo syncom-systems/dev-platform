@@ -160,6 +160,10 @@ dp_golden_test(name = "audit_test", report = ":audit", golden = "register.golden
   project's own is refused by the authority check and at analysis.
 - **Cargo is trapped.** Lean can run processes while it elaborates, so each Lean action puts a recording `cargo`
   and `rustup` first on its `PATH` and fails if either ran.
+- **A report's data.** A check program that reads files of the project names them in `data`, and opens them by their path
+  from the root of the workspace (`IO.FS.lines "pkg/names.txt"`). A file it does not name is not there.
+- **Heavy modules.** `heavy_modules` names the modules whose check takes many gigabytes, such as large kernel
+  computations. Bazel reserves 20 GB for each, so on a machine with up to 48 GB no two run side by side.
 - **Golden test.** `dp_golden_test` passes only when the report equals its golden file byte for byte.
 - **For a suite, use the [proof gate](#the-proof-gate).** An axiom audit covers the theorems it names, and says nothing
   about whether their premises can hold or whether a definition changed under them.

@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+Added:
+- `dp_lean_report` takes `data`: files of the project that the check program reads.
+- `dp_lean_library` takes `heavy_modules`: modules whose check takes many gigabytes. Bazel reserves 20 GB for each, so
+  that no two run side by side on a machine with up to 48 GB.
 
 ## 0.21.0
 Fixed:
