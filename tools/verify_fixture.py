@@ -42,7 +42,12 @@ NEGATIVES = [
     ("lean reaching the network", "build", "//leanbad:network", r"no network while checking"),
     ("golden file differs", "test", "//lean:audit_wrong_golden", r"the report differs from its golden file"),
     ("proof gate: a defect", "test", "//leangate:defect_undeclared", r"declaration: Spec\.cheat is axiom"),
-    ("lean report reading an undeclared file", "build", "//lean:names_undeclared", r"no such file or directory"),
+    (
+        "lean report reading an undeclared file",
+        "build",
+        "//lean:names_undeclared",
+        r"no such file or directory",
+    ),
     (
         "proof gate: a sound suite declared defective",
         "test",
