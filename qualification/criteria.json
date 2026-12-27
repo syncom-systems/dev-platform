@@ -1096,6 +1096,48 @@
       ]
     },
     {
+      "id": "lean-module-system-use",
+      "group": "verify",
+      "consumer": "verify",
+      "hosts": [
+        "macos",
+        "linux"
+      ],
+      "criteria": [
+        "verification-toolchains"
+      ],
+      "summary": "a check program evaluates the module system's definitions on both Leans, and dp_lean_replay accepts a checked library and refuses a proof that skipped the kernel",
+      "steps": [
+        {
+          "name": "evaluated and replayed",
+          "do": "bazel",
+          "args": [
+            "test",
+            "--test_output=errors",
+            "//leangate:other_rules"
+          ],
+          "expect": {
+            "exit": 0,
+            "verified": true,
+            "cargo_invocations": 0,
+            "tests_passed": 4
+          }
+        },
+        {
+          "name": "a proof that skipped the kernel",
+          "do": "bazel",
+          "args": [
+            "build",
+            "//leangate:kernel_bypass_replay"
+          ],
+          "expect": {
+            "exit": "nonzero",
+            "output": "declaration type mismatch"
+          }
+        }
+      ]
+    },
+    {
       "id": "lean-proof-gate",
       "group": "verify",
       "consumer": "verify",

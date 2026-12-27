@@ -5,6 +5,12 @@ Added:
 - `dp_lean_report` takes `data`: files of the project that the check program reads.
 - `dp_lean_library` takes `heavy_modules`: modules whose check takes many gigabytes. Bazel reserves 20 GB for each, so
   that no two run side by side on a machine with up to 48 GB.
+- `dp_lean_replay`: the kernel checks every declaration of a library again, for modules that no proof gate judges.
+
+Fixed:
+- A check program can evaluate definitions of Lean 4.35's module system. The Lean rules did not pass on one of the files
+  that Lean 4.35 writes for such a module (`.ir.sig`), so evaluation failed with "IR of declaration ... not available".
+  No proof or verdict was affected. A part the rules do not know now fails the check that wrote it.
 
 ## 0.21.0
 Fixed:
