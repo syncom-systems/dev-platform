@@ -42,6 +42,7 @@ NEGATIVES = [
     ("lean reaching the network", "build", "//leanbad:network", r"no network while checking"),
     ("golden file differs", "test", "//lean:audit_wrong_golden", r"the report differs from its golden file"),
     ("proof gate: a defect", "test", "//leangate:defect_undeclared", r"declaration: Spec\.cheat is axiom"),
+    ("lean report reading an undeclared file", "build", "//lean:names_undeclared", r"no such file or directory"),
     (
         "proof gate: a sound suite declared defective",
         "test",
@@ -57,7 +58,7 @@ NEGATIVES = [
     ("charon user sysroot", "build", "//extract:own_sysroot", r"the sysroot is the release's"),
 ]
 # tests every positive run must pass: a test silently dropped from the fixture fails the evidence
-POSITIVE_TESTS = 13
+POSITIVE_TESTS = 14
 # the proof gate on each of its suites, accepted and defective (manual: not in //...)
 GATE_SUITES = 30
 # Aeneas's models type-checked against Aeneas's library (and Mathlib), a proof over one, and its axiom audit

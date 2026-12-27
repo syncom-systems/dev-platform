@@ -742,7 +742,12 @@ def _same_lean(label, lean, deps):
                 lean.version,
             ))
 
-def _lean_compile(ctx, lean, src, module, module_system, outs, inputs, lean_path, options, warnings_as_errors, data = []):
+# A resource set takes no parameter, so there is one size. It is more than half of what Bazel gives local actions on a
+# 48 GB machine (two thirds of its memory). A machine with less than this still runs the action, but nothing beside it.
+def _lean_heavy_resources(_os, _inputs):
+    return {"cpu": 1, "memory": 20000}
+
+def _lean_compile(ctx, lean, src, module, module_system, outs, inputs, lean_path, options, warnings_as_errors, data = [], heavy = False):
     """One module, checked by `lean` from a private copy laid out by module name: Lean resolves symlinks and
     insists the source lies under its root, which the sandbox's symlinked inputs do not. Only the declared
     imports' compiled files are inputs, so an undeclared import fails."""
@@ -766,6 +771,7 @@ def _lean_compile(ctx, lean, src, module, module_system, outs, inputs, lean_path
         outputs = outs,
         env = {"LEAN_PATH": ":".join(lean_path)},
         execution_requirements = _LEAN_EXEC,
+        resource_set = _lean_heavy_resources if heavy else None,
         mnemonic = "DpLeanCheck",
         progress_message = "Checking Lean module {} (Lean {})".format(module, lean.version),
     )
@@ -813,6 +819,9 @@ def _lean_library_impl(ctx):
     for m in ctx.attr.module_system:
         if m not in graph:
             fail("module_system names {}, which is not a module of this library".format(m))
+    for m in ctx.attr.heavy_modules:
+        if m not in graph:
+            fail("heavy_modules names {}, which is not a module of this library".format(m))
     dep_oleans = depset(transitive = [d[LeanInfo].oleans for d in ctx.attr.deps])
     dep_roots = depset(transitive = [d[LeanInfo].roots for d in ctx.attr.deps])
     outs = {m: _module_outputs(ctx, "_lean/" + ctx.label.name, m, m in ctx.attr.module_system) for m in graph}
@@ -832,6 +841,7 @@ def _lean_library_impl(ctx):
             [root] + dep_roots.to_list(),
             _lean_options(ctx.label, ctx.attr.options),
             True,
+            heavy = m in ctx.attr.heavy_modules,
         )
     files = [f for m in graph for f in outs[m]]
     return [
@@ -865,6 +875,10 @@ with a `module` header. Dependencies (other libraries, the release's Lean packag
         "src_root": attr.string(doc = "directory, relative to the package, that module names are relative to"),
         "modules": attr.string_list_dict(mandatory = True),
         "module_system": attr.string_list(),
+        "heavy_modules": attr.string_list(
+            doc = "modules whose check takes many gigabytes (large kernel computations): Bazel reserves 20 GB for each, " +
+                  "so that on most machines no two run side by side",
+        ),
         "options": attr.string_list(doc = "Lean options, `name=value`"),
         "deps": attr.label_list(providers = [LeanInfo]),
     }, **_LEAN_ATTR),
@@ -928,7 +942,7 @@ def _lean_report_impl(ctx):
                   'if "$1" -DwarningAsError=true --root="$stage" "$stage/Check.lean" > "$3"; then rm -rf "$stage"; ' +
                   'else cat "$3" >&2; exit 1; fi\n' + _TRAP_CHECK,
         arguments = [lean.lean.path, ctx.file.src.path, out.path],
-        inputs = depset([ctx.file.src], transitive = [lean.files, oleans]),
+        inputs = depset([ctx.file.src] + ctx.files.data, transitive = [lean.files, oleans]),
         tools = [lean.lean],
         outputs = [out],
         env = {"LEAN_PATH": ":".join(roots.to_list())},
@@ -944,6 +958,10 @@ dp_lean_report = rule(
     attrs = dict({
         "src": attr.label(allow_single_file = [".lean"], mandatory = True),
         "deps": attr.label_list(providers = [LeanInfo], mandatory = True),
+        "data": attr.label_list(
+            allow_files = True,
+            doc = "files the program reads, by their path from the root of the workspace",
+        ),
     }, **_LEAN_ATTR),
 )
 

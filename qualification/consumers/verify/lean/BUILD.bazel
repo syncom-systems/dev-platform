@@ -3,6 +3,7 @@ load("@rules_rust//dev_platform:verify.bzl", "dp_golden_test", "dp_lean_library"
 dp_lean_library(
     name = "order",
     srcs = ["Order/Basic.lean", "Order/Total.lean"],
+    heavy_modules = ["Order.Total"],
     modules = {
         "Order.Basic": [],
         "Order.Total": ["Order.Basic"],
@@ -27,4 +28,26 @@ dp_golden_test(
     golden = "wrong.golden",
     report = ":audit",
     tags = ["manual"],
+)
+
+# a check program that reads a file of the project: it sees the files in `data`
+dp_lean_report(
+    name = "names",
+    src = "Names.lean",
+    data = ["names.txt"],
+    deps = [":order"],
+)
+
+dp_golden_test(
+    name = "names_test",
+    golden = "names.golden",
+    report = ":names",
+)
+
+# negative, built one by one: the same program without the file declared does not find it
+dp_lean_report(
+    name = "names_undeclared",
+    src = "Names.lean",
+    tags = ["manual"],
+    deps = [":order"],
 )

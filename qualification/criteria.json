@@ -945,7 +945,7 @@
             "exit": 0,
             "verified": true,
             "cargo_invocations": 0,
-            "tests_passed": 13
+            "tests_passed": 14
           }
         }
       ]
@@ -998,6 +998,18 @@
           "expect": {
             "exit": "nonzero",
             "output": "the report differs from its golden file"
+          }
+        },
+        {
+          "name": "lean report reading an undeclared file",
+          "do": "bazel",
+          "args": [
+            "build",
+            "//lean:names_undeclared"
+          ],
+          "expect": {
+            "exit": "nonzero",
+            "output": "no such file or directory"
           }
         },
         {
