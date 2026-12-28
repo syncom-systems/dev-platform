@@ -807,10 +807,12 @@ def platform_rc(manifest: dict, profile: str, release: str, cache: Path, host: s
 @dataclass(frozen=True)
 class Places:
     """Where Bazel keeps its state, chosen by the launcher's caller (never by the project): None is Bazel's
-    default. The repository cache also holds repository contents Bazel reuses without re-verifying them."""
+    default. The repository cache also holds repository contents Bazel reuses without re-verifying them.
+    `wait` is False when Bazel should fail (its exit code 9) while another command uses that state."""
 
     output_user_root: Path | None = None
     repository_cache: Path | None = None
+    wait: bool = True
 
 
 DEFAULT_PLACES = Places()
@@ -970,6 +972,8 @@ def startup_flags(rc: Path, places: Places = DEFAULT_PLACES) -> list[str]:
     out = ["--nohome_rc", "--nosystem_rc", f"--bazelrc={rc}"]
     if places.output_user_root:
         out.append(f"--output_user_root={places.output_user_root}")
+    if not places.wait:
+        out.append("--noblock_for_lock")
     return out
 
 

@@ -10,6 +10,8 @@ Added:
 - `dp_lean_test` (verify profile): runs Lean on one file against the libraries it depends on and tests the verdict. Lean
   must accept the file, or refuse it with a given message. Of a sealed library the file reads the exported view only, and
   with `evaluates` also the compiled code. A project can so test what its interfaces allow and what they refuse.
+- `dev-platform bazel --no-wait`: fails with Bazel's exit code 9 when another Bazel command is running for the project,
+  instead of waiting for it. For editor and agent hooks, which must not hang during a long build.
 
 Changed:
 - `--audit` reads the version of a rustc that no compile has used yet from the toolchain repository it belongs to. It

@@ -270,6 +270,12 @@ class RcScan(unittest.TestCase):
 
 
 class EffectiveArguments(unittest.TestCase):
+    def test_no_wait_is_a_startup_option_and_not_the_default(self):
+        rc = Path("/c/p.bazelrc")
+        self.assertNotIn("--noblock_for_lock", bl.argv("bazel", "test", ["//a"], Path("/c/rr"), rc))
+        a = bl.argv("bazel", "test", ["//a"], Path("/c/rr"), rc, places=bl.Places(wait=False))
+        self.assertLess(a.index("--noblock_for_lock"), a.index("test"))
+
     def test_launcher_options_follow_the_users_and_precede_double_dash(self):
         a = bl.argv(
             "bazel",
