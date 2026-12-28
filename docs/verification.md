@@ -164,6 +164,10 @@ dp_golden_test(name = "audit_test", report = ":audit", golden = "register.golden
   from the root of the workspace (`IO.FS.lines "pkg/names.txt"`). A file it does not name is not there.
 - **Heavy modules.** `heavy_modules` names the modules whose check takes many gigabytes, such as large kernel
   computations. Bazel reserves 20 GB for each, so on a machine with up to 48 GB no two run side by side.
+- **Sealed libraries.** With `sealed = True`, an importer of the library reads each module's exported view only: what it
+  states, not its proofs, private declarations or unexposed bodies. See [below](#sealed-libraries).
+- **Shared module names.** Lean looks for `A.B` and `A.C` in one directory. Libraries of one Bazel package that share a
+  top-level name `A` therefore name the same `out_dir`.
 - **Replay.** `dp_lean_replay(name = "replay", library = ":order")` has the kernel check every declaration of a library
   again, private parts and the project's libraries it depends on included. Its report has a line `replayed <module>` for
   each, and a refused module fails the build. The [proof gate](#the-proof-gate) does this for the library it judges;
@@ -171,6 +175,44 @@ dp_golden_test(name = "audit_test", report = ":audit", golden = "register.golden
 - **Golden test.** `dp_golden_test` passes only when the report equals its golden file byte for byte.
 - **For a suite, use the [proof gate](#the-proof-gate).** An axiom audit covers the theorems it names, and says nothing
   about whether their premises can hold or whether a definition changed under them.
+
+### Sealed libraries
+
+Lean's module system (a file that starts with `module`) lets a module hide proofs, private declarations and the bodies of
+definitions. Any importer can still ask for them with `import all`. A sealed library does not hand them out:
+
+```starlark
+dp_lean_library(
+    name = "counter",
+    srcs = ["Counter.lean"],
+    modules = {"Counter": []},
+    module_system = ["Counter"],
+    sealed = True,
+)
+
+dp_lean_library(
+    name = "inside",
+    srcs = ["Inside.lean"],
+    modules = {"Inside": []},
+    module_system = ["Inside"],
+    import_all = {"Inside": ["Counter"]},    # Inside may `import all Counter`
+    deps = [":counter"],
+)
+```
+
+- **Private access is granted by name.** Without the grant, `import all Counter` fails: the private parts are not among
+  the action's files. This holds between the modules of the sealed library too.
+- **A change to a proof stays local.** Importers are checked again only when the exported view changes. That view holds
+  the statements, the exposed bodies and the axioms each theorem rests on, so another proof of the same statement from
+  the same axioms re-checks its own module and no importer.
+- **Files outside the module system** get every part of what they import, because Lean always reads all of it. Their
+  library says so with `unsealed_deps` in place of `deps`. It then has no module in `module_system`.
+- **Checks still see everything.** `dp_lean_report`, `dp_lean_replay` and the proof gate read all parts of a sealed
+  library.
+- **Not hidden.** Lean generates public eliminators (`casesOn`, `rec`) for every inductive type, so an importer can still
+  take a value apart, also when its constructor is private.
+- **Tactics and macros.** An importer that runs a library's own tactics or macros needs their compiled code, which is not
+  in the exported view. Leave such a library unsealed.
 
 ### What a Lean check can reach
 

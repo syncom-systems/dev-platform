@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+Added:
+- `dp_lean_library` takes `sealed` (ADR 0034): importers of the library read each module's exported view only, not its
+  proofs, private declarations or unexposed bodies. A change to a proof then does not re-check them. `import_all` grants a
+  module the private parts of the sealed modules it names, and `unsealed_deps` gives a library outside the module system
+  all parts of what it depends on. Libraries that are not sealed are read as before.
+- `dp_lean_library` takes `out_dir`, so that several libraries of one package can share a top-level module name.
 
 ## 0.22.0
 Added:

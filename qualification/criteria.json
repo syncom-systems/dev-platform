@@ -1138,6 +1138,98 @@
       ]
     },
     {
+      "id": "lean-sealed-library",
+      "group": "verify",
+      "consumer": "verify",
+      "hosts": [
+        "macos",
+        "linux"
+      ],
+      "criteria": [
+        "verification-toolchains"
+      ],
+      "summary": "an importer of a sealed Lean library reads its exported view only, on both Leans: private access is granted by name or refused, and the kernel still checks every part",
+      "steps": [
+        {
+          "name": "clients, a granted import, a file outside the module system, replayed",
+          "do": "bazel",
+          "args": [
+            "test",
+            "--test_output=errors",
+            "//leansealed:sealed"
+          ],
+          "expect": {
+            "exit": 0,
+            "verified": true,
+            "cargo_invocations": 0,
+            "tests_passed": 4
+          }
+        },
+        {
+          "name": "a client of the exported view",
+          "do": "bazel",
+          "args": [
+            "build",
+            "//leansealed:client",
+            "//leansealed:client_4_31"
+          ],
+          "expect": {
+            "exit": 0,
+            "verified": true,
+            "cargo_invocations": 0
+          }
+        },
+        {
+          "name": "a private import nobody granted",
+          "do": "bazel",
+          "args": [
+            "build",
+            "//leansealed:ungranted"
+          ],
+          "expect": {
+            "exit": "nonzero",
+            "output": "missing data file for module Sealed\\.Counter"
+          }
+        },
+        {
+          "name": "a private import nobody granted, Lean 4.31",
+          "do": "bazel",
+          "args": [
+            "build",
+            "//leansealed:ungranted_4_31"
+          ],
+          "expect": {
+            "exit": "nonzero",
+            "output": "missing data file for module Sealed\\.Counter"
+          }
+        },
+        {
+          "name": "a file outside the module system that does not say it reads everything",
+          "do": "bazel",
+          "args": [
+            "build",
+            "//leansealed:outside_unsaid"
+          ],
+          "expect": {
+            "exit": "nonzero",
+            "output": "name the dependency in unsealed_deps"
+          }
+        },
+        {
+          "name": "a sorry above a sealed library",
+          "do": "bazel",
+          "args": [
+            "build",
+            "//leansealed:unproved"
+          ],
+          "expect": {
+            "exit": "nonzero",
+            "output": "declaration uses `sorry`"
+          }
+        }
+      ]
+    },
+    {
       "id": "lean-proof-gate",
       "group": "verify",
       "consumer": "verify",
