@@ -1,0 +1,20 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //lean:names_undeclared (0 packages loaded, 0 targets configured)
+Analyzing: target //lean:names_undeclared (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //lean:names_undeclared (0 packages loaded, 1 target configured).
+[1 / 2] Running Lean check //lean:names_undeclared; 2s darwin-sandbox
+[1 / 2] Running Lean check //lean:names_undeclared; 12s darwin-sandbox
+ERROR: /Users/runner/work/_temp/q/consumers/verify/lean/BUILD.bazel:50:15: Running Lean check //lean:names_undeclared failed: (Exit 1): bash failed: error executing DpLeanReport command (from dp_lean_report rule target //lean:names_undeclared) /bin/bash -c ... (remaining 5 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+bazel-out/darwin_arm64-fastbuild/bin/lean/names_undeclared.txt.src/Check.lean:5:0: error: no such file or directory (error code: 2)
+  file: lean/names.txt
+Target //lean:names_undeclared failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 24.176s, Critical Path: 23.46s
+INFO: 2 processes: 2 internal.
+ERROR: Build did NOT complete successfully
+dev-platform bazel build: NOT verified (exit 1)

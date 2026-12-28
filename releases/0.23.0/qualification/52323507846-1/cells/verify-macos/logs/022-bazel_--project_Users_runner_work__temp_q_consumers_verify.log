@@ -1,0 +1,19 @@
+bazel-out/darwin_arm64-fastbuild/bin/leansealed/_lean/ungranted_4_31/Sealed/Inside.olean.src/Sealed/Inside.lean:1:0: error: missing data file for module Sealed.Counter
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //leansealed:ungranted_4_31 (0 packages loaded, 0 targets configured)
+Analyzing: target //leansealed:ungranted_4_31 (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //leansealed:ungranted_4_31 (0 packages loaded, 2 targets configured).
+[1 / 3] Checking Lean module Sealed.Counter (Lean 4.31.0); 0s darwin-sandbox
+[2 / 3] [Prepa] Checking Lean module Sealed.Inside (Lean 4.31.0)
+ERROR: /Users/runner/work/_temp/q/consumers/verify/leansealed/BUILD.bazel:118:20: Checking Lean module Sealed.Inside (Lean 4.31.0) failed: (Exit 1): bash failed: error executing DpLeanCheck command (from dp_lean_library rule target //leansealed:ungranted_4_31) /bin/bash -c ... (remaining 12 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+Target //leansealed:ungranted_4_31 failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 3.271s, Critical Path: 2.52s
+INFO: 3 processes: 2 internal, 1 darwin-sandbox.
+ERROR: Build did NOT complete successfully
+dev-platform bazel build: NOT verified (exit 1)
