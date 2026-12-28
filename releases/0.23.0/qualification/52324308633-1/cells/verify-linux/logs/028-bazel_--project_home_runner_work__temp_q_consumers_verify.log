@@ -1,0 +1,102 @@
+//leangate:assumed_statement_refused                                     PASSED in 0.0s
+//leangate:axiom_below_refused                                           PASSED in 0.1s
+//leangate:axiom_refused                                                 PASSED in 0.0s
+//leangate:empty_relation_refused                                        PASSED in 0.0s
+//leangate:empty_universe_refused                                        PASSED in 0.1s
+//leangate:honest_4_31_gate                                              PASSED in 0.0s
+//leangate:honest_gate                                                   PASSED in 0.0s
+//leangate:implemented_by_refused                                        PASSED in 0.0s
+//leangate:kernel_bypass_refused                                         PASSED in 0.0s
+//leangate:layered_gate                                                  PASSED in 0.0s
+//leangate:missing_theorem_refused                                       PASSED in 0.0s
+//leangate:native_4_31_gate                                              PASSED in 0.0s
+//leangate:native_decide_refused                                         PASSED in 0.0s
+//leangate:native_gate                                                   PASSED in 0.1s
+//leangate:obliged_gate                                                  PASSED in 0.0s
+//leangate:outcome_of_another_decision_refused                           PASSED in 0.0s
+//leangate:own_elaborator_refused                                        PASSED in 0.0s
+//leangate:partial_declared_total_refused                                PASSED in 0.0s
+//leangate:redefined_under_statement_refused                             PASSED in 0.1s
+//leangate:silent_somewhere_refused                                      PASSED in 0.0s
+//leangate:sorry_refused                                                 PASSED in 0.0s
+//leangate:substituted_statement_refused                                 PASSED in 0.0s
+//leangate:total_over_nothing_refused                                    PASSED in 0.0s
+//leangate:total_without_determinacy_refused                             PASSED in 0.1s
+//leangate:two_outcomes_refused                                          PASSED in 0.0s
+//leangate:unreached_outcome_refused                                     PASSED in 0.0s
+//leangate:vacuous_premise_refused                                       PASSED in 0.0s
+//leangate:weakened_determinacy_refused                                  PASSED in 0.0s
+//leangate:witness_of_other_premises_refused                             PASSED in 0.1s
+//leangate:witnessed_gate                                                PASSED in 0.0s
+
+Executed 30 out of 30 tests: 30 tests pass.
+There were tests whose specified size is too big. Use the --test_verbose_timeout_warnings command line option to see which ones these are.
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: 30 targets (0 packages loaded, 0 targets configured)
+Analyzing: 30 targets (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed 30 targets (0 packages loaded, 76 targets configured).
+[18 / 47] Reading the compiled proofs of @@//leangate:unreached_outcome (replay.Spec); 1s linux-sandbox ... (4 actions, 3 running)
+[35 / 79] Reading the compiled proofs of @@//leangate:weakened_determinacy (replay.Spec); 1s linux-sandbox ... (4 actions running)
+[38 / 89] Reading the compiled proofs of @@//leangate:axiom_below (replay.Above.Spec); 1s linux-sandbox ... (4 actions running)
+[60 / 125] Reading the compiled proofs of @@//leangate:outcome_of_another_decision (replay.Spec); 1s linux-sandbox ... (4 actions, 3 running)
+[81 / 160] Reading the compiled proofs of @@//leangate:empty_relation (replay.Spec); 0s linux-sandbox ... (4 actions, 3 running)
+[94 / 182] Reading the compiled proofs of @@//leangate:obliged (replay.Spec); 1s linux-sandbox ... (4 actions running)
+[108 / 205] Reading the compiled proofs of @@//leangate:own_elaborator (replay.Spec); 2s linux-sandbox ... (4 actions running)
+[113 / 206] Reading the compiled proofs of @@//leangate:own_elaborator (replay.Spec); 3s linux-sandbox ... (4 actions running)
+[116 / 206] Reading the compiled proofs of @@//leangate:witnessed (facts); 2s linux-sandbox ... (4 actions running)
+[117 / 206] Reading the compiled proofs of @@//leangate:silent_somewhere (facts); 2s linux-sandbox ... (4 actions running)
+[132 / 228] Reading the compiled proofs of @@//leangate:own_elaborator (facts); 4s linux-sandbox ... (4 actions, 3 running)
+[134 / 228] Reading the compiled proofs of @@//leangate:own_elaborator (facts); 5s linux-sandbox ... (4 actions running)
+[141 / 239] Reading the compiled proofs of @@//leangate:redefined_under_statement (facts); 2s linux-sandbox ... (4 actions running)
+[148 / 250] Reading the compiled proofs of @@//leangate:implemented_by (facts); 2s linux-sandbox ... (4 actions running)
+[157 / 261] Reading the compiled proofs of @@//leangate:honest_4_31 (replay.Spec); 1s linux-sandbox ... (4 actions running)
+[158 / 261] Reading the compiled proofs of @@//leangate:kernel_bypass (replay.Spec); 1s linux-sandbox ... (4 actions, 3 running)
+[159 / 261] Reading the compiled proofs of @@//leangate:kernel_bypass (replay.Spec); 3s linux-sandbox ... (4 actions, 3 running)
+[167 / 273] Reading the compiled proofs of @@//leangate:honest_4_31 (facts); 2s linux-sandbox ... (4 actions running)
+[175 / 284] Reading the compiled proofs of @@//leangate:two_outcomes (facts); 2s linux-sandbox ... (4 actions, 3 running)
+[176 / 284] Reading the compiled proofs of @@//leangate:kernel_bypass (facts); 3s linux-sandbox ... (4 actions running)
+[178 / 284] Reading the compiled proofs of @@//leangate:kernel_bypass (facts); 4s linux-sandbox ... (4 actions running)
+[188 / 286] Reading the compiled proofs of @@//leangate:native_4_31 (facts); 2s linux-sandbox ... (4 actions running)
+[199 / 308] Reading the compiled proofs of @@//leangate:outcome_of_another_decision (facts); 2s linux-sandbox ... (4 actions running)
+[203 / 309] Reading the compiled proofs of @@//leangate:sorry (replay.Spec); 1s linux-sandbox ... (4 actions running)
+[204 / 309] Reading the compiled proofs of @@//leangate:native_4_31 (premises); 1s linux-sandbox ... (4 actions running)
+[206 / 309] Reading the compiled proofs of @@//leangate:axiom (facts); 2s linux-sandbox ... (4 actions, 3 running)
+[209 / 309] Reading the compiled proofs of @@//leangate:native (premises); 1s linux-sandbox ... (4 actions, 3 running)
+[210 / 309] Reading the compiled proofs of @@//leangate:partial_declared_total (facts); 2s linux-sandbox ... (4 actions running)
+[213 / 309] Reading the compiled proofs of @@//leangate:kernel_bypass (premises); 2s linux-sandbox ... (4 actions running)
+[222 / 322] Reading the compiled proofs of @@//leangate:kernel_bypass (premises); 3s linux-sandbox ... (4 actions running)
+[229 / 324] Reading the compiled proofs of @@//leangate:assumed_statement (facts); 2s linux-sandbox ... (4 actions, 3 running)
+[231 / 324] Reading the compiled proofs of @@//leangate:silent_somewhere (obligations); 1s linux-sandbox ... (4 actions, 3 running)
+[233 / 324] Reading the compiled proofs of @@//leangate:honest_4_31 (premises); 2s linux-sandbox ... (4 actions, 3 running)
+[235 / 324] Reading the compiled proofs of @@//leangate:axiom_below (facts); 2s linux-sandbox ... (4 actions, 3 running)
+[239 / 325] Reading the compiled proofs of @@//leangate:vacuous_premise (premises); 1s linux-sandbox ... (4 actions, 3 running)
+[240 / 325] Reading the compiled proofs of @@//leangate:empty_relation (obligations); 1s linux-sandbox ... (4 actions, 3 running)
+[243 / 326] Reading the compiled proofs of @@//leangate:weakened_determinacy (facts); 2s linux-sandbox ... (4 actions running)
+[246 / 326] Reading the compiled proofs of @@//leangate:two_outcomes (obligations); 2s linux-sandbox ... (4 actions running)
+[263 / 339] 6 / 30 tests; Reading the compiled proofs of @@//leangate:substituted_statement (facts); 2s linux-sandbox ... (4 actions running)
+[267 / 339] 6 / 30 tests; Reading the compiled proofs of @@//leangate:outcome_of_another_decision (obligations); 0s linux-sandbox ... (4 actions running)
+[270 / 340] 6 / 30 tests; Reading the compiled proofs of @@//leangate:native_decide (facts); 1s linux-sandbox ... (4 actions, 3 running)
+[272 / 340] 6 / 30 tests; Reading the compiled proofs of @@//leangate:own_elaborator (premises); 2s linux-sandbox ... (4 actions, 3 running)
+[273 / 340] 6 / 30 tests; Reading the compiled proofs of @@//leangate:own_elaborator (premises); 3s linux-sandbox ... (4 actions, 3 running)
+[274 / 340] 6 / 30 tests; Reading the compiled proofs of @@//leangate:missing_theorem (facts); 2s linux-sandbox ... (4 actions, 3 running)
+[288 / 356] 7 / 30 tests; Reading the compiled proofs of @@//leangate:weakened_determinacy (obligations); 2s linux-sandbox ... (4 actions running)
+[300 / 357] 12 / 30 tests; Reading the compiled proofs of @@//leangate:silent_somewhere (premises); 1s linux-sandbox ... (4 actions, 3 running)
+[304 / 358] 12 / 30 tests; Reading the compiled proofs of @@//leangate:total_without_determinacy (facts); 2s linux-sandbox ... (4 actions running)
+[306 / 358] 13 / 30 tests; Reading the compiled proofs of @@//leangate:total_without_determinacy (obligations); 2s linux-sandbox ... (4 actions running)
+[310 / 358] 13 / 30 tests; Reading the compiled proofs of @@//leangate:unreached_outcome (premises); 1s linux-sandbox ... (4 actions, 3 running)
+[316 / 360] 13 / 30 tests; Reading the compiled proofs of @@//leangate:substituted_statement (premises); 1s linux-sandbox ... (4 actions, 3 running)
+[322 / 362] 13 / 30 tests; Reading the compiled proofs of @@//leangate:weakened_determinacy (premises); 1s linux-sandbox ... (4 actions, 3 running)
+[327 / 364] 13 / 30 tests; Reading the compiled proofs of @@//leangate:assumed_statement (premises); 1s linux-sandbox ... (4 actions running)
+[332 / 366] 13 / 30 tests; Reading the compiled proofs of @@//leangate:honest (premises); 1s linux-sandbox ... (4 actions running)
+[339 / 368] 13 / 30 tests; Reading the compiled proofs of @@//leangate:outcome_of_another_decision (premises); 0s linux-sandbox ... (4 actions, 2 running)
+[344 / 370] 13 / 30 tests; Reading the compiled proofs of @@//leangate:obliged (premises); 2s linux-sandbox ... (4 actions, 3 running)
+[352 / 372] 16 / 30 tests; Reading the compiled proofs of @@//leangate:total_over_nothing (premises); 1s linux-sandbox ... (4 actions running)
+[371 / 374] 29 / 30 tests; Reading the compiled proofs of @@//leangate:empty_relation (premises); 1s linux-sandbox
+INFO: Found 30 test targets...
+INFO: Elapsed time: 70.714s, Critical Path: 6.87s
+INFO: 375 processes: 211 internal, 194 linux-sandbox.
+INFO: Build completed successfully, 375 total actions
+dev-platform bazel test: verified (exit 0)

@@ -1,0 +1,31 @@
+//leangate:native_evaluated_4_31_test                                    PASSED in 0.2s
+//leangate:native_evaluated_test                                         PASSED in 0.3s
+//leangate:native_replay_4_31_test                                       PASSED in 0.1s
+//leangate:native_replay_test                                            PASSED in 0.3s
+
+Executed 4 out of 4 tests: 4 tests pass.
+There were tests whose specified size is too big. Use the --test_verbose_timeout_warnings command line option to see which ones these are.
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: 4 targets (0 packages loaded, 0 targets configured)
+Analyzing: 4 targets (0 packages loaded, 8 targets configured)
+[0 / 1] checking cached actions
+INFO: Analyzed 4 targets (0 packages loaded, 12 targets configured).
+[14 / 28] Running Lean check //leangate:native_evaluated_4_31; 1s darwin-sandbox ... (3 actions running)
+[15 / 28] Running Lean check //leangate:native_evaluated_4_31; 6s darwin-sandbox ... (3 actions, 2 running)
+[19 / 30] Running Lean check //leangate:native_evaluated_4_31; 8s darwin-sandbox ... (3 actions running)
+[20 / 30] Reading the compiled proofs of @@//leangate:native_4_31 (Native.Model); 12s darwin-sandbox ... (3 actions, 2 running)
+[21 / 31] Reading the compiled proofs of @@//leangate:native_4_31 (Native.Model); 13s darwin-sandbox ... (3 actions, 2 running)
+[21 / 31] Reading the compiled proofs of @@//leangate:native_4_31 (Native.Model); 23s darwin-sandbox ... (3 actions running)
+[22 / 31] Reading the compiled proofs of @@//leangate:native_4_31 (Native.Model); 24s darwin-sandbox ... (3 actions, 2 running)
+[22 / 31] Reading the compiled proofs of @@//leangate:native_4_31 (Native.Model); 29s darwin-sandbox ... (3 actions running)
+[26 / 32] 2 / 4 tests; Reading the compiled proofs of @@//leangate:native_4_31 (Native.Model); 30s darwin-sandbox ... (3 actions running)
+[28 / 32] 3 / 4 tests; Reading the compiled proofs of @@//leangate:native_4_31 (Native.Model); 32s darwin-sandbox ... (2 actions running)
+[29 / 32] 3 / 4 tests; Reading the compiled proofs of @@//leangate:native_4_31 (Native.Use); 5s darwin-sandbox
+[30 / 32] 3 / 4 tests; [Prepa] Collecting the kernel replay of @@//leangate:native_4_31
+INFO: Found 4 test targets...
+INFO: Elapsed time: 37.444s, Critical Path: 34.64s
+INFO: 33 processes: 21 internal, 16 darwin-sandbox.
+INFO: Build completed successfully, 33 total actions
+dev-platform bazel test: verified (exit 0)

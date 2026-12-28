@@ -1,0 +1,21 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //leansealed:peek (0 packages loaded, 0 targets configured)
+Analyzing: target //leansealed:peek (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //leansealed:peek (0 packages loaded, 1 target configured).
+[4 / 5] Checking what the modules of //leansealed:peek use (@@//leansealed:counter_clients); 0s darwin-sandbox
+[4 / 5] Checking what the modules of //leansealed:peek use (@@//leansealed:counter_clients); 11s darwin-sandbox
+ERROR: /Users/runner/work/_temp/q/consumers/verify/leansealed/BUILD.bazel:274:16: Checking what the modules of //leansealed:peek use (@@//leansealed:counter_clients) failed: (Exit 1): bash failed: error executing DpLeanConsumerCheck command (from dp_lean_library rule target //leansealed:peek) /bin/bash -c ... (remaining 6 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+dev-platform: the consumer check did not pass
+bazel-out/darwin_arm64-fastbuild/bin/leansealed/peek.consumer_checks/0.lean:3:0: error: 1 declarations depend on how a counter is made
+consumer: REJECTED Sealed.peeked uses Sealed.Counter.casesOn
+Target //leansealed:peek failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 16.892s, Critical Path: 16.29s
+INFO: 5 processes: 4 internal, 1 darwin-sandbox.
+ERROR: Build did NOT complete successfully
+dev-platform bazel build: NOT verified (exit 1)

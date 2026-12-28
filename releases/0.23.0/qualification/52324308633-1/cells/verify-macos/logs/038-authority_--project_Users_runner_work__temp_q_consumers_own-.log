@@ -1,0 +1,2 @@
+  BUILD.bazel:5: toolchain: a project-defined Lean competes with the platform's: dp_lean_toolchain(name='own_lean')
+dev-platform authority: FAIL: 2 Bazel files read, 1 finding(s) (ADR 0029: the platform is the sole development environment authority)

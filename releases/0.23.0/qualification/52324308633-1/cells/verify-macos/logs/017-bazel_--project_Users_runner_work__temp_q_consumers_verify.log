@@ -1,0 +1,25 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //leangate:kernel_bypass_replay (0 packages loaded, 0 targets configured)
+Analyzing: target //leangate:kernel_bypass_replay (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //leangate:kernel_bypass_replay (0 packages loaded, 1 target configured).
+[1 / 3] Reading the compiled proofs of @@//leangate:kernel_bypass (Spec); 1s darwin-sandbox
+[1 / 3] Reading the compiled proofs of @@//leangate:kernel_bypass (Spec); 12s darwin-sandbox
+[2 / 3] [Prepa] Collecting the kernel replay of @@//leangate:kernel_bypass
+ERROR: /Users/runner/work/_temp/q/consumers/verify/leangate/BUILD.bazel:402:15: Collecting the kernel replay of @@//leangate:kernel_bypass failed: (Exit 1): bash failed: error executing DpLeanReplay command (from dp_lean_replay rule target //leangate:kernel_bypass_replay) /bin/bash -c ... (remaining 6 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+dev-platform: the kernel replay refused Spec:
+uncaught exception: while replaying declaration 'Spec.wrongLemma':
+(kernel) declaration type mismatch, 'Spec.wrongLemma' has type
+  True
+but it is expected to have type
+  Eq (Spec.specF 1000) 2001
+Target //leangate:kernel_bypass_replay failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 33.903s, Critical Path: 32.07s
+INFO: 3 processes: 2 internal, 1 darwin-sandbox.
+ERROR: Build did NOT complete successfully
+dev-platform bazel build: NOT verified (exit 1)

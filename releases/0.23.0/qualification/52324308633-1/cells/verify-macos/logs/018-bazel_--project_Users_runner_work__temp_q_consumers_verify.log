@@ -1,0 +1,46 @@
+//leansealed:inside_replay_4_31_test                                     PASSED in 0.2s
+//leansealed:inside_replay_test                                          PASSED in 0.2s
+//leansealed:outside_replay_4_31_test                                    PASSED in 0.1s
+//leansealed:outside_replay_test                                         PASSED in 0.2s
+
+Executed 4 out of 4 tests: 4 tests pass.
+There were tests whose specified size is too big. Use the --test_verbose_timeout_warnings command line option to see which ones these are.
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: 4 targets (0 packages loaded, 0 targets configured)
+Analyzing: 4 targets (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed 4 targets (0 packages loaded, 23 targets configured).
+[20 / 52] Checking Lean module Sealed.Counter (Lean 4.35.0); 1s darwin-sandbox ... (2 actions running)
+[21 / 52] Checking Lean module Sealed.Counter (Lean 4.31.0); 3s darwin-sandbox ... (2 actions, 1 running)
+[23 / 52] Checking Lean module Sealed.Counter (Lean 4.31.0); 4s darwin-sandbox ... (3 actions, 2 running)
+[26 / 52] Checking Lean module Outside (Lean 4.35.0); 1s darwin-sandbox ... (3 actions, 2 running)
+[28 / 52] Reading the compiled proofs of @@//leansealed:inside (Sealed.Counter); 1s darwin-sandbox ... (3 actions, 2 running)
+[28 / 52] Reading the compiled proofs of @@//leansealed:inside (Sealed.Counter); 2s darwin-sandbox ... (3 actions running)
+[29 / 52] Reading the compiled proofs of @@//leansealed:inside (Sealed.Counter); 4s darwin-sandbox ... (3 actions, 2 running)
+[29 / 52] Reading the compiled proofs of @@//leansealed:inside (Sealed.Counter); 6s darwin-sandbox ... (3 actions running)
+[30 / 52] Reading the compiled proofs of @@//leansealed:inside (Sealed.Counter); 8s darwin-sandbox ... (3 actions, 2 running)
+[32 / 52] Reading the compiled proofs of @@//leansealed:outside_4_31 (Outside); 1s darwin-sandbox ... (3 actions, 2 running)
+[32 / 52] Reading the compiled proofs of @@//leansealed:outside_4_31 (Outside); 4s darwin-sandbox ... (3 actions running)
+[33 / 52] Reading the compiled proofs of @@//leansealed:outside_4_31 (Outside); 5s darwin-sandbox ... (3 actions, 2 running)
+[33 / 52] Reading the compiled proofs of @@//leansealed:outside_4_31 (Outside); 6s darwin-sandbox ... (3 actions running)
+[34 / 52] Reading the compiled proofs of @@//leansealed:outside_4_31 (Outside); 8s darwin-sandbox ... (3 actions, 2 running)
+[34 / 52] Reading the compiled proofs of @@//leansealed:outside_4_31 (Outside); 9s darwin-sandbox ... (3 actions running)
+[35 / 52] Reading the compiled proofs of @@//leansealed:outside_4_31 (Outside); 11s darwin-sandbox ... (3 actions, 2 running)
+[35 / 52] Reading the compiled proofs of @@//leansealed:outside_4_31 (Outside); 13s darwin-sandbox ... (3 actions running)
+[38 / 53] Reading the compiled proofs of @@//leansealed:outside_4_31 (Outside); 15s darwin-sandbox ... (3 actions, 2 running)
+[38 / 53] Reading the compiled proofs of @@//leansealed:outside_4_31 (Outside); 17s darwin-sandbox ... (3 actions running)
+[41 / 54] Reading the compiled proofs of @@//leansealed:outside_4_31 (Outside); 19s darwin-sandbox ... (3 actions, 2 running)
+[41 / 54] Reading the compiled proofs of @@//leansealed:outside_4_31 (Outside); 23s darwin-sandbox ... (3 actions running)
+[43 / 54] Reading the compiled proofs of @@//leansealed:inside_4_31 (Sealed.Laws); 1s darwin-sandbox ... (3 actions, 2 running)
+[43 / 54] Reading the compiled proofs of @@//leansealed:inside_4_31 (Sealed.Laws); 3s darwin-sandbox ... (3 actions running)
+[45 / 54] Reading the compiled proofs of @@//leansealed:inside_4_31 (Sealed.Counter); 2s darwin-sandbox ... (3 actions, 2 running)
+[45 / 54] Reading the compiled proofs of @@//leansealed:inside_4_31 (Sealed.Counter); 3s darwin-sandbox ... (3 actions running)
+[52 / 55] 3 / 4 tests; Reading the compiled proofs of @@//leansealed:outside_4_31 (Sealed.Laws); 1s darwin-sandbox
+[53 / 55] 3 / 4 tests; [Prepa] Collecting the kernel replay of @@//leansealed:outside_4_31
+INFO: Found 4 test targets...
+INFO: Elapsed time: 51.606s, Critical Path: 35.75s
+INFO: 56 processes: 24 internal, 36 darwin-sandbox.
+INFO: Build completed successfully, 56 total actions
+dev-platform bazel test: verified (exit 0)
