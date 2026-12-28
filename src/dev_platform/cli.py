@@ -588,6 +588,11 @@ def build_parser() -> argparse.ArgumentParser:
     bz.add_argument("--output-user-root", type=Path, help="Bazel's output user root (default: Bazel's)")
     bz.add_argument("--repository-cache", type=Path, help="Bazel's repository cache (default: Bazel's)")
     bz.add_argument(
+        "--no-wait",
+        action="store_true",
+        help="fail with exit code 9 when another Bazel command is running here, instead of waiting",
+    )
+    bz.add_argument(
         "command",
         choices=["build", "test", "coverage", "run", "cquery", "aquery", "info", "query", "lint", "lock"],
     )
@@ -1672,7 +1677,7 @@ def cmd_bazel(args) -> int:
         cache=cache,
         bazel=args.bazel,
         audit=args.audit,
-        places=bazel_launch.Places(args.output_user_root, args.repository_cache),
+        places=bazel_launch.Places(args.output_user_root, args.repository_cache, wait=not args.no_wait),
     )
     if args.record:
         args.record.write_text(json.dumps(rec, indent=2, sort_keys=True) + "\n")
