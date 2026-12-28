@@ -1,7 +1,7 @@
 # Sealed libraries: what an importer reads of them, on both Leans. Everything is manual, so `//...` stays the
 # toolchains' own tests (tools/verify_fixture.py and qualification/criteria.json run it).
 
-load("@rules_rust//dev_platform:verify.bzl", "dp_golden_test", "dp_lean_library", "dp_lean_replay")
+load("@rules_rust//dev_platform:verify.bzl", "dp_golden_test", "dp_lean_consumer_check", "dp_lean_library", "dp_lean_replay")
 
 # suffix of a target -> the release's Lean it uses (4.35 is the default)
 _LEANS = {
@@ -159,4 +159,145 @@ dp_lean_library(
     out_dir = "sealed",
     tags = ["manual"],
     deps = [":counter"],
+)
+
+# A check the counter's library carries. It runs over that library and over every library depending on it, which neither
+# name it nor can leave it out.
+[
+    dp_lean_library(
+        name = "counter_clients_lib" + suffix,
+        srcs = ["CounterClients.lean"],
+        lean = lean,
+        modules = {"CounterClients": []},
+        tags = ["manual"],
+    )
+    for suffix, lean in _LEANS.items()
+]
+
+[
+    dp_lean_consumer_check(
+        name = "counter_clients" + suffix,
+        command = "#check_counter_clients",
+        lean = lean,
+        module = "CounterClients",
+        tags = ["manual"],
+        deps = [":counter_clients_lib" + suffix],
+    )
+    for suffix, lean in _LEANS.items()
+]
+
+[
+    dp_lean_library(
+        name = "guarded" + suffix,
+        srcs = [
+            "Sealed/Counter.lean",
+            "Sealed/Laws.lean",
+        ],
+        consumer_checks = [":counter_clients" + suffix],
+        lean = lean,
+        module_system = [
+            "Sealed.Counter",
+            "Sealed.Laws",
+        ],
+        modules = {
+            "Sealed.Counter": [],
+            "Sealed.Laws": ["Sealed.Counter"],
+        },
+        out_dir = "guarded" + suffix,
+        sealed = True,
+        tags = ["manual"],
+    )
+    for suffix, lean in _LEANS.items()
+]
+
+[
+    dp_lean_library(
+        name = "guarded_client" + suffix,
+        srcs = ["Sealed/Client.lean"],
+        lean = lean,
+        module_system = ["Sealed.Client"],
+        modules = {"Sealed.Client": []},
+        out_dir = "guarded" + suffix,
+        sealed = True,
+        tags = ["manual"],
+        deps = [":guarded" + suffix],
+    )
+    for suffix, lean in _LEANS.items()
+]
+
+# the negative control: it reaches the counter through the client only, and the check must reject exactly `peeked`
+[
+    dp_lean_library(
+        name = "peek_control" + suffix,
+        testonly = True,
+        srcs = ["Peek.lean"],
+        consumer_check_rejects = ["Sealed.peeked"],
+        lean = lean,
+        module_system = ["Peek"],
+        modules = {"Peek": []},
+        tags = ["manual"],
+        deps = [":guarded_client" + suffix],
+    )
+    for suffix, lean in _LEANS.items()
+]
+
+[
+    dp_lean_replay(
+        name = "guarded_client_replay" + suffix,
+        lean = lean,
+        library = ":guarded_client" + suffix,
+        tags = ["manual"],
+    )
+    for suffix, lean in _LEANS.items()
+]
+
+[
+    dp_golden_test(
+        name = "guarded_client_replay{}_test".format(suffix),
+        golden = "guarded_client_replay.golden",
+        report = ":guarded_client_replay" + suffix,
+        tags = ["manual"],
+    )
+    for suffix in _LEANS
+]
+
+test_suite(
+    name = "guarded_clients",
+    tags = ["manual"],
+    tests = [
+        ":guarded_client_replay_4_31_test",
+        ":guarded_client_replay_test",
+    ],
+)
+
+# negatives, built one by one: a client that takes a counter apart, and nobody said so
+dp_lean_library(
+    name = "peek",
+    srcs = ["Peek.lean"],
+    module_system = ["Peek"],
+    modules = {"Peek": []},
+    tags = ["manual"],
+    deps = [":guarded_client"],
+)
+
+# ... and a control that expects one rejection too many
+dp_lean_library(
+    name = "peek_control_wrong",
+    testonly = True,
+    srcs = ["Peek.lean"],
+    consumer_check_rejects = [
+        "Sealed.honest",
+        "Sealed.peeked",
+    ],
+    module_system = ["Peek"],
+    modules = {"Peek": []},
+    tags = ["manual"],
+    deps = [":guarded_client"],
+)
+
+# a check of the rejected client's modules is refused too: whoever reads them waits for the consumer check
+dp_lean_replay(
+    name = "peek_replay",
+    library = ":peek",
+    tags = ["manual"],
 )

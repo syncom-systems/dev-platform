@@ -22,11 +22,16 @@ Projects with large suites wrote their own rules to avoid both, and could not mo
 4. **Files outside the module system are the exception, and say so** (`unsealed_deps`). Lean always reads every part of
    what they import. A library with modules in the module system cannot use it.
 5. **Checks read everything.** Reports, the replay and the proof gate get all parts, as before.
-6. **Opt-in.** Existing libraries, and the release's Lean packages, are read as before. A package's tactics run in the
+6. **A sealed library may carry a check of its importers** (`dp_lean_consumer_check`). It follows the dependencies, so an
+   importer neither names it nor can omit it, and its stamp is an input of whatever reads the checked modules. The project
+   writes the check, because only it knows what its importers may use. Its negative controls state exactly what must be
+   rejected.
+7. **Opt-in.** Existing libraries, and the release's Lean packages, are read as before. A package's tactics run in the
    importer and need its compiled code.
 
 ## Limitations
 - The public eliminators Lean generates for an inductive type are part of the exported view. An importer can depend on a
-  representation through them. A project that must exclude that needs a check of its own on the compiled modules.
+  representation through them. A project that must exclude that writes a consumer check.
+- Consumer checks do not run over a library that uses `unsealed_deps`. The declaration is what a review sees.
 - The exported view names the axioms each theorem rests on, so a proof that uses other axioms re-checks the importers.
 - A sealed library's own tactics and macros cannot be run by its importers.

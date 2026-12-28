@@ -210,9 +210,37 @@ dp_lean_library(
 - **Checks still see everything.** `dp_lean_report`, `dp_lean_replay` and the proof gate read all parts of a sealed
   library.
 - **Not hidden.** Lean generates public eliminators (`casesOn`, `rec`) for every inductive type, so an importer can still
-  take a value apart, also when its constructor is private.
+  take a value apart, also when its constructor is private. A consumer check (below) can refuse that.
 - **Tactics and macros.** An importer that runs a library's own tactics or macros needs their compiled code, which is not
   in the exported view. Leave such a library unsealed.
+
+**Consumer checks.** A sealed library can carry a check of its own that everything built on it must pass:
+
+```starlark
+dp_lean_consumer_check(
+    name = "counter_clients",
+    module = "CounterClients",              # defines the command
+    command = "#check_counter_clients",
+    deps = [":counter_clients_lib"],
+)
+
+dp_lean_library(
+    name = "counter",
+    # ...
+    sealed = True,
+    consumer_checks = [":counter_clients"],
+)
+```
+
+- **It cannot be left out.** The check runs over the library itself and over every library that depends on it, directly
+  or not. They do not name it. Until it has passed, no rule can read their modules.
+- **What the command does.** It gets the names of a library's modules and reads them in full, proofs included. It prints
+  `consumer: ok`, or fails after a line `consumer: REJECTED <declaration> <why>` for each declaration it refuses and
+  `consumer: FAIL <why>` for any other problem.
+- **Show that it can fail.** A `testonly` library with `consumer_check_rejects = ["A.b"]` builds only if the check rejects
+  exactly those declarations. No library may depend on it, and the proof gate refuses it.
+- **Not checked:** a library that reads the sealed one through `unsealed_deps`. That it reads everything is declared in its
+  build file, for review.
 
 ### What a Lean check can reach
 

@@ -29,6 +29,8 @@ PROFILE = "rust-aarch64-none-verify-bazel-9.3"
 
 # Lean's error for an `import all` of a module whose private parts it was not given
 _PRIVATE = r"missing data file for module Sealed\.Counter"
+# the consumer check on a client that takes a counter apart
+_REJECTED = r"consumer: REJECTED Sealed\.peeked uses Sealed\.Counter\.casesOn"
 # (name, bazel command, target, what the output must say)
 NEGATIVES = [
     ("lean sorry", "build", "//leanbad:sorry", r"declaration uses [`']sorry"),
@@ -77,6 +79,14 @@ NEGATIVES = [
         r"name the dependency in unsealed_deps",
     ),
     ("sealed lean library: a sorry above it", "build", "//leansealed:unproved", r"declaration uses `sorry`"),
+    ("sealed lean library: a rejected client", "build", "//leansealed:peek", _REJECTED),
+    ("sealed lean library: a rejected client, replayed", "build", "//leansealed:peek_replay", _REJECTED),
+    (
+        "sealed lean library: a control that expects too much",
+        "build",
+        "//leansealed:peek_control_wrong",
+        r"did not reject this negative control for exactly: Sealed\.honest Sealed\.peeked",
+    ),
     ("charon user sysroot", "build", "//extract:own_sysroot", r"the sysroot is the release's"),
 ]
 # a proof of a sealed module, and another of the same statement from the same axioms
@@ -209,6 +219,9 @@ def main() -> int:
         step("positive: module-system code evaluated, and replayed", other, "root", True, tests=4)
         sealed = ["test", *flags, "//leansealed:sealed"]
         step("positive: sealed lean libraries, and replayed", sealed, "root", True, tests=4)
+        controls = ["//leansealed:peek_control", "//leansealed:peek_control_4_31"]
+        guarded = ["test", *flags, "//leansealed:guarded_clients", *controls]
+        step("positive: a library that carries a consumer check", guarded, "root", True, tests=2)
         # another proof in a sealed module: that module is checked again, and nothing that imports it
         source = project / "leansealed" / "Sealed" / "Counter.lean"
         text = source.read_text()

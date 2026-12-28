@@ -661,13 +661,28 @@ dp_tla_tool = rule(
 LeanInfo = provider(
     doc = "Compiled Lean modules of one library and its dependencies.",
     fields = {
-        "oleans": "depset of every compiled module's files (.olean and, for the module system, its parts)",
+        "oleans": "depset of every compiled module's files (.olean and, for the module system, its parts), and of a " +
+                  "stamp for each consumer check they passed: whoever reads the modules waits for the checks",
         "exported": "depset of the files an importer may read: `oleans` without what sealed libraries withhold",
         "withheld": "depset of (module, olean, private: its files that only a granted importer may read), of sealed libraries",
+        "consumer_checks": "depset of the LeanConsumerCheckInfo that every library depending on this one must pass",
+        "rejected": "whether this is a negative control, which its consumer checks had to reject",
         "roots": "depset of LEAN_PATH roots (exec paths) holding them",
         "modules": "the module names this library defines",
         "lean_version": "the version of the Lean that compiled them",
         "project_modules": "depset of the modules, of this library and its dependencies, that are not a release package's",
+    },
+)
+
+LeanConsumerCheckInfo = provider(
+    doc = "A check that a library carries and that every library depending on it must pass.",
+    fields = {
+        "label": "the check's label",
+        "module": "the Lean module that defines the command",
+        "command": "the command: it takes the names of the modules to check and ends with the line `consumer: ok`",
+        "oleans": "depset of the compiled files of that module and its imports",
+        "roots": "depset of LEAN_PATH roots holding them",
+        "lean_version": "the version of the Lean that compiled them",
     },
 )
 
@@ -850,10 +865,79 @@ def _withheld(ctx, graph, outs):
                 fail("import_all grants {} the module {}, which it does not import".format(m, t))
     return parts
 
+# $1 lean, $2 program, $3 stamp, $4 the declarations a negative control must have rejected ("" for any other library).
+# A control passes only if exactly those, and constants Lean derived from them (`<declaration>.*`), were rejected and
+# nothing else was wrong. The stamp says the same whatever the check printed, so a new pass re-runs no importer.
+_LEAN_CONSUMER_CHECK = """set -eu
+rc=0; "$1" -DwarningAsError=true "$2" > "$3.out" 2>&1 || rc=$?
+refuse() { echo "dev-platform: $1" >&2; cat "$3.out" >&2; exit 1; }
+if [ "$rc" -ge 128 ]; then refuse "Lean was ended by signal $((rc - 128))" "" "$3"; fi
+if [ -z "$4" ]; then
+  if [ "$rc" -ne 0 ] || ! grep -qx "consumer: ok" "$3.out"; then refuse "the consumer check did not pass" "" "$3"; fi
+else
+  sed -n 's/^consumer: REJECTED \\([^ ]*\\).*/\\1/p' "$3.out" > "$3.rejected"
+  exact=1; if [ "$rc" -eq 0 ] || grep -q "^consumer: FAIL" "$3.out"; then exact=0; fi
+  for want in $4; do grep -qxF "$want" "$3.rejected" || exact=0; done
+  while read -r got; do
+    hit=0; for want in $4; do case "$got" in "$want"|"$want".*) hit=1;; esac; done
+    [ "$hit" -eq 1 ] || exact=0
+  done < "$3.rejected"
+  if [ "$exact" -eq 0 ]; then refuse "the consumer check did not reject this negative control for exactly: $4" "" "$3"; fi
+fi
+rm -f "$3.out" "$3.rejected"; echo checked > "$3"
+"""
+
+def _consumer_checks(ctx, lean, deps, graph, files, root):
+    """Runs every check this library carries or inherits over its modules. Returns the checks and their stamps."""
+    checks = depset(
+        [c[LeanConsumerCheckInfo] for c in ctx.attr.consumer_checks],
+        transitive = [d[LeanInfo].consumer_checks for d in deps],
+    )
+    rejects = ctx.attr.consumer_check_rejects
+    by_label = {} if ctx.attr.unsealed_deps or not graph else {str(c.label): c for c in checks.to_list()}
+    if rejects and not (by_label and ctx.attr.testonly):
+        fail("consumer_check_rejects is for a testonly negative control that a consumer check reaches")
+    if ctx.attr.consumer_checks and not ctx.attr.sealed:
+        fail("consumer_checks is for a sealed library: an importer of any other reads everything")
+    stamps = []
+    for label in sorted(by_label):
+        check = by_label[label]
+        if check.lean_version != lean.version:
+            fail("{}: the consumer check {} was compiled by Lean {}, this library by Lean {}".format(
+                ctx.label,
+                label,
+                check.lean_version,
+                lean.version,
+            ))
+        base = "{}.consumer_checks/{}".format(ctx.label.name, len(stamps))
+        program = ctx.actions.declare_file(base + ".lean")
+        ctx.actions.write(program, "".join(["import {}\n".format(m) for m in [check.module] + sorted(graph)]) +
+                                   "{} {}\n".format(check.command, " ".join(sorted(graph))))
+        stamp = ctx.actions.declare_file(base + ".checked")
+        ctx.actions.run_shell(
+            command = _TRAP_SET + _LEAN_CONSUMER_CHECK + _TRAP_CHECK,
+            arguments = [lean.lean.path, program.path, stamp.path, " ".join(rejects)],
+            inputs = depset([program] + files, transitive = [lean.files, check.oleans] + [d[LeanInfo].oleans for d in deps]),
+            tools = [lean.lean],
+            outputs = [stamp],
+            env = {"LEAN_PATH": ":".join(depset(
+                [root],
+                transitive = [check.roots] + [d[LeanInfo].roots for d in deps],
+            ).to_list())},
+            execution_requirements = _LEAN_EXEC,
+            mnemonic = "DpLeanConsumerCheck",
+            progress_message = "Checking what the modules of %{label} use (" + label + ")",
+        )
+        stamps.append(stamp)
+    return checks, stamps
+
 def _lean_library_impl(ctx):
     lean, graph = ctx.attr.lean[LeanToolchainInfo], ctx.attr.modules
     deps = ctx.attr.deps + ctx.attr.unsealed_deps
     _same_lean(ctx.label, lean, deps)
+    for d in deps:
+        if d[LeanInfo].rejected:
+            fail("{} is a negative control of a consumer check: no library may depend on it".format(d.label))
     base = ctx.label.package + "/" if ctx.label.package else ""
     prefix = base + ctx.attr.src_root + "/" if ctx.attr.src_root else base
     srcs = {}
@@ -909,18 +993,22 @@ def _lean_library_impl(ctx):
             },
         )
     files = [f for m in graph for f in outs[m]]
+    checks, stamps = _consumer_checks(ctx, lean, deps, graph, files, root)
+    files = files + stamps
     return [
         DefaultInfo(files = depset(files)),
         LeanInfo(
             oleans = depset(files, transitive = [d[LeanInfo].oleans for d in deps]),
             exported = depset(
-                [f for m in graph for f in exported[m]],
+                [f for m in graph for f in exported[m]] + stamps,
                 transitive = [d[LeanInfo].exported for d in deps],
             ),
             withheld = depset(
                 [_sealed_module(m, outs[m]) for m in graph] if ctx.attr.sealed else [],
                 transitive = [d[LeanInfo].withheld for d in deps],
             ),
+            consumer_checks = checks,
+            rejected = bool(ctx.attr.consumer_check_rejects),
             roots = depset([root] if root else [], transitive = [dep_roots]),
             modules = graph.keys(),
             lean_version = lean.version,
@@ -959,6 +1047,15 @@ with a `module` header. Dependencies (other libraries, the release's Lean packag
         "import_all": attr.string_list_dict(
             doc = "module -> the sealed modules it may `import all`, which gives it their private parts",
         ),
+        "consumer_checks": attr.label_list(
+            providers = [LeanConsumerCheckInfo],
+            doc = "checks (dp_lean_consumer_check) that this sealed library, and every library that depends on it, directly " +
+                  "or not, must pass. A library that reads it through unsealed_deps is not checked",
+        ),
+        "consumer_check_rejects": attr.string_list(
+            doc = "a testonly negative control: the declarations its consumer checks must reject, exactly. No library may " +
+                  "depend on it",
+        ),
         "out_dir": attr.string(
             doc = "directory for the compiled files, by default the target's name. Lean looks for `A.B` and `A.C` in one " +
                   "place, so libraries of one package that share a top-level name `A` name the same directory",
@@ -970,6 +1067,36 @@ with a `module` header. Dependencies (other libraries, the release's Lean packag
             doc = "dependencies read in full although they, or libraries below them, are sealed: only for a library outside " +
                   "the module system, whose modules Lean always gives every part of an import",
         ),
+    }, **_LEAN_ATTR),
+)
+
+def _lean_consumer_check_rule_impl(ctx):
+    lean = ctx.attr.lean[LeanToolchainInfo]
+    _same_lean(ctx.label, lean, ctx.attr.deps)
+    oleans = depset(transitive = [d[LeanInfo].oleans for d in ctx.attr.deps])
+    return [
+        DefaultInfo(files = oleans),
+        LeanConsumerCheckInfo(
+            label = ctx.label,
+            module = ctx.attr.module,
+            command = ctx.attr.command,
+            oleans = oleans,
+            roots = depset(transitive = [d[LeanInfo].roots for d in ctx.attr.deps]),
+            lean_version = lean.version,
+        ),
+    ]
+
+dp_lean_consumer_check = rule(
+    implementation = _lean_consumer_check_rule_impl,
+    doc = """A check that a sealed library carries (`consumer_checks`) and that runs over every library depending on it.
+
+`module` defines the Lean command `command`. The command gets the names of a library's modules, reads them in full, prints
+`consumer: REJECTED <declaration> <why>` for each declaration it refuses and `consumer: FAIL <why>` for any other problem,
+and then fails; if there is none, it prints `consumer: ok`.""",
+    attrs = dict({
+        "module": attr.string(mandatory = True),
+        "command": attr.string(mandatory = True),
+        "deps": attr.label_list(providers = [LeanInfo], mandatory = True),
     }, **_LEAN_ATTR),
 )
 
@@ -1001,6 +1128,8 @@ def _lean_module_impl(ctx):
             # in full: a package's tactics and macros run in the importer
             exported = depset(outs, transitive = [dep_oleans]),
             withheld = depset(),
+            consumer_checks = depset(),
+            rejected = False,
             roots = depset([root], transitive = [dep_roots]),
             modules = [module],
             lean_version = lean.version,
@@ -1065,6 +1194,8 @@ def _lean_lake_impl(ctx):
             oleans = depset(ctx.files.srcs),
             exported = depset(ctx.files.srcs),
             withheld = depset(),
+            consumer_checks = depset(),
+            rejected = False,
             roots = depset([ctx.label.workspace_root + "/lake"]),
             modules = ["Lake"],
             lean_version = ctx.attr.version,
@@ -1178,6 +1309,8 @@ The proof gate does this for the library it judges; this rule is for modules tha
 def _lean_proof_gate_report_impl(ctx):
     lean, info = ctx.attr.lean[LeanToolchainInfo], ctx.attr.library[LeanInfo]
     _same_lean(ctx.label, lean, [ctx.attr.library])
+    if info.rejected:
+        fail("{} is a negative control of a consumer check, not a suite".format(ctx.attr.library.label))
     for relation, kind in ctx.attr.relations.items():
         if kind not in _RELATION_KINDS:
             fail("{}: relation {} is declared {}; a relation is one of {}".format(ctx.label, relation, kind, ", ".join(_RELATION_KINDS)))

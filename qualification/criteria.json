@@ -1230,6 +1230,74 @@
       ]
     },
     {
+      "id": "lean-consumer-check",
+      "group": "verify",
+      "consumer": "verify",
+      "hosts": [
+        "macos",
+        "linux"
+      ],
+      "criteria": [
+        "verification-toolchains"
+      ],
+      "summary": "a check that a sealed Lean library carries runs over every library depending on it, on both Leans: it rejects exactly the control's declaration, and a rejected library cannot be read",
+      "steps": [
+        {
+          "name": "accepted clients, replayed, and the negative controls",
+          "do": "bazel",
+          "args": [
+            "test",
+            "--test_output=errors",
+            "//leansealed:guarded_clients",
+            "//leansealed:peek_control",
+            "//leansealed:peek_control_4_31"
+          ],
+          "expect": {
+            "exit": 0,
+            "verified": true,
+            "cargo_invocations": 0,
+            "tests_passed": 2
+          }
+        },
+        {
+          "name": "a client the check rejects",
+          "do": "bazel",
+          "args": [
+            "build",
+            "//leansealed:peek"
+          ],
+          "expect": {
+            "exit": "nonzero",
+            "output": "consumer: REJECTED Sealed\\.peeked uses Sealed\\.Counter\\.casesOn"
+          }
+        },
+        {
+          "name": "a rejected client read by a replay",
+          "do": "bazel",
+          "args": [
+            "build",
+            "//leansealed:peek_replay"
+          ],
+          "expect": {
+            "exit": "nonzero",
+            "output": "consumer: REJECTED Sealed\\.peeked uses Sealed\\.Counter\\.casesOn"
+          }
+        },
+        {
+          "name": "a control that expects one rejection too many",
+          "do": "bazel",
+          "args": [
+            "build",
+            "//leansealed:peek_control_wrong"
+          ],
+          "expect": {
+            "exit": "nonzero",
+            "output": "did not reject this negative control for exactly: Sealed\\.honest Sealed\\.peeked"
+          }
+        }
+      ]
+    },
+    {
       "id": "lean-proof-gate",
       "group": "verify",
       "consumer": "verify",
