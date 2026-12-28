@@ -1,0 +1,27 @@
+//leangate:native_evaluated_4_31_test                                    PASSED in 0.1s
+//leangate:native_evaluated_test                                         PASSED in 0.1s
+//leangate:native_replay_4_31_test                                       PASSED in 0.1s
+//leangate:native_replay_test                                            PASSED in 0.1s
+
+Executed 4 out of 4 tests: 4 tests pass.
+There were tests whose specified size is too big. Use the --test_verbose_timeout_warnings command line option to see which ones these are.
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: 4 targets (0 packages loaded, 0 targets configured)
+Analyzing: 4 targets (0 packages loaded, 9 targets configured)
+
+INFO: Analyzed 4 targets (0 packages loaded, 12 targets configured).
+[10 / 22] Reading the compiled proofs of @@//leangate:native (Native.Use); 2s darwin-sandbox ... (3 actions, 2 running)
+[10 / 22] Reading the compiled proofs of @@//leangate:native (Native.Use); 11s darwin-sandbox ... (3 actions running)
+[17 / 24] Reading the compiled proofs of @@//leangate:native_4_31 (Native.Use); 1s darwin-sandbox ... (3 actions running)
+[18 / 24] Reading the compiled proofs of @@//leangate:native_4_31 (Native.Use); 7s darwin-sandbox ... (3 actions, 2 running)
+[20 / 30] Reading the compiled proofs of @@//leangate:native_4_31 (Native.Use); 9s darwin-sandbox ... (3 actions running)
+[27 / 32] 2 / 4 tests; Reading the compiled proofs of @@//leangate:native_4_31 (Native.Use); 10s darwin-sandbox ... (3 actions running)
+[28 / 32] 3 / 4 tests; Reading the compiled proofs of @@//leangate:native_4_31 (Native.Use); 11s darwin-sandbox ... (2 actions running)
+[28 / 32] 3 / 4 tests; Reading the compiled proofs of @@//leangate:native_4_31 (Native.Use); 23s darwin-sandbox ... (2 actions running)
+INFO: Found 4 test targets...
+INFO: Elapsed time: 35.804s, Critical Path: 34.93s
+INFO: 33 processes: 21 internal, 16 darwin-sandbox.
+INFO: Build completed successfully, 33 total actions
+dev-platform bazel test: verified (exit 0)

@@ -1,0 +1,83 @@
+stage full  platform pinned 0.22.0
+changes: UNKNOWN (fail closed: all owed checks selected)
+  FAIL    bazel.test [change, slow] -> failed
+            why: full validation runs every check
+unsatisfied obligations: bazel.test
+admission: blocked
+certified: no (tool identity too weak for certification (below closure level; unsupported platform?): bazel, rust-toolchain; check bazel.test did not pass in this run (failed))
+cli        dev-platform 0.22.0 (/home/linuxbrew/.linuxbrew/Cellar/dev-platform/0.22.0/libexec/src): launcher only: the project's pins select the release
+locations  job: store /home/runner/work/_temp/dev-platform/versions; toolchains /home/runner/work/_temp/dev-platform/toolchains; cache /home/runner/work/_temp/dev-platform/cache
+project    /home/runner/work/_temp/q/consumers/cargo
+executes   release 0.22.0 (the pinned release runs; the CLI above only verifies and launches it)
+pinned     0.22.0 tree 3d6830aa2beadc88c01799e225e7d2ea8f1e3f7f29bf54cedd7111106fb66ce1 archive 9770276a829aa4f55b3921ea2f8807609736bf9ab07f9ebe661c91267fc6c711 revision d8318fa5407ee68ab5e07e8266b82a0f1bd15ec9 profile rust-bazel-9.3
+release    present: /home/runner/work/_temp/dev-platform/versions/0.22.0; state verified (verified by the pinned trusted installer at installation; tree digest re-checked now)
+toolchain  reused: rust-bazel-9.3 /home/runner/work/_temp/dev-platform/toolchains/0.22.0/rust-bazel-9.3 (conformant, diagnostic, identity 99f9214299ff9f9dce03f5d39f10da8fbb074c578d7340b63e37ff3b6e76941a)
+doctor     exit 0
+ready      in this shell: eval "$(dev-platform setup --print-env)", which prints:
+  export DEV_PLATFORM_STORE=/home/runner/work/_temp/dev-platform/versions
+  unset DEV_PLATFORM_PYTHON
+  export PATH=/home/runner/work/_temp/dev-platform/toolchains/0.22.0/rust-bazel-9.3/bin:/home/runner/work/_temp/dev-platform/toolchains/0.22.0/rust-bazel-9.3/rust-dev/bin:"$PATH"
+Computing main repo mapping: 
+Loading: 
+Loading: 1 packages loaded
+Analyzing: 7 targets (6 packages loaded, 6 targets configured)
+Analyzing: 7 targets (6 packages loaded, 6 targets configured)
+
+INFO: From Executing genrule //:gen:
+dev-platform: cargo execution refused (ADR 0029): /home/runner/work/_temp/dev-platform/cache/bazel/cargo-tripwire/af2e5ce95f9a929e/bin/cargo --version
+INFO: From Executing genrule //:gen_pip:
+dev-platform: pip execution refused (ADR 0029): /home/runner/work/_temp/dev-platform/cache/bazel/cargo-tripwire/af2e5ce95f9a929e/bin/pip --version
+INFO: From Executing genrule //:gen_uv:
+dev-platform: uv execution refused (ADR 0029): /home/runner/work/_temp/dev-platform/cache/bazel/cargo-tripwire/af2e5ce95f9a929e/bin/uv --version
+Analyzing: 7 targets (74 packages loaded, 180 targets configured)
+[5 / 5] no actions running
+Analyzing: 7 targets (96 packages loaded, 938 targets configured)
+[5 / 5] no actions running
+Analyzing: 7 targets (103 packages loaded, 979 targets configured)
+[5 / 5] no actions running
+Analyzing: 7 targets (103 packages loaded, 979 targets configured)
+[5 / 5] no actions running
+Analyzing: 7 targets (103 packages loaded, 979 targets configured)
+[5 / 5] no actions running
+Analyzing: 7 targets (103 packages loaded, 979 targets configured)
+[5 / 5] no actions running
+Analyzing: 7 targets (103 packages loaded, 979 targets configured)
+[5 / 5] no actions running
+Analyzing: 7 targets (103 packages loaded, 979 targets configured)
+[5 / 5] no actions running
+INFO: Analyzed 7 targets (106 packages loaded, 1144 targets configured).
+[183 / 193] [Prepa] Compiling Rust (without process_wrapper) bin process_wrapper (6 files) [for tool]
+INFO: From Compiling Rust (without process_wrapper) bin process_wrapper (6 files) [for tool]:
+warning: the gold linker is deprecated and has known bugs with Rust
+  |
+  = help: consider using LLD or ld from GNU binutils instead
+
+warning: 1 warning emitted
+
+[184 / 193] [Prepa] runfiles for @@rules_rust+//util/process_wrapper:process_wrapper
+INFO: From Compiling Rust bin bs_ (1 file) [for tool]:
+warning: the gold linker is deprecated and has known bugs with Rust
+  |
+  = help: consider using LLD or ld from GNU binutils instead
+
+warning: 1 warning emitted
+
+[189 / 193] Compiling Rust bin runner (1 file) [for tool]; 0s linux-sandbox
+INFO: From Compiling Rust bin runner (1 file) [for tool]:
+warning: the gold linker is deprecated and has known bugs with Rust
+  |
+  = help: consider using LLD or ld from GNU binutils instead
+
+warning: 1 warning emitted
+
+INFO: Found 7 targets and 0 test targets...
+INFO: Elapsed time: 22.745s, Critical Path: 3.36s
+INFO: 193 processes: 181 internal, 12 linux-sandbox.
+INFO: Build completed successfully, 193 total actions
+ERROR: No test targets were found, yet testing was requested
+dev-platform bazel test: NOT verified (exit 4)
+  problem: pip was invoked in this run (--version); pip, uv and uvx never execute (ADR 0029)
+  problem: uv was invoked in this run (--version); pip, uv and uvx never execute (ADR 0029)
+  problem: Cargo was invoked in this run (/home/runner/work/_temp/dev-platform/cache/bazel/cargo-tripwire/af2e5ce95f9a929e/bin/cargo --version); Cargo never executes (ADR 0029)
+  problem: Cargo was invoked in this run (/home/runner/work/_temp/dev-platform/cache/bazel/cargo-tripwire/af2e5ce95f9a929e/bin/cargo --version); Cargo never executes (ADR 0029)
+  problem: Cargo was invoked in this run (/home/runner/.cache/bazel/_bazel_runner/05ad207b46955961bc5f22f21d1fe38a/sandbox/linux-sandbox/11/execroot/_main/bazel-out/k8-fastbuild/bin/external/rules_rust++rust+rust_linux_x86_64__x86_64-unknown-linux-gnu__stable_tools/rust_toolchain/bin/cargo metadata); Cargo never executes (ADR 0029)

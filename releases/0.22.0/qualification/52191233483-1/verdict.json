@@ -1,0 +1,1422 @@
+{
+  "complete": true,
+  "criteria": {
+    "bindings": {
+      "hosts": [
+        "linux",
+        "macos"
+      ],
+      "required_hosts": [
+        "macos",
+        "linux"
+      ],
+      "state": "pass"
+    },
+    "cold-cache": {
+      "hosts": [
+        "linux",
+        "macos"
+      ],
+      "required_hosts": [
+        "macos",
+        "linux"
+      ],
+      "state": "pass"
+    },
+    "deps-update": {
+      "hosts": [
+        "linux",
+        "macos"
+      ],
+      "required_hosts": [
+        "macos",
+        "linux"
+      ],
+      "state": "pass"
+    },
+    "host-prerequisites": {
+      "hosts": [
+        "linux",
+        "macos"
+      ],
+      "required_hosts": [
+        "macos",
+        "linux"
+      ],
+      "state": "pass"
+    },
+    "isolation": {
+      "hosts": [
+        "linux",
+        "macos"
+      ],
+      "required_hosts": [
+        "macos",
+        "linux"
+      ],
+      "state": "pass"
+    },
+    "lean-boundaries": {
+      "hosts": [
+        "linux",
+        "macos"
+      ],
+      "required_hosts": [
+        "macos",
+        "linux"
+      ],
+      "state": "pass"
+    },
+    "mobile": {
+      "hosts": [
+        "linux",
+        "macos"
+      ],
+      "required_hosts": [
+        "macos",
+        "linux"
+      ],
+      "state": "pass"
+    },
+    "native-c": {
+      "hosts": [
+        "linux",
+        "macos"
+      ],
+      "required_hosts": [
+        "macos",
+        "linux"
+      ],
+      "state": "pass"
+    },
+    "no-cargo": {
+      "hosts": [
+        "linux",
+        "macos"
+      ],
+      "required_hosts": [
+        "macos",
+        "linux"
+      ],
+      "state": "pass"
+    },
+    "no-package-manager": {
+      "hosts": [
+        "linux",
+        "macos"
+      ],
+      "required_hosts": [
+        "macos",
+        "linux"
+      ],
+      "state": "pass"
+    },
+    "retention": {
+      "hosts": [
+        "linux",
+        "macos"
+      ],
+      "required_hosts": [
+        "macos",
+        "linux"
+      ],
+      "state": "pass"
+    },
+    "verification-toolchains": {
+      "hosts": [
+        "linux",
+        "macos"
+      ],
+      "required_hosts": [
+        "macos",
+        "linux"
+      ],
+      "state": "pass"
+    }
+  },
+  "criteria_sha256": "b0863ed3301cc45cdef68942d84e979d30b53a0f2856e3ced9fe3ebbfdb3fe72",
+  "evidence": {
+    "app-linux": {
+      "cell.json": "848ba826268ffc603b23e665e57a9a01fa999ec5e103c0c87ec1523c64e44ec1",
+      "logs/001-brew_tap.log": "09a550339b22e2bf17b314e6499c8b31f2189c33d24d6a1a38c1ccba31daf9c5",
+      "logs/002-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/003-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/004-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/005-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/006-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/007-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/008-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/009-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/010-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/011-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/012-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/013-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/014-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/015-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/016-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/017-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/018-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/019-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/020-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/021-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/022-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/023-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/024-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/025-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/026-brew_install.log": "510a610d28124e5ea34468a0ff4bfbdc5ab9023108fdf3bb57879a79b7c91a19",
+      "logs/027-version.log": "7f4b6403d87f387be6e9c0bca11b8a580bdb079aed72db47c15f50a88f81c4eb",
+      "logs/028-digest.log": "2d3264064b03ee8281dae12d96e1e01844e35fedb275f0c317d2c4ba9adfba4e",
+      "logs/029-install_--version_0.22.0.log": "61e2addf1201b8b232dfaff26847c95bd051df084cad5edea833d57627969577",
+      "logs/030-setup.log": "aee9df15c8f5565d7f7c0140fe1d61f0f6b35f1c9cfe7b34aaa1e02402759d18",
+      "logs/031-deps_lock_--write.log": "21ef9a5178b08ecae54a66fa61c7cf01b26330b7455bb9a26494f13428045389",
+      "logs/032-bazel_--project_home_runner_work__temp_q_consumers_app.log": "e2cfb75941d9d196bb886a30cda24453455d2680bc76c33d075926d1fef8a4e6",
+      "logs/033-bazel_--project_home_runner_work__temp_q_consumers_app.log": "12277e267698e9ea2dfaf5921520fdd999e125c8a497c70abc129810b16858d9",
+      "logs/034-bazel_--project_home_runner_work__temp_q_consumers_app.log": "0c8987d4a3fb398bfd82b0e930f6108c83e5b469d147e8371f939c431bed5a60",
+      "logs/035-bazel_--project_home_runner_work__temp_q_consumers_app.log": "2ce0bc2e163628f2a1eabcf9de30156f9e95509fadeebc6c962d6b1abe8d7be3",
+      "logs/036-bazel_--project_home_runner_work__temp_q_consumers_app.log": "de6e59e42356216c83a706c8a3442a2bc82d7a9b590c7f0802d6fed65999f182",
+      "logs/037-bazel_--project_home_runner_work__temp_q_consumers_app.log": "45cc4c652a9d821945bb1a5e9c9265b518e1dc54cf6cb4a18bcdb1607cc8fd62",
+      "logs/038-bazel_--project_home_runner_work__temp_q_consumers_app.log": "f4c40aa18810671a53be5edce141c38e6fb8f3fccdefa879624743f85a148c44",
+      "logs/039-bazel_--project_home_runner_work__temp_q_consumers_app.log": "de6e59e42356216c83a706c8a3442a2bc82d7a9b590c7f0802d6fed65999f182",
+      "logs/040-bazel_--project_home_runner_work__temp_q_consumers_app.log": "b63d7598db2c4fb914444ff451f206fd30fbae48f5b249063a925c2b3df27110",
+      "logs/041-bazel_--project_home_runner_work__temp_q_consumers_app.log": "9a929c3b7fe50a2d3e32eb077f6aa3918bf98bfbde4393abc949d74aa3398e6e",
+      "logs/042-bazel_--project_home_runner_work__temp_q_consumers_app.log": "de6e59e42356216c83a706c8a3442a2bc82d7a9b590c7f0802d6fed65999f182",
+      "logs/043-bazel_--project_home_runner_work__temp_q_consumers_app.log": "5977b1155fd58399ac6617b1df1e0959ae528ff813afaaa06c11b110247c2ea9",
+      "logs/044-bazel_--project_home_runner_work__temp_q_consumers_app.log": "c9e1ac15ca4a7384529397b82e5512880d9ca58d9c7d9ba6249e54154cb8942f",
+      "logs/045-bazel_--project_home_runner_work__temp_q_consumers_app.log": "de6e59e42356216c83a706c8a3442a2bc82d7a9b590c7f0802d6fed65999f182",
+      "logs/046-deps_lock_--write.log": "3079b49456ce768a2720ad5531f00455b946bb6a79647f1a43df7b01665f8817",
+      "logs/047-deps_update_itoa.log": "d7cd47c2cb2f0cb9dceb2e4bbf615e20680cd7b85c92241ddf237e2e44fadc93",
+      "logs/048-deps_verify.log": "263c401e91ba459d3dbbf4d5cd3a27d165bcb1efb52a0d273aee9585355696cc",
+      "logs/049-bazel_--project_home_runner_work__temp_q_consumers_app.log": "d80ba225276fd6be79217f8e1d15a5e1ce2b805a6c03e02d566e3a6c3fd46485",
+      "logs/050-deps_verify.log": "1ac2216dbc62c786bc3d3fc670e16008166bde04ca607f3d641f559f82536ac7",
+      "logs/051-bazel_--project_home_runner_work__temp_q_consumers_app.log": "4ab68db77aef3ace0b0f9a2883780ff5197ca1e1e1034d29a974968f2363b941",
+      "logs/052-bazel_--project_home_runner_work__temp_q_consumers_app.log": "4ced81f90d9f7f1991df084b65e237841043569885654cc4ed8625c2bb072a7b",
+      "records/android-aar-043.json": "bf88fd7a656b468e5cbf02f81a0ee084bacfad7f6931e661a4433b87ad1d8b28",
+      "records/android-aar-044-cquery.json": "dfb392de60756935bad6dedd23e40b222d8cc9b0e6c9fe2d013dc859bd0f67bb",
+      "records/android-jnilibs-040.json": "68266008b247a9be86d244a860e199ae60e53ca97f1180291a9336c58d270ab3",
+      "records/android-jnilibs-041-cquery.json": "a1ea8958c5c79653895571fd26f427e77d15cd73f20b908ed0e75d5da5b22dec",
+      "records/android-native-034.json": "b274d700292a94a18d234a29ff9f2e49ecf8aa1704b8b2d9c3a2fc8e53e510b7",
+      "records/android-native-035-cquery.json": "cd2c47c8ebf263dc42f56af5e002342e3392c22243cef5764b08e5b5ba8d8def",
+      "records/android-native-037.json": "572f6373df675beae6ed9b80a2d42beaca29959b1905080e548d06062b18ccec",
+      "records/android-native-038-cquery.json": "5a93268f38c78b5b7719e8b1902cd9e406e427e9e687c44d2f43d414cea6c522",
+      "records/app-host-tests-033.json": "1276e610f4172ead342987338e6feb0e1465c517b0f69c9ef6f66a143e96b83f",
+      "records/deps-update-049.json": "34f8c26057c9b79eefce5af8db376e1d9e76ae947b37cca9c4f21e3026fb7b7c",
+      "records/deps-update-052.json": "d36466f607cc1cd04668ed3382eb935295752be22155ef8edc09ea3862c9bc6e",
+      "records/setup-app-lock.json": "ce25be7b2079ead48f7f605cb92b70920ee51dca71406bbb85f1faf8dea94bb3"
+    },
+    "app-macos": {
+      "cell.json": "7619e756b813688f1890d429899f45c5083d30309af70c848e6f50a5f9519e47",
+      "logs/001-brew_tap.log": "7be4b0553b3b290a7cba9dcb665c409353fb39107b82711f95b6217bb4c2e58e",
+      "logs/002-brew_install.log": "95e3d163d3ef24159e4b7964b2f068b1d0364ca02f92d588548a356e29da40c3",
+      "logs/003-version.log": "7f4b6403d87f387be6e9c0bca11b8a580bdb079aed72db47c15f50a88f81c4eb",
+      "logs/004-digest.log": "2d3264064b03ee8281dae12d96e1e01844e35fedb275f0c317d2c4ba9adfba4e",
+      "logs/005-install_--version_0.22.0.log": "2df71496a55e233777a04f5489091a00e0ea9668e577c0279549d3446eb72ce6",
+      "logs/006-setup.log": "6375603198184f3635b5ece38f7fa4f7952dd14a19fa6076538c73fbfcedecb6",
+      "logs/007-deps_lock_--write.log": "21ef9a5178b08ecae54a66fa61c7cf01b26330b7455bb9a26494f13428045389",
+      "logs/008-bazel_--project_Users_runner_work__temp_q_consumers_app.log": "890c21e98c0fb45d8854a61f896c122fdc1a1b43d58cc00fa924f8886f63657c",
+      "logs/009-bazel_--project_Users_runner_work__temp_q_consumers_app.log": "ddd24b22856e0b98e0b9012066a69df12d4a2eb78a61a579d2c683daaf3d1d79",
+      "logs/010-bazel_--project_Users_runner_work__temp_q_consumers_app.log": "a75eb82b258e45654ad957963bca3fa38bcd2385df7a81ad79f970085c608e58",
+      "logs/011-bazel_--project_Users_runner_work__temp_q_consumers_app.log": "0f0bd9b82245ef0340808f6db2ca077c6069af69a4b023607b59af9476e27f26",
+      "logs/012-bazel_--project_Users_runner_work__temp_q_consumers_app.log": "54d90e56f5ffaeb27813478cd1eddc370bc2994c2e1f485bd08a5cc0088b3bd3",
+      "logs/013-bazel_--project_Users_runner_work__temp_q_consumers_app.log": "1661c562f8cb705f7a940eed28c5bd82f6ae44c2e8837c828d636c9735540674",
+      "logs/014-bazel_--project_Users_runner_work__temp_q_consumers_app.log": "617b2387f433f040344419655e643f276449ef8a787ad03ad203ebfa3f9dfd01",
+      "logs/015-bazel_--project_Users_runner_work__temp_q_consumers_app.log": "54d90e56f5ffaeb27813478cd1eddc370bc2994c2e1f485bd08a5cc0088b3bd3",
+      "logs/016-bazel_--project_Users_runner_work__temp_q_consumers_app.log": "389cb8c865e5d045f17c9ab87840e5f76b8431bfbbba877445a7c3168a61ed8c",
+      "logs/017-bazel_--project_Users_runner_work__temp_q_consumers_app.log": "515984485ba1de45fe2925a3ef221ae77e1af3bd3f753fb15951b12c2e9c73a5",
+      "logs/018-bazel_--project_Users_runner_work__temp_q_consumers_app.log": "54d90e56f5ffaeb27813478cd1eddc370bc2994c2e1f485bd08a5cc0088b3bd3",
+      "logs/019-bazel_--project_Users_runner_work__temp_q_consumers_app.log": "8a1e9a36654b3f9679efd99567c58b634e10d8d217d43132ec99c9f737b88dfb",
+      "logs/020-bazel_--project_Users_runner_work__temp_q_consumers_app.log": "e0033bd4b51b20ac88a5c74036dd68fe2ab3269bd331c0e8ea92ce56504234bf",
+      "logs/021-bazel_--project_Users_runner_work__temp_q_consumers_app.log": "54d90e56f5ffaeb27813478cd1eddc370bc2994c2e1f485bd08a5cc0088b3bd3",
+      "logs/022-bazel_--project_Users_runner_work__temp_q_consumers_app.log": "ba5e6f3d00938ccb757696ea5d14d2641449209a30d373e04da0a93da743e2ea",
+      "logs/023-bazel_--project_Users_runner_work__temp_q_consumers_app.log": "9e5ce48e7b6c1b661a862b53add5edc9c0e35fd86ff1c03c79cbc8443474dd21",
+      "logs/024-bazel_--project_Users_runner_work__temp_q_consumers_app.log": "54d90e56f5ffaeb27813478cd1eddc370bc2994c2e1f485bd08a5cc0088b3bd3",
+      "logs/025-bazel_--project_Users_runner_work__temp_q_consumers_app.log": "b06ca50ec0f2218c27e1059c8c07df685719fd0f3365e9eba7fe742fddafa8d2",
+      "logs/026-bazel_--project_Users_runner_work__temp_q_consumers_app.log": "f787d1b8d0736044112a445e5edfc0da289e4f03d9f57d6943113b9982ce30dd",
+      "logs/027-bazel_--project_Users_runner_work__temp_q_consumers_app.log": "54d90e56f5ffaeb27813478cd1eddc370bc2994c2e1f485bd08a5cc0088b3bd3",
+      "logs/028-bazel_--project_Users_runner_work__temp_q_consumers_app.log": "3797e7690fb66e492772bb169f0114a5625d39a35d7dc62daf8c6fea7212f8da",
+      "logs/029-bazel_--project_Users_runner_work__temp_q_consumers_app.log": "1c27a3bfce84c2761dc22c16b5fac387c7ae45fcca8a95a2e5243e8375176be8",
+      "logs/030-bazel_--project_Users_runner_work__temp_q_consumers_app.log": "54d90e56f5ffaeb27813478cd1eddc370bc2994c2e1f485bd08a5cc0088b3bd3",
+      "logs/031-deps_lock_--write.log": "3079b49456ce768a2720ad5531f00455b946bb6a79647f1a43df7b01665f8817",
+      "logs/032-deps_update_itoa.log": "d7cd47c2cb2f0cb9dceb2e4bbf615e20680cd7b85c92241ddf237e2e44fadc93",
+      "logs/033-deps_verify.log": "263c401e91ba459d3dbbf4d5cd3a27d165bcb1efb52a0d273aee9585355696cc",
+      "logs/034-bazel_--project_Users_runner_work__temp_q_consumers_app.log": "aaf2cd122a680635c657da6417b876fc2a435dcf4def03ab25d1e7b088599396",
+      "logs/035-deps_verify.log": "1ac2216dbc62c786bc3d3fc670e16008166bde04ca607f3d641f559f82536ac7",
+      "logs/036-bazel_--project_Users_runner_work__temp_q_consumers_app.log": "4ab68db77aef3ace0b0f9a2883780ff5197ca1e1e1034d29a974968f2363b941",
+      "logs/037-bazel_--project_Users_runner_work__temp_q_consumers_app.log": "9e173d0f10f2f3821d1f8dcc9c031b333d2b79933f1a388cb07b7ce85861efbc",
+      "records/android-aar-019.json": "554613508e89d3ea85e368cd0ac4a9f8b55bc0e1769b55f029b22aefc5303efb",
+      "records/android-aar-020-cquery.json": "b14ab56c6f34639a9150265eb1b1dc9db403b388aae511c3548289d7877f833c",
+      "records/android-jnilibs-016.json": "6713b86c6a40b3b8f9fe4af56d512bd5e96791d3bc0532573a9c531d6b1883c6",
+      "records/android-jnilibs-017-cquery.json": "38b18de9c3686e8145d89d141508ead6751f4ace8852d5a0b789d23d9aa3e82e",
+      "records/android-native-010.json": "f98c128f7526ad50e0e8dce6677749a5c0f9b11999190b1ad339177e82e45f57",
+      "records/android-native-011-cquery.json": "a02f441b5bb3072117bf242fd5b9197d8e3d10ea2943ce15b03f5a70f2e6fd77",
+      "records/android-native-013.json": "18d6bf52b90de238caad01b946bd644eca93936458456eabda4aa6da8cda7543",
+      "records/android-native-014-cquery.json": "9dd4a0be042eaf9895f1cc12588dd06728bb3986f4a457f2a6caccac465b1901",
+      "records/app-host-tests-009.json": "d6e3f399d747a0f50650ad69d5989cf09e951cc223776c856c53e3998c793483",
+      "records/deps-update-034.json": "159ba97822dda3da3e73e0bdad6678172187f0c8a71a3b052287f88fffb49fd2",
+      "records/deps-update-037.json": "d2906d731053f3a8fd321950039e49650eb18c1ee5afd993149ccd59b7baa8da",
+      "records/ios-022.json": "8d9c67e73516739c96fe6f724c49514dc108a73adf8bc02875b4f2adccb6618b",
+      "records/ios-023-cquery.json": "4918436e56c0b0e94c11b7107c8d5492e86de9767b85cf42c922954231463ee7",
+      "records/ios-025.json": "21ae261d5f59f310d9aff3e00824340f3424584befb10dd9c4640c6c324252fe",
+      "records/ios-026-cquery.json": "b0c8a218c7ee57606d3e9ef3c9865365d213ae48b0e47d36c3bfa075494067a8",
+      "records/ios-028.json": "83498232e69a4c79db127db330e9b5ac8c2c1470d1cb9bdc7c8dd711a286fe47",
+      "records/ios-029-cquery.json": "e8758ef975eae476f78c4928cfab34a189ba9c9998890d51c35ee54a340e00c8",
+      "records/setup-app-lock.json": "8b6fa2e4e3c1b6beba35a759dd77bd6baea3ac62e59a0455f905f5f85b410d24"
+    },
+    "cargo-linux": {
+      "cell.json": "f3becb21053a48b20bdcc0391d518f9b046ecc5ec64a4b69efb7d9d26b7b2712",
+      "logs/001-brew_tap.log": "09a550339b22e2bf17b314e6499c8b31f2189c33d24d6a1a38c1ccba31daf9c5",
+      "logs/002-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/003-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/004-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/005-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/006-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/007-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/008-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/009-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/010-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/011-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/012-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/013-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/014-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/015-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/016-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/017-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/018-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/019-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/020-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/021-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/022-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/023-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/024-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/025-brew_install.log": "ea8a272a12d4652e754abbaccf1b351238bd938ef67b003f82f61249b0fe106a",
+      "logs/026-version.log": "7f4b6403d87f387be6e9c0bca11b8a580bdb079aed72db47c15f50a88f81c4eb",
+      "logs/027-digest.log": "2d3264064b03ee8281dae12d96e1e01844e35fedb275f0c317d2c4ba9adfba4e",
+      "logs/028-install_--version_0.22.0.log": "ad2f5e9b2580a4e1942ffd2ce704f54bf301358702e1be01e5f621be86aebf09",
+      "logs/029-setup.log": "eda51a1a6fa16e6c099ffd8bb8505fa4c5b8f78a5325ba97267a2e36ed684af7",
+      "logs/030-bazel_--project_home_runner_work__temp_q_consumers_cargo.log": "d348c94469bc141e0dcb5faf2b2c651442c8a6d33b377bf845dc2873186340e8",
+      "logs/031-bazel_--project_home_runner_work__temp_q_consumers_cargo.log": "0266b4ec63b8995e12e22631ef9a7f452ff68f51bcbf49a8c7483b6582779eac",
+      "logs/032-bazel_--project_home_runner_work__temp_q_consumers_cargo.log": "24b6f299f267c3011bd8433e9aee84017bd750fc3a5971b11eaeeba04ba7297b",
+      "logs/033-bazel_--project_home_runner_work__temp_q_consumers_cargo.log": "ca7e6033e89b141072bf21716c35d6d1af786b108f96268256ebfbf16ed428d2",
+      "logs/034-bazel_--project_home_runner_work__temp_q_consumers_cargo.log": "14c4955cf34d221275b9d1425568f5138314bab3bd91ac246e62dede61e03182",
+      "logs/035-bazel_--project_home_runner_work__temp_q_consumers_cargo.log": "e10b960a324f6b09556984c022f55e7a244fe83fc99cecb1fcb40a1fbe8dc943",
+      "logs/036-no-cargo_--project_home_runner_work__temp_q_consumers_cargo.log": "2c64a39a44ca18aca57ad6e5e5b11f5ee1410c2d7617883590e7daa284ee54e8",
+      "logs/037-no-cargo_--project_home_runner_work__temp_q_consumers_cargo.log": "2c64a39a44ca18aca57ad6e5e5b11f5ee1410c2d7617883590e7daa284ee54e8",
+      "logs/038-no-cargo_--project_home_runner_work__temp_q_consumers_cargo.log": "2c64a39a44ca18aca57ad6e5e5b11f5ee1410c2d7617883590e7daa284ee54e8",
+      "logs/039-bazel_--project_home_runner_work__temp_q_consumers_cargo.log": "3265e62fe5e99cb8ffc91186727ddf4fede55f9aa93b542e0ccdaf02fc94f13f",
+      "logs/040-bazel_--project_home_runner_work__temp_q_consumers_cargo.log": "334674af6f10eae6e0e055151c0c0da834e95f08b8177a05a923041d396c715d",
+      "logs/041-bazel_--project_home_runner_work__temp_q_consumers_cargo.log": "fdc8c2aa4cb9e55bde1183d21020e0cebb5ab863f3ed734c3f7967075d8f55d0",
+      "logs/042-bazel_--project_home_runner_work__temp_q_consumers_cargo.log": "91c7dcc03167fd5c660173c9f6a223b8f31438ee454e15c63ef4cc17ee9e0a8f",
+      "logs/043-check.log": "98c4b8a90e2962bf96a39035bce16b58eee356956fbf99b3ed47a7cbdd5d5af5",
+      "logs/044-install_--version_0.22.0.log": "df3c18d0d3d8ec9a1782854e1e19b4c0f04ab409dacdcfb7f608ee4746fac336",
+      "logs/045-setup.log": "24d75d69735153c37227ed654bb1dffbc577442de523c70b9f1e6225e5cb797c",
+      "logs/046-bazel_--project_home_runner_work__temp_q_consumers_cargo-cu.log": "3935fcece19761b96c0a7916d106d81fe0acf9a56926b7bcb97cec3c0d54f8b3",
+      "logs/047-install_--version_0.22.0.log": "e3ef55318e3200819fd9c91398dca7b0a95a5801e38e4e2cb80a89a84520059a",
+      "logs/048-setup.log": "0a3895e8bc56a36cafadd9e490a271d44856ded03648e9bf065cfe21ac4b425f",
+      "logs/049-bazel_--project_home_runner_work__temp_q_consumers_cargo-rr.log": "b698dd25e2aafd7b93f49d9ecf355cb874590a48bb8fdf763556caa8c468fc1f",
+      "logs/050-install_--version_0.22.0.log": "2ed09718b123cf696fc66d5eb069e93273b65c86914104ee719ff0c2d6b532ff",
+      "logs/051-setup.log": "1daaf2902ccdbc988fda63874a4cd101f6224e5d99129145d69f5a26d80c031d",
+      "logs/052-bazel_--project_home_runner_work__temp_q_consumers_check.log": "8f377e10b997e2b74324b4496da4161c5ab01110306476c01cc961c419e8fa01",
+      "logs/053-check.log": "a8cb4ff980dc27c13848bbd214d65ee5f44e3a4cd8354cddc039a01c9665c435",
+      "records/cargo-build-script-031.json": "1972faa08afb685a806de519734a72053825de1fe738ef60d4066e233524252e",
+      "records/cargo-control-035.json": "5629c960ea7de6424adfe7ac4e04319b3d2696c44e7c16b5665fb393827f95de",
+      "records/cargo-first-on-path-033.json": "8f95dfe40c59227b5e36878c805891d07a86d3f4d564bf0f79e9e0adcd24fcc8",
+      "records/cargo-genrule-032.json": "2ba3beebe9b11780100153d12a6f6c2b9f78cb0b5fa24bd1bc60d1731337431a",
+      "records/crate-universe-046.json": "6d6e5bc547d2f5a849a62e7194c45b5ba8f9fb7daab8d04860b8aa720854e398",
+      "records/pm-action-audit-041.json": "25c14150ca29aa63d827d4141de8fe9e657ae9a234ba8be6ed164851557f8dcd",
+      "records/pm-genrule-pip-040.json": "8a800343a1b63364755fb4931c68543dd7d3be3ad757084093ae3020cfc762a3",
+      "records/pm-genrule-uv-039.json": "49aa64c793aa32f566b516e422e546878b49bf2a329773801a214faf2bc8f25a",
+      "records/repository-rule-cargo-049.json": "f71d33e80f3f985f91f0f9699e9238381e4283ce9fb0f8d85298fb530cd29b48",
+      "records/setup-cargo-lock.json": "306e3e1e440adb2f165a1a8f90f778c25d138cf51504f74b53dbc4954ca3ba6e",
+      "records/setup-check-lock.json": "6b82d777467fefa077bf986b8e8cdcf28e8961809af82dbdeb081bb2bafe2cd4"
+    },
+    "cargo-macos": {
+      "cell.json": "addcdaf9a9ab555608e4fb13263faac4e6b681427de2d5f18aaa8b86450b0b1d",
+      "logs/001-brew_tap.log": "39e74f716c5ffc96daf6068e7a1d502b0f5f83979969dda0d341da2ed56089f3",
+      "logs/002-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/003-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/004-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/005-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/006-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/007-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/008-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/009-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/010-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/011-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/012-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/013-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/014-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/015-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/016-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/017-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/018-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/019-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/020-brew_install.log": "061efdc43758c3b76e7d2ee89c757c7ccb3b66bbe86feb37cc9ad2e17b01e118",
+      "logs/021-version.log": "7f4b6403d87f387be6e9c0bca11b8a580bdb079aed72db47c15f50a88f81c4eb",
+      "logs/022-digest.log": "2d3264064b03ee8281dae12d96e1e01844e35fedb275f0c317d2c4ba9adfba4e",
+      "logs/023-install_--version_0.22.0.log": "d9c6b5c6e4706fedb56c8f9b14d17219d6a9a7c65d4bf1bab6dc6ccd1af124be",
+      "logs/024-setup.log": "aef46ab3a7d6ba5d574d31ee28707e67bba0c8b1c42053d4b017fe4f252581b5",
+      "logs/025-bazel_--project_Users_runner_work__temp_q_consumers_cargo.log": "7dc93b51bbe9755c7b594879879f4c598674f39f8bb730fc1709d07d028b991b",
+      "logs/026-bazel_--project_Users_runner_work__temp_q_consumers_cargo.log": "6c862e62e404b3fb791c7eb49b61cca6a0930301cac1ab68def8bc83250e727f",
+      "logs/027-bazel_--project_Users_runner_work__temp_q_consumers_cargo.log": "c47d4d07c36ca798c83576f9557fef99f0009973eda4ab3ff63a080700f646bd",
+      "logs/028-bazel_--project_Users_runner_work__temp_q_consumers_cargo.log": "7af164fa75e104b6c5d4e03382d4aa2a326a32f3dc2a41ad708ab089f0fd06ad",
+      "logs/029-bazel_--project_Users_runner_work__temp_q_consumers_cargo.log": "14c4955cf34d221275b9d1425568f5138314bab3bd91ac246e62dede61e03182",
+      "logs/030-bazel_--project_Users_runner_work__temp_q_consumers_cargo.log": "fc941416ccdc2495b5ab8afa2ffce64d50a811a4eec722794561bebe879a2473",
+      "logs/031-no-cargo_--project_Users_runner_work__temp_q_consumers_cargo.log": "2c64a39a44ca18aca57ad6e5e5b11f5ee1410c2d7617883590e7daa284ee54e8",
+      "logs/032-no-cargo_--project_Users_runner_work__temp_q_consumers_cargo.log": "2c64a39a44ca18aca57ad6e5e5b11f5ee1410c2d7617883590e7daa284ee54e8",
+      "logs/033-no-cargo_--project_Users_runner_work__temp_q_consumers_cargo.log": "2c64a39a44ca18aca57ad6e5e5b11f5ee1410c2d7617883590e7daa284ee54e8",
+      "logs/034-bazel_--project_Users_runner_work__temp_q_consumers_cargo.log": "8e242d6be55ecb8aae29e04e7259a59c961dd2e00c7e2586d7edfb0ec445edce",
+      "logs/035-bazel_--project_Users_runner_work__temp_q_consumers_cargo.log": "b670da338baed1e54fe9ca893b362486e61b6c6549f56d609851cd49830f7a7b",
+      "logs/036-bazel_--project_Users_runner_work__temp_q_consumers_cargo.log": "51505b790fdeacc212f9000e94e190b3a1737512a8089ca4954ce71afc88c9ff",
+      "logs/037-bazel_--project_Users_runner_work__temp_q_consumers_cargo.log": "91c7dcc03167fd5c660173c9f6a223b8f31438ee454e15c63ef4cc17ee9e0a8f",
+      "logs/038-check.log": "c0417b6cfbea38ba7a9079ec8d2fc425001b75db1eaf3f69314d27d9fb70fc78",
+      "logs/039-install_--version_0.22.0.log": "24f7bd0292d019d2dc6c3d5da642c6b48ea704c11f86dc4e1b57645cae404d7f",
+      "logs/040-setup.log": "bcb30c51f4c64b7d7312d87a6a6d8777ae345a189a103ca146c2e85fa3c4ff34",
+      "logs/041-bazel_--project_Users_runner_work__temp_q_consumers_cargo-cu.log": "6c8c1e828b99a81bdaabf685bb1aeb4e0c1dc176949edefdbd77d0c82a402f7b",
+      "logs/042-install_--version_0.22.0.log": "8ed8b95318eb88e3fa3d3e5bb0cc864eed925f60b0e20257c04eb7c7543dbf14",
+      "logs/043-setup.log": "815af66b7ac40ad63fa77150f0f0eed9a3fa9af59629bb01dfaa198252c487f3",
+      "logs/044-bazel_--project_Users_runner_work__temp_q_consumers_cargo-rr.log": "3ef3f6f174400dc8bbb4ad5e027d863a3bc574a5a3d13242c7779765b9b029a0",
+      "logs/045-install_--version_0.22.0.log": "e79c7aafbd655d7b8bf9b108b5109657b51352f7368d62a26c0b3d550c8414ae",
+      "logs/046-setup.log": "cef42551a45c0ccf01eff468b3147be34af91ec4d7457fe940fc93e3d3d79bf7",
+      "logs/047-bazel_--project_Users_runner_work__temp_q_consumers_check.log": "bf884745f57e83425f86beb3d9cf7e20843a9e278329a7bc60a9e5e45806964c",
+      "logs/048-check.log": "f433fb13d7aa925168f49d4d93a5c9cfd025f300bff88ee05093d7f718068812",
+      "records/cargo-build-script-026.json": "c96ee574dacd3a8dd98d33f0582795930e9f60f006af050b9b3ad2fba239bb66",
+      "records/cargo-control-030.json": "022b33cb2a84adc708b6edb83e05647ff2e3f17a86596d2121356c27f521737d",
+      "records/cargo-first-on-path-028.json": "27b65d7e6a41df7b958e16d94246756982d6689f4dd112b6e2b656b66586faee",
+      "records/cargo-genrule-027.json": "fac617cda4e4dba10b875b8fcf180cd9e0062ac8ac94f5e7eb0943a9ba1ea6f4",
+      "records/crate-universe-041.json": "39978f78f724559846c489d0c91421237653581a8fbe39e7979150881aae8388",
+      "records/pm-action-audit-036.json": "ebcfdfde1c1bdadb9b7e1111ad663fa13d6043e8fe833790f6a94031dfe16b00",
+      "records/pm-genrule-pip-035.json": "bf92b042ba265339c41994ec0a9e01ab5454cc8f5ce4ca4539f561a0f45c134e",
+      "records/pm-genrule-uv-034.json": "c5469ae6a1821c373fc415b22863229ee0211004983eecc7a3d5d5ae03cdc3c3",
+      "records/repository-rule-cargo-044.json": "287785d33198e18d51b8819d764848f998a26621d415d5cc2f3e67cd7332fd3b",
+      "records/setup-cargo-lock.json": "41d8812d18646e5c6336737a214a67b3958628fc57a6a9883fe7625b3e5c201f",
+      "records/setup-check-lock.json": "2420f58a214b6d65073a9ea515d0c67275bdc11bf42ae6dac1f79becb7dfbc62"
+    },
+    "models-linux": {
+      "cell.json": "ac5db973b14e2edc902f854776df9093c1f8a798f3c9b8882167ae5ccbc5f992",
+      "logs/001-brew_tap.log": "7858eee8a5e33a13e11216c144447b4de30baf879c2ebe57270d911bbc912346",
+      "logs/002-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/003-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/004-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/005-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/006-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/007-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/008-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/009-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/010-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/011-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/012-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/013-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/014-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/015-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/016-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/017-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/018-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/019-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/020-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/021-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/022-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/023-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/024-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/025-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/026-brew_install.log": "c06f2495d9dce4dc3750445e99fd93db8636de996b8cb6648a7896e57a268b69",
+      "logs/027-version.log": "7f4b6403d87f387be6e9c0bca11b8a580bdb079aed72db47c15f50a88f81c4eb",
+      "logs/028-digest.log": "2d3264064b03ee8281dae12d96e1e01844e35fedb275f0c317d2c4ba9adfba4e",
+      "logs/029-install_--version_0.22.0.log": "a0fe4f6cb0980e04181cd16854573fe55a0777251192f37ddd89852416d2735f",
+      "logs/030-setup.log": "16444f77903f83a7606c4e965a10c185704ee9af410fc9f53d75bfa64d667345",
+      "logs/031-deps_lock_--write.log": "9ab2dabede87b66f3dc688411a421b64b87da2862cc05075deceef207b0ff695",
+      "logs/032-bazel_--project_home_runner_work__temp_q_consumers_verify.log": "e57b0a47f2ba14c35f136095d297181822fbb327fd0e32e7158f6e71cb8ff36b",
+      "logs/033-gh_release_download.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/034-attestation.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/035-bazel_--project_home_runner_work__temp_q_consumers_verify.log": "9074079b1d1e18a9983fb0f6674347cca3d0580ce10ee613c6ac38a78f036822",
+      "logs/036-bazel_--project_home_runner_work__temp_q_consumers_verify.log": "bd5f264363e6312d89f2e8409e5d06e2d88a366831f0d402ea3439a448004f9c",
+      "records/models-upstream-unreachable-035.json": "df8c3a35dda85a54a315b350af4dbe9dbc58b32f282631b33262299b7a2c1171",
+      "records/models-upstream-unreachable-036.json": "5c493587bcbe41a294e8d30c8d6fae551846824397b1c7d3ac89d6e9fe3b3b75",
+      "records/setup-verify-lock.json": "f4f741968ac4796d8ecf43e065e1af813bf47b27e204dc3e75478b404c7bcfcd"
+    },
+    "models-macos": {
+      "cell.json": "d3644b821140ba8ac3f93f72cd679782555e31c854ccd50289f4d4fe7a4562f2",
+      "logs/001-brew_tap.log": "39e74f716c5ffc96daf6068e7a1d502b0f5f83979969dda0d341da2ed56089f3",
+      "logs/002-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/003-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/004-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/005-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/006-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/007-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/008-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/009-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/010-brew_install.log": "f747b1f2480d60b8c466b194fa67ed02cb0bf2fec2e2d0a5f6e2e3133aa93138",
+      "logs/011-version.log": "7f4b6403d87f387be6e9c0bca11b8a580bdb079aed72db47c15f50a88f81c4eb",
+      "logs/012-digest.log": "2d3264064b03ee8281dae12d96e1e01844e35fedb275f0c317d2c4ba9adfba4e",
+      "logs/013-install_--version_0.22.0.log": "8d4e77c5c8ca9922e7e1ec8a11d7ee960c82b6efe2cf23d2ce80a6d1793f70f6",
+      "logs/014-setup.log": "0192af2fa1c98be23378e1581b13da19287b8c76bf986f5d5377b754e45ee2a5",
+      "logs/015-deps_lock_--write.log": "9ab2dabede87b66f3dc688411a421b64b87da2862cc05075deceef207b0ff695",
+      "logs/016-bazel_--project_Users_runner_work__temp_q_consumers_verify.log": "07228d9da53bdfc13c57d73802995cee199d68c65f13efce2ca2db74400f2ca6",
+      "logs/017-gh_release_download.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/018-attestation.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/019-bazel_--project_Users_runner_work__temp_q_consumers_verify.log": "252d5a7b4dabccfc2fbd4c7a0f38bb50fc2e41384f715ee9283fb89808f88020",
+      "logs/020-bazel_--project_Users_runner_work__temp_q_consumers_verify.log": "0edae9f5e5bfcca5bd152697456840199eaf7914c8b12b0c5c616b138eb2a6ad",
+      "records/models-upstream-unreachable-019.json": "d8c26dbdcd7462ad153f58a740eaa7b7c03f14a0d765cc54eeff0d2a3b8e248e",
+      "records/models-upstream-unreachable-020.json": "cd0d50c3ed4b022280a0a0d85dbc79cb361620b1ab3f169295367fb6b6986488",
+      "records/setup-verify-lock.json": "25398d6cef922828e66e52c59f086bd5dd4404fdaeca47c54459c8cbeb3660a5"
+    },
+    "verify-linux": {
+      "cell.json": "553e39f3da90b0959e7265ad54e338969fb3b52e46b0135208778636e908e62c",
+      "logs/001-brew_tap.log": "09a550339b22e2bf17b314e6499c8b31f2189c33d24d6a1a38c1ccba31daf9c5",
+      "logs/002-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/003-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/004-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/005-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/006-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/007-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/008-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/009-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/010-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/011-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/012-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/013-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/014-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/015-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/016-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/017-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/018-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/019-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/020-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/021-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/022-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/023-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/024-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/025-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/026-brew_install.log": "a8bb0a8825a1bea9b9f356cf5033df753a94ed6c7afbb9bd94eb7880f3527dcd",
+      "logs/027-version.log": "7f4b6403d87f387be6e9c0bca11b8a580bdb079aed72db47c15f50a88f81c4eb",
+      "logs/028-digest.log": "2d3264064b03ee8281dae12d96e1e01844e35fedb275f0c317d2c4ba9adfba4e",
+      "logs/029-install_--version_0.22.0.log": "a0fe4f6cb0980e04181cd16854573fe55a0777251192f37ddd89852416d2735f",
+      "logs/030-setup.log": "16444f77903f83a7606c4e965a10c185704ee9af410fc9f53d75bfa64d667345",
+      "logs/031-deps_lock_--write.log": "9ab2dabede87b66f3dc688411a421b64b87da2862cc05075deceef207b0ff695",
+      "logs/032-bazel_--project_home_runner_work__temp_q_consumers_verify.log": "103545a94eb2ad74917c1284df24c3a8e39cf601e7049fbe114b6f44a48b1c1d",
+      "logs/033-bazel_--project_home_runner_work__temp_q_consumers_verify.log": "62c01193eea95a141e45ba80bcdc7ed6c0af15eb917e1070eb2e06e433efb77b",
+      "logs/034-bazel_--project_home_runner_work__temp_q_consumers_verify.log": "405062bc9d5ca43a1194763b646eefbe85177cd6b4e1c1ca002f30261f181007",
+      "logs/035-bazel_--project_home_runner_work__temp_q_consumers_verify.log": "81428dcf5aca5274c541b250491533063beb573115fcd5a9d8735a0d18c9ee62",
+      "logs/036-bazel_--project_home_runner_work__temp_q_consumers_verify.log": "fe6d5ba755d6847f48beea916e5758b36ce630cedec84a0ae27ff97205cea8ce",
+      "logs/037-bazel_--project_home_runner_work__temp_q_consumers_verify.log": "64341242181db7527aa462d162a20dffbd3bbafd732bc2f6806c9ea98cb9811d",
+      "logs/038-bazel_--project_home_runner_work__temp_q_consumers_verify.log": "f68d4148ee06a1cc7feca5c4693c4a385c68d83b1f0244fd6d5701d716e1924a",
+      "logs/039-bazel_--project_home_runner_work__temp_q_consumers_verify.log": "dcbd7f9c1549890930832d10940e34fec7644b286ee3350948da091347753cb6",
+      "logs/040-bazel_--project_home_runner_work__temp_q_consumers_verify.log": "095f6ad3d6c3096c7ff7425c6261398b25dcea9a158a2ab5531172e47292a819",
+      "logs/041-bazel_--project_home_runner_work__temp_q_consumers_verify.log": "2be669743cf64d72a2801121ca3de1e165b96535e3cd0d634726dd2a707d4bea",
+      "logs/042-bazel_--project_home_runner_work__temp_q_consumers_verify.log": "eabe675e42fd4a7a400257b1bfadb6470a68f75702af83ee2341ae76b25bc56b",
+      "logs/043-bazel_--project_home_runner_work__temp_q_consumers_verify.log": "5d9b9e4b91929ba8027e19fc48ebe44bd737989d16045c43eb60b7f435eba0f0",
+      "logs/044-bazel_--project_home_runner_work__temp_q_consumers_verify.log": "d03a6ff804e7060de8be92bfddf344184ec6e097fe9173e990f14a2c1f148184",
+      "logs/045-bazel_--project_home_runner_work__temp_q_consumers_verify.log": "d3655c17a631f70869991ded13b2a0f1069ffdd3b4b0b5fe966b168aa351203f",
+      "logs/046-bazel_--project_home_runner_work__temp_q_consumers_verify.log": "78c679a1d39e667b79c1bb0f19adf8b981c4971e8016b7348cf9659d97e00fc7",
+      "logs/047-bazel_--project_home_runner_work__temp_q_consumers_verify.log": "44766898905c9af7f04e0f4162a0b0668f9cd846aec7cb6c645b6364482d575e",
+      "logs/048-bazel_--project_home_runner_work__temp_q_consumers_verify.log": "c9ff3bc9205f07fa61bad1f237d22951ca4e1f988ae24a576125821c78032c09",
+      "logs/049-user_namespaces_off.log": "650af781223b42d15d8ca6727484402a486e8c0ed59adef71636f204f921542b",
+      "logs/050-bazel_--project_home_runner_work__temp_q_consumers_verify.log": "81b94050f7f0ee278a83faec79617d74856dc7aacfcb3558fd989f3e4031e2db",
+      "logs/051-user_namespaces_on.log": "c6b13f22824239e4a812e65d4c84ec063c61554086e1ab9e65d4669528eb91ee",
+      "logs/052-install_--version_0.22.0.log": "d6454bdbad24f975bb89532c1b66129ab7716f3da88cd0e3594b0b285e84f256",
+      "logs/053-setup.log": "ab6b727baee47d4b99df9a7b72f8e2c51a2a5fc6ab198a3efcc8b6533b7bb678",
+      "logs/054-bazel_--project_home_runner_work__temp_q_consumers_own-toolc.log": "96376faa485d108da4dc045f6e5948afbff81c5780e681365321572992c5c043",
+      "logs/055-authority_--project_home_runner_work__temp_q_consumers_own-t.log": "8c7fbb75984acb79df645a77d485710572a07d23a8601b065fac7c80db0c090a",
+      "records/charon-cargo-045.json": "ff285e4e57dde22609ee6240df3c4cfe8f660b185eed5aa62d7b4c5b931b5922",
+      "records/lean-boundaries-046.json": "51eef753d81de82495f2ce59aa748b63a481a1e3cc8766ade7b46fe9fbf624be",
+      "records/lean-boundaries-047.json": "5699c0b7b7f6800ecdd9d3f8765f82a45b4fda3cf2061bf07390062de5ef5896",
+      "records/lean-boundaries-048.json": "a5a185e4df8aca1e39b27ae762a21af502ee69d0c7a20abe9bcd216202d2a48e",
+      "records/lean-module-system-use-040.json": "26013cf1f7584d7b96df36659b5f5ec96b28dafce38e3af3908b96d969629770",
+      "records/lean-module-system-use-041.json": "331af94f1320398765066435fcbed601e711ee139776a21b994afbcf03925b15",
+      "records/lean-proof-gate-042.json": "480ad19481b7f1f27d585e39b5471d6ad9b904c31073886fa697ad3c60f69296",
+      "records/lean-proof-gate-043.json": "07488859320d09775352c775ce881a7f441e656d2bc24a8a1acf580f73e221c9",
+      "records/lean-proof-gate-044.json": "c25d3a1eb1d4c097aef99d886491322ef45d3003cdd54e4f36be5b3110844a29",
+      "records/lean-report-data-038.json": "a61eb31d12928f6f8f51f15d181869e03656c1908b4d63eb98cf3b5be14045b8",
+      "records/lean-report-data-039.json": "f22d572ae2d8ba8ee2fe543d219780a2d8951313b72865e0ea48e4add4c88a20",
+      "records/lean-without-user-namespaces-050.json": "344d2274d1ebb3e8e31049b4cbf9a74bdb7abbc374cddde9cf4c305953ba59ff",
+      "records/setup-verify-lock.json": "f4f741968ac4796d8ecf43e065e1af813bf47b27e204dc3e75478b404c7bcfcd",
+      "records/verification-negatives-034.json": "e1fb8b6d0a84d8a8d1ee9ec4241a6eb63c37a8513805c3cdd84bc05826706f8c",
+      "records/verification-negatives-035.json": "cc0a74079121343cbd018013eaedbfa18365cd136829f4384a5fcf9013a59f24",
+      "records/verification-negatives-036.json": "538317e6788756441715a2e1ee5bc190a1823c28380f8dc74ef586d629ef4dfd",
+      "records/verification-negatives-037.json": "19c109d1a88698750d089f8fa35940911af3f5fefe789c5a491f42f38b8ac2cf",
+      "records/verification-own-toolchain-054.json": "b1972a2cc9629fcfa26a75dd86d2e9835036347f979d2f33452c939708d9b2e8",
+      "records/verification-positives-033.json": "33fd313fe2c358d93cff892692bce88f5617e39c8c0b4123c622b8dd055be237"
+    },
+    "verify-macos": {
+      "cell.json": "bae735ebf545d0956bcf0f53164982d7b3ea6fe137daa029735b5968971e9032",
+      "logs/001-brew_tap.log": "4c5ba17a39c31a67830618d88ea35e0db526f239f43836b4affdc756538317a8",
+      "logs/002-brew_install.log": "7068f97a1c3fb6cd3b910a1835ebcf2f6fc4d17a7f051065e71afdce44dae137",
+      "logs/003-version.log": "7f4b6403d87f387be6e9c0bca11b8a580bdb079aed72db47c15f50a88f81c4eb",
+      "logs/004-digest.log": "2d3264064b03ee8281dae12d96e1e01844e35fedb275f0c317d2c4ba9adfba4e",
+      "logs/005-install_--version_0.22.0.log": "8d4e77c5c8ca9922e7e1ec8a11d7ee960c82b6efe2cf23d2ce80a6d1793f70f6",
+      "logs/006-setup.log": "0192af2fa1c98be23378e1581b13da19287b8c76bf986f5d5377b754e45ee2a5",
+      "logs/007-deps_lock_--write.log": "9ab2dabede87b66f3dc688411a421b64b87da2862cc05075deceef207b0ff695",
+      "logs/008-bazel_--project_Users_runner_work__temp_q_consumers_verify.log": "b92bb49476862b8c7add2c7a064f3c8e731c74aa1120a17ae08bd1e0d80a8a5b",
+      "logs/009-bazel_--project_Users_runner_work__temp_q_consumers_verify.log": "31a2165b4157419fd498f533b0b676c35362910ad07683b36d13001340b5dc08",
+      "logs/010-bazel_--project_Users_runner_work__temp_q_consumers_verify.log": "da7f39420bcd196cb5e31cd05ce14bf6bb175c59a07a1bced7df47a5b6a2ec22",
+      "logs/011-bazel_--project_Users_runner_work__temp_q_consumers_verify.log": "77b9fd0ba42f80552766cef0d7b9cd6848491fe1248cf1a7fab395b0c2366198",
+      "logs/012-bazel_--project_Users_runner_work__temp_q_consumers_verify.log": "2a0cd3a253d58d841c249dd4f27edeef8a74a0d56ad585f2b6b74d16ae53a808",
+      "logs/013-bazel_--project_Users_runner_work__temp_q_consumers_verify.log": "8b03ef2b10a3440fba6125a18115c0523090fe4472a02ff6fb8255c43fa0405c",
+      "logs/014-bazel_--project_Users_runner_work__temp_q_consumers_verify.log": "72d2eb2017ca44696dbaaaa13cb8dca7042cb4fcc4af66c8adbca4e6f612570b",
+      "logs/015-bazel_--project_Users_runner_work__temp_q_consumers_verify.log": "538e4282f6d2312fd6d793744cd4add107a74556a916c8fbce8c28ead9091ae7",
+      "logs/016-bazel_--project_Users_runner_work__temp_q_consumers_verify.log": "f5c0825d3e8a129f81c78ad2a95b0c0badff543bd0f86726353918647b8ef4f0",
+      "logs/017-bazel_--project_Users_runner_work__temp_q_consumers_verify.log": "0ba034937973ba6bf9047bcf876b9f37213254a4f50a321924cb39f8b43a696a",
+      "logs/018-bazel_--project_Users_runner_work__temp_q_consumers_verify.log": "71586901701cda6ab914666c0b01472591a7ba5b3d95a325add84eca5c200d19",
+      "logs/019-bazel_--project_Users_runner_work__temp_q_consumers_verify.log": "64feb76a99d422fd92f72fcb826e8d48d253c4b63844eafa9d907858779d47a9",
+      "logs/020-bazel_--project_Users_runner_work__temp_q_consumers_verify.log": "a343f5c37f17cf0d3573ccf9ed99292fe55a3bea8722b258784bc82a555fd4da",
+      "logs/021-bazel_--project_Users_runner_work__temp_q_consumers_verify.log": "7c644143ba77902f587b4fdb15774664c5c2ba22f67c2d06626855c7e674bdbb",
+      "logs/022-bazel_--project_Users_runner_work__temp_q_consumers_verify.log": "a1df1a549a346f1d3334fb0e86fc31016d1bd0f052c951edaea58901051e4713",
+      "logs/023-bazel_--project_Users_runner_work__temp_q_consumers_verify.log": "34e7a49e01d9bd4b2eca5dd8ab67eeb00e3916eadde8e466efae5b191e9f9a37",
+      "logs/024-bazel_--project_Users_runner_work__temp_q_consumers_verify.log": "f9bce875020975ed2fe9f2bc175ab8ac9c808968b5cbc7f5571aeefd55aabfbe",
+      "logs/025-install_--version_0.22.0.log": "d9181de2d63c36f4216f022612ef2066690dfc7f78f9527db891daccb20574f6",
+      "logs/026-setup.log": "9f388bd83d6bbb50b5bc3facd95d720c4b239766118e171fb00ef0ba908b3db2",
+      "logs/027-bazel_--project_Users_runner_work__temp_q_consumers_own-tool.log": "715b806a6517ca56ff4f591f0d0d4657f943bb1855a5edd73525457ac4d85775",
+      "logs/028-authority_--project_Users_runner_work__temp_q_consumers_own-.log": "8c7fbb75984acb79df645a77d485710572a07d23a8601b065fac7c80db0c090a",
+      "records/charon-cargo-021.json": "208ac634363702a4a14108695690ca256320a313a949e6549ffb645acc3decc3",
+      "records/lean-boundaries-022.json": "53d60073b303dd34a168bc0feec4bc9b4b8af76bed5680bb9565a3e94bc53fe8",
+      "records/lean-boundaries-023.json": "ec7e1f2b78f450adffb0f6001a10dd84cc7665de0ced1fd13e8376acf8fd4016",
+      "records/lean-boundaries-024.json": "3865e52606972a614dad85e5e234b5b672ffdf137a04b5ded88464885465e5da",
+      "records/lean-module-system-use-016.json": "29f8ed7f25f1a73c453553ee7a6371d77219dc9c858e6be5c8db1e1dc7ec7324",
+      "records/lean-module-system-use-017.json": "c79cd3db97ea2f74141fb4567c0be8fec8433bf0ba11e45d988ac2cfa4096bfc",
+      "records/lean-proof-gate-018.json": "ff51e11efc4b9b8ff0924689619aec284fb54149f0a634b21449beaab9f9dd5c",
+      "records/lean-proof-gate-019.json": "fba0897cd085721372bc9ab36d5d92b1f59b0fe2902898a6724cf0fc656a962a",
+      "records/lean-proof-gate-020.json": "b4245fb8f04f6710079d79219314423aeb4cbb8c353807ea697cb7474b2864dd",
+      "records/lean-report-data-014.json": "923fd737386635f3331a4933aa7ba1a840beb76f883d8df760386179c17aa345",
+      "records/lean-report-data-015.json": "51e17a465849fc25fde2479a311f007892890eae1797c57cd0ac02eb54fedd03",
+      "records/setup-verify-lock.json": "25398d6cef922828e66e52c59f086bd5dd4404fdaeca47c54459c8cbeb3660a5",
+      "records/verification-negatives-010.json": "1f1271d9cf52d30339666d8339a5b8e258160c2dcd387f1b37d695de5b3f02b5",
+      "records/verification-negatives-011.json": "e7b7a0155c78f98282ec343df9ad320e7e51f49edfa85c7985cf67dfc685c24e",
+      "records/verification-negatives-012.json": "80b2ec31b6e3140ce54d25329f69d465d5e5a99b72d68b9a952a97db55af2b98",
+      "records/verification-negatives-013.json": "4b7d6c45014f59d8315ad21c808eb38df56d7b3f22b352071d08949611d68f8d",
+      "records/verification-own-toolchain-027.json": "68c8c3b576d40244b463fa32e30cab4322fc092e75d9cf3fdebc35258b078c92",
+      "records/verification-positives-009.json": "fadb5fbf1e284a6afd48f447509c6939ab44a822404298b66c80209928fc08fd"
+    }
+  },
+  "failures": {
+    "dependent": [],
+    "roots": []
+  },
+  "qualification": {
+    "commit": "da4d0f6800e1329f3d9c123dc8ec246bea037e57",
+    "tree": "7a4e2d560d33e89917f515289651242f5a4b03b3"
+  },
+  "recordable": true,
+  "rejected_bundles": {},
+  "release": {
+    "archive_sha256": "9770276a829aa4f55b3921ea2f8807609736bf9ab07f9ebe661c91267fc6c711",
+    "source_revision": "d8318fa5407ee68ab5e07e8266b82a0f1bd15ec9",
+    "tree_digest_pin": "3d6830aa2beadc88c01799e225e7d2ea8f1e3f7f29bf54cedd7111106fb66ce1",
+    "version": "0.22.0"
+  },
+  "required": [
+    {
+      "case": "tap-install",
+      "cell": "app-linux",
+      "criteria": [
+        "host-prerequisites"
+      ],
+      "host": "linux",
+      "outcome": "pass"
+    },
+    {
+      "case": "consumer-setup",
+      "cell": "app-linux",
+      "criteria": [
+        "host-prerequisites",
+        "isolation"
+      ],
+      "host": "linux",
+      "outcome": "pass"
+    },
+    {
+      "case": "isolation",
+      "cell": "app-linux",
+      "criteria": [
+        "isolation"
+      ],
+      "host": "linux",
+      "outcome": "pass"
+    },
+    {
+      "case": "tap-install",
+      "cell": "app-macos",
+      "criteria": [
+        "host-prerequisites"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "consumer-setup",
+      "cell": "app-macos",
+      "criteria": [
+        "host-prerequisites",
+        "isolation"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "isolation",
+      "cell": "app-macos",
+      "criteria": [
+        "isolation"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "tap-install",
+      "cell": "cargo-linux",
+      "criteria": [
+        "host-prerequisites"
+      ],
+      "host": "linux",
+      "outcome": "pass"
+    },
+    {
+      "case": "consumer-setup",
+      "cell": "cargo-linux",
+      "criteria": [
+        "host-prerequisites",
+        "isolation"
+      ],
+      "host": "linux",
+      "outcome": "pass"
+    },
+    {
+      "case": "isolation",
+      "cell": "cargo-linux",
+      "criteria": [
+        "isolation"
+      ],
+      "host": "linux",
+      "outcome": "pass"
+    },
+    {
+      "case": "tap-install",
+      "cell": "cargo-macos",
+      "criteria": [
+        "host-prerequisites"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "consumer-setup",
+      "cell": "cargo-macos",
+      "criteria": [
+        "host-prerequisites",
+        "isolation"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "isolation",
+      "cell": "cargo-macos",
+      "criteria": [
+        "isolation"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "tap-install",
+      "cell": "verify-linux",
+      "criteria": [
+        "host-prerequisites"
+      ],
+      "host": "linux",
+      "outcome": "pass"
+    },
+    {
+      "case": "consumer-setup",
+      "cell": "verify-linux",
+      "criteria": [
+        "host-prerequisites",
+        "isolation"
+      ],
+      "host": "linux",
+      "outcome": "pass"
+    },
+    {
+      "case": "isolation",
+      "cell": "verify-linux",
+      "criteria": [
+        "isolation"
+      ],
+      "host": "linux",
+      "outcome": "pass"
+    },
+    {
+      "case": "tap-install",
+      "cell": "verify-macos",
+      "criteria": [
+        "host-prerequisites"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "consumer-setup",
+      "cell": "verify-macos",
+      "criteria": [
+        "host-prerequisites",
+        "isolation"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "isolation",
+      "cell": "verify-macos",
+      "criteria": [
+        "isolation"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "tap-install",
+      "cell": "models-linux",
+      "criteria": [
+        "host-prerequisites"
+      ],
+      "host": "linux",
+      "outcome": "pass"
+    },
+    {
+      "case": "consumer-setup",
+      "cell": "models-linux",
+      "criteria": [
+        "host-prerequisites",
+        "isolation"
+      ],
+      "host": "linux",
+      "outcome": "pass"
+    },
+    {
+      "case": "isolation",
+      "cell": "models-linux",
+      "criteria": [
+        "isolation"
+      ],
+      "host": "linux",
+      "outcome": "pass"
+    },
+    {
+      "case": "tap-install",
+      "cell": "models-macos",
+      "criteria": [
+        "host-prerequisites"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "consumer-setup",
+      "cell": "models-macos",
+      "criteria": [
+        "host-prerequisites",
+        "isolation"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "isolation",
+      "cell": "models-macos",
+      "criteria": [
+        "isolation"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "app-host-tests",
+      "cell": "app-macos",
+      "criteria": [
+        "cold-cache",
+        "native-c",
+        "bindings"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "app-host-tests",
+      "cell": "app-linux",
+      "criteria": [
+        "cold-cache",
+        "native-c",
+        "bindings"
+      ],
+      "host": "linux",
+      "outcome": "pass"
+    },
+    {
+      "case": "android-native",
+      "cell": "app-macos",
+      "criteria": [
+        "native-c",
+        "mobile"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "android-native",
+      "cell": "app-linux",
+      "criteria": [
+        "native-c",
+        "mobile"
+      ],
+      "host": "linux",
+      "outcome": "pass"
+    },
+    {
+      "case": "android-jnilibs",
+      "cell": "app-macos",
+      "criteria": [
+        "mobile",
+        "bindings"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "android-jnilibs",
+      "cell": "app-linux",
+      "criteria": [
+        "mobile",
+        "bindings"
+      ],
+      "host": "linux",
+      "outcome": "pass"
+    },
+    {
+      "case": "android-aar",
+      "cell": "app-macos",
+      "criteria": [
+        "mobile"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "android-aar",
+      "cell": "app-linux",
+      "criteria": [
+        "mobile"
+      ],
+      "host": "linux",
+      "outcome": "pass"
+    },
+    {
+      "case": "ios",
+      "cell": "app-macos",
+      "criteria": [
+        "native-c",
+        "mobile",
+        "bindings",
+        "host-prerequisites"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "deps-update",
+      "cell": "app-macos",
+      "criteria": [
+        "deps-update"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "deps-update",
+      "cell": "app-linux",
+      "criteria": [
+        "deps-update"
+      ],
+      "host": "linux",
+      "outcome": "pass"
+    },
+    {
+      "case": "cargo-build-script",
+      "cell": "cargo-macos",
+      "criteria": [
+        "no-cargo"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "cargo-build-script",
+      "cell": "cargo-linux",
+      "criteria": [
+        "no-cargo"
+      ],
+      "host": "linux",
+      "outcome": "pass"
+    },
+    {
+      "case": "cargo-genrule",
+      "cell": "cargo-macos",
+      "criteria": [
+        "no-cargo"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "cargo-genrule",
+      "cell": "cargo-linux",
+      "criteria": [
+        "no-cargo"
+      ],
+      "host": "linux",
+      "outcome": "pass"
+    },
+    {
+      "case": "cargo-first-on-path",
+      "cell": "cargo-macos",
+      "criteria": [
+        "no-cargo"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "cargo-first-on-path",
+      "cell": "cargo-linux",
+      "criteria": [
+        "no-cargo"
+      ],
+      "host": "linux",
+      "outcome": "pass"
+    },
+    {
+      "case": "cargo-repo-env",
+      "cell": "cargo-macos",
+      "criteria": [
+        "no-cargo"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "cargo-repo-env",
+      "cell": "cargo-linux",
+      "criteria": [
+        "no-cargo"
+      ],
+      "host": "linux",
+      "outcome": "pass"
+    },
+    {
+      "case": "cargo-control",
+      "cell": "cargo-macos",
+      "criteria": [
+        "no-cargo",
+        "cold-cache"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "cargo-control",
+      "cell": "cargo-linux",
+      "criteria": [
+        "no-cargo",
+        "cold-cache"
+      ],
+      "host": "linux",
+      "outcome": "pass"
+    },
+    {
+      "case": "crate-universe",
+      "cell": "cargo-macos",
+      "criteria": [
+        "no-cargo"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "crate-universe",
+      "cell": "cargo-linux",
+      "criteria": [
+        "no-cargo"
+      ],
+      "host": "linux",
+      "outcome": "pass"
+    },
+    {
+      "case": "repository-rule-cargo",
+      "cell": "cargo-macos",
+      "criteria": [
+        "no-cargo"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "repository-rule-cargo",
+      "cell": "cargo-linux",
+      "criteria": [
+        "no-cargo"
+      ],
+      "host": "linux",
+      "outcome": "pass"
+    },
+    {
+      "case": "no-cargo-static",
+      "cell": "cargo-macos",
+      "criteria": [
+        "no-cargo"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "no-cargo-static",
+      "cell": "cargo-linux",
+      "criteria": [
+        "no-cargo"
+      ],
+      "host": "linux",
+      "outcome": "pass"
+    },
+    {
+      "case": "no-package-manager-static",
+      "cell": "cargo-macos",
+      "criteria": [
+        "no-cargo"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "no-package-manager-static",
+      "cell": "cargo-linux",
+      "criteria": [
+        "no-cargo"
+      ],
+      "host": "linux",
+      "outcome": "pass"
+    },
+    {
+      "case": "verification-positives",
+      "cell": "verify-macos",
+      "criteria": [
+        "verification-toolchains",
+        "cold-cache"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "verification-positives",
+      "cell": "verify-linux",
+      "criteria": [
+        "verification-toolchains",
+        "cold-cache"
+      ],
+      "host": "linux",
+      "outcome": "pass"
+    },
+    {
+      "case": "verification-negatives",
+      "cell": "verify-macos",
+      "criteria": [
+        "verification-toolchains"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "verification-negatives",
+      "cell": "verify-linux",
+      "criteria": [
+        "verification-toolchains"
+      ],
+      "host": "linux",
+      "outcome": "pass"
+    },
+    {
+      "case": "verification-own-toolchain",
+      "cell": "verify-macos",
+      "criteria": [
+        "verification-toolchains"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "verification-own-toolchain",
+      "cell": "verify-linux",
+      "criteria": [
+        "verification-toolchains"
+      ],
+      "host": "linux",
+      "outcome": "pass"
+    },
+    {
+      "case": "lean-report-data",
+      "cell": "verify-macos",
+      "criteria": [
+        "verification-toolchains"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "lean-report-data",
+      "cell": "verify-linux",
+      "criteria": [
+        "verification-toolchains"
+      ],
+      "host": "linux",
+      "outcome": "pass"
+    },
+    {
+      "case": "lean-module-system-use",
+      "cell": "verify-macos",
+      "criteria": [
+        "verification-toolchains"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "lean-module-system-use",
+      "cell": "verify-linux",
+      "criteria": [
+        "verification-toolchains"
+      ],
+      "host": "linux",
+      "outcome": "pass"
+    },
+    {
+      "case": "lean-proof-gate",
+      "cell": "verify-macos",
+      "criteria": [
+        "verification-toolchains"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "lean-proof-gate",
+      "cell": "verify-linux",
+      "criteria": [
+        "verification-toolchains"
+      ],
+      "host": "linux",
+      "outcome": "pass"
+    },
+    {
+      "case": "charon-cargo",
+      "cell": "verify-macos",
+      "criteria": [
+        "no-cargo"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "charon-cargo",
+      "cell": "verify-linux",
+      "criteria": [
+        "no-cargo"
+      ],
+      "host": "linux",
+      "outcome": "pass"
+    },
+    {
+      "case": "lean-boundaries",
+      "cell": "verify-macos",
+      "criteria": [
+        "lean-boundaries"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "lean-boundaries",
+      "cell": "verify-linux",
+      "criteria": [
+        "lean-boundaries"
+      ],
+      "host": "linux",
+      "outcome": "pass"
+    },
+    {
+      "case": "lean-without-user-namespaces",
+      "cell": "verify-linux",
+      "criteria": [
+        "lean-boundaries"
+      ],
+      "host": "linux",
+      "outcome": "pass"
+    },
+    {
+      "case": "retained-assets",
+      "cell": "models-macos",
+      "criteria": [
+        "retention"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "retained-assets",
+      "cell": "models-linux",
+      "criteria": [
+        "retention"
+      ],
+      "host": "linux",
+      "outcome": "pass"
+    },
+    {
+      "case": "models-upstream-unreachable",
+      "cell": "models-macos",
+      "criteria": [
+        "retention",
+        "verification-toolchains",
+        "cold-cache"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "models-upstream-unreachable",
+      "cell": "models-linux",
+      "criteria": [
+        "retention",
+        "verification-toolchains",
+        "cold-cache"
+      ],
+      "host": "linux",
+      "outcome": "pass"
+    },
+    {
+      "case": "pm-genrule-uv",
+      "cell": "cargo-macos",
+      "criteria": [
+        "no-package-manager"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "pm-genrule-uv",
+      "cell": "cargo-linux",
+      "criteria": [
+        "no-package-manager"
+      ],
+      "host": "linux",
+      "outcome": "pass"
+    },
+    {
+      "case": "pm-genrule-pip",
+      "cell": "cargo-macos",
+      "criteria": [
+        "no-package-manager"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "pm-genrule-pip",
+      "cell": "cargo-linux",
+      "criteria": [
+        "no-package-manager"
+      ],
+      "host": "linux",
+      "outcome": "pass"
+    },
+    {
+      "case": "pm-action-audit",
+      "cell": "cargo-macos",
+      "criteria": [
+        "no-package-manager"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "pm-action-audit",
+      "cell": "cargo-linux",
+      "criteria": [
+        "no-package-manager"
+      ],
+      "host": "linux",
+      "outcome": "pass"
+    },
+    {
+      "case": "pm-env-refused",
+      "cell": "cargo-macos",
+      "criteria": [
+        "no-package-manager"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "pm-env-refused",
+      "cell": "cargo-linux",
+      "criteria": [
+        "no-package-manager"
+      ],
+      "host": "linux",
+      "outcome": "pass"
+    },
+    {
+      "case": "check-launcher",
+      "cell": "cargo-macos",
+      "criteria": [
+        "no-cargo",
+        "isolation"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "check-launcher",
+      "cell": "cargo-linux",
+      "criteria": [
+        "no-cargo",
+        "isolation"
+      ],
+      "host": "linux",
+      "outcome": "pass"
+    },
+    {
+      "case": "check-launcher-refuses",
+      "cell": "cargo-macos",
+      "criteria": [
+        "no-cargo",
+        "no-package-manager"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "check-launcher-refuses",
+      "cell": "cargo-linux",
+      "criteria": [
+        "no-cargo",
+        "no-package-manager"
+      ],
+      "host": "linux",
+      "outcome": "pass"
+    }
+  ],
+  "resolved_sha256": "e247730a2d3a1a43fa2a77be70f94d043cd9f17d44297a56def5035ac5c8775f",
+  "schema": "dev-platform.qualification/v1",
+  "state": "qualified",
+  "trial": false,
+  "trigger": {
+    "GITHUB_EVENT_NAME": "push",
+    "GITHUB_REF": "refs/heads/main",
+    "GITHUB_RUN_ATTEMPT": "1",
+    "GITHUB_RUN_ID": "52191233483",
+    "GITHUB_SHA": "da4d0f6800e1329f3d9c123dc8ec246bea037e57"
+  }
+}

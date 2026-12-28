@@ -1,0 +1,12 @@
+cli        dev-platform 0.22.0 (/home/linuxbrew/.linuxbrew/Cellar/dev-platform/0.22.0/libexec/src): launcher only: the project's pins select the release
+locations  job: store /home/runner/work/_temp/dev-platform/versions; toolchains /home/runner/work/_temp/dev-platform/toolchains; cache /home/runner/work/_temp/dev-platform/cache
+project    /home/runner/work/_temp/q/consumers/verify
+executes   release 0.22.0 (the pinned release runs; the CLI above only verifies and launches it)
+pinned     0.22.0 tree 3d6830aa2beadc88c01799e225e7d2ea8f1e3f7f29bf54cedd7111106fb66ce1 archive 9770276a829aa4f55b3921ea2f8807609736bf9ab07f9ebe661c91267fc6c711 revision d8318fa5407ee68ab5e07e8266b82a0f1bd15ec9 profile rust-aarch64-none-verify-bazel-9.3
+release    present: /home/runner/work/_temp/dev-platform/versions/0.22.0; state verified (verified by the pinned trusted installer at installation; tree digest re-checked now)
+toolchain  reused: rust-aarch64-none-verify-bazel-9.3 /home/runner/work/_temp/dev-platform/toolchains/0.22.0/rust-aarch64-none-verify-bazel-9.3 (conformant, diagnostic, identity 15c376d83fc42aed8969ba81388e788c93505e741fe0d0537efae0b4da6d039f)
+doctor     exit 0
+ready      in this shell: eval "$(dev-platform setup --print-env)", which prints:
+  export DEV_PLATFORM_STORE=/home/runner/work/_temp/dev-platform/versions
+  unset DEV_PLATFORM_PYTHON
+  export PATH=/home/runner/work/_temp/dev-platform/toolchains/0.22.0/rust-aarch64-none-verify-bazel-9.3/bin:/home/runner/work/_temp/dev-platform/toolchains/0.22.0/rust-aarch64-none-verify-bazel-9.3/rust-dev/bin:"$PATH"

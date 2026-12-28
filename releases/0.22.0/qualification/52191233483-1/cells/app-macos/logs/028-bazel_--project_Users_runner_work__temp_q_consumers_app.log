@@ -1,0 +1,167 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+WARNING: Build options --platform_suffix, --platforms, and --xcode_version have changed, discarding analysis cache (this can be expensive, see https://bazel.build/advanced/performance/iteration-speed).
+Analyzing: target //arith:Arith (0 packages loaded, 0 targets configured)
+Analyzing: target //arith:Arith (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //arith:Arith (0 packages loaded, 2891 targets configured).
+[1 / 1] no actions running
+[384 / 401] Executing apple_genrule @@apple_support+//crosstool:generate_layering_check_modulemap [for tool]; 2s darwin-sandbox ... (3 actions running)
+[385 / 401] Executing apple_genrule @@apple_support+//crosstool:generate_layering_check_modulemap [for tool]; 3s darwin-sandbox ... (3 actions running)
+[386 / 401] Executing apple_genrule @@apple_support+//crosstool:generate_layering_check_modulemap [for tool]; 4s darwin-sandbox ... (3 actions, 2 running)
+[606 / 660] Executing apple_genrule @@apple_support+//crosstool:generate_layering_check_modulemap [for tool]; 5s darwin-sandbox ... (3 actions, 2 running)
+[703 / 817] Executing apple_genrule @@apple_support+//crosstool:generate_layering_check_modulemap [for tool]; 6s darwin-sandbox ... (3 actions, 2 running)
+[706 / 817] Executing apple_genrule @@apple_support+//crosstool:generate_layering_check_modulemap [for tool]; 8s darwin-sandbox ... (3 actions running)
+[707 / 817] Executing apple_genrule @@apple_support+//crosstool:generate_layering_check_modulemap [for tool]; 9s darwin-sandbox ... (3 actions running)
+[708 / 817] Executing apple_genrule @@apple_support+//crosstool:generate_layering_check_modulemap [for tool]; 10s darwin-sandbox ... (3 actions, 2 running)
+[709 / 817] Executing apple_genrule @@apple_support+//crosstool:generate_layering_check_modulemap [for tool]; 12s darwin-sandbox ... (3 actions, 2 running)
+[713 / 817] Executing apple_genrule @@apple_support+//crosstool:generate_layering_check_modulemap [for tool]; 13s darwin-sandbox ... (3 actions, 2 running)
+INFO: From Executing apple_genrule @@apple_support+//crosstool:exec_libtool.target_config [for tool]:
+In file included from external/apple_support+/crosstool/libtool.cc:15:
+In file included from /Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/spawn.h:133:
+In file included from /Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/mach/exception_types.h:194:
+In file included from /Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/mach/port.h:90:
+In file included from /Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/c++/v1/stdint.h:18:
+In file included from /Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+external/apple_support+/crosstool/libtool.cc:260:11: warning: ignoring return value of function declared with 'nodiscard' attribute [-Wunused-result]
+  260 |     hasher(file);
+      |     ~~~~~~^~~~~~
+2 warnings generated.
+In file included from external/apple_support+/crosstool/libtool.cc:15:
+In file included from /Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/spawn.h:133:
+In file included from /Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/mach/exception_types.h:194:
+In file included from /Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/mach/port.h:90:
+In file included from /Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/c++/v1/stdint.h:18:
+In file included from /Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+external/apple_support+/crosstool/libtool.cc:260:11: warning: ignoring return value of function declared with 'nodiscard' attribute [-Wunused-result]
+  260 |     hasher(file);
+      |     ~~~~~~^~~~~~
+2 warnings generated.
+[715 / 817] Executing apple_genrule @@apple_support+//crosstool:generate_layering_check_modulemap [for tool]; 14s darwin-sandbox ... (3 actions, 2 running)
+[717 / 817] Executing apple_genrule @@apple_support+//crosstool:generate_layering_check_modulemap [for tool]; 15s darwin-sandbox ... (3 actions running)
+[718 / 817] Executing apple_genrule @@apple_support+//crosstool:generate_layering_check_modulemap [for tool]; 16s darwin-sandbox ... (3 actions running)
+[719 / 817] Executing apple_genrule @@apple_support+//crosstool:generate_layering_check_modulemap [for tool]; 18s darwin-sandbox ... (3 actions, 2 running)
+[720 / 817] Executing apple_genrule @@apple_support+//crosstool:generate_layering_check_modulemap [for tool]; 19s darwin-sandbox ... (3 actions, 2 running)
+[723 / 817] Executing apple_genrule @@apple_support+//crosstool:generate_layering_check_modulemap [for tool]; 20s darwin-sandbox ... (3 actions running)
+INFO: From Executing apple_genrule @@apple_support+//crosstool:exec_wrapped_clang.target_config [for tool]:
+In file included from external/apple_support+/crosstool/wrapped_clang.cc:27:
+In file included from /Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/spawn.h:133:
+In file included from /Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/mach/exception_types.h:194:
+In file included from /Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/mach/port.h:90:
+In file included from /Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/c++/v1/stdint.h:18:
+In file included from /Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+In file included from external/apple_support+/crosstool/wrapped_clang.cc:27:
+In file included from /Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/spawn.h:133:
+In file included from /Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/mach/exception_types.h:194:
+In file included from /Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/mach/port.h:90:
+In file included from /Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/c++/v1/stdint.h:18:
+In file included from /Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[726 / 817] Executing apple_genrule @@apple_support+//crosstool:generate_layering_check_modulemap [for tool]; 21s darwin-sandbox ... (3 actions running)
+[728 / 817] Executing apple_genrule @@apple_support+//crosstool:generate_layering_check_modulemap [for tool]; 22s darwin-sandbox ... (3 actions running)
+[730 / 817] Executing apple_genrule @@apple_support+//crosstool:generate_layering_check_modulemap [for tool]; 23s darwin-sandbox ... (3 actions running)
+[732 / 817] Executing apple_genrule @@apple_support+//crosstool:generate_layering_check_modulemap [for tool]; 24s darwin-sandbox ... (3 actions running)
+[734 / 817] Executing apple_genrule @@apple_support+//crosstool:generate_layering_check_modulemap [for tool]; 26s darwin-sandbox ... (3 actions running)
+INFO: From Executing apple_genrule @@apple_support+//crosstool:exec_wrapped_clang_pp.target_config [for tool]:
+In file included from external/apple_support+/crosstool/wrapped_clang.cc:27:
+In file included from /Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/spawn.h:133:
+In file included from /Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/mach/exception_types.h:194:
+In file included from /Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/mach/port.h:90:
+In file included from /Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/c++/v1/stdint.h:18:
+In file included from /Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+In file included from external/apple_support+/crosstool/wrapped_clang.cc:27:
+In file included from /Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/spawn.h:133:
+In file included from /Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/mach/exception_types.h:194:
+In file included from /Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/mach/port.h:90:
+In file included from /Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/c++/v1/stdint.h:18:
+In file included from /Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode_27.2.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[818 / 906] Executing apple_genrule @@apple_support+//crosstool:generate_layering_check_modulemap [for tool]; 27s darwin-sandbox ... (3 actions, 2 running)
+[825 / 928] Executing apple_genrule @@apple_support+//crosstool:generate_layering_check_modulemap [for tool]; 28s darwin-sandbox ... (3 actions running)
+[826 / 928] Executing apple_genrule @@apple_support+//crosstool:generate_layering_check_modulemap [for tool]; 29s darwin-sandbox ... (3 actions running)
+[829 / 928] Executing apple_genrule @@apple_support+//crosstool:generate_layering_check_modulemap [for tool]; 30s darwin-sandbox ... (3 actions running)
+[831 / 928] Executing apple_genrule @@apple_support+//crosstool:generate_layering_check_modulemap [for tool]; 31s darwin-sandbox ... (3 actions running)
+[833 / 928] Executing apple_genrule @@apple_support+//crosstool:generate_layering_check_modulemap [for tool]; 32s darwin-sandbox ... (3 actions running)
+[837 / 928] Executing apple_genrule @@apple_support+//crosstool:generate_layering_check_modulemap [for tool]; 33s darwin-sandbox ... (3 actions running)
+[841 / 928] Executing apple_genrule @@apple_support+//crosstool:generate_layering_check_modulemap [for tool]; 34s darwin-sandbox ... (3 actions running)
+[844 / 928] Executing apple_genrule @@apple_support+//crosstool:generate_layering_check_modulemap [for tool]; 35s darwin-sandbox ... (3 actions, 2 running)
+[847 / 928] Executing apple_genrule @@apple_support+//crosstool:generate_layering_check_modulemap [for tool]; 36s darwin-sandbox ... (3 actions, 2 running)
+[850 / 928] Executing apple_genrule @@apple_support+//crosstool:generate_layering_check_modulemap [for tool]; 37s darwin-sandbox ... (3 actions running)
+[851 / 928] Executing apple_genrule @@apple_support+//crosstool:generate_layering_check_modulemap [for tool]; 38s darwin-sandbox ... (3 actions running)
+[852 / 928] Executing apple_genrule @@apple_support+//crosstool:generate_layering_check_modulemap [for tool]; 40s darwin-sandbox ... (3 actions, 2 running)
+[854 / 928] Executing apple_genrule @@apple_support+//crosstool:generate_layering_check_modulemap [for tool]; 41s darwin-sandbox ... (3 actions, 2 running)
+[855 / 928] Executing apple_genrule @@apple_support+//crosstool:generate_layering_check_modulemap [for tool]; 42s darwin-sandbox ... (3 actions running)
+[856 / 928] Compiling Rust rlib lib_host v3.0.11 (96 files) [for tool]; 8s darwin-sandbox ... (3 actions, 2 running)
+[857 / 928] Compiling Rust rlib lib_host v3.0.11 (96 files) [for tool]; 9s darwin-sandbox ... (3 actions, 2 running)
+[861 / 928] Compiling Rust rlib lib_host v3.0.11 (96 files) [for tool]; 11s darwin-sandbox ... (3 actions, 2 running)
+[864 / 928] Compiling Rust rlib lib_host v3.0.11 (96 files) [for tool]; 12s darwin-sandbox ... (3 actions running)
+[865 / 928] Compiling Rust rlib lib_host v3.0.11 (96 files) [for tool]; 13s darwin-sandbox ... (3 actions running)
+[867 / 928] Compiling Rust rlib lib_host v3.0.11 (96 files) [for tool]; 14s darwin-sandbox ... (3 actions running)
+[868 / 928] Compiling Rust rlib lib_host v3.0.11 (96 files) [for tool]; 15s darwin-sandbox ... (3 actions running)
+[869 / 928] Compiling Rust rlib lib_host v3.0.11 (96 files) [for tool]; 16s darwin-sandbox ... (3 actions, 2 running)
+[871 / 928] Compiling Rust rlib lib_host v3.0.11 (96 files) [for tool]; 17s darwin-sandbox ... (3 actions, 2 running)
+[872 / 928] Compiling Rust rlib lib_host v3.0.11 (96 files) [for tool]; 18s darwin-sandbox ... (3 actions running)
+[874 / 928] Compiling Rust rlib lib_host v3.0.11 (96 files) [for tool]; 19s darwin-sandbox ... (3 actions running)
+[875 / 928] Compiling Rust rlib lib_host v3.0.11 (96 files) [for tool]; 20s darwin-sandbox ... (3 actions running)
+[876 / 928] Compiling Rust rlib lib_host v3.0.11 (96 files) [for tool]; 22s darwin-sandbox ... (3 actions running)
+[877 / 928] Compiling Rust rlib lib_host v3.0.11 (96 files) [for tool]; 23s darwin-sandbox ... (3 actions, 2 running)
+[878 / 928] Compiling Rust rlib lib_host v3.0.11 (96 files) [for tool]; 24s darwin-sandbox ... (3 actions running)
+[881 / 928] Compiling Rust rlib lib_host v3.0.11 (96 files) [for tool]; 25s darwin-sandbox ... (3 actions running)
+[882 / 928] Compiling Rust rlib lib_host v3.0.11 (96 files) [for tool]; 26s darwin-sandbox ... (3 actions running)
+[883 / 928] Compiling Rust rlib lib_host v3.0.11 (96 files) [for tool]; 28s darwin-sandbox ... (3 actions, 2 running)
+[886 / 928] Compiling Rust rlib lib_host v3.0.11 (96 files) [for tool]; 29s darwin-sandbox ... (3 actions, 2 running)
+[888 / 928] Compiling Rust rlib lib_host v3.0.11 (96 files) [for tool]; 30s darwin-sandbox ... (3 actions running)
+[889 / 928] Compiling Rust rlib lib_host v3.0.11 (96 files) [for tool]; 31s darwin-sandbox ... (3 actions running)
+[891 / 928] Compiling Rust rlib lib_host v3.0.11 (96 files) [for tool]; 32s darwin-sandbox ... (3 actions running)
+[893 / 928] Compiling Rust rlib lib_host v3.0.11 (96 files) [for tool]; 33s darwin-sandbox ... (3 actions running)
+[894 / 928] Compiling Rust rlib lib_host v2.0.119 (97 files) [for tool]; 14s darwin-sandbox ... (3 actions, 2 running)
+[897 / 928] Compiling Rust rlib lib_host v2.0.119 (97 files) [for tool]; 15s darwin-sandbox ... (3 actions running)
+[898 / 928] Compiling Rust rlib lib_host v2.0.119 (97 files) [for tool]; 16s darwin-sandbox ... (3 actions, 2 running)
+[898 / 928] Compiling Rust rlib lib_host v2.0.119 (97 files) [for tool]; 18s darwin-sandbox ... (3 actions running)
+[899 / 928] Compiling Rust rlib lib_host v2.0.119 (97 files) [for tool]; 21s darwin-sandbox ... (3 actions, 2 running)
+[899 / 928] Compiling Rust rlib lib_host v2.0.119 (97 files) [for tool]; 23s darwin-sandbox ... (3 actions running)
+[901 / 928] Compiling Rust rlib lib_host v2.0.119 (97 files) [for tool]; 24s darwin-sandbox ... (3 actions running)
+[902 / 928] Compiling Rust rlib lib_host v2.0.119 (97 files) [for tool]; 26s darwin-sandbox ... (3 actions, 2 running)
+[905 / 928] Compiling Rust rlib lib_host v2.0.119 (97 files) [for tool]; 28s darwin-sandbox ... (3 actions running)
+[906 / 928] Compiling Rust rlib lib_host v2.0.119 (97 files) [for tool]; 30s darwin-sandbox ... (3 actions, 2 running)
+[908 / 928] Compiling Rust rlib lib_host v2.0.119 (97 files) [for tool]; 31s darwin-sandbox ... (3 actions running)
+[909 / 928] Compiling Rust rlib lib_host v2.0.119 (97 files) [for tool]; 32s darwin-sandbox ... (3 actions running)
+[910 / 928] Compiling Rust rlib lib_host v2.0.119 (97 files) [for tool]; 33s darwin-sandbox ... (3 actions running)
+[911 / 928] Compiling Rust rlib lib_host v2.0.119 (97 files) [for tool]; 34s darwin-sandbox ... (3 actions running)
+[912 / 928] Compiling Rust proc-macro lib_host v0.1.95 (27 files) [for tool]; 24s darwin-sandbox ... (3 actions, 2 running)
+[912 / 928] Compiling Rust proc-macro lib_host v0.1.95 (27 files) [for tool]; 25s darwin-sandbox ... (3 actions running)
+[913 / 928] Compiling Rust proc-macro lib_host v0.1.95 (27 files) [for tool]; 34s darwin-sandbox ... (3 actions, 2 running)
+[915 / 928] Compiling Rust proc-macro lib_host v0.1.95 (27 files) [for tool]; 35s darwin-sandbox ... (3 actions, 2 running)
+[916 / 928] Compiling Rust proc-macro lib_host v0.1.95 (27 files) [for tool]; 36s darwin-sandbox ... (3 actions running)
+[917 / 928] Compiling Rust proc-macro lib_host v0.1.95 (27 files) [for tool]; 41s darwin-sandbox ... (2 actions running)
+[919 / 928] Compiling Rust rlib lib_host v1.0.230 (25 files) [for tool]; 1s darwin-sandbox ... (3 actions running)
+[922 / 928] Compiling Rust proc-macro lib_host v0.33.0 (21 files) [for tool]; 0s darwin-sandbox
+[923 / 928] [Prepa] Compiling Rust rlib lib v0.33.0 (9 files) ... (2 actions, 0 running)
+INFO: Found 1 target...
+Target //arith:Arith up-to-date:
+  /Users/runner/Library/Caches/bazel/_bazel_runner/c4f2461475c8d40e93dff652ebc21190/execroot/_main/bazel-out/darwin_arm64-fastbuild/bin/arith/Arith.xcframework
+INFO: Elapsed time: 129.966s, Critical Path: 96.07s
+INFO: 467 processes: 461 action cache hit, 340 internal, 127 darwin-sandbox.
+INFO: Build completed successfully, 467 total actions
+dev-platform bazel build: verified (exit 0)
