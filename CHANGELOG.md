@@ -6,6 +6,9 @@ Added:
   proofs, private declarations or unexposed bodies. A change to a proof then does not re-check them. `import_all` grants a
   module the private parts of the sealed modules it names, and `unsealed_deps` gives a library outside the module system
   all parts of what it depends on. Libraries that are not sealed are read as before.
+- `dp_lean_consumer_check`: a check that a sealed library carries (`consumer_checks`). It runs over that library and over
+  every library that depends on it, and nothing can read their modules before it passed. `consumer_check_rejects` declares
+  a negative control.
 - `dp_lean_library` takes `out_dir`, so that several libraries of one package can share a top-level module name.
 
 ## 0.22.0
