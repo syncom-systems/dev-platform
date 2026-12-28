@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+## 0.24.0
 Added:
 - `dp_rust_compile_facts` ([docs](docs/rust-compile-facts.md)): writes the command line, environment and inputs of every
   compile of the named crates below a target, and every action that reads their sources. A test can then judge how a
