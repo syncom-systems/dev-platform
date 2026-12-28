@@ -1,7 +1,7 @@
 # Sealed libraries: what an importer reads of them, on both Leans. Everything is manual, so `//...` stays the
 # toolchains' own tests (tools/verify_fixture.py and qualification/criteria.json run it).
 
-load("@rules_rust//dev_platform:verify.bzl", "dp_golden_test", "dp_lean_consumer_check", "dp_lean_library", "dp_lean_replay")
+load("@rules_rust//dev_platform:verify.bzl", "dp_golden_test", "dp_lean_consumer_check", "dp_lean_library", "dp_lean_replay", "dp_lean_test")
 
 # suffix of a target -> the release's Lean it uses (4.35 is the default)
 _LEANS = {
@@ -301,3 +301,60 @@ dp_lean_replay(
     library = ":peek",
     tags = ["manual"],
 )
+
+# one file against the sealed libraries: accepted, refused with a reason, and evaluated with the compiled code
+[
+    dp_lean_test(
+        name = name + suffix + "_test",
+        src = "check/{}.lean".format(module),
+        evaluates = module == "Evaluate",
+        lean = lean,
+        module = "Check." + module,
+        module_system = True,
+        prints = prints,
+        rejects = rejects,
+        tags = ["manual"],
+        deps = [":client" + suffix],
+    )
+    for suffix, lean in _LEANS.items()
+    for name, module, prints, rejects in [
+        ("reasons", "Laws", "", ""),
+        ("computes", "Compute", "", "Tactic `decide` failed"),
+        ("evaluates", "Evaluate", "the value is 2", ""),
+    ]
+]
+
+test_suite(
+    name = "checks",
+    tags = ["manual"],
+    tests = [
+        ":computes_4_31_test",
+        ":computes_test",
+        ":evaluates_4_31_test",
+        ":evaluates_test",
+        ":reasons_4_31_test",
+        ":reasons_test",
+    ],
+)
+
+# negatives, run one by one
+[
+    dp_lean_test(
+        name = name,
+        src = "check/{}.lean".format(module),
+        module = "Check." + module,
+        module_system = True,
+        prints = prints,
+        rejects = rejects,
+        tags = ["manual"],
+        deps = [":client"],
+    )
+    for name, module, prints, rejects in [
+        # a control that Lean accepts, one refused for another reason, and a file that Lean refuses
+        ("control_accepted_test", "Laws", "", "Tactic `decide` failed"),
+        ("control_other_reason_test", "Compute", "", "Unknown constant"),
+        ("refused_test", "Compute", "", ""),
+        # evaluation without the compiled code
+        ("evaluates_unsaid_test", "Evaluate", "the value is 2", ""),
+    ]
+]

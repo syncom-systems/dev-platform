@@ -1,0 +1,13 @@
+load("@rules_rust//rust:defs.bzl", "rust_library")
+
+package(default_visibility = ["//facts:__pkg__"])
+
+rust_library(
+    name = "demo",
+    srcs = ["src/lib.rs"],
+)
+
+filegroup(
+    name = "srcs",
+    srcs = ["src/lib.rs"],
+)

@@ -1186,6 +1186,99 @@ dp_lean_report = rule(
     }, **_LEAN_ATTR),
 )
 
+# $1 lean, $2 the file, $3 the log, $4 the file's path below its root, then Lean's flags. Lean's verdict and output go to
+# the log, which the test judges. Lean ended by a signal has given no verdict.
+_LEAN_TEST_RUN = """set -eu
+L="$1"; O="$3"; stage="$3.src"; rm -rf "$stage"; mkdir -p "$(dirname "$stage/$4")"; cp "$2" "$stage/$4"; file="$stage/$4"; shift 4
+rc=0; "$L" -DwarningAsError=true "$@" --root="$stage" "$file" > "$O.out" 2>&1 || rc=$?
+if [ "$rc" -ge 128 ]; then echo "dev-platform: Lean was ended by signal $((rc - 128))" >&2; cat "$O.out" >&2; exit 1; fi
+{ echo "exit $rc"; cat "$O.out"; } > "$O"; rm -rf "$stage" "$O.out"
+"""
+
+_LEAN_TEST_JUDGE = """#!/bin/bash
+set -uo pipefail
+LOG="${{RUNFILES_DIR:-$0.runfiles}}/_main/{log}"
+VERDICT="$(head -n 1 "$LOG")"
+refuse() {{ echo "dev-platform: $1" >&2; tail -n +2 "$LOG" >&2; exit 1; }}
+[[ "$VERDICT" =~ ^exit\\ [0-9]+$ ]] || refuse "no verdict of Lean"
+if {rejects}; then
+  [ "$VERDICT" != "exit 0" ] || refuse "Lean accepted the file; it must reject it"
+else
+  [ "$VERDICT" = "exit 0" ] || refuse "Lean rejected the file; it must accept it"
+fi
+TEXT={text}
+[ -z "$TEXT" ] || tail -n +2 "$LOG" | grep -F -- "$TEXT" > /dev/null || refuse "Lean did not print: $TEXT"
+echo "dev-platform: as expected ($VERDICT) $TEXT"
+"""
+
+def _lean_test_impl(ctx):
+    lean, module = ctx.attr.lean[LeanToolchainInfo], ctx.attr.module
+    _same_lean(ctx.label, lean, ctx.attr.deps)
+    if ctx.attr.rejects and ctx.attr.prints:
+        fail("{}: rejects and prints exclude each other".format(ctx.label))
+    text = ctx.attr.rejects or ctx.attr.prints
+    if "\n" in text:
+        fail("{}: name one line of what Lean prints".format(ctx.label))
+    infos = [d[LeanInfo] for d in ctx.attr.deps]
+    sealed = depset(transitive = [i.withheld for i in infos]).to_list()
+    code = {m.module: [f for f in m.private if f.basename.endswith(".ir.sig")] + [f for f in m.private if f.basename.endswith(".ir")] for m in sealed} if ctx.attr.evaluates else {}
+    flags, setup = [], []
+    if sealed and int(lean.version.split(".")[1]) >= 35:  # as in _lean_compile
+        setup = [ctx.actions.declare_file(ctx.label.name + ".setup.json")]
+        ctx.actions.write(setup[0], json.encode({
+            "name": module,
+            "isModule": ctx.attr.module_system,
+            "importArts": {
+                m.module: [[m.olean.path]] + ([[f.path for f in code[m.module]]] if code else [])
+                for m in sealed
+            },
+            "dynlibs": [],
+            "plugins": [],
+            "options": {},
+        }))
+        flags = ["--setup=" + setup[0].path]
+    log = ctx.actions.declare_file(ctx.label.name + ".log")
+    ctx.actions.run_shell(
+        command = _TRAP_SET + _LEAN_TEST_RUN + _TRAP_CHECK,
+        arguments = [lean.lean.path, ctx.file.src.path, log.path, _module_path(module) + ".lean"] + flags,
+        inputs = depset(
+            [ctx.file.src] + setup + [f for files in code.values() for f in files],
+            transitive = [lean.files] + [i.exported for i in infos],
+        ),
+        tools = [lean.lean],
+        outputs = [log],
+        env = {"LEAN_PATH": ":".join(depset(transitive = [i.roots for i in infos]).to_list())},
+        execution_requirements = _LEAN_EXEC,
+        mnemonic = "DpLeanTest",
+        progress_message = "Running Lean on %{label}",
+    )
+    script = ctx.actions.declare_file(ctx.label.name + ".sh")
+    ctx.actions.write(script, _LEAN_TEST_JUDGE.format(
+        log = log.short_path,
+        rejects = "true" if ctx.attr.rejects else "false",
+        text = "'" + text.replace("'", "'\\''") + "'",
+    ), is_executable = True)
+    return [DefaultInfo(executable = script, runfiles = ctx.runfiles(files = [log]))]
+
+dp_lean_test = rule(
+    implementation = _lean_test_impl,
+    test = True,
+    doc = """Runs Lean on one file that depends on the libraries as an importer does, and tests its verdict: Lean must accept
+the file, or with `rejects` refuse it and print that text. Of a sealed library the file reads the exported view only.""",
+    attrs = dict({
+        "src": attr.label(allow_single_file = [".lean"], mandatory = True),
+        "module": attr.string(mandatory = True, doc = "the module name the file is checked as"),
+        "module_system": attr.bool(doc = "the file is checked as a module of the module system, with or without a `module` header"),
+        "evaluates": attr.bool(
+            doc = "the file also gets the compiled code of the sealed modules, for `meta import` and `#eval`: no proof, private " +
+                  "declaration or unexposed body",
+        ),
+        "rejects": attr.string(doc = "Lean must refuse the file and print this, within one line"),
+        "prints": attr.string(doc = "Lean must accept the file and print this, within one line"),
+        "deps": attr.label_list(providers = [LeanInfo]),
+    }, **_LEAN_ATTR),
+)
+
 def _lean_lake_impl(ctx):
     _release_lean_repo(ctx.label, "declares Lake's library")
     return [

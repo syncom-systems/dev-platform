@@ -1298,6 +1298,130 @@
       ]
     },
     {
+      "id": "lean-verdict-test",
+      "group": "verify",
+      "consumer": "verify",
+      "hosts": [
+        "macos",
+        "linux"
+      ],
+      "criteria": [
+        "verification-toolchains"
+      ],
+      "summary": "a test of Lean's verdict on one file over sealed libraries, on both Leans: accepted, refused with the named message, and evaluated with the compiled code; a control that is accepted or refused for another reason fails",
+      "steps": [
+        {
+          "name": "accepted, refused and evaluated files",
+          "do": "bazel",
+          "args": [
+            "test",
+            "--test_output=errors",
+            "//leansealed:checks"
+          ],
+          "expect": {
+            "exit": 0,
+            "verified": true,
+            "cargo_invocations": 0,
+            "tests_passed": 6
+          }
+        },
+        {
+          "name": "a control that Lean accepts",
+          "do": "bazel",
+          "args": [
+            "test",
+            "--test_output=errors",
+            "//leansealed:control_accepted_test"
+          ],
+          "expect": {
+            "exit": "nonzero",
+            "output": "Lean accepted the file; it must reject it"
+          }
+        },
+        {
+          "name": "a control refused for another reason",
+          "do": "bazel",
+          "args": [
+            "test",
+            "--test_output=errors",
+            "//leansealed:control_other_reason_test"
+          ],
+          "expect": {
+            "exit": "nonzero",
+            "output": "Lean did not print: Unknown constant"
+          }
+        },
+        {
+          "name": "evaluation without the compiled code",
+          "do": "bazel",
+          "args": [
+            "test",
+            "--test_output=errors",
+            "//leansealed:evaluates_unsaid_test"
+          ],
+          "expect": {
+            "exit": "nonzero",
+            "output": "Lean rejected the file; it must accept it"
+          }
+        }
+      ]
+    },
+    {
+      "id": "rust-compile-facts",
+      "group": "verify",
+      "consumer": "verify",
+      "hosts": [
+        "macos",
+        "linux"
+      ],
+      "criteria": [
+        "verification-toolchains"
+      ],
+      "summary": "the compiles of a crate as a file (for the host, for a platform and as a tool of the build), and a crate built from its sources with one file replaced",
+      "steps": [
+        {
+          "name": "the facts and the overlay",
+          "do": "bazel",
+          "args": [
+            "test",
+            "--test_output=errors",
+            "//facts:facts_test",
+            "//facts:overlay_test"
+          ],
+          "expect": {
+            "exit": 0,
+            "verified": true,
+            "cargo_invocations": 0,
+            "tests_passed": 2
+          }
+        },
+        {
+          "name": "a replacement of a file that is not a source",
+          "do": "bazel",
+          "args": [
+            "build",
+            "//facts:replaces_nothing"
+          ],
+          "expect": {
+            "exit": "nonzero",
+            "output": "replacements of files that are not in srcs: src/gone\\.rs"
+          }
+        },
+        {
+          "name": "a platform's roots without the platform",
+          "do": "bazel",
+          "args": [
+            "build",
+            "//facts:platform_unsaid"
+          ],
+          "expect": {
+            "exit": "nonzero",
+            "output": "platform and platform_roots go together"
+          }
+        }
+      ]
+    },
+    {
       "id": "lean-proof-gate",
       "group": "verify",
       "consumer": "verify",

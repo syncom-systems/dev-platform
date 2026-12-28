@@ -87,6 +87,30 @@ NEGATIVES = [
         "//leansealed:peek_control_wrong",
         r"did not reject this negative control for exactly: Sealed\.honest Sealed\.peeked",
     ),
+    (
+        "lean test: a control that Lean accepts",
+        "test",
+        "//leansealed:control_accepted_test",
+        r"Lean accepted the file; it must reject it",
+    ),
+    (
+        "lean test: a control refused for another reason",
+        "test",
+        "//leansealed:control_other_reason_test",
+        r"Lean did not print: Unknown constant",
+    ),
+    (
+        "lean test: a refused file",
+        "test",
+        "//leansealed:refused_test",
+        r"Lean rejected the file; it must accept it",
+    ),
+    (
+        "lean test: evaluation without the compiled code",
+        "test",
+        "//leansealed:evaluates_unsaid_test",
+        r"Lean rejected the file; it must accept it",
+    ),
     ("charon user sysroot", "build", "//extract:own_sysroot", r"the sysroot is the release's"),
 ]
 # a proof of a sealed module, and another of the same statement from the same axioms
@@ -222,6 +246,8 @@ def main() -> int:
         controls = ["//leansealed:peek_control", "//leansealed:peek_control_4_31"]
         guarded = ["test", *flags, "//leansealed:guarded_clients", *controls]
         step("positive: a library that carries a consumer check", guarded, "root", True, tests=2)
+        checks = ["test", *flags, "//leansealed:checks"]
+        step("positive: files that lean must accept or refuse", checks, "root", True, tests=6)
         # another proof in a sealed module: that module is checked again, and nothing that imports it
         source = project / "leansealed" / "Sealed" / "Counter.lean"
         text = source.read_text()
