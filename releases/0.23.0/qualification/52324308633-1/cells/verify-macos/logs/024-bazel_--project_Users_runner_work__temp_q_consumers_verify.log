@@ -1,0 +1,48 @@
+//leansealed:guarded_client_replay_4_31_test                             PASSED in 0.1s
+//leansealed:guarded_client_replay_test                                  PASSED in 0.1s
+
+Executed 2 out of 2 tests: 2 tests pass.
+There were tests whose specified size is too big. Use the --test_verbose_timeout_warnings command line option to see which ones these are.
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: 4 targets (0 packages loaded, 0 targets configured)
+Analyzing: 4 targets (0 packages loaded, 16 targets configured)
+
+INFO: Analyzed 4 targets (0 packages loaded, 17 targets configured).
+[14 / 36] Checking Lean module CounterClients (Lean 4.31.0); 1s darwin-sandbox ... (3 actions, 2 running)
+[22 / 44] Checking Lean module CounterClients (Lean 4.31.0); 2s darwin-sandbox ... (2 actions running)
+[23 / 44] Checking Lean module CounterClients (Lean 4.35.0); 9s darwin-sandbox ... (2 actions, 1 running)
+[23 / 44] Checking Lean module CounterClients (Lean 4.35.0); 11s darwin-sandbox ... (2 actions running)
+[24 / 44] Checking what the modules of //leansealed:guarded_4_31 use (@@//leansealed:counter_clients_4_31); 8s darwin-sandbox ... (2 actions, 1 running)
+[24 / 44] Checking what the modules of //leansealed:guarded_4_31 use (@@//leansealed:counter_clients_4_31); 10s darwin-sandbox ... (2 actions running)
+[25 / 44] Checking what the modules of //leansealed:guarded use (@@//leansealed:counter_clients); 11s darwin-sandbox ... (2 actions, 1 running)
+[26 / 44] Checking what the modules of //leansealed:guarded use (@@//leansealed:counter_clients); 13s darwin-sandbox ... (2 actions, 1 running)
+[26 / 44] Checking what the modules of //leansealed:guarded use (@@//leansealed:counter_clients); 14s darwin-sandbox ... (2 actions running)
+[27 / 44] Checking what the modules of //leansealed:guarded_client_4_31 use (@@//leansealed:counter_clients_4_31); 8s darwin-sandbox ... (2 actions, 1 running)
+[27 / 44] Checking what the modules of //leansealed:guarded_client_4_31 use (@@//leansealed:counter_clients_4_31); 10s darwin-sandbox ... (2 actions running)
+[28 / 44] Checking what the modules of //leansealed:guarded_client_4_31 use (@@//leansealed:counter_clients_4_31); 11s darwin-sandbox ... (2 actions running)
+[29 / 44] Checking what the modules of //leansealed:guarded_client use (@@//leansealed:counter_clients); 10s darwin-sandbox ... (3 actions, 1 running)
+[30 / 44] Checking what the modules of //leansealed:guarded_client use (@@//leansealed:counter_clients); 11s darwin-sandbox ... (3 actions, 2 running)
+[30 / 44] Checking what the modules of //leansealed:guarded_client use (@@//leansealed:counter_clients); 12s darwin-sandbox ... (3 actions running)
+[31 / 44] Checking what the modules of //leansealed:guarded_client use (@@//leansealed:counter_clients); 14s darwin-sandbox ... (2 actions running)
+[31 / 44] Checking what the modules of //leansealed:guarded_client use (@@//leansealed:counter_clients); 15s darwin-sandbox ... (3 actions running)
+[32 / 44] Checking what the modules of //leansealed:guarded_client use (@@//leansealed:counter_clients); 17s darwin-sandbox ... (3 actions, 2 running)
+[32 / 44] Checking what the modules of //leansealed:guarded_client use (@@//leansealed:counter_clients); 19s darwin-sandbox ... (3 actions running)
+[33 / 44] Checking what the modules of //leansealed:guarded_client use (@@//leansealed:counter_clients); 21s darwin-sandbox ... (3 actions, 2 running)
+[36 / 45] 1 / 2 tests; Checking what the modules of //leansealed:guarded_client use (@@//leansealed:counter_clients); 22s darwin-sandbox ... (2 actions running)
+[37 / 45] 1 / 2 tests; Checking what the modules of //leansealed:peek_control_4_31 use (@@//leansealed:counter_clients_4_31); 12s darwin-sandbox ... (3 actions running)
+[38 / 45] 1 / 2 tests; Checking what the modules of //leansealed:peek_control_4_31 use (@@//leansealed:counter_clients_4_31); 14s darwin-sandbox ... (3 actions, 2 running)
+[38 / 45] 1 / 2 tests; Checking what the modules of //leansealed:peek_control_4_31 use (@@//leansealed:counter_clients_4_31); 16s darwin-sandbox ... (3 actions running)
+[39 / 45] 1 / 2 tests; Checking what the modules of //leansealed:peek_control_4_31 use (@@//leansealed:counter_clients_4_31); 19s darwin-sandbox ... (3 actions, 2 running)
+[39 / 45] 1 / 2 tests; Checking what the modules of //leansealed:peek_control_4_31 use (@@//leansealed:counter_clients_4_31); 20s darwin-sandbox ... (3 actions running)
+[40 / 45] 1 / 2 tests; Checking what the modules of //leansealed:peek_control use (@@//leansealed:counter_clients); 8s darwin-sandbox ... (3 actions, 2 running)
+[40 / 45] 1 / 2 tests; Checking what the modules of //leansealed:peek_control use (@@//leansealed:counter_clients); 10s darwin-sandbox ... (3 actions running)
+[41 / 45] 1 / 2 tests; Checking what the modules of //leansealed:peek_control use (@@//leansealed:counter_clients); 12s darwin-sandbox ... (2 actions running)
+[42 / 45] 1 / 2 tests; Checking what the modules of //leansealed:peek_control use (@@//leansealed:counter_clients); 15s darwin-sandbox ... (2 actions, 1 running)
+[45 / 46] 2 / 2 tests; Checking what the modules of //leansealed:peek_control use (@@//leansealed:counter_clients); 17s darwin-sandbox
+INFO: Found 2 targets and 2 test targets...
+INFO: Elapsed time: 94.461s, Critical Path: 91.85s
+INFO: 46 processes: 20 internal, 28 darwin-sandbox.
+INFO: Build completed successfully, 46 total actions
+dev-platform bazel test: verified (exit 0)

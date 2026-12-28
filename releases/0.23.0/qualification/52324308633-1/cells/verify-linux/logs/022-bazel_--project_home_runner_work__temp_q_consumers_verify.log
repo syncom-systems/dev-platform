@@ -1,0 +1,19 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //leansealed:outside_unsaid (0 packages loaded, 0 targets configured)
+Analyzing: target //leansealed:outside_unsaid (0 packages loaded, 0 targets configured)
+
+ERROR: /home/runner/work/_temp/q/consumers/verify/leansealed/BUILD.bazel:145:16: in dp_lean_library rule //leansealed:outside_unsaid: 
+Traceback (most recent call last):
+	File "/home/runner/.cache/bazel/_bazel_runner/ca9324abaf7d412fcce07a202ad48454/external/rules_rust+/dev_platform/verify.bzl", line 970, column 25, in _lean_library_impl
+		withheld = _withheld(ctx, graph, outs)
+	File "/home/runner/.cache/bazel/_bazel_runner/ca9324abaf7d412fcce07a202ad48454/external/rules_rust+/dev_platform/verify.bzl", line 849, column 13, in _withheld
+		fail("{} depends on the sealed module {} and has modules outside the module system, which Lean gives every part of an import: name the dependency in unsealed_deps".format(
+Error in fail: @@//leansealed:outside_unsaid depends on the sealed module Sealed.Counter and has modules outside the module system, which Lean gives every part of an import: name the dependency in unsealed_deps
+ERROR: /home/runner/work/_temp/q/consumers/verify/leansealed/BUILD.bazel:145:16: Analysis of target '//leansealed:outside_unsaid' (config: c0ba779) failed
+ERROR: Analysis of target '//leansealed:outside_unsaid' failed; build aborted
+INFO: Elapsed time: 0.227s, Critical Path: 0.00s
+INFO: 1 process: 1 internal.
+ERROR: Build did NOT complete successfully
+dev-platform bazel build: NOT verified (exit 1)

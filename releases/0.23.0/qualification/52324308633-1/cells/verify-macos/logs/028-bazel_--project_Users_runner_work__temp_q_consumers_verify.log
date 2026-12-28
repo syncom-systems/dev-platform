@@ -1,0 +1,208 @@
+//leangate:assumed_statement_refused                                     PASSED in 0.2s
+//leangate:axiom_below_refused                                           PASSED in 0.1s
+//leangate:axiom_refused                                                 PASSED in 0.2s
+//leangate:empty_relation_refused                                        PASSED in 0.5s
+//leangate:empty_universe_refused                                        PASSED in 0.3s
+//leangate:honest_4_31_gate                                              PASSED in 0.1s
+//leangate:honest_gate                                                   PASSED in 0.2s
+//leangate:implemented_by_refused                                        PASSED in 0.2s
+//leangate:kernel_bypass_refused                                         PASSED in 0.2s
+//leangate:layered_gate                                                  PASSED in 0.1s
+//leangate:missing_theorem_refused                                       PASSED in 0.2s
+//leangate:native_4_31_gate                                              PASSED in 0.2s
+//leangate:native_decide_refused                                         PASSED in 0.2s
+//leangate:native_gate                                                   PASSED in 0.2s
+//leangate:obliged_gate                                                  PASSED in 0.1s
+//leangate:outcome_of_another_decision_refused                           PASSED in 0.5s
+//leangate:own_elaborator_refused                                        PASSED in 0.4s
+//leangate:partial_declared_total_refused                                PASSED in 0.4s
+//leangate:redefined_under_statement_refused                             PASSED in 0.2s
+//leangate:silent_somewhere_refused                                      PASSED in 0.2s
+//leangate:sorry_refused                                                 PASSED in 0.2s
+//leangate:substituted_statement_refused                                 PASSED in 0.1s
+//leangate:total_over_nothing_refused                                    PASSED in 0.3s
+//leangate:total_without_determinacy_refused                             PASSED in 0.5s
+//leangate:two_outcomes_refused                                          PASSED in 0.2s
+//leangate:unreached_outcome_refused                                     PASSED in 0.3s
+//leangate:vacuous_premise_refused                                       PASSED in 0.4s
+//leangate:weakened_determinacy_refused                                  PASSED in 0.1s
+//leangate:witness_of_other_premises_refused                             PASSED in 0.4s
+//leangate:witnessed_gate                                                PASSED in 0.1s
+
+Executed 30 out of 30 tests: 30 tests pass.
+There were tests whose specified size is too big. Use the --test_verbose_timeout_warnings command line option to see which ones these are.
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: 30 targets (0 packages loaded, 0 targets configured)
+Analyzing: 30 targets (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed 30 targets (0 packages loaded, 76 targets configured).
+[15 / 35] Reading the compiled proofs of @@//leangate:axiom (replay.Spec); 1s darwin-sandbox ... (3 actions, 2 running)
+[15 / 35] Reading the compiled proofs of @@//leangate:axiom (replay.Spec); 5s darwin-sandbox ... (3 actions running)
+[25 / 57] Reading the compiled proofs of @@//leangate:outcome_of_another_decision (replay.Spec); 1s darwin-sandbox ... (3 actions, 2 running)
+[25 / 57] Reading the compiled proofs of @@//leangate:outcome_of_another_decision (replay.Spec); 4s darwin-sandbox ... (3 actions running)
+[35 / 79] Reading the compiled proofs of @@//leangate:total_over_nothing (replay.Spec); 1s darwin-sandbox ... (3 actions, 2 running)
+[35 / 79] Reading the compiled proofs of @@//leangate:total_over_nothing (replay.Spec); 6s darwin-sandbox ... (3 actions running)
+[42 / 90] Reading the compiled proofs of @@//leangate:native_4_31 (replay.Native.Use); 7s darwin-sandbox ... (3 actions, 2 running)
+[42 / 90] Reading the compiled proofs of @@//leangate:native_4_31 (replay.Native.Use); 18s darwin-sandbox ... (3 actions, 2 running)
+[42 / 90] Reading the compiled proofs of @@//leangate:native_4_31 (replay.Native.Use); 30s darwin-sandbox ... (3 actions running)
+[47 / 91] Reading the compiled proofs of @@//leangate:native_4_31 (replay.Native.Use); 31s darwin-sandbox ... (3 actions, 2 running)
+[47 / 91] Reading the compiled proofs of @@//leangate:native_4_31 (replay.Native.Use); 38s darwin-sandbox ... (3 actions running)
+[52 / 92] Reading the compiled proofs of @@//leangate:native_4_31 (replay.Native.Use); 40s darwin-sandbox ... (3 actions, 2 running)
+[52 / 92] Reading the compiled proofs of @@//leangate:native_4_31 (replay.Native.Use); 44s darwin-sandbox ... (3 actions running)
+[54 / 92] Reading the compiled proofs of @@//leangate:vacuous_premise (facts); 1s darwin-sandbox ... (3 actions, 2 running)
+[55 / 92] Reading the compiled proofs of @@//leangate:vacuous_premise (facts); 4s darwin-sandbox ... (2 actions running)
+[55 / 92] Reading the compiled proofs of @@//leangate:vacuous_premise (facts); 5s darwin-sandbox ... (3 actions running)
+[56 / 92] Reading the compiled proofs of @@//leangate:native_4_31 (replay.Native.Model); 2s darwin-sandbox ... (3 actions, 2 running)
+[56 / 92] Reading the compiled proofs of @@//leangate:native_4_31 (replay.Native.Model); 5s darwin-sandbox ... (3 actions running)
+[58 / 92] Reading the compiled proofs of @@//leangate:own_elaborator (facts); 1s darwin-sandbox ... (3 actions, 2 running)
+[58 / 92] Reading the compiled proofs of @@//leangate:own_elaborator (facts); 6s darwin-sandbox ... (3 actions running)
+[59 / 92] Reading the compiled proofs of @@//leangate:own_elaborator (facts); 8s darwin-sandbox ... (3 actions, 2 running)
+[59 / 92] Reading the compiled proofs of @@//leangate:own_elaborator (facts); 15s darwin-sandbox ... (3 actions running)
+[61 / 92] Reading the compiled proofs of @@//leangate:native_4_31 (facts); 1s darwin-sandbox ... (3 actions, 2 running)
+[63 / 93] Reading the compiled proofs of @@//leangate:native_4_31 (facts); 2s darwin-sandbox ... (3 actions, 2 running)
+[63 / 93] Reading the compiled proofs of @@//leangate:native_4_31 (facts); 5s darwin-sandbox ... (3 actions running)
+[64 / 93] Reading the compiled proofs of @@//leangate:native_4_31 (facts); 6s darwin-sandbox ... (3 actions, 2 running)
+[64 / 93] Reading the compiled proofs of @@//leangate:native_4_31 (facts); 16s darwin-sandbox ... (3 actions running)
+[65 / 93] Reading the compiled proofs of @@//leangate:native_4_31 (facts); 17s darwin-sandbox ... (3 actions, 2 running)
+[65 / 93] Reading the compiled proofs of @@//leangate:native_4_31 (facts); 22s darwin-sandbox ... (3 actions running)
+[66 / 93] Reading the compiled proofs of @@//leangate:native_4_31 (facts); 23s darwin-sandbox ... (3 actions running)
+[68 / 94] Reading the compiled proofs of @@//leangate:native_4_31 (facts); 24s darwin-sandbox ... (3 actions, 2 running)
+[70 / 94] Reading the compiled proofs of @@//leangate:outcome_of_another_decision (facts); 2s darwin-sandbox ... (3 actions, 2 running)
+[70 / 94] Reading the compiled proofs of @@//leangate:outcome_of_another_decision (facts); 4s darwin-sandbox ... (3 actions running)
+[79 / 106] Reading the compiled proofs of @@//leangate:partial_declared_total (facts); 0s darwin-sandbox ... (2 actions running)
+[80 / 107] Reading the compiled proofs of @@//leangate:partial_declared_total (facts); 2s darwin-sandbox ... (3 actions, 2 running)
+[81 / 107] Reading the compiled proofs of @@//leangate:partial_declared_total (facts); 4s darwin-sandbox ... (2 actions running)
+[82 / 107] Reading the compiled proofs of @@//leangate:witness_of_other_premises (premises); 1s darwin-sandbox ... (3 actions, 2 running)
+[82 / 107] Reading the compiled proofs of @@//leangate:witness_of_other_premises (premises); 3s darwin-sandbox ... (3 actions running)
+[84 / 107] Reading the compiled proofs of @@//leangate:axiom (facts); 1s darwin-sandbox ... (3 actions, 2 running)
+[86 / 108] Reading the compiled proofs of @@//leangate:axiom (facts); 2s darwin-sandbox ... (3 actions, 2 running)
+[86 / 108] Reading the compiled proofs of @@//leangate:axiom (facts); 4s darwin-sandbox ... (3 actions running)
+[90 / 118] Reading the compiled proofs of @@//leangate:outcome_of_another_decision (premises); 2s darwin-sandbox ... (3 actions, 2 running)
+[90 / 118] Reading the compiled proofs of @@//leangate:outcome_of_another_decision (premises); 4s darwin-sandbox ... (3 actions running)
+[92 / 118] Reading the compiled proofs of @@//leangate:total_without_determinacy (facts); 1s darwin-sandbox ... (3 actions, 2 running)
+[93 / 118] Reading the compiled proofs of @@//leangate:total_without_determinacy (facts); 3s darwin-sandbox ... (2 actions running)
+[94 / 118] Reading the compiled proofs of @@//leangate:total_without_determinacy (facts); 4s darwin-sandbox ... (3 actions, 2 running)
+[97 / 119] Reading the compiled proofs of @@//leangate:honest (facts); 1s darwin-sandbox ... (3 actions, 2 running)
+[97 / 119] Reading the compiled proofs of @@//leangate:honest (facts); 4s darwin-sandbox ... (3 actions running)
+[98 / 119] Reading the compiled proofs of @@//leangate:honest (facts); 5s darwin-sandbox ... (3 actions running)
+[107 / 132] Judging the proofs of @@//leangate:partial_declared_total; 1s darwin-sandbox ... (3 actions running)
+[109 / 133] Reading the compiled proofs of @@//leangate:native (replay.Native.Use); 2s darwin-sandbox ... (3 actions running)
+[116 / 146] Reading the compiled proofs of @@//leangate:native (replay.Native.Use); 3s darwin-sandbox ... (3 actions, 2 running)
+[117 / 146] Reading the compiled proofs of @@//leangate:axiom (premises); 2s darwin-sandbox ... (3 actions, 2 running)
+[118 / 146] Reading the compiled proofs of @@//leangate:obliged (replay.Spec); 1s darwin-sandbox ... (3 actions, 2 running)
+[118 / 146] Reading the compiled proofs of @@//leangate:obliged (replay.Spec); 3s darwin-sandbox ... (3 actions running)
+[119 / 146] Reading the compiled proofs of @@//leangate:native (replay.Native.Model); 3s darwin-sandbox ... (3 actions running)
+[124 / 158] Reading the compiled proofs of @@//leangate:obliged (obligations); 1s darwin-sandbox ... (3 actions, 2 running)
+[124 / 158] Reading the compiled proofs of @@//leangate:obliged (obligations); 4s darwin-sandbox ... (3 actions running)
+[126 / 158] Reading the compiled proofs of @@//leangate:native (premises); 1s darwin-sandbox ... (3 actions, 2 running)
+[126 / 158] Reading the compiled proofs of @@//leangate:native (premises); 5s darwin-sandbox ... (3 actions running)
+[128 / 158] Reading the compiled proofs of @@//leangate:obliged (premises); 1s darwin-sandbox ... (3 actions, 2 running)
+[128 / 158] Reading the compiled proofs of @@//leangate:obliged (premises); 4s darwin-sandbox ... (3 actions running)
+[129 / 158] Reading the compiled proofs of @@//leangate:native (facts); 5s darwin-sandbox ... (3 actions, 2 running)
+[131 / 158] Reading the compiled proofs of @@//leangate:two_outcomes (premises); 2s darwin-sandbox ... (3 actions, 2 running)
+[131 / 158] Reading the compiled proofs of @@//leangate:two_outcomes (premises); 4s darwin-sandbox ... (3 actions running)
+[132 / 158] Reading the compiled proofs of @@//leangate:obliged (facts); 4s darwin-sandbox ... (3 actions, 2 running)
+[138 / 170] Reading the compiled proofs of @@//leangate:obliged (facts); 5s darwin-sandbox ... (3 actions, 2 running)
+[140 / 170] Reading the compiled proofs of @@//leangate:two_outcomes (facts); 2s darwin-sandbox ... (3 actions, 2 running)
+[140 / 170] Reading the compiled proofs of @@//leangate:two_outcomes (facts); 6s darwin-sandbox ... (3 actions running)
+[143 / 170] Judging the proofs of @@//leangate:obliged; 1s darwin-sandbox ... (3 actions, 2 running)
+[149 / 182] Reading the compiled proofs of @@//leangate:silent_somewhere (obligations); 1s darwin-sandbox ... (3 actions, 2 running)
+[156 / 194] Reading the compiled proofs of @@//leangate:silent_somewhere (obligations); 2s darwin-sandbox ... (3 actions, 2 running)
+[156 / 194] Reading the compiled proofs of @@//leangate:silent_somewhere (obligations); 5s darwin-sandbox ... (3 actions running)
+[157 / 194] Reading the compiled proofs of @@//leangate:empty_relation (replay.Spec); 4s darwin-sandbox ... (3 actions, 2 running)
+[158 / 194] Reading the compiled proofs of @@//leangate:missing_theorem (replay.Spec); 2s darwin-sandbox ... (3 actions, 2 running)
+[158 / 194] Reading the compiled proofs of @@//leangate:missing_theorem (replay.Spec); 6s darwin-sandbox ... (3 actions running)
+[159 / 194] Reading the compiled proofs of @@//leangate:silent_somewhere (premises); 4s darwin-sandbox ... (3 actions, 2 running)
+[160 / 194] Reading the compiled proofs of @@//leangate:empty_relation (obligations); 2s darwin-sandbox ... (3 actions, 2 running)
+[160 / 194] Reading the compiled proofs of @@//leangate:empty_relation (obligations); 4s darwin-sandbox ... (3 actions running)
+[161 / 194] Reading the compiled proofs of @@//leangate:missing_theorem (premises); 3s darwin-sandbox ... (3 actions running)
+[162 / 194] Reading the compiled proofs of @@//leangate:silent_somewhere (facts); 2s darwin-sandbox ... (3 actions, 2 running)
+[162 / 194] Reading the compiled proofs of @@//leangate:silent_somewhere (facts); 4s darwin-sandbox ... (3 actions running)
+[165 / 194] Reading the compiled proofs of @@//leangate:missing_theorem (facts); 1s darwin-sandbox ... (3 actions, 2 running)
+[165 / 194] Reading the compiled proofs of @@//leangate:missing_theorem (facts); 4s darwin-sandbox ... (3 actions running)
+[183 / 218] Judging the proofs of @@//leangate:empty_relation; 0s darwin-sandbox ... (3 actions, 2 running)
+[190 / 231] Reading the compiled proofs of @@//leangate:witnessed (replay.Spec); 1s darwin-sandbox ... (3 actions, 2 running)
+[190 / 231] Reading the compiled proofs of @@//leangate:witnessed (replay.Spec); 4s darwin-sandbox ... (3 actions running)
+[192 / 231] Reading the compiled proofs of @@//leangate:unreached_outcome (replay.Spec); 1s darwin-sandbox ... (3 actions, 2 running)
+[192 / 231] Reading the compiled proofs of @@//leangate:unreached_outcome (replay.Spec); 6s darwin-sandbox ... (3 actions running)
+[194 / 231] Reading the compiled proofs of @@//leangate:sorry (premises); 1s darwin-sandbox ... (3 actions, 2 running)
+[194 / 231] Reading the compiled proofs of @@//leangate:sorry (premises); 5s darwin-sandbox ... (3 actions running)
+[196 / 231] Reading the compiled proofs of @@//leangate:witnessed (facts); 1s darwin-sandbox ... (3 actions, 2 running)
+[196 / 231] Reading the compiled proofs of @@//leangate:witnessed (facts); 7s darwin-sandbox ... (3 actions running)
+[200 / 231] Reading the compiled proofs of @@//leangate:unreached_outcome (premises); 1s darwin-sandbox ... (3 actions, 2 running)
+[205 / 233] Reading the compiled proofs of @@//leangate:unreached_outcome (premises); 2s darwin-sandbox ... (3 actions running)
+[207 / 233] 2 / 30 tests; Reading the compiled proofs of @@//leangate:unreached_outcome (premises); 3s darwin-sandbox ... (3 actions running)
+[215 / 244] 4 / 30 tests; Reading the compiled proofs of @@//leangate:unreached_outcome (premises); 4s darwin-sandbox ... (3 actions running)
+[216 / 244] 5 / 30 tests; Reading the compiled proofs of @@//leangate:unreached_outcome (premises); 5s darwin-sandbox ... (3 actions running)
+[219 / 244] 8 / 30 tests; Reading the compiled proofs of @@//leangate:unreached_outcome (premises); 7s darwin-sandbox ... (3 actions running)
+[224 / 254] 10 / 30 tests; Reading the compiled proofs of @@//leangate:honest_4_31 (replay.Spec); 3s darwin-sandbox ... (3 actions, 2 running)
+[224 / 254] 10 / 30 tests; Reading the compiled proofs of @@//leangate:honest_4_31 (replay.Spec); 8s darwin-sandbox ... (3 actions running)
+[226 / 254] 10 / 30 tests; Reading the compiled proofs of @@//leangate:honest_4_31 (replay.Spec); 10s darwin-sandbox ... (3 actions, 2 running)
+[226 / 254] 10 / 30 tests; Reading the compiled proofs of @@//leangate:honest_4_31 (replay.Spec); 12s darwin-sandbox ... (3 actions running)
+[227 / 254] 10 / 30 tests; Reading the compiled proofs of @@//leangate:honest_4_31 (replay.Spec); 13s darwin-sandbox ... (3 actions, 2 running)
+[234 / 266] 10 / 30 tests; Reading the compiled proofs of @@//leangate:honest_4_31 (replay.Spec); 14s darwin-sandbox ... (3 actions, 2 running)
+[234 / 266] 10 / 30 tests; Reading the compiled proofs of @@//leangate:honest_4_31 (replay.Spec); 18s darwin-sandbox ... (3 actions running)
+[235 / 266] 10 / 30 tests; Reading the compiled proofs of @@//leangate:honest_4_31 (replay.Spec); 19s darwin-sandbox ... (3 actions, 2 running)
+[235 / 266] 10 / 30 tests; Reading the compiled proofs of @@//leangate:honest_4_31 (replay.Spec); 24s darwin-sandbox ... (3 actions running)
+[236 / 266] 10 / 30 tests; Reading the compiled proofs of @@//leangate:honest_4_31 (replay.Spec); 25s darwin-sandbox ... (3 actions, 2 running)
+[236 / 266] 10 / 30 tests; Reading the compiled proofs of @@//leangate:honest_4_31 (replay.Spec); 28s darwin-sandbox ... (3 actions running)
+[237 / 266] 10 / 30 tests; Reading the compiled proofs of @@//leangate:empty_universe (facts); 5s darwin-sandbox ... (3 actions, 2 running)
+[237 / 266] 10 / 30 tests; Reading the compiled proofs of @@//leangate:empty_universe (facts); 8s darwin-sandbox ... (3 actions running)
+[239 / 266] 10 / 30 tests; Reading the compiled proofs of @@//leangate:assumed_statement (premises); 6s darwin-sandbox ... (3 actions, 2 running)
+[239 / 266] 10 / 30 tests; Reading the compiled proofs of @@//leangate:assumed_statement (premises); 7s darwin-sandbox ... (3 actions running)
+[240 / 266] 10 / 30 tests; Reading the compiled proofs of @@//leangate:honest_4_31 (premises); 5s darwin-sandbox ... (3 actions, 2 running)
+[249 / 270] 12 / 30 tests; Reading the compiled proofs of @@//leangate:honest_4_31 (premises); 6s darwin-sandbox ... (3 actions running)
+[255 / 271] 14 / 30 tests; Reading the compiled proofs of @@//leangate:honest_4_31 (premises); 7s darwin-sandbox ... (3 actions, 2 running)
+[262 / 283] 14 / 30 tests; Reading the compiled proofs of @@//leangate:assumed_statement (facts); 3s darwin-sandbox ... (3 actions, 2 running)
+[262 / 283] 14 / 30 tests; Reading the compiled proofs of @@//leangate:assumed_statement (facts); 6s darwin-sandbox ... (3 actions running)
+[263 / 283] 14 / 30 tests; Reading the compiled proofs of @@//leangate:honest_4_31 (facts); 5s darwin-sandbox ... (3 actions, 2 running)
+[263 / 283] 14 / 30 tests; Reading the compiled proofs of @@//leangate:honest_4_31 (facts); 7s darwin-sandbox ... (3 actions running)
+[264 / 283] 14 / 30 tests; Reading the compiled proofs of @@//leangate:axiom_below (replay.Below.Assumed); 4s darwin-sandbox ... (3 actions, 2 running)
+[264 / 283] 14 / 30 tests; Reading the compiled proofs of @@//leangate:axiom_below (replay.Below.Assumed); 5s darwin-sandbox ... (3 actions running)
+[269 / 295] 14 / 30 tests; Judging the proofs of @@//leangate:honest_4_31; 1s darwin-sandbox ... (3 actions, 2 running)
+[275 / 297] 14 / 30 tests; Reading the compiled proofs of @@//leangate:axiom_below (replay.Above.Spec); 1s darwin-sandbox ... (3 actions, 2 running)
+[275 / 297] 14 / 30 tests; Reading the compiled proofs of @@//leangate:axiom_below (replay.Above.Spec); 5s darwin-sandbox ... (3 actions running)
+[277 / 297] 14 / 30 tests; Reading the compiled proofs of @@//leangate:axiom_below (facts); 1s darwin-sandbox ... (3 actions, 2 running)
+[277 / 297] 14 / 30 tests; Reading the compiled proofs of @@//leangate:axiom_below (facts); 5s darwin-sandbox ... (3 actions running)
+[280 / 307] 14 / 30 tests; Reading the compiled proofs of @@//leangate:axiom_below (facts); 7s darwin-sandbox ... (3 actions, 2 running)
+[281 / 307] 14 / 30 tests; Reading the compiled proofs of @@//leangate:weakened_determinacy (obligations); 2s darwin-sandbox ... (3 actions, 2 running)
+[281 / 307] 14 / 30 tests; Reading the compiled proofs of @@//leangate:weakened_determinacy (obligations); 5s darwin-sandbox ... (3 actions running)
+[283 / 307] 14 / 30 tests; Judging the proofs of @@//leangate:axiom_below; 1s darwin-sandbox ... (3 actions, 2 running)
+[288 / 308] 14 / 30 tests; Reading the compiled proofs of @@//leangate:weakened_determinacy (premises); 1s darwin-sandbox ... (3 actions, 2 running)
+[288 / 308] 14 / 30 tests; Reading the compiled proofs of @@//leangate:weakened_determinacy (premises); 3s darwin-sandbox ... (3 actions running)
+[292 / 318] 14 / 30 tests; Reading the compiled proofs of @@//leangate:substituted_statement (facts); 1s darwin-sandbox ... (3 actions, 2 running)
+[292 / 318] 14 / 30 tests; Reading the compiled proofs of @@//leangate:substituted_statement (facts); 4s darwin-sandbox ... (3 actions running)
+[295 / 318] 14 / 30 tests; Reading the compiled proofs of @@//leangate:native_decide (replay.Spec); 2s darwin-sandbox ... (3 actions, 2 running)
+[301 / 320] 14 / 30 tests; Reading the compiled proofs of @@//leangate:native_decide (replay.Spec); 3s darwin-sandbox ... (3 actions, 2 running)
+[309 / 332] 14 / 30 tests; Reading the compiled proofs of @@//leangate:native_decide (facts); 0s darwin-sandbox ... (3 actions, 2 running)
+[309 / 332] 14 / 30 tests; Reading the compiled proofs of @@//leangate:native_decide (facts); 2s darwin-sandbox ... (3 actions running)
+[312 / 332] 16 / 30 tests; Reading the compiled proofs of @@//leangate:native_decide (premises); 1s darwin-sandbox ... (3 actions running)
+[320 / 333] 18 / 30 tests; Reading the compiled proofs of @@//leangate:redefined_under_statement (premises); 2s darwin-sandbox ... (3 actions, 2 running)
+[323 / 343] 18 / 30 tests; Reading the compiled proofs of @@//leangate:redefined_under_statement (facts); 1s darwin-sandbox ... (3 actions running)
+[327 / 354] 18 / 30 tests; Reading the compiled proofs of @@//leangate:redefined_under_statement (facts); 2s darwin-sandbox ... (3 actions, 2 running)
+[328 / 354] 18 / 30 tests; Reading the compiled proofs of @@//leangate:implemented_by (replay.Spec); 2s darwin-sandbox ... (2 actions running)
+[329 / 354] 18 / 30 tests; Reading the compiled proofs of @@//leangate:kernel_bypass (replay.Spec); 1s darwin-sandbox ... (3 actions running)
+[335 / 356] 18 / 30 tests; Reading the compiled proofs of @@//leangate:kernel_bypass (replay.Spec); 3s darwin-sandbox ... (3 actions, 2 running)
+[335 / 356] 18 / 30 tests; Reading the compiled proofs of @@//leangate:kernel_bypass (replay.Spec); 4s darwin-sandbox ... (3 actions running)
+[338 / 367] 18 / 30 tests; Reading the compiled proofs of @@//leangate:kernel_bypass (replay.Spec); 6s darwin-sandbox ... (3 actions, 2 running)
+[338 / 367] 18 / 30 tests; Reading the compiled proofs of @@//leangate:kernel_bypass (replay.Spec); 12s darwin-sandbox ... (3 actions running)
+[339 / 367] 18 / 30 tests; Reading the compiled proofs of @@//leangate:implemented_by (facts); 9s darwin-sandbox ... (3 actions, 2 running)
+[340 / 367] 18 / 30 tests; Reading the compiled proofs of @@//leangate:layered (replay.Use.Total); 2s darwin-sandbox ... (3 actions, 2 running)
+[340 / 367] 18 / 30 tests; Reading the compiled proofs of @@//leangate:layered (replay.Use.Total); 6s darwin-sandbox ... (3 actions running)
+[341 / 367] 18 / 30 tests; Reading the compiled proofs of @@//leangate:kernel_bypass (premises); 6s darwin-sandbox ... (3 actions, 2 running)
+[347 / 369] 18 / 30 tests; Reading the compiled proofs of @@//leangate:kernel_bypass (premises); 7s darwin-sandbox ... (3 actions, 2 running)
+[347 / 369] 18 / 30 tests; Reading the compiled proofs of @@//leangate:kernel_bypass (premises); 14s darwin-sandbox ... (3 actions running)
+[348 / 369] 18 / 30 tests; Reading the compiled proofs of @@//leangate:kernel_bypass (premises); 15s darwin-sandbox ... (3 actions, 2 running)
+[349 / 369] 18 / 30 tests; Reading the compiled proofs of @@//leangate:layered (facts); 2s darwin-sandbox ... (3 actions, 2 running)
+[350 / 369] 18 / 30 tests; Reading the compiled proofs of @@//leangate:layered (facts); 3s darwin-sandbox ... (2 actions running)
+[359 / 372] 22 / 30 tests; Reading the compiled proofs of @@//leangate:kernel_bypass (facts); 1s darwin-sandbox ... (3 actions, 2 running)
+[371 / 374] 29 / 30 tests; Reading the compiled proofs of @@//leangate:kernel_bypass (facts); 2s darwin-sandbox
+[372 / 374] 29 / 30 tests; [Prepa] Judging the proofs of @@//leangate:kernel_bypass
+[373 / 374] 29 / 30 tests; [Prepa] runfiles for //leangate:kernel_bypass_refused
+INFO: Found 30 test targets...
+INFO: Elapsed time: 356.660s, Critical Path: 48.52s
+INFO: 375 processes: 211 internal, 194 darwin-sandbox.
+INFO: Build completed successfully, 375 total actions
+dev-platform bazel test: verified (exit 0)

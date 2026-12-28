@@ -1,0 +1,30 @@
+//leansealed:guarded_client_replay_4_31_test                             PASSED in 0.0s
+//leansealed:guarded_client_replay_test                                  PASSED in 0.0s
+
+Executed 2 out of 2 tests: 2 tests pass.
+There were tests whose specified size is too big. Use the --test_verbose_timeout_warnings command line option to see which ones these are.
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: 4 targets (0 packages loaded, 0 targets configured)
+Analyzing: 4 targets (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed 4 targets (0 packages loaded, 17 targets configured).
+[17 / 37] Checking Lean module CounterClients (Lean 4.35.0); 1s linux-sandbox ... (3 actions, 2 running)
+[24 / 44] Checking what the modules of //leansealed:guarded_4_31 use (@@//leansealed:counter_clients_4_31); 0s linux-sandbox ... (2 actions running)
+[25 / 44] Checking what the modules of //leansealed:guarded use (@@//leansealed:counter_clients); 4s linux-sandbox ... (2 actions, 1 running)
+[28 / 44] Checking what the modules of //leansealed:guarded_client_4_31 use (@@//leansealed:counter_clients_4_31); 1s linux-sandbox ... (2 actions, 1 running)
+[28 / 44] Checking what the modules of //leansealed:guarded_client_4_31 use (@@//leansealed:counter_clients_4_31); 2s linux-sandbox ... (2 actions running)
+[29 / 44] Checking what the modules of //leansealed:guarded_client use (@@//leansealed:counter_clients); 3s linux-sandbox ... (4 actions, 1 running)
+[31 / 44] Reading the compiled proofs of @@//leansealed:guarded_client_4_31 (Sealed.Laws); 1s linux-sandbox ... (4 actions running)
+[32 / 44] Reading the compiled proofs of @@//leansealed:guarded_client_4_31 (Sealed.Laws); 2s linux-sandbox ... (4 actions running)
+[34 / 44] Checking what the modules of //leansealed:peek_control_4_31 use (@@//leansealed:counter_clients_4_31); 2s linux-sandbox ... (4 actions running)
+[35 / 44] Checking what the modules of //leansealed:peek_control_4_31 use (@@//leansealed:counter_clients_4_31); 3s linux-sandbox ... (4 actions running)
+[38 / 45] Checking what the modules of //leansealed:peek_control_4_31 use (@@//leansealed:counter_clients_4_31); 4s linux-sandbox ... (4 actions running)
+[39 / 45] Checking what the modules of //leansealed:peek_control_4_31 use (@@//leansealed:counter_clients_4_31); 5s linux-sandbox ... (4 actions, 3 running)
+[45 / 46] 2 / 2 tests; Checking what the modules of //leansealed:peek_control use (@@//leansealed:counter_clients); 5s linux-sandbox
+INFO: Found 2 targets and 2 test targets...
+INFO: Elapsed time: 21.765s, Critical Path: 20.11s
+INFO: 46 processes: 20 internal, 28 linux-sandbox.
+INFO: Build completed successfully, 46 total actions
+dev-platform bazel test: verified (exit 0)
