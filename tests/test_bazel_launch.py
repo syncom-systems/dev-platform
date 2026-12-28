@@ -348,6 +348,8 @@ class OverlayTest(unittest.TestCase):
         main = (ov.path / "dev_platform" / "uniffi_bindgen.rs").read_text()
         self.assertIn("uniffi_bindgen::bindings::{generate", main)
         self.assertNotIn("cargo", main.replace("cargo-metadata", "").lower().split("//!", 4)[-1])
+        self.assertIn("dp_rust_compile_facts", (ov.path / "dev_platform" / "compile_facts.bzl").read_text())
+        self.assertIn("dp_source_overlay", (ov.path / "dev_platform" / "source_overlay.bzl").read_text())
         crates = (ov.path / "dev_platform" / "crates.bzl").read_text()
         self.assertIn("never\nresolved", crates)
         self.assertIn("download_and_extract", crates)
@@ -775,6 +777,39 @@ class Audit(unittest.TestCase):
         bad = bl.audit_rustc(self._query, ["//..."], [], "1.99.1", run_rustc=lambda p: "rustc 1.98.0 (x)")
         self.assertEqual(len(bad["problems"]), 1)
         self.assertIn("1.98.0", bad["problems"][0])
+
+    def test_a_compile_that_was_only_analysed_is_judged_by_its_repository(self):
+        rel = json.loads(self.AQ)["actions"][0]["arguments"][2]
+        repo = "rules_rust++rust+rust_macos_aarch64__aarch64-apple-darwin__stable_tools"
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td).resolve()
+            root = base / "execroot" / "_main"
+            root.mkdir(parents=True)
+
+            def query(sub):
+                return _cp(0, self.AQ if sub[0] == "aquery" else f"{root}\n")
+
+            def audit():
+                return bl.audit_rustc(
+                    query, ["//..."], [], "1.99.1", run_rustc=lambda p: p.read_text() if p.is_file() else ""
+                )
+
+            self.assertIn("rustc reports None", audit()["problems"][0])
+            binary = base / "external" / repo / "bin" / "rustc"
+            binary.parent.mkdir(parents=True)
+            binary.write_text("rustc 1.98.0 (x)")
+            self.assertIn("rustc reports 1.98.0", audit()["problems"][0])
+            binary.write_text("rustc 1.99.1 (x)")
+            got = audit()
+            self.assertEqual((got["problems"], got["rustc"][0]["linked"]), ([], False))
+            # what a compile did use is judged by itself, whatever the repository holds
+            used = root / rel
+            used.parent.mkdir(parents=True)
+            used.write_text("rustc 1.98.0 (x)")
+            self.assertIn("rustc reports 1.98.0", audit()["problems"][0])
+            used.unlink()
+            used.symlink_to(base / "gone")
+            self.assertIn("rustc reports None", audit()["problems"][0])
 
     def test_rustc_outside_the_platform_repositories(self):
         self.AQ = json.dumps(

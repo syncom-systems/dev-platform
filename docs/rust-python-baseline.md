@@ -77,6 +77,8 @@ Rules the platform provides: `dp_py_test` (`@rules_python//dev_platform:python.b
 unit tests, rustdoc and doc tests, edition from the profile). Plain rules_rust and rules_python rules work too; the
 lint aspects apply to every `rust_*` and `py_*` target.
 
+Rules for tests that judge how crates are built: [Compile facts and source overlays](rust-compile-facts.md).
+
 ## What the launcher enforces
 
 Every `dev-platform bazel` run is recorded (`dev-platform.bazel-run/v1`) and is `verified` only when all of the

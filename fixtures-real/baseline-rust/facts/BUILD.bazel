@@ -1,0 +1,101 @@
+load("@rules_rust//dev_platform:compile_facts.bzl", "dp_rust_compile_facts")
+load("@rules_rust//dev_platform:source_overlay.bzl", "dp_source_overlay")
+load("@rules_rust//rust:defs.bzl", "rust_library", "rust_test")
+
+# rs/src/lib.rs with its addition turned into a subtraction
+genrule(
+    name = "subtracts_lib",
+    srcs = ["//rs:srcs"],
+    outs = ["subtracts_lib.rs"],
+    cmd = "sed 's/a + b/a - b/' $< > $@",
+)
+
+dp_source_overlay(
+    name = "subtracts_src",
+    srcs = ["//rs:srcs"],
+    replacements = {"src/lib.rs": ":subtracts_lib"},
+    strip_prefix = "rs",
+)
+
+rust_library(
+    name = "subtracts",
+    srcs = [":subtracts_src"],
+    rustc_flags = ["--cfg=seeded"],
+)
+
+rust_test(
+    name = "overlay_test",
+    srcs = ["overlay.rs"],
+    deps = [
+        ":subtracts",
+        "//rs:demo",
+    ],
+)
+
+# the two kinds of edge that are not a label or a list of labels
+rust_library(
+    name = "named",
+    srcs = ["named.rs"],
+    aliases = {":subtracts": "renamed"},
+)
+
+dp_source_overlay(
+    name = "keyed",
+    srcs = ["named.rs"],
+    replacements = {"named.rs": ":subtracts"},
+    strip_prefix = "facts",
+)
+
+# a tool the build runs, and an action that only reads a source
+genrule(
+    name = "reader",
+    srcs = ["//rs:srcs"],
+    outs = ["reader.out"],
+    cmd = "cat $< > $@",
+    tools = ["//rs:demo"],
+)
+
+platform(
+    name = "optimized",
+    flags = ["--compilation_mode=opt"],
+    parents = ["@bazel_tools//tools:host_platform"],
+)
+
+dp_rust_compile_facts(
+    name = "demo_facts",
+    crates = ["demo"],
+    platform = ":optimized",
+    platform_roots = ["//rs:demo"],
+    roots = [
+        ":reader",
+        "//rs:demo",
+    ],
+    sources = ["rs/src/"],
+)
+
+dp_rust_compile_facts(
+    name = "aliased_facts",
+    crates = ["subtracts"],
+    roots = [":named"],
+)
+
+dp_rust_compile_facts(
+    name = "keyed_facts",
+    crates = ["subtracts"],
+    roots = [":keyed"],
+)
+
+rust_test(
+    name = "facts_test",
+    srcs = ["facts.rs"],
+    data = [
+        ":aliased_facts",
+        ":demo_facts",
+        ":keyed_facts",
+    ],
+    env = {
+        "ALIASED": "$(rootpath :aliased_facts)",
+        "DEMO": "$(rootpath :demo_facts)",
+        "KEYED": "$(rootpath :keyed_facts)",
+    },
+)

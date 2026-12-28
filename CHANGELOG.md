@@ -1,6 +1,17 @@
 # Changelog
 
 ## Unreleased
+Added:
+- `dp_rust_compile_facts` ([docs](docs/rust-compile-facts.md)): writes the command line, environment and inputs of every
+  compile of the named crates below a target, and every action that reads their sources. A test can then judge how a
+  crate is really built. Every launcher-delivered Rust profile ships it.
+- `dp_source_overlay`: a copy of a set of source files in which some are replaced, for tests that must fail on a changed
+  source.
+
+Changed:
+- `--audit` reads the version of a rustc that no compile has used yet from the toolchain repository it belongs to. It
+  used to fail for a compile that was only analysed, as `dp_rust_compile_facts` does. The run record says which with
+  `linked`.
 
 ## 0.23.0
 Added:

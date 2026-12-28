@@ -171,6 +171,11 @@ def _launcher_cases(rust: bool, python: bool) -> list:
             ("Rust lint finding", _append("rs/src/lib.rs", "pub fn lint(a: i32) -> i32 {\n    return a;\n}\n"), "lint"),
             ("Rust formatting finding", _append("rs/src/lib.rs", "pub fn ugly( a:i32 )->i32{a}\n"), "lint"),
         ]  # fmt: skip
+    if rust and not python:
+        cases += [
+            ("overlay replaces a file that is not a source", lambda c: _sub(c / "facts/BUILD.bazel", '"src/lib.rs": ":subtracts_lib"', '"src/gone.rs": ":subtracts_lib"'), "test"),
+            ("compile facts for a platform that is not named", lambda c: _sub(c / "facts/BUILD.bazel", '    platform = ":optimized",\n', ""), "test"),
+        ]  # fmt: skip
     if python:
         cases += [
             ("resolved graph tampered (rules_python)", _lock_tamper_of("rules_python"), "test"),

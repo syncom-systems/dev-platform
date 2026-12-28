@@ -396,6 +396,8 @@ def policy_files(manifest: dict, profile: str, release: str) -> dict[str, str]:
     out[f"{POLICY_PKG}/crates.bzl"] = bazelconf._template("crates.bzl")
     out[f"{POLICY_PKG}/pyo3.bzl"] = bazelconf._template("pyo3.bzl")
     out[f"{POLICY_PKG}/uniffi.bzl"] = bazelconf._template("uniffi.bzl")
+    out[f"{POLICY_PKG}/compile_facts.bzl"] = bazelconf._template("compile_facts.bzl")
+    out[f"{POLICY_PKG}/source_overlay.bzl"] = bazelconf._template("source_overlay.bzl")
     out[f"{POLICY_PKG}/uniffi_bindgen.rs"] = bazelconf._template("uniffi_bindgen.rs")
     out[f"{POLICY_PKG}/pyo3-config.txt"] = pyo3_config(prof)
     if bazelconf.android_targets(prof):
@@ -1289,7 +1291,11 @@ def audit_rustc(
 ) -> dict:
     """Every rustc the Rustc actions of `targets` name must come from the platform's toolchain repositories
     and report the release's version. The version is read from the binary, not inferred from the repository
-    name: a replaced repository keeps its name (#190, the repository-override finding)."""
+    name: a replaced repository keeps its name (#190, the repository-override finding).
+
+    Bazel links a toolchain's rustc into a configuration's output tree when the first compile there runs. A
+    compile that was only analysed (`dp_rust_compile_facts` reads such compiles) names a link that does not
+    exist: the version is then read from the binary it would point to, in the same toolchain repository."""
     from dev_platform import bazel_rust
 
     def default_rustc(p: Path) -> str:
@@ -1313,10 +1319,14 @@ def audit_rustc(
     for rel in sorted(paths):
         m = re.search(r"(?:^|/)external/([^/]+)/", rel)
         repo = m.group(1) if m else None
-        real = Path(os.path.realpath(root / rel))
-        out = run_rustc(real)
+        linked = os.path.lexists(root / rel)
+        # root is <output base>/execroot/<workspace>, a repository <output base>/external/<name>
+        binary = (
+            root / rel if linked or not repo else root.parent.parent / "external" / repo / "bin" / "rustc"
+        )
+        out = run_rustc(Path(os.path.realpath(binary)))
         vm = re.match(r"rustc (\S+)", out.strip())
-        row = {"path": rel, "repository": repo, "version": vm.group(1) if vm else None}
+        row = {"path": rel, "repository": repo, "version": vm.group(1) if vm else None, "linked": linked}
         rec["rustc"].append(row)
         if not repo or not repo.startswith(TOOLCHAIN_REPO_PREFIX):
             rec["problems"].append(f"{rel}: not a platform toolchain repository")
