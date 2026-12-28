@@ -348,6 +348,10 @@ class OverlayTest(unittest.TestCase):
         main = (ov.path / "dev_platform" / "uniffi_bindgen.rs").read_text()
         self.assertIn("uniffi_bindgen::bindings::{generate", main)
         self.assertNotIn("cargo", main.replace("cargo-metadata", "").lower().split("//!", 4)[-1])
+        self.assertIn(
+            "dp_rust_compile_facts", (ov.path / "dev_platform" / "compile_facts.bzl").read_text()
+        )
+        self.assertIn("dp_source_overlay", (ov.path / "dev_platform" / "source_overlay.bzl").read_text())
         crates = (ov.path / "dev_platform" / "crates.bzl").read_text()
         self.assertIn("never\nresolved", crates)
         self.assertIn("download_and_extract", crates)

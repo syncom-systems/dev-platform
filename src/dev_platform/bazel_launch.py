@@ -396,6 +396,8 @@ def policy_files(manifest: dict, profile: str, release: str) -> dict[str, str]:
     out[f"{POLICY_PKG}/crates.bzl"] = bazelconf._template("crates.bzl")
     out[f"{POLICY_PKG}/pyo3.bzl"] = bazelconf._template("pyo3.bzl")
     out[f"{POLICY_PKG}/uniffi.bzl"] = bazelconf._template("uniffi.bzl")
+    out[f"{POLICY_PKG}/compile_facts.bzl"] = bazelconf._template("compile_facts.bzl")
+    out[f"{POLICY_PKG}/source_overlay.bzl"] = bazelconf._template("source_overlay.bzl")
     out[f"{POLICY_PKG}/uniffi_bindgen.rs"] = bazelconf._template("uniffi_bindgen.rs")
     out[f"{POLICY_PKG}/pyo3-config.txt"] = pyo3_config(prof)
     if bazelconf.android_targets(prof):
