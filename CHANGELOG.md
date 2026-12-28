@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+## 0.23.0
 Added:
 - `dp_lean_library` takes `sealed` (ADR 0034): importers of the library read each module's exported view only, not its
   proofs, private declarations or unexposed bodies. A change to a proof then does not re-check them. `import_all` grants a
