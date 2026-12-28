@@ -39,3 +39,4 @@ revision). Superseded records stay in place.
 | [0031](0031-retire-materialization.md) | Retire materialization | Ratified (owner authorization 2026-12-09) |
 | [0032](0032-bazel-graph-impact.md) | Bazel graph impact: a check can ask the build graph what reaches it | Proposed |
 | [0033](0033-lean-proof-gate.md) | Lean proof gate: what a compiled Lean suite must show | Proposed |
+| [0034](0034-sealed-lean-libraries.md) | Sealed Lean libraries: importers read the exported view | Proposed |

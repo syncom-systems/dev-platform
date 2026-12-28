@@ -1,0 +1,162 @@
+# Sealed libraries: what an importer reads of them, on both Leans. Everything is manual, so `//...` stays the
+# toolchains' own tests (tools/verify_fixture.py and qualification/criteria.json run it).
+
+load("@rules_rust//dev_platform:verify.bzl", "dp_golden_test", "dp_lean_library", "dp_lean_replay")
+
+# suffix of a target -> the release's Lean it uses (4.35 is the default)
+_LEANS = {
+    "": None,
+    "_4_31": "@dp_lean_4_31//:toolchain",
+}
+
+[
+    dp_lean_library(
+        name = "counter" + suffix,
+        srcs = [
+            "Sealed/Counter.lean",
+            "Sealed/Laws.lean",
+        ],
+        lean = lean,
+        module_system = [
+            "Sealed.Counter",
+            "Sealed.Laws",
+        ],
+        modules = {
+            "Sealed.Counter": [],
+            "Sealed.Laws": ["Sealed.Counter"],
+        },
+        out_dir = "sealed" + suffix,
+        sealed = True,
+        tags = ["manual"],
+    )
+    for suffix, lean in _LEANS.items()
+]
+
+# a second library with the same top-level name, over the exported view
+[
+    dp_lean_library(
+        name = "client" + suffix,
+        srcs = ["Sealed/Client.lean"],
+        lean = lean,
+        module_system = ["Sealed.Client"],
+        modules = {"Sealed.Client": []},
+        out_dir = "sealed" + suffix,
+        sealed = True,
+        tags = ["manual"],
+        deps = [":counter" + suffix],
+    )
+    for suffix, lean in _LEANS.items()
+]
+
+# `import all`, granted
+[
+    dp_lean_library(
+        name = "inside" + suffix,
+        srcs = ["Sealed/Inside.lean"],
+        import_all = {"Sealed.Inside": ["Sealed.Counter"]},
+        lean = lean,
+        module_system = ["Sealed.Inside"],
+        modules = {"Sealed.Inside": []},
+        out_dir = "sealed" + suffix,
+        tags = ["manual"],
+        deps = [":counter" + suffix],
+    )
+    for suffix, lean in _LEANS.items()
+]
+
+# a file outside the module system
+[
+    dp_lean_library(
+        name = "outside" + suffix,
+        srcs = ["Outside.lean"],
+        lean = lean,
+        modules = {"Outside": []},
+        tags = ["manual"],
+        unsealed_deps = [":client" + suffix],
+    )
+    for suffix, lean in _LEANS.items()
+]
+
+# the kernel checks each library again, private parts included: sealing hides nothing from a check of the whole
+[
+    dp_lean_replay(
+        name = "{}_replay{}".format(library, suffix),
+        lean = lean,
+        library = ":" + library + suffix,
+        tags = ["manual"],
+    )
+    for library in ["inside", "outside"]
+    for suffix, lean in _LEANS.items()
+]
+
+[
+    dp_golden_test(
+        name = "{}_replay{}_test".format(library, suffix),
+        golden = library + "_replay.golden",
+        report = ":{}_replay{}".format(library, suffix),
+        tags = ["manual"],
+    )
+    for library in ["inside", "outside"]
+    for suffix in _LEANS
+]
+
+test_suite(
+    name = "sealed",
+    tags = ["manual"],
+    tests = [
+        ":inside_replay_4_31_test",
+        ":inside_replay_test",
+        ":outside_replay_4_31_test",
+        ":outside_replay_test",
+    ],
+)
+
+# negatives, built one by one
+
+# the same `import all` without the grant
+[
+    dp_lean_library(
+        name = "ungranted" + suffix,
+        srcs = ["Sealed/Inside.lean"],
+        lean = lean,
+        module_system = ["Sealed.Inside"],
+        modules = {"Sealed.Inside": []},
+        out_dir = "ungranted" + suffix,
+        tags = ["manual"],
+        deps = [":counter_apart" + suffix],
+    )
+    for suffix, lean in _LEANS.items()
+]
+[
+    dp_lean_library(
+        name = "counter_apart" + suffix,
+        srcs = ["Sealed/Counter.lean"],
+        lean = lean,
+        module_system = ["Sealed.Counter"],
+        modules = {"Sealed.Counter": []},
+        out_dir = "ungranted" + suffix,
+        sealed = True,
+        tags = ["manual"],
+    )
+    for suffix, lean in _LEANS.items()
+]
+
+# a file outside the module system that does not say it reads everything
+dp_lean_library(
+    name = "outside_unsaid",
+    srcs = ["Outside.lean"],
+    modules = {"Outside": []},
+    tags = ["manual"],
+    deps = [":client"],
+)
+
+# a `sorry` over a sealed library: the way Lean is told what to read does not turn the check off
+dp_lean_library(
+    name = "unproved",
+    srcs = ["Sealed/Unproved.lean"],
+    module_system = ["Sealed.Unproved"],
+    modules = {"Sealed.Unproved": []},
+    out_dir = "sealed",
+    tags = ["manual"],
+    deps = [":counter"],
+)

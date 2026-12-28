@@ -27,6 +27,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PROFILE = "rust-aarch64-none-verify-bazel-9.3"
 
+# Lean's error for an `import all` of a module whose private parts it was not given
+_PRIVATE = r"missing data file for module Sealed\.Counter"
 # (name, bazel command, target, what the output must say)
 NEGATIVES = [
     ("lean sorry", "build", "//leanbad:sorry", r"declaration uses [`']sorry"),
@@ -66,8 +68,19 @@ NEGATIVES = [
         "//leangate:kernel_bypass_replay",
         r"declaration type mismatch",
     ),
+    ("sealed lean library: a private import", "build", "//leansealed:ungranted", _PRIVATE),
+    ("sealed lean library: a private import, Lean 4.31", "build", "//leansealed:ungranted_4_31", _PRIVATE),
+    (
+        "sealed lean library: read in full unsaid",
+        "build",
+        "//leansealed:outside_unsaid",
+        r"name the dependency in unsealed_deps",
+    ),
+    ("sealed lean library: a sorry above it", "build", "//leansealed:unproved", r"declaration uses `sorry`"),
     ("charon user sysroot", "build", "//extract:own_sysroot", r"the sysroot is the release's"),
 ]
+# a proof of a sealed module, and another of the same statement from the same axioms
+RESEALED = ("value_zero : value zero = 0 := by simp [", "value_zero : value zero = 0 := by simp only [")
 # tests every positive run must pass: a test silently dropped from the fixture fails the evidence
 POSITIVE_TESTS = 13
 # the proof gate on each of its suites, accepted and defective (manual: not in //...)
@@ -158,6 +171,7 @@ def main() -> int:
         "steps": [],
     }
     ok = True
+    last_output = ""
 
     def step(
         name: str,
@@ -167,9 +181,10 @@ def main() -> int:
         pattern: str | None = None,
         tests: int | None = None,
     ) -> None:
-        nonlocal ok
+        nonlocal ok, last_output
         record = work / f"record-{len(ev['steps'])}.json"
         code, out = launcher(work, project, root, record, args, a.bazel)
+        last_output = out
         s = {"name": name, "command": args, "exit": code, **summary(record)}
         if expect_ok:
             s["tests_passed"] = len(re.findall(r" PASSED in ", out))
@@ -192,6 +207,19 @@ def main() -> int:
         step("positive: a lean report reads its declared file", names, "root", True, tests=1)
         other = ["test", *flags, "//leangate:other_rules"]
         step("positive: module-system code evaluated, and replayed", other, "root", True, tests=4)
+        sealed = ["test", *flags, "//leansealed:sealed"]
+        step("positive: sealed lean libraries, and replayed", sealed, "root", True, tests=4)
+        # another proof in a sealed module: that module is checked again, and nothing that imports it
+        source = project / "leansealed" / "Sealed" / "Counter.lean"
+        text = source.read_text()
+        source.write_text(text.replace(*RESEALED))
+        clients = ["//leansealed:client", "//leansealed:client_4_31"]
+        step("positive: a private change", ["build", *flags, "--subcommands", *clients], "root", True)
+        checked = sorted(set(re.findall(r"action 'Checking Lean module (\S+) \(Lean (\S+)\)'", last_output)))
+        ev["steps"][-1]["checked"] = [" ".join(c) for c in checked]
+        ev["steps"][-1]["passed"] &= [m for m, _ in checked] == ["Sealed.Counter"] * 2
+        ok = ok and ev["steps"][-1]["passed"]
+        source.write_text(text)
     if a.models != "no":
         step(
             "models checked by Lean, a proof over one, its axioms",

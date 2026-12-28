@@ -662,6 +662,8 @@ LeanInfo = provider(
     doc = "Compiled Lean modules of one library and its dependencies.",
     fields = {
         "oleans": "depset of every compiled module's files (.olean and, for the module system, its parts)",
+        "exported": "depset of the files an importer may read: `oleans` without what sealed libraries withhold",
+        "withheld": "depset of (module, olean, private: its files that only a granted importer may read), of sealed libraries",
         "roots": "depset of LEAN_PATH roots (exec paths) holding them",
         "modules": "the module names this library defines",
         "lean_version": "the version of the Lean that compiled them",
@@ -751,17 +753,30 @@ def _same_lean(label, lean, deps):
 def _lean_heavy_resources(_os, _inputs):
     return {"cpu": 1, "memory": 20000}
 
-def _lean_compile(ctx, lean, src, module, module_system, outs, inputs, lean_path, options, warnings_as_errors, data = [], heavy = False):
+def _lean_compile(ctx, lean, src, module, module_system, outs, inputs, lean_path, options, warnings_as_errors, data = [], heavy = False, exported_only = {}):
     """One module, checked by `lean` from a private copy laid out by module name: Lean resolves symlinks and
     insists the source lies under its root, which the sandbox's symlinked inputs do not. Only the declared
     imports' compiled files are inputs, so an undeclared import fails."""
     flags = ["-DwarningAsError=true"] if warnings_as_errors else []
     flags += ["-D" + o for o in options]  # checked by _lean_options
+    # Lean 4.31 reads the parts it finds. 4.35 asks for every part it expects, unless a setup file says which to read
+    setup = []
+    if exported_only and int(lean.version.split(".")[1]) >= 35:
+        setup = [ctx.actions.declare_file(outs[0].basename + ".setup.json", sibling = outs[0])]
+        ctx.actions.write(setup[0], json.encode({
+            "name": module,
+            "isModule": module_system,
+            "importArts": {m: [[olean.path]] for m, olean in exported_only.items()},
+            "dynlibs": [],
+            "plugins": [],
+            "options": {},
+        }))
+        flags += ["--setup=" + setup[0].path]
     # a module that is (not) in the module system writes (only) the parts declared for it
     check = ('if [ -e "$O.server" ]; then echo "dev-platform: {} uses the module system; declare it" >&2; exit 1; fi; '
              .format(module)) if not module_system else ""
     # a part the rules do not know would be dropped by the sandbox, and missed only by whoever needs it
-    known = [o.path for o in outs]
+    known = [o.path for o in outs + setup]
     check += ('for f in "${{O%.olean}}".*; do case " {} " in *" $f "*) ;; *.src) ;; *) echo "dev-platform: Lean {} wrote $f for {}, ' +
               'which the rules do not pass on" >&2; exit 1;; esac; done; ').format(" ".join(known), lean.version, module)
     # files the module reads at elaboration (include_str), laid out as in its package: "<copy>=<path in package>"
@@ -774,7 +789,7 @@ def _lean_compile(ctx, lean, src, module, module_system, outs, inputs, lean_path
                   'shift; "$L" "$@"; rm -rf "$stage"; ' + check + "\n" + _TRAP_CHECK,
         arguments = [lean.lean.path, src.path, outs[0].path, _module_path(module) + ".lean"] + staged + ["--"] + flags +
                     ["--root=" + outs[0].path + ".src", "-o", outs[0].path, outs[0].path + ".src/" + _module_path(module) + ".lean"],
-        inputs = depset([src] + data, transitive = [inputs, lean.files]),
+        inputs = depset([src] + data + setup, transitive = [inputs, lean.files]),
         tools = [lean.lean],
         outputs = outs,
         env = {"LEAN_PATH": ":".join(lean_path)},
@@ -804,9 +819,41 @@ def _closure(module, graph, memo):
     memo[module] = seen.keys()
     return memo[module]
 
+def _sealed_module(module, outs):
+    return struct(module = module, olean = outs[0], private = tuple(outs[1:]))
+
+def _withheld(ctx, graph, outs):
+    """The sealed modules this library's modules import, itself included: module -> struct(olean, private). Checks what
+    the library declares about them."""
+    native, sealed = ctx.attr.module_system, ctx.attr.sealed
+    for m in graph:
+        if sealed and m not in native:
+            fail("module {} is not in module_system: only the module system has private parts to seal".format(m))
+    withheld = depset(transitive = [d[LeanInfo].withheld for d in ctx.attr.deps])
+    if len(native) < len(graph) and withheld:
+        fail("{} depends on the sealed module {} and has modules outside the module system, which Lean gives every part of an import: name the dependency in unsealed_deps".format(
+            ctx.label,
+            withheld.to_list()[0].module,
+        ))
+    if native and ctx.attr.unsealed_deps:
+        fail("{} has modules in module_system and unsealed_deps: such a module names what it reads in import_all".format(ctx.label))
+    parts = {w.module: w for w in withheld.to_list()}
+    if sealed:
+        parts.update({m: _sealed_module(m, outs[m]) for m in graph})
+    for m, targets in ctx.attr.import_all.items():
+        if m not in native:
+            fail("import_all names {}, which is not a module of this library in module_system".format(m))
+        for t in targets:
+            if t not in parts:
+                fail("import_all grants {} the module {}, which is not a sealed module of this library or its deps".format(m, t))
+            if t in graph and t not in graph[m]:
+                fail("import_all grants {} the module {}, which it does not import".format(m, t))
+    return parts
+
 def _lean_library_impl(ctx):
     lean, graph = ctx.attr.lean[LeanToolchainInfo], ctx.attr.modules
-    _same_lean(ctx.label, lean, ctx.attr.deps)
+    deps = ctx.attr.deps + ctx.attr.unsealed_deps
+    _same_lean(ctx.label, lean, deps)
     base = ctx.label.package + "/" if ctx.label.package else ""
     prefix = base + ctx.attr.src_root + "/" if ctx.attr.src_root else base
     srcs = {}
@@ -830,14 +877,19 @@ def _lean_library_impl(ctx):
     for m in ctx.attr.heavy_modules:
         if m not in graph:
             fail("heavy_modules names {}, which is not a module of this library".format(m))
-    dep_oleans = depset(transitive = [d[LeanInfo].oleans for d in ctx.attr.deps])
-    dep_roots = depset(transitive = [d[LeanInfo].roots for d in ctx.attr.deps])
-    outs = {m: _module_outputs(ctx, lean, "_lean/" + ctx.label.name, m, m in ctx.attr.module_system) for m in graph}
+    readable = depset(transitive = [d[LeanInfo].exported for d in ctx.attr.deps] +
+                                   [d[LeanInfo].oleans for d in ctx.attr.unsealed_deps])
+    dep_roots = depset(transitive = [d[LeanInfo].roots for d in deps])
+    out_dir = "_lean/" + (ctx.attr.out_dir or ctx.label.name)
+    outs = {m: _module_outputs(ctx, lean, out_dir, m, m in ctx.attr.module_system) for m in graph}
+    exported = {m: outs[m][:1] if ctx.attr.sealed else outs[m] for m in graph}
+    withheld = _withheld(ctx, graph, outs)
     root, memo = None, {}
     for m in graph:
         if root == None:
             root = outs[m][0].path[:-len(_module_path(m) + ".olean")].rstrip("/")
-        imports = [f for d in _closure(m, graph, memo) for f in outs[d]]
+        within, granted = _closure(m, graph, memo), ctx.attr.import_all.get(m, [])
+        imports = [f for d in within for f in exported[d]] + [f for t in granted for f in withheld[t].private]
         _lean_compile(
             ctx,
             lean,
@@ -845,21 +897,34 @@ def _lean_library_impl(ctx):
             m,
             m in ctx.attr.module_system,
             outs[m],
-            depset(imports, transitive = [dep_oleans]),
-            [root] + dep_roots.to_list(),
+            depset(imports, transitive = [readable]),
+            depset([root], transitive = [dep_roots]).to_list(),
             _lean_options(ctx.label, ctx.attr.options),
             True,
             heavy = m in ctx.attr.heavy_modules,
+            exported_only = {
+                d: w.olean
+                for d, w in withheld.items()
+                if d not in granted and (d not in graph or d in within)
+            },
         )
     files = [f for m in graph for f in outs[m]]
     return [
         DefaultInfo(files = depset(files)),
         LeanInfo(
-            oleans = depset(files, transitive = [dep_oleans]),
+            oleans = depset(files, transitive = [d[LeanInfo].oleans for d in deps]),
+            exported = depset(
+                [f for m in graph for f in exported[m]],
+                transitive = [d[LeanInfo].exported for d in deps],
+            ),
+            withheld = depset(
+                [_sealed_module(m, outs[m]) for m in graph] if ctx.attr.sealed else [],
+                transitive = [d[LeanInfo].withheld for d in deps],
+            ),
             roots = depset([root] if root else [], transitive = [dep_roots]),
             modules = graph.keys(),
             lean_version = lean.version,
-            project_modules = depset(graph.keys(), transitive = [d[LeanInfo].project_modules for d in ctx.attr.deps]),
+            project_modules = depset(graph.keys(), transitive = [d[LeanInfo].project_modules for d in deps]),
         ),
     ]
 
@@ -887,8 +952,24 @@ with a `module` header. Dependencies (other libraries, the release's Lean packag
             doc = "modules whose check takes many gigabytes (large kernel computations): Bazel reserves 20 GB for each, " +
                   "so that on most machines no two run side by side",
         ),
+        "sealed": attr.bool(
+            doc = "importers, in this library and in others, read each module's exported view only: no proof, private " +
+                  "declaration or unexposed body. Every module must be in module_system",
+        ),
+        "import_all": attr.string_list_dict(
+            doc = "module -> the sealed modules it may `import all`, which gives it their private parts",
+        ),
+        "out_dir": attr.string(
+            doc = "directory for the compiled files, by default the target's name. Lean looks for `A.B` and `A.C` in one " +
+                  "place, so libraries of one package that share a top-level name `A` name the same directory",
+        ),
         "options": attr.string_list(doc = "Lean options, `name=value`"),
         "deps": attr.label_list(providers = [LeanInfo]),
+        "unsealed_deps": attr.label_list(
+            providers = [LeanInfo],
+            doc = "dependencies read in full although they, or libraries below them, are sealed: only for a library outside " +
+                  "the module system, whose modules Lean always gives every part of an import",
+        ),
     }, **_LEAN_ATTR),
 )
 
@@ -917,6 +998,9 @@ def _lean_module_impl(ctx):
         DefaultInfo(files = depset(outs)),
         LeanInfo(
             oleans = depset(outs, transitive = [dep_oleans]),
+            # in full: a package's tactics and macros run in the importer
+            exported = depset(outs, transitive = [dep_oleans]),
+            withheld = depset(),
             roots = depset([root], transitive = [dep_roots]),
             modules = [module],
             lean_version = lean.version,
@@ -979,6 +1063,8 @@ def _lean_lake_impl(ctx):
         DefaultInfo(files = depset(ctx.files.srcs)),
         LeanInfo(
             oleans = depset(ctx.files.srcs),
+            exported = depset(ctx.files.srcs),
+            withheld = depset(),
             roots = depset([ctx.label.workspace_root + "/lake"]),
             modules = ["Lake"],
             lean_version = ctx.attr.version,
