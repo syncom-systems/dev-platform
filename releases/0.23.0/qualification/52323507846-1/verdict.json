@@ -1,0 +1,1588 @@
+{
+  "complete": false,
+  "criteria": {
+    "bindings": {
+      "hosts": [
+        "linux",
+        "macos"
+      ],
+      "required_hosts": [
+        "macos",
+        "linux"
+      ],
+      "state": "pass"
+    },
+    "cold-cache": {
+      "hosts": [
+        "linux",
+        "macos"
+      ],
+      "required_hosts": [
+        "macos",
+        "linux"
+      ],
+      "state": "incomplete"
+    },
+    "deps-update": {
+      "hosts": [
+        "linux",
+        "macos"
+      ],
+      "required_hosts": [
+        "macos",
+        "linux"
+      ],
+      "state": "pass"
+    },
+    "host-prerequisites": {
+      "hosts": [
+        "linux",
+        "macos"
+      ],
+      "required_hosts": [
+        "macos",
+        "linux"
+      ],
+      "state": "incomplete"
+    },
+    "isolation": {
+      "hosts": [
+        "linux",
+        "macos"
+      ],
+      "required_hosts": [
+        "macos",
+        "linux"
+      ],
+      "state": "incomplete"
+    },
+    "lean-boundaries": {
+      "hosts": [
+        "linux",
+        "macos"
+      ],
+      "required_hosts": [
+        "macos",
+        "linux"
+      ],
+      "state": "incomplete"
+    },
+    "mobile": {
+      "hosts": [
+        "linux",
+        "macos"
+      ],
+      "required_hosts": [
+        "macos",
+        "linux"
+      ],
+      "state": "pass"
+    },
+    "native-c": {
+      "hosts": [
+        "linux",
+        "macos"
+      ],
+      "required_hosts": [
+        "macos",
+        "linux"
+      ],
+      "state": "pass"
+    },
+    "no-cargo": {
+      "hosts": [
+        "linux",
+        "macos"
+      ],
+      "required_hosts": [
+        "macos",
+        "linux"
+      ],
+      "state": "incomplete"
+    },
+    "no-package-manager": {
+      "hosts": [
+        "linux",
+        "macos"
+      ],
+      "required_hosts": [
+        "macos",
+        "linux"
+      ],
+      "state": "incomplete"
+    },
+    "retention": {
+      "hosts": [
+        "linux",
+        "macos"
+      ],
+      "required_hosts": [
+        "macos",
+        "linux"
+      ],
+      "state": "pass"
+    },
+    "verification-toolchains": {
+      "hosts": [
+        "linux",
+        "macos"
+      ],
+      "required_hosts": [
+        "macos",
+        "linux"
+      ],
+      "state": "incomplete"
+    }
+  },
+  "criteria_sha256": "77a03b0446438bf5df1c715fb730a7072bc57130366c6c5bf692be7aff491fd2",
+  "evidence": {
+    "app-linux": {
+      "cell.json": "6ddeb369860dc9e9e700cf22aacda8c64c4e25a834e440aff97b87392ee8d3f9",
+      "logs/001-brew_tap.log": "bb51b5841ec51e30f4ac672aa3d50ceac0b5704a8a3dbe3430061362ded1807a",
+      "logs/002-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/003-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/004-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/005-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/006-brew_install.log": "af5c66861887d9ed4847ae10eda13762aea191f8e64948f7718c891b6b662d62",
+      "logs/007-version.log": "42aaef0a0e8ab4cd46387239dc99aaf550b3a10f6ddd0973ec52b042696d965f",
+      "logs/008-digest.log": "0a96982203b5853f9794e5a4f39ec8d71c7946c0dcaf207be9a225d6e98a480f",
+      "logs/009-install_--version_0.23.0.log": "37ca7c510be33f19faf0dc9730bc2aacbbc855e449dc500e157819a5b053057e",
+      "logs/010-setup.log": "1ca3027ec97ba3c81a287bbafe492f157437d77a8a093bb589d0b805574dd6de",
+      "logs/011-deps_lock_--write.log": "2cda58bd225043b7b0ced0c4fe06b5897a0df71089a5f0c96b1275acced973a1",
+      "logs/012-bazel_--project_home_runner_work__temp_q_consumers_app.log": "7edf8a8af392e0e324c5834370a88a843406e91b16b4b5f8144ddc1b3af92579",
+      "logs/013-bazel_--project_home_runner_work__temp_q_consumers_app.log": "f25b8eb550a1df0f1dbb1a6ecfc19abe5a428bc6830650361ce619c519b5e801",
+      "logs/014-bazel_--project_home_runner_work__temp_q_consumers_app.log": "16130291fee57ff8ce3872465ed1c0bc2fddb32ac611be9980b36b0801f0a594",
+      "logs/015-bazel_--project_home_runner_work__temp_q_consumers_app.log": "ea8114754eb74d2ac3943ff27ced359f1fb55b7eecddb55e93c911bbd9d8e00e",
+      "logs/016-bazel_--project_home_runner_work__temp_q_consumers_app.log": "de6e59e42356216c83a706c8a3442a2bc82d7a9b590c7f0802d6fed65999f182",
+      "logs/017-bazel_--project_home_runner_work__temp_q_consumers_app.log": "889b10bce175d41893aa0b7bf63d8b4aa956459e4d9b22c0d19e8f37c3eaf83b",
+      "logs/018-bazel_--project_home_runner_work__temp_q_consumers_app.log": "5b4d5ebe0d319286dc7a4a34c477af96f97c05691e544b7a78f216859ff627fb",
+      "logs/019-bazel_--project_home_runner_work__temp_q_consumers_app.log": "de6e59e42356216c83a706c8a3442a2bc82d7a9b590c7f0802d6fed65999f182",
+      "logs/020-bazel_--project_home_runner_work__temp_q_consumers_app.log": "84adf07a003c92495047b81a7a539a76c9aabdeff165f8a382cf813467801b91",
+      "logs/021-bazel_--project_home_runner_work__temp_q_consumers_app.log": "d111ed51a2820cc4c3ffce0c555287e027a9b0a30442468e79905616c560f67c",
+      "logs/022-bazel_--project_home_runner_work__temp_q_consumers_app.log": "de6e59e42356216c83a706c8a3442a2bc82d7a9b590c7f0802d6fed65999f182",
+      "logs/023-bazel_--project_home_runner_work__temp_q_consumers_app.log": "d6e00c4979b13b9506d13d13a92df375553a150b5d48fe51d497cd197a737ae3",
+      "logs/024-bazel_--project_home_runner_work__temp_q_consumers_app.log": "bee845c2bbbdecee0c3348a97f6e9eca0a6d29bfea58f6a52ff041857643c64a",
+      "logs/025-bazel_--project_home_runner_work__temp_q_consumers_app.log": "de6e59e42356216c83a706c8a3442a2bc82d7a9b590c7f0802d6fed65999f182",
+      "logs/026-deps_lock_--write.log": "3079b49456ce768a2720ad5531f00455b946bb6a79647f1a43df7b01665f8817",
+      "logs/027-deps_update_itoa.log": "d7cd47c2cb2f0cb9dceb2e4bbf615e20680cd7b85c92241ddf237e2e44fadc93",
+      "logs/028-deps_verify.log": "263c401e91ba459d3dbbf4d5cd3a27d165bcb1efb52a0d273aee9585355696cc",
+      "logs/029-bazel_--project_home_runner_work__temp_q_consumers_app.log": "7126008ebfa4a5de71a59e83722e1c2a1b93fa412735bc0e244d3b168bf17268",
+      "logs/030-deps_verify.log": "1ac2216dbc62c786bc3d3fc670e16008166bde04ca607f3d641f559f82536ac7",
+      "logs/031-bazel_--project_home_runner_work__temp_q_consumers_app.log": "4ab68db77aef3ace0b0f9a2883780ff5197ca1e1e1034d29a974968f2363b941",
+      "logs/032-bazel_--project_home_runner_work__temp_q_consumers_app.log": "90adf115cfd2984f091c494420dca0f9386733d6a873b3926d8032a3d51a81d5",
+      "records/android-aar-023.json": "370bc8dfac6c74de06ddbef8fb60e40d75fc2b3fa137ec2b78332a79949eb897",
+      "records/android-aar-024-cquery.json": "8e3100d351b0e159a9840eae8abf67d21da20341b1d4e2b51f6331665a0ab03b",
+      "records/android-jnilibs-020.json": "6135407e2c8f53e8b0186150fc5f48bc3d2d46275f49f0248289780f1de5b69b",
+      "records/android-jnilibs-021-cquery.json": "e44544387250d64b088c517e0a2347356eb270f9913a822f1390cf31351c2ee8",
+      "records/android-native-014.json": "b1d4ac5ef9bb62443e3d8b53b6cd0eafb0e01c0f9a351e855b89f919187cdbb7",
+      "records/android-native-015-cquery.json": "a0150b526ff1a9ed88935b6b71f6006b9dc860397f6a9938b6fea5e8593d46bf",
+      "records/android-native-017.json": "4f2474dd548588e1bc08243bf5149a21882d71445488f49da17ba8dd0d463644",
+      "records/android-native-018-cquery.json": "514092fb01bdbb75f9beb56e90df12813b4304f49550363799386b63363bb52e",
+      "records/app-host-tests-013.json": "269ab0a88f95232d2c1c6270bcae82f448d0adba622734a3458986d3509991f0",
+      "records/deps-update-029.json": "febc55f3fc31c18319a29d4b8f3515e6cbf96835823f79fe71227d38c6c76cef",
+      "records/deps-update-032.json": "9a566d0e36ac18a7d7e97c75be6e149de35bf6bc7755ab0c83d64cb41b940d35",
+      "records/setup-app-lock.json": "6be7f3ae8ead01120e45bf0626e2b9bd164f6e014ad5f345721b6a5460f64a17"
+    },
+    "app-macos": {
+      "cell.json": "ad4872d7fc52e3d2937a5ee45c0dd674d254fdddaf8ac85cfca450cdb8f82f65",
+      "logs/001-brew_tap.log": "cae0adf8432210fb24925afbd8a4ba20228f1c4142be85257ac4790d8d27489b",
+      "logs/002-brew_install.log": "2a8b11a50ada9bb5322fe5e7276212bf280a4ee103778d08d0e259acf4bc81f8",
+      "logs/003-version.log": "42aaef0a0e8ab4cd46387239dc99aaf550b3a10f6ddd0973ec52b042696d965f",
+      "logs/004-digest.log": "0a96982203b5853f9794e5a4f39ec8d71c7946c0dcaf207be9a225d6e98a480f",
+      "logs/005-install_--version_0.23.0.log": "a59035a895155ef8ed7e99af11226c14a60da15b0afc7d92bf7e60ae63c3c368",
+      "logs/006-setup.log": "1003f4801ead12bf0886ea1068daf8e997f8ee43d62ab8d4c7e54ee70c820b64",
+      "logs/007-deps_lock_--write.log": "2cda58bd225043b7b0ced0c4fe06b5897a0df71089a5f0c96b1275acced973a1",
+      "logs/008-bazel_--project_Users_runner_work__temp_q_consumers_app.log": "676dc7bd9870b5942e68e5d0be24d354c07220fee87488940c1b7a427612d2c5",
+      "logs/009-bazel_--project_Users_runner_work__temp_q_consumers_app.log": "7857e38379a4043ef5c865174fe0e72662fe7708f4e197287b6956070e68eae2",
+      "logs/010-bazel_--project_Users_runner_work__temp_q_consumers_app.log": "e6de88c4901df662b7434154dea5739cb2d4a23a32bac90e0d6568fccdeea57f",
+      "logs/011-bazel_--project_Users_runner_work__temp_q_consumers_app.log": "5d90530c5c109643d78c5ed9174ca899adffacede6b5360bfe8f7edf3f925cb5",
+      "logs/012-bazel_--project_Users_runner_work__temp_q_consumers_app.log": "54d90e56f5ffaeb27813478cd1eddc370bc2994c2e1f485bd08a5cc0088b3bd3",
+      "logs/013-bazel_--project_Users_runner_work__temp_q_consumers_app.log": "82caf75ea260af940cb1580af259f8f58111ceb7eb04b5c792a83a9059bc72ac",
+      "logs/014-bazel_--project_Users_runner_work__temp_q_consumers_app.log": "6185c647db5a5d84de350fdb06b5ed2e35fb558b5df3972834c3cd9969559d92",
+      "logs/015-bazel_--project_Users_runner_work__temp_q_consumers_app.log": "54d90e56f5ffaeb27813478cd1eddc370bc2994c2e1f485bd08a5cc0088b3bd3",
+      "logs/016-bazel_--project_Users_runner_work__temp_q_consumers_app.log": "11db322ea7281bf7a5d77beacd49f875419659c143e7e618c872829eae98e4b5",
+      "logs/017-bazel_--project_Users_runner_work__temp_q_consumers_app.log": "38848a52d8ed89104a330c2a602ddfc4c61f096a41f967c1d05f984d8f9aa2ab",
+      "logs/018-bazel_--project_Users_runner_work__temp_q_consumers_app.log": "54d90e56f5ffaeb27813478cd1eddc370bc2994c2e1f485bd08a5cc0088b3bd3",
+      "logs/019-bazel_--project_Users_runner_work__temp_q_consumers_app.log": "8ff34c1631cece61e652e37c7620d7f2da6bdd814b9ea19d42cae7498f3f884d",
+      "logs/020-bazel_--project_Users_runner_work__temp_q_consumers_app.log": "08923bd36e2d6a2f6fd31df02a6169767331054f0fe0e8c7161558f5379cfe05",
+      "logs/021-bazel_--project_Users_runner_work__temp_q_consumers_app.log": "54d90e56f5ffaeb27813478cd1eddc370bc2994c2e1f485bd08a5cc0088b3bd3",
+      "logs/022-bazel_--project_Users_runner_work__temp_q_consumers_app.log": "d5a75a70641c98fd09715063716e78155801d899cc4d20c8d9ac2c411013b08c",
+      "logs/023-bazel_--project_Users_runner_work__temp_q_consumers_app.log": "38bfdbcff32170083e9dd682bf3bb027b0a69781b77d19ead50aacdeab2226c7",
+      "logs/024-bazel_--project_Users_runner_work__temp_q_consumers_app.log": "54d90e56f5ffaeb27813478cd1eddc370bc2994c2e1f485bd08a5cc0088b3bd3",
+      "logs/025-bazel_--project_Users_runner_work__temp_q_consumers_app.log": "4a6bc547983ec743c7cd2465d9d76482a0db18415cc3d4d9cfb722c6b18fc04f",
+      "logs/026-bazel_--project_Users_runner_work__temp_q_consumers_app.log": "06485859819ef92d75b8b4c2797037263aeb0af66d497b3d5a3856e8ad63b6b2",
+      "logs/027-bazel_--project_Users_runner_work__temp_q_consumers_app.log": "54d90e56f5ffaeb27813478cd1eddc370bc2994c2e1f485bd08a5cc0088b3bd3",
+      "logs/028-bazel_--project_Users_runner_work__temp_q_consumers_app.log": "f1a83f441e8dea142f23c25fab1460e1ec89d7542ed9451b545d7b6c58c8f0a1",
+      "logs/029-bazel_--project_Users_runner_work__temp_q_consumers_app.log": "ccd9a7cf16a8edaae60ac796922c44a4800322a5228cd0d82d5874b7e4f4d260",
+      "logs/030-bazel_--project_Users_runner_work__temp_q_consumers_app.log": "54d90e56f5ffaeb27813478cd1eddc370bc2994c2e1f485bd08a5cc0088b3bd3",
+      "logs/031-deps_lock_--write.log": "3079b49456ce768a2720ad5531f00455b946bb6a79647f1a43df7b01665f8817",
+      "logs/032-deps_update_itoa.log": "d7cd47c2cb2f0cb9dceb2e4bbf615e20680cd7b85c92241ddf237e2e44fadc93",
+      "logs/033-deps_verify.log": "263c401e91ba459d3dbbf4d5cd3a27d165bcb1efb52a0d273aee9585355696cc",
+      "logs/034-bazel_--project_Users_runner_work__temp_q_consumers_app.log": "75194f51461190b444c87d37cbfcf6ee30d4dde4213082ef18e3a01a672a711e",
+      "logs/035-deps_verify.log": "1ac2216dbc62c786bc3d3fc670e16008166bde04ca607f3d641f559f82536ac7",
+      "logs/036-bazel_--project_Users_runner_work__temp_q_consumers_app.log": "4ab68db77aef3ace0b0f9a2883780ff5197ca1e1e1034d29a974968f2363b941",
+      "logs/037-bazel_--project_Users_runner_work__temp_q_consumers_app.log": "b8cca3de67c830e282af9d5f421b585043bb8feb978c304bfbf68285a0812857",
+      "records/android-aar-019.json": "ea8166e6ed42f0db8b71c091c8811d007676ae2144f38cf558473e3e85d0fbc6",
+      "records/android-aar-020-cquery.json": "dc47fdab99a31b1c584965c4a9d5a81a69a0b10afd9c2d6c0c79963e247d8600",
+      "records/android-jnilibs-016.json": "1666d2a649f4961d15bc3f98c2292a8dd05775ee371dd44acb7a14419e102e5a",
+      "records/android-jnilibs-017-cquery.json": "f53ab7079d997b7e16e491fa8d89af5a19663fdb51738c0528e80d7586915903",
+      "records/android-native-010.json": "59c9657afb98546bd81685d1b0c2ae80d6cd4f1c2a0812c4bfacae9a62b0e0e0",
+      "records/android-native-011-cquery.json": "1c37c207bd8fa5c5bb6e4d2ecf4938e988b59d6df3b81658b4a2c561c1227362",
+      "records/android-native-013.json": "edf7f547361e7c7fb9198ec9e463baaf466d5c147b9d747582b0c68413c3b9b2",
+      "records/android-native-014-cquery.json": "2abc823ddc178131e2e2b4a26003d95be11512db406b94d8ab4b2a9029127679",
+      "records/app-host-tests-009.json": "e2bd2c1274a00dab159947713b28e32e3f60cf66badf0e1d331b0cad71f1e6db",
+      "records/deps-update-034.json": "0012ad1f4f1107069ce26751884992cae00cea174b3084d9e9fafffc3458273c",
+      "records/deps-update-037.json": "ccb238e4f0e9848995f37728028b876e65b74092216e6908fc38a54c535e3472",
+      "records/ios-022.json": "ba10dcb94db7326cef00d4aac27ee5f41f2cab025c4f4b8891bcef1643dd8d17",
+      "records/ios-023-cquery.json": "ce99a7b0883c15fbc39c68d92eaa2a3d3cfc849b34419613d7024390a7931e3a",
+      "records/ios-025.json": "d3678da76de411266b09a4a25d9209c1a8fee8d995e770713fb6bf1a956e48fd",
+      "records/ios-026-cquery.json": "a68fc35bd28d604e94e763d70472ee38b197f37a648f968169d9ea4d68737e9b",
+      "records/ios-028.json": "340306f273f4e095ad27b616f23828a2eac2061e7203571cce1ce650178a33e9",
+      "records/ios-029-cquery.json": "c3213b60c225867b98c2e62e616eb89b0d850ff44e2a72125901829f9fce9739",
+      "records/setup-app-lock.json": "387e96c372af425cfa09e1893c4f651b439796c1001dd54c0157c272155cf96f"
+    },
+    "cargo-linux": {
+      "cell.json": "a17a9fc8c5b04c54048372c6ab93519a5adf6e5833399c58f033e28847454de1",
+      "logs/001-brew_tap.log": "41a6476bb0eee26e6d2dc5dbe52004860e7f5a0517fdfce236df89fff8cb7fec"
+    },
+    "cargo-macos": {
+      "cell.json": "6ca69513478450811ef4fe6896a80fe6ae17abfc05b0f19ebeeb6ef72487d5ce",
+      "logs/001-brew_tap.log": "cae0adf8432210fb24925afbd8a4ba20228f1c4142be85257ac4790d8d27489b",
+      "logs/002-brew_install.log": "432e9b47cdd45f665ffb21c9ae3299cb1994586bea281f427487aeb66144d910",
+      "logs/003-version.log": "42aaef0a0e8ab4cd46387239dc99aaf550b3a10f6ddd0973ec52b042696d965f",
+      "logs/004-digest.log": "0a96982203b5853f9794e5a4f39ec8d71c7946c0dcaf207be9a225d6e98a480f",
+      "logs/005-install_--version_0.23.0.log": "fabb506ae9938569dd603a1d6ac7a1589e433f9ee22ed4ccc86fe60a4ce901ba",
+      "logs/006-setup.log": "2192668df55e521d89f5498d224c23d407532a6994deabaff2368710b6e4c085",
+      "logs/007-bazel_--project_Users_runner_work__temp_q_consumers_cargo.log": "7dc93b51bbe9755c7b594879879f4c598674f39f8bb730fc1709d07d028b991b",
+      "logs/008-bazel_--project_Users_runner_work__temp_q_consumers_cargo.log": "c99a932632a2c533ece40c5ba604426b8cde8de617c436a8c03640ca3d973768",
+      "logs/009-bazel_--project_Users_runner_work__temp_q_consumers_cargo.log": "a7974cb876bfe26c73c199879e11a17b0cc59711c89759d42982ebb1fed89b1f",
+      "logs/010-bazel_--project_Users_runner_work__temp_q_consumers_cargo.log": "e8e7610c662527f14d6b543423428c8e3f8b2091b2f03748a88f3ac09fdd1248",
+      "logs/011-bazel_--project_Users_runner_work__temp_q_consumers_cargo.log": "14c4955cf34d221275b9d1425568f5138314bab3bd91ac246e62dede61e03182",
+      "logs/012-bazel_--project_Users_runner_work__temp_q_consumers_cargo.log": "a28283647c7ab6597c4d774c7832d0c9921c3f1a727fbbcf09310be73f2034fe",
+      "logs/013-no-cargo_--project_Users_runner_work__temp_q_consumers_cargo.log": "2c64a39a44ca18aca57ad6e5e5b11f5ee1410c2d7617883590e7daa284ee54e8",
+      "logs/014-no-cargo_--project_Users_runner_work__temp_q_consumers_cargo.log": "2c64a39a44ca18aca57ad6e5e5b11f5ee1410c2d7617883590e7daa284ee54e8",
+      "logs/015-no-cargo_--project_Users_runner_work__temp_q_consumers_cargo.log": "2c64a39a44ca18aca57ad6e5e5b11f5ee1410c2d7617883590e7daa284ee54e8",
+      "logs/016-bazel_--project_Users_runner_work__temp_q_consumers_cargo.log": "670ab72d1bfebf89df40b6cbcb6e1798e98eb869a4938c5912cd94a6aed01261",
+      "logs/017-bazel_--project_Users_runner_work__temp_q_consumers_cargo.log": "3c65a653486141a42cc46a8ae2c6ca80de4c38c10120fa22899c89ffc2776b81",
+      "logs/018-bazel_--project_Users_runner_work__temp_q_consumers_cargo.log": "ec0f13adbf331a8d5f142ea6d24c1e738f739d5902094cb7c28d536e40db971c",
+      "logs/019-bazel_--project_Users_runner_work__temp_q_consumers_cargo.log": "91c7dcc03167fd5c660173c9f6a223b8f31438ee454e15c63ef4cc17ee9e0a8f",
+      "logs/020-check.log": "b165532ad6c2309b0ea35d7e84478adafb8db0f50d7c529fec22b3c5e75bcd29",
+      "logs/021-install_--version_0.23.0.log": "d0f47c3a2e8a2c13cc1a3db175e771ebe2ce659f53d121cb84e79ac9e501ae99",
+      "logs/022-setup.log": "01f557fbf2e811124624c8cec56ed45471be855751b341d7e9947167bdc5e7d3",
+      "logs/023-bazel_--project_Users_runner_work__temp_q_consumers_cargo-cu.log": "f13ad6392f83253478dbac0714450f5fe93fab85024408393ce86c1036b81702",
+      "logs/024-install_--version_0.23.0.log": "4706c9861cd908653f6d648b3e7eb962572f30b6f7ae631c19c857b10ab3ea78",
+      "logs/025-setup.log": "033929f31fa4783435fc4babdb7748259b473eac2a393d18dbfe0274348c505f",
+      "logs/026-bazel_--project_Users_runner_work__temp_q_consumers_cargo-rr.log": "d4dd5a8710a2f9a32960ad979cef8e48d21c03a8bfee98b39239309a0a466978",
+      "logs/027-install_--version_0.23.0.log": "5cf98c8958b5c4357835a69e948f4cc9c90e8df8c9a55aeb9f233b6345222bf0",
+      "logs/028-setup.log": "f4e2385d43bc9be01bd7ffddc63db156eeff5e3b88fdb5739913090623f9f7ec",
+      "logs/029-bazel_--project_Users_runner_work__temp_q_consumers_check.log": "8f377e10b997e2b74324b4496da4161c5ab01110306476c01cc961c419e8fa01",
+      "logs/030-check.log": "fa30cafae045e505faf5f68fbb95ef12c598fffbbb194ef94fa35ffe03777af8",
+      "records/cargo-build-script-008.json": "e6ff2c18db8a255697f4fe6bfd87ac27d676b5c6590efc5505326463ca2c0f27",
+      "records/cargo-control-012.json": "ef9dbe83f65e1d342c0293c8d25564f96e1956369cbb4eba6316c61d34cde343",
+      "records/cargo-first-on-path-010.json": "b524cd0785580c922242c533ade60c5ef740ffff2247e44c487e4bf36e87da93",
+      "records/cargo-genrule-009.json": "18fede626d0bdb08095e63ce10511cd2a47b587284067877c52c60922fcc3716",
+      "records/crate-universe-023.json": "4dad017cc8e215f36b18244c6419d90c293682b4ff5bbbbb00147b67b66d03ad",
+      "records/pm-action-audit-018.json": "7b92779757521c8644d9ccf93bf985a0b99d1285b2d7e0040eae397c708732d3",
+      "records/pm-genrule-pip-017.json": "5b08bb51b80e7c821940c7ddd43ea2954ceb28747e95ca4ae426e410f24ba9a8",
+      "records/pm-genrule-uv-016.json": "d916909d4073da9969693b3c41f90ee55ada169f98c7a481fa730113bc337782",
+      "records/repository-rule-cargo-026.json": "73d2e82cec75694e7f5883b468ab88b985b9a6b55890c45b9321b594e4444741",
+      "records/setup-cargo-lock.json": "3c651be928ee914a6be1d040de2cf7baaa93e42c6af51a6c581c64b49eb7fe3b",
+      "records/setup-check-lock.json": "0f47cff04df40cda07ee089cd3e7793d2340d58ada9e38de4a924a6021bafb3f"
+    },
+    "models-linux": {
+      "cell.json": "372c698875f140b29b5448891e9acf5642b5250f931270ba76733247a455cebb",
+      "logs/001-brew_tap.log": "bb51b5841ec51e30f4ac672aa3d50ceac0b5704a8a3dbe3430061362ded1807a",
+      "logs/002-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/003-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/004-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/005-brew_install.log": "11a457c1394a8e813bee0a64c8283548b724b997f1e10ca4cf3ae54cebff37f4",
+      "logs/006-version.log": "42aaef0a0e8ab4cd46387239dc99aaf550b3a10f6ddd0973ec52b042696d965f",
+      "logs/007-digest.log": "0a96982203b5853f9794e5a4f39ec8d71c7946c0dcaf207be9a225d6e98a480f",
+      "logs/008-install_--version_0.23.0.log": "526958a39e8bb009401221e3ad6419a26504a2191976cc47e65f4b64861effa9",
+      "logs/009-setup.log": "73fd1144df16ec6899e1fa067a59ff9532d27d1d4b46c6346b24cf5c0d8cd4f6",
+      "logs/010-deps_lock_--write.log": "7521a537a5578a7312fdec7c17cad0c0464b0b8209834e5c996308eb5fcc2972",
+      "logs/011-bazel_--project_home_runner_work__temp_q_consumers_verify.log": "fdac2b7760b35907f0acd482ca1cc550ab6ed0c16c0a94cff854a4fb889c77d3",
+      "logs/012-gh_release_download.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/013-attestation.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/014-bazel_--project_home_runner_work__temp_q_consumers_verify.log": "a698f6a862499554141630e022edc9470b9d543e89ab56b1888ad0f5ca9ef288",
+      "logs/015-bazel_--project_home_runner_work__temp_q_consumers_verify.log": "b1576e1db2814993e2eee142f59841ae82a317e4531577b0013dc86ecf3e330a",
+      "records/models-upstream-unreachable-014.json": "acff339dd6ec72b49fd06419564097752fc9c3d082f5c7696b869d051df59b2a",
+      "records/models-upstream-unreachable-015.json": "c8c57a8120649090a781ca27e0d5840186f9effdd34649bf494b3274d1efafff",
+      "records/setup-verify-lock.json": "b550b1963f27e363c5a31b8f95caa5aa348d4221985d54eff2d1bdb9191a446a"
+    },
+    "models-macos": {
+      "cell.json": "63cb386f71491453d5c568a8ee39a258cdfcff2f6663de30140e04f66448ea24",
+      "logs/001-brew_tap.log": "cae0adf8432210fb24925afbd8a4ba20228f1c4142be85257ac4790d8d27489b",
+      "logs/002-brew_install.log": "e6e566052f7369b3a163f1d77e4880639b26af811de790e9c13031f17e80bfa0",
+      "logs/003-version.log": "42aaef0a0e8ab4cd46387239dc99aaf550b3a10f6ddd0973ec52b042696d965f",
+      "logs/004-digest.log": "0a96982203b5853f9794e5a4f39ec8d71c7946c0dcaf207be9a225d6e98a480f",
+      "logs/005-install_--version_0.23.0.log": "0a37cd2faa75715b8096a8c9de0b631d7d789192970989bee5bfd771ec81789f",
+      "logs/006-setup.log": "382c03c54cafb4a2eb46d77320b8f7b3bd6b5abbf07c5e86d9522efa2795cc08",
+      "logs/007-deps_lock_--write.log": "7521a537a5578a7312fdec7c17cad0c0464b0b8209834e5c996308eb5fcc2972",
+      "logs/008-bazel_--project_Users_runner_work__temp_q_consumers_verify.log": "fdac2b7760b35907f0acd482ca1cc550ab6ed0c16c0a94cff854a4fb889c77d3",
+      "logs/009-gh_release_download.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/010-attestation.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/011-bazel_--project_Users_runner_work__temp_q_consumers_verify.log": "285a0e5d4778a3d2550d0b3ead5dc9e7d9cc4018e6be54f3ca314fcda2879a1e",
+      "logs/012-bazel_--project_Users_runner_work__temp_q_consumers_verify.log": "3e85d0e054055eab6830e78aaba8df3012ee54402e2cd8aa80afe9015193088e",
+      "records/models-upstream-unreachable-011.json": "ffb78c04110e9d5231a32206b445b1eef244abfd78b0ae298e0add6ef87772f6",
+      "records/models-upstream-unreachable-012.json": "bcb872673e90a571f7f4f885d069f97153f9b7431254891289cf9d93ce66167b",
+      "records/setup-verify-lock.json": "32e024fee16970f9222d36083cd7faea0148fc0f230f58addb2e251b4d3a931e"
+    },
+    "verify-linux": {
+      "cell.json": "7ef8c52b6019bbcb4a3fc03be559d4df2ac254b664c2cec14d993b49b64fa9c6",
+      "logs/001-brew_tap.log": "41a6476bb0eee26e6d2dc5dbe52004860e7f5a0517fdfce236df89fff8cb7fec"
+    },
+    "verify-macos": {
+      "cell.json": "bd1690f2e752687e745b31ff5adf991860ba8d58ce159b62fe9fd847fcbaa4a8",
+      "logs/001-brew_tap.log": "24aa2a7b397080c6e52eba2b290665abf22be91ead74a1a3f0c48af777cb5363",
+      "logs/002-brew_tap_refresh_.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logs/003-brew_install.log": "a5cd580a9e787354f09895af9a92a62eb0127d34b8106b70b1493607ca1e258e",
+      "logs/004-version.log": "42aaef0a0e8ab4cd46387239dc99aaf550b3a10f6ddd0973ec52b042696d965f",
+      "logs/005-digest.log": "0a96982203b5853f9794e5a4f39ec8d71c7946c0dcaf207be9a225d6e98a480f",
+      "logs/006-install_--version_0.23.0.log": "0a37cd2faa75715b8096a8c9de0b631d7d789192970989bee5bfd771ec81789f",
+      "logs/007-setup.log": "382c03c54cafb4a2eb46d77320b8f7b3bd6b5abbf07c5e86d9522efa2795cc08",
+      "logs/008-deps_lock_--write.log": "7521a537a5578a7312fdec7c17cad0c0464b0b8209834e5c996308eb5fcc2972",
+      "logs/009-bazel_--project_Users_runner_work__temp_q_consumers_verify.log": "fdac2b7760b35907f0acd482ca1cc550ab6ed0c16c0a94cff854a4fb889c77d3",
+      "logs/010-bazel_--project_Users_runner_work__temp_q_consumers_verify.log": "89416e54148d8b23e44a09922a63ab123aee687eb3f641197958cccbf50cdeb7",
+      "logs/011-bazel_--project_Users_runner_work__temp_q_consumers_verify.log": "38c75987d25ec9157d186287493e6ca0880ea06a3d3e4bbb85bb6e4f2b97ec37",
+      "logs/012-bazel_--project_Users_runner_work__temp_q_consumers_verify.log": "46a847388f1c8b9471ac0e7ab2eeaa377fe9405a7c47fc0e6fc9a82077e2e388",
+      "logs/013-bazel_--project_Users_runner_work__temp_q_consumers_verify.log": "d068179007ba9d0755cc3de462bced3f999da70b8bafc139d855ab86a9c8745d",
+      "logs/014-bazel_--project_Users_runner_work__temp_q_consumers_verify.log": "b0a8a191dd340b958215c62ea1c29820aa8b72edc2edda84c682f29001e47163",
+      "logs/015-bazel_--project_Users_runner_work__temp_q_consumers_verify.log": "370f0a7cbb870605fe7b085c7f966c4b1a0b0e5f091cf01711122adf641984b7",
+      "logs/016-bazel_--project_Users_runner_work__temp_q_consumers_verify.log": "f8e9f8ae1b865f076a01b7d47d12f72e4f555b5b395c040fd56247f0eaf776b5",
+      "logs/017-bazel_--project_Users_runner_work__temp_q_consumers_verify.log": "293fa8311348c541d58cf11b87e3826a6f7bbb1b093deb492db9f813f65f51d5",
+      "logs/018-bazel_--project_Users_runner_work__temp_q_consumers_verify.log": "5e16be77cbca7a359f0de58f43ea915ac6cdc7feae4811426585fed4c727443a",
+      "logs/019-bazel_--project_Users_runner_work__temp_q_consumers_verify.log": "c9e70caa4841d5607bf1e5b3a097e62476330b0eb07a18ffc8c7a76b45972fb7",
+      "logs/020-bazel_--project_Users_runner_work__temp_q_consumers_verify.log": "cfe4e9206bf81b027210c5803f80dfb20709c26f1ef9d9c52fcadb4a65e311c6",
+      "logs/021-bazel_--project_Users_runner_work__temp_q_consumers_verify.log": "f1073b953b3692c7f2ec30f01fa74aa87af591daaf87dd5eb566f3a106cd192b",
+      "logs/022-bazel_--project_Users_runner_work__temp_q_consumers_verify.log": "eecf0260e347edb728df48e58729b9282d8afcf0ca0796cd4bb49b039ebac34f",
+      "logs/023-bazel_--project_Users_runner_work__temp_q_consumers_verify.log": "166aadb832515aeb7ddef3106c6015b8264097ab6b3cfc5833262dda39064b0c",
+      "logs/024-bazel_--project_Users_runner_work__temp_q_consumers_verify.log": "844f831a0a5ce5a3025d4a315ca3be271c1994a295945e1195aa93851981cdd6",
+      "logs/025-bazel_--project_Users_runner_work__temp_q_consumers_verify.log": "fffea0f41c3f098ea4085f873368f6a19ceb2b34735c6c062c2e97aeccf54b17",
+      "logs/026-bazel_--project_Users_runner_work__temp_q_consumers_verify.log": "f1ba1ebe92c34164b6511107a32ed51182b4656284fe444731310e2afef37682",
+      "logs/027-bazel_--project_Users_runner_work__temp_q_consumers_verify.log": "4b3ca1ae5dfefa40d29b561d4d4d23de7364348817d3921dfdf85f8be1324ec7",
+      "logs/028-bazel_--project_Users_runner_work__temp_q_consumers_verify.log": "b7fb6fe056289667809892d420cadd69567beffc37f68f5fca0db2329645dd36",
+      "logs/029-bazel_--project_Users_runner_work__temp_q_consumers_verify.log": "3f63ef362fb77001e359524cc57ef440778359de804ce16a2823bf088b82b915",
+      "logs/030-bazel_--project_Users_runner_work__temp_q_consumers_verify.log": "d0f3584e7edd2f46336fd8585ba779a05ccf484ccb98b63dcfadd13616ff0773",
+      "logs/031-bazel_--project_Users_runner_work__temp_q_consumers_verify.log": "54610d6b140158ed80d7655e5a5d5f34018c89e6b385a21e7799eae35952adf4",
+      "logs/032-bazel_--project_Users_runner_work__temp_q_consumers_verify.log": "d365f3e243f3ca4ee8e2ec4cf139365e6b6a0c52d17b5d73700ad3996347cf5a",
+      "logs/033-bazel_--project_Users_runner_work__temp_q_consumers_verify.log": "a112835b11c06ac24bddd2e5ef3720af61373eef862b510294ed20b8a5981203",
+      "logs/034-bazel_--project_Users_runner_work__temp_q_consumers_verify.log": "4bd3d79cf51381aaf9061adde283d2afc8a9cd265867b1c1b246457e61b3ff59",
+      "logs/035-bazel_--project_Users_runner_work__temp_q_consumers_verify.log": "07f5e8049f2afecce80a26bb73969e45dec163ebfb78481f1916c69f60f8fddb",
+      "logs/036-install_--version_0.23.0.log": "b4b9787c5e2395ac86ef5939d0ab68f4ef2e242fa224ec9c901a3294dca33acd",
+      "logs/037-setup.log": "6e06f1e3cabca413667cc7ef35dec4398e6faf651da660e9642800021df4742a",
+      "logs/038-bazel_--project_Users_runner_work__temp_q_consumers_own-tool.log": "75e95c4918cd63af55fdade3fe9533c16bbb5d2d30bc605f36cb3da416b246ef",
+      "logs/039-authority_--project_Users_runner_work__temp_q_consumers_own-.log": "8c7fbb75984acb79df645a77d485710572a07d23a8601b065fac7c80db0c090a",
+      "records/charon-cargo-032.json": "a247cd697a5b4259f7c7e4e7b470cdec479f8eb977a27d7829244a86e66c72a0",
+      "records/lean-boundaries-033.json": "063e60002b6a01654a8c1deb9147e9c5ab4c623cc1b71c9813d56e6cc8f4a6cf",
+      "records/lean-boundaries-034.json": "f3ddb3d959056e9fb604ad72e054c7acaf3ba6665a903e5f177ef80e03323de6",
+      "records/lean-boundaries-035.json": "5c0b9a443d6cb5ecb0ecd910c8c7a8f60ee825528b11f77ea4aabc6717f69717",
+      "records/lean-consumer-check-025.json": "138669d0d26f62cbcf0cd5b624a5ea44d659606adb2c1d3e7fb9dab319c4c997",
+      "records/lean-consumer-check-026.json": "67dd79bf64976f5a9654015851138cf64cafbf8d686816d029c3ab5cdbaf6a21",
+      "records/lean-consumer-check-027.json": "458c710a6b38356a10df1dc70ea2711916056a36e4ecca676b97d538ffe470a4",
+      "records/lean-consumer-check-028.json": "07af46daee4eb438025e3cc9102adb60d39cdd1c41947c8a0dcf8bb3eba257d8",
+      "records/lean-module-system-use-017.json": "1e4bcdedc875fd868a5f3d2b34754651ca9316912ebf897cb09ae7b810c3d112",
+      "records/lean-module-system-use-018.json": "8c1b8031587ed245a3fcbfe3c558f1d87a1281d350fd90e1d1306e4118a397d9",
+      "records/lean-proof-gate-029.json": "8b61f3361b2b23bcc1f71baab6f957fc165938020532e33b10c711e7584b0a16",
+      "records/lean-proof-gate-030.json": "378965f77b54a537a024f3bdbeed8d1b39d1bf3c5cd22961d41431113c0cdbb7",
+      "records/lean-proof-gate-031.json": "7b9061a6d644ba5bead32b4bd463df61bb4edde7bf552caf196f8b372912e82c",
+      "records/lean-report-data-015.json": "775fcdd818fe5ebc3ab22bedf497ce434aaf1ab3fa84343efc88604a6cd1975c",
+      "records/lean-report-data-016.json": "6ec052a8f9bd34de98e44015c307f2f43fea2a084d31c9d2dc9b8b0835a93c22",
+      "records/lean-sealed-library-019.json": "7d04268c5658e65bad4ade505a80f41708de632e9c6053431e9f777782ee4428",
+      "records/lean-sealed-library-020.json": "cf98653ecbba9707e389906232f8bb5dc980f2af366a7adc70c8036cefd7aec4",
+      "records/lean-sealed-library-021.json": "318b53e6bd69e398899422141c9a6566389aae6ac82c3da8c5f39cdaf0cc5ddd",
+      "records/lean-sealed-library-022.json": "a9b2eb3776b4598ee816b82ee8c88af99e3a7cda5c9bf51df0190f9a107e4b6d",
+      "records/lean-sealed-library-023.json": "d0efe257c0d16c0da49652a32a8790b452cdd6f94c93a64709db377dfe068fb3",
+      "records/lean-sealed-library-024.json": "69550e4caba7b9cd49cabbc23c6d1550907c8c95033c563a83b166a2af1ab167",
+      "records/setup-verify-lock.json": "32e024fee16970f9222d36083cd7faea0148fc0f230f58addb2e251b4d3a931e",
+      "records/verification-negatives-011.json": "5e7cf70c9b26ef675bd6c584c778340176dcf832d98dac135a83e47dc09a2ebd",
+      "records/verification-negatives-012.json": "963827085cde2bcf3c6b8c8753a31fdd8317df9c3157086dc24028d5173eca64",
+      "records/verification-negatives-013.json": "9d170282203ab13c73a9a935346d6c5f8763bd6519cf48172a722e5ee1f91ecf",
+      "records/verification-negatives-014.json": "ebbc4b521dded79a901b96031ad7bb4f7c0332dbbeeaf0607e98aee37ef01e4a",
+      "records/verification-own-toolchain-038.json": "2b42d4c5f5068c0edb75461089106f3d4e139373c4bc0d37e100aa69c9df6872",
+      "records/verification-positives-010.json": "6e2bf6853b161da5c8b066ca11d41a8ca118576087a22defe00cff2b9d3c455a"
+    }
+  },
+  "failures": {
+    "dependent": [
+      {
+        "case": "consumer-setup",
+        "cell": "cargo-linux",
+        "outcome": "error",
+        "root": {
+          "case": "tap-install",
+          "cell": "cargo-linux"
+        }
+      },
+      {
+        "case": "isolation",
+        "cell": "cargo-linux",
+        "outcome": "error",
+        "root": {
+          "case": "tap-install",
+          "cell": "cargo-linux"
+        }
+      },
+      {
+        "case": "consumer-setup",
+        "cell": "verify-linux",
+        "outcome": "error",
+        "root": {
+          "case": "tap-install",
+          "cell": "verify-linux"
+        }
+      },
+      {
+        "case": "isolation",
+        "cell": "verify-linux",
+        "outcome": "error",
+        "root": {
+          "case": "tap-install",
+          "cell": "verify-linux"
+        }
+      },
+      {
+        "case": "cargo-build-script",
+        "cell": "cargo-linux",
+        "outcome": "error",
+        "root": {
+          "case": "tap-install",
+          "cell": "cargo-linux"
+        }
+      },
+      {
+        "case": "cargo-genrule",
+        "cell": "cargo-linux",
+        "outcome": "error",
+        "root": {
+          "case": "tap-install",
+          "cell": "cargo-linux"
+        }
+      },
+      {
+        "case": "cargo-first-on-path",
+        "cell": "cargo-linux",
+        "outcome": "error",
+        "root": {
+          "case": "tap-install",
+          "cell": "cargo-linux"
+        }
+      },
+      {
+        "case": "cargo-repo-env",
+        "cell": "cargo-linux",
+        "outcome": "error",
+        "root": {
+          "case": "tap-install",
+          "cell": "cargo-linux"
+        }
+      },
+      {
+        "case": "cargo-control",
+        "cell": "cargo-linux",
+        "outcome": "error",
+        "root": {
+          "case": "tap-install",
+          "cell": "cargo-linux"
+        }
+      },
+      {
+        "case": "crate-universe",
+        "cell": "cargo-linux",
+        "outcome": "error",
+        "root": {
+          "case": "tap-install",
+          "cell": "cargo-linux"
+        }
+      },
+      {
+        "case": "repository-rule-cargo",
+        "cell": "cargo-linux",
+        "outcome": "error",
+        "root": {
+          "case": "tap-install",
+          "cell": "cargo-linux"
+        }
+      },
+      {
+        "case": "no-cargo-static",
+        "cell": "cargo-linux",
+        "outcome": "error",
+        "root": {
+          "case": "tap-install",
+          "cell": "cargo-linux"
+        }
+      },
+      {
+        "case": "no-package-manager-static",
+        "cell": "cargo-linux",
+        "outcome": "error",
+        "root": {
+          "case": "tap-install",
+          "cell": "cargo-linux"
+        }
+      },
+      {
+        "case": "verification-positives",
+        "cell": "verify-linux",
+        "outcome": "error",
+        "root": {
+          "case": "tap-install",
+          "cell": "verify-linux"
+        }
+      },
+      {
+        "case": "verification-negatives",
+        "cell": "verify-linux",
+        "outcome": "error",
+        "root": {
+          "case": "tap-install",
+          "cell": "verify-linux"
+        }
+      },
+      {
+        "case": "verification-own-toolchain",
+        "cell": "verify-linux",
+        "outcome": "error",
+        "root": {
+          "case": "tap-install",
+          "cell": "verify-linux"
+        }
+      },
+      {
+        "case": "lean-report-data",
+        "cell": "verify-linux",
+        "outcome": "error",
+        "root": {
+          "case": "tap-install",
+          "cell": "verify-linux"
+        }
+      },
+      {
+        "case": "lean-module-system-use",
+        "cell": "verify-linux",
+        "outcome": "error",
+        "root": {
+          "case": "tap-install",
+          "cell": "verify-linux"
+        }
+      },
+      {
+        "case": "lean-sealed-library",
+        "cell": "verify-linux",
+        "outcome": "error",
+        "root": {
+          "case": "tap-install",
+          "cell": "verify-linux"
+        }
+      },
+      {
+        "case": "lean-consumer-check",
+        "cell": "verify-linux",
+        "outcome": "error",
+        "root": {
+          "case": "tap-install",
+          "cell": "verify-linux"
+        }
+      },
+      {
+        "case": "lean-proof-gate",
+        "cell": "verify-linux",
+        "outcome": "error",
+        "root": {
+          "case": "tap-install",
+          "cell": "verify-linux"
+        }
+      },
+      {
+        "case": "charon-cargo",
+        "cell": "verify-linux",
+        "outcome": "error",
+        "root": {
+          "case": "tap-install",
+          "cell": "verify-linux"
+        }
+      },
+      {
+        "case": "lean-boundaries",
+        "cell": "verify-linux",
+        "outcome": "error",
+        "root": {
+          "case": "tap-install",
+          "cell": "verify-linux"
+        }
+      },
+      {
+        "case": "lean-without-user-namespaces",
+        "cell": "verify-linux",
+        "outcome": "error",
+        "root": {
+          "case": "tap-install",
+          "cell": "verify-linux"
+        }
+      },
+      {
+        "case": "pm-genrule-uv",
+        "cell": "cargo-linux",
+        "outcome": "error",
+        "root": {
+          "case": "tap-install",
+          "cell": "cargo-linux"
+        }
+      },
+      {
+        "case": "pm-genrule-pip",
+        "cell": "cargo-linux",
+        "outcome": "error",
+        "root": {
+          "case": "tap-install",
+          "cell": "cargo-linux"
+        }
+      },
+      {
+        "case": "pm-action-audit",
+        "cell": "cargo-linux",
+        "outcome": "error",
+        "root": {
+          "case": "tap-install",
+          "cell": "cargo-linux"
+        }
+      },
+      {
+        "case": "pm-env-refused",
+        "cell": "cargo-linux",
+        "outcome": "error",
+        "root": {
+          "case": "tap-install",
+          "cell": "cargo-linux"
+        }
+      },
+      {
+        "case": "check-launcher",
+        "cell": "cargo-linux",
+        "outcome": "error",
+        "root": {
+          "case": "tap-install",
+          "cell": "cargo-linux"
+        }
+      },
+      {
+        "case": "check-launcher-refuses",
+        "cell": "cargo-linux",
+        "outcome": "error",
+        "root": {
+          "case": "tap-install",
+          "cell": "cargo-linux"
+        }
+      }
+    ],
+    "roots": [
+      {
+        "case": "tap-install",
+        "cell": "cargo-linux",
+        "outcome": "error"
+      },
+      {
+        "case": "tap-install",
+        "cell": "verify-linux",
+        "outcome": "error"
+      }
+    ]
+  },
+  "qualification": {
+    "commit": "78164e100a81fdb9199e231bf4a447b653f3b397",
+    "tree": "2487019bcac2291da475e058169aca95eb6cd51a"
+  },
+  "recordable": true,
+  "rejected_bundles": {},
+  "release": {
+    "archive_sha256": "f8b38d266c7672e59a6104443d12259cd2c65f6ccbc0fce3429b6096cf6ade89",
+    "source_revision": "98e13d859c920d1d2d4e5cae30d429870c305b32",
+    "tree_digest_pin": "e969cd783ceba59d3bdfe1a592db049f04ea532f76130de5cf2a8e65fceb090e",
+    "version": "0.23.0"
+  },
+  "required": [
+    {
+      "case": "tap-install",
+      "cell": "app-linux",
+      "criteria": [
+        "host-prerequisites"
+      ],
+      "host": "linux",
+      "outcome": "pass"
+    },
+    {
+      "case": "consumer-setup",
+      "cell": "app-linux",
+      "criteria": [
+        "host-prerequisites",
+        "isolation"
+      ],
+      "host": "linux",
+      "outcome": "pass"
+    },
+    {
+      "case": "isolation",
+      "cell": "app-linux",
+      "criteria": [
+        "isolation"
+      ],
+      "host": "linux",
+      "outcome": "pass"
+    },
+    {
+      "case": "tap-install",
+      "cell": "app-macos",
+      "criteria": [
+        "host-prerequisites"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "consumer-setup",
+      "cell": "app-macos",
+      "criteria": [
+        "host-prerequisites",
+        "isolation"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "isolation",
+      "cell": "app-macos",
+      "criteria": [
+        "isolation"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "tap-install",
+      "cell": "cargo-linux",
+      "criteria": [
+        "host-prerequisites"
+      ],
+      "host": "linux",
+      "outcome": "error"
+    },
+    {
+      "blocked_by": "tap-install",
+      "case": "consumer-setup",
+      "cell": "cargo-linux",
+      "criteria": [
+        "host-prerequisites",
+        "isolation"
+      ],
+      "host": "linux",
+      "outcome": "error"
+    },
+    {
+      "blocked_by": "tap-install",
+      "case": "isolation",
+      "cell": "cargo-linux",
+      "criteria": [
+        "isolation"
+      ],
+      "host": "linux",
+      "outcome": "error"
+    },
+    {
+      "case": "tap-install",
+      "cell": "cargo-macos",
+      "criteria": [
+        "host-prerequisites"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "consumer-setup",
+      "cell": "cargo-macos",
+      "criteria": [
+        "host-prerequisites",
+        "isolation"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "isolation",
+      "cell": "cargo-macos",
+      "criteria": [
+        "isolation"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "tap-install",
+      "cell": "verify-linux",
+      "criteria": [
+        "host-prerequisites"
+      ],
+      "host": "linux",
+      "outcome": "error"
+    },
+    {
+      "blocked_by": "tap-install",
+      "case": "consumer-setup",
+      "cell": "verify-linux",
+      "criteria": [
+        "host-prerequisites",
+        "isolation"
+      ],
+      "host": "linux",
+      "outcome": "error"
+    },
+    {
+      "blocked_by": "tap-install",
+      "case": "isolation",
+      "cell": "verify-linux",
+      "criteria": [
+        "isolation"
+      ],
+      "host": "linux",
+      "outcome": "error"
+    },
+    {
+      "case": "tap-install",
+      "cell": "verify-macos",
+      "criteria": [
+        "host-prerequisites"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "consumer-setup",
+      "cell": "verify-macos",
+      "criteria": [
+        "host-prerequisites",
+        "isolation"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "isolation",
+      "cell": "verify-macos",
+      "criteria": [
+        "isolation"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "tap-install",
+      "cell": "models-linux",
+      "criteria": [
+        "host-prerequisites"
+      ],
+      "host": "linux",
+      "outcome": "pass"
+    },
+    {
+      "case": "consumer-setup",
+      "cell": "models-linux",
+      "criteria": [
+        "host-prerequisites",
+        "isolation"
+      ],
+      "host": "linux",
+      "outcome": "pass"
+    },
+    {
+      "case": "isolation",
+      "cell": "models-linux",
+      "criteria": [
+        "isolation"
+      ],
+      "host": "linux",
+      "outcome": "pass"
+    },
+    {
+      "case": "tap-install",
+      "cell": "models-macos",
+      "criteria": [
+        "host-prerequisites"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "consumer-setup",
+      "cell": "models-macos",
+      "criteria": [
+        "host-prerequisites",
+        "isolation"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "isolation",
+      "cell": "models-macos",
+      "criteria": [
+        "isolation"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "app-host-tests",
+      "cell": "app-macos",
+      "criteria": [
+        "cold-cache",
+        "native-c",
+        "bindings"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "app-host-tests",
+      "cell": "app-linux",
+      "criteria": [
+        "cold-cache",
+        "native-c",
+        "bindings"
+      ],
+      "host": "linux",
+      "outcome": "pass"
+    },
+    {
+      "case": "android-native",
+      "cell": "app-macos",
+      "criteria": [
+        "native-c",
+        "mobile"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "android-native",
+      "cell": "app-linux",
+      "criteria": [
+        "native-c",
+        "mobile"
+      ],
+      "host": "linux",
+      "outcome": "pass"
+    },
+    {
+      "case": "android-jnilibs",
+      "cell": "app-macos",
+      "criteria": [
+        "mobile",
+        "bindings"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "android-jnilibs",
+      "cell": "app-linux",
+      "criteria": [
+        "mobile",
+        "bindings"
+      ],
+      "host": "linux",
+      "outcome": "pass"
+    },
+    {
+      "case": "android-aar",
+      "cell": "app-macos",
+      "criteria": [
+        "mobile"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "android-aar",
+      "cell": "app-linux",
+      "criteria": [
+        "mobile"
+      ],
+      "host": "linux",
+      "outcome": "pass"
+    },
+    {
+      "case": "ios",
+      "cell": "app-macos",
+      "criteria": [
+        "native-c",
+        "mobile",
+        "bindings",
+        "host-prerequisites"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "deps-update",
+      "cell": "app-macos",
+      "criteria": [
+        "deps-update"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "deps-update",
+      "cell": "app-linux",
+      "criteria": [
+        "deps-update"
+      ],
+      "host": "linux",
+      "outcome": "pass"
+    },
+    {
+      "case": "cargo-build-script",
+      "cell": "cargo-macos",
+      "criteria": [
+        "no-cargo"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "blocked_by": "tap-install",
+      "case": "cargo-build-script",
+      "cell": "cargo-linux",
+      "criteria": [
+        "no-cargo"
+      ],
+      "host": "linux",
+      "outcome": "error"
+    },
+    {
+      "case": "cargo-genrule",
+      "cell": "cargo-macos",
+      "criteria": [
+        "no-cargo"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "blocked_by": "tap-install",
+      "case": "cargo-genrule",
+      "cell": "cargo-linux",
+      "criteria": [
+        "no-cargo"
+      ],
+      "host": "linux",
+      "outcome": "error"
+    },
+    {
+      "case": "cargo-first-on-path",
+      "cell": "cargo-macos",
+      "criteria": [
+        "no-cargo"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "blocked_by": "tap-install",
+      "case": "cargo-first-on-path",
+      "cell": "cargo-linux",
+      "criteria": [
+        "no-cargo"
+      ],
+      "host": "linux",
+      "outcome": "error"
+    },
+    {
+      "case": "cargo-repo-env",
+      "cell": "cargo-macos",
+      "criteria": [
+        "no-cargo"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "blocked_by": "tap-install",
+      "case": "cargo-repo-env",
+      "cell": "cargo-linux",
+      "criteria": [
+        "no-cargo"
+      ],
+      "host": "linux",
+      "outcome": "error"
+    },
+    {
+      "case": "cargo-control",
+      "cell": "cargo-macos",
+      "criteria": [
+        "no-cargo",
+        "cold-cache"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "blocked_by": "tap-install",
+      "case": "cargo-control",
+      "cell": "cargo-linux",
+      "criteria": [
+        "no-cargo",
+        "cold-cache"
+      ],
+      "host": "linux",
+      "outcome": "error"
+    },
+    {
+      "case": "crate-universe",
+      "cell": "cargo-macos",
+      "criteria": [
+        "no-cargo"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "blocked_by": "tap-install",
+      "case": "crate-universe",
+      "cell": "cargo-linux",
+      "criteria": [
+        "no-cargo"
+      ],
+      "host": "linux",
+      "outcome": "error"
+    },
+    {
+      "case": "repository-rule-cargo",
+      "cell": "cargo-macos",
+      "criteria": [
+        "no-cargo"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "blocked_by": "tap-install",
+      "case": "repository-rule-cargo",
+      "cell": "cargo-linux",
+      "criteria": [
+        "no-cargo"
+      ],
+      "host": "linux",
+      "outcome": "error"
+    },
+    {
+      "case": "no-cargo-static",
+      "cell": "cargo-macos",
+      "criteria": [
+        "no-cargo"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "blocked_by": "tap-install",
+      "case": "no-cargo-static",
+      "cell": "cargo-linux",
+      "criteria": [
+        "no-cargo"
+      ],
+      "host": "linux",
+      "outcome": "error"
+    },
+    {
+      "case": "no-package-manager-static",
+      "cell": "cargo-macos",
+      "criteria": [
+        "no-cargo"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "blocked_by": "tap-install",
+      "case": "no-package-manager-static",
+      "cell": "cargo-linux",
+      "criteria": [
+        "no-cargo"
+      ],
+      "host": "linux",
+      "outcome": "error"
+    },
+    {
+      "case": "verification-positives",
+      "cell": "verify-macos",
+      "criteria": [
+        "verification-toolchains",
+        "cold-cache"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "blocked_by": "tap-install",
+      "case": "verification-positives",
+      "cell": "verify-linux",
+      "criteria": [
+        "verification-toolchains",
+        "cold-cache"
+      ],
+      "host": "linux",
+      "outcome": "error"
+    },
+    {
+      "case": "verification-negatives",
+      "cell": "verify-macos",
+      "criteria": [
+        "verification-toolchains"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "blocked_by": "tap-install",
+      "case": "verification-negatives",
+      "cell": "verify-linux",
+      "criteria": [
+        "verification-toolchains"
+      ],
+      "host": "linux",
+      "outcome": "error"
+    },
+    {
+      "case": "verification-own-toolchain",
+      "cell": "verify-macos",
+      "criteria": [
+        "verification-toolchains"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "blocked_by": "tap-install",
+      "case": "verification-own-toolchain",
+      "cell": "verify-linux",
+      "criteria": [
+        "verification-toolchains"
+      ],
+      "host": "linux",
+      "outcome": "error"
+    },
+    {
+      "case": "lean-report-data",
+      "cell": "verify-macos",
+      "criteria": [
+        "verification-toolchains"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "blocked_by": "tap-install",
+      "case": "lean-report-data",
+      "cell": "verify-linux",
+      "criteria": [
+        "verification-toolchains"
+      ],
+      "host": "linux",
+      "outcome": "error"
+    },
+    {
+      "case": "lean-module-system-use",
+      "cell": "verify-macos",
+      "criteria": [
+        "verification-toolchains"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "blocked_by": "tap-install",
+      "case": "lean-module-system-use",
+      "cell": "verify-linux",
+      "criteria": [
+        "verification-toolchains"
+      ],
+      "host": "linux",
+      "outcome": "error"
+    },
+    {
+      "case": "lean-sealed-library",
+      "cell": "verify-macos",
+      "criteria": [
+        "verification-toolchains"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "blocked_by": "tap-install",
+      "case": "lean-sealed-library",
+      "cell": "verify-linux",
+      "criteria": [
+        "verification-toolchains"
+      ],
+      "host": "linux",
+      "outcome": "error"
+    },
+    {
+      "case": "lean-consumer-check",
+      "cell": "verify-macos",
+      "criteria": [
+        "verification-toolchains"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "blocked_by": "tap-install",
+      "case": "lean-consumer-check",
+      "cell": "verify-linux",
+      "criteria": [
+        "verification-toolchains"
+      ],
+      "host": "linux",
+      "outcome": "error"
+    },
+    {
+      "case": "lean-proof-gate",
+      "cell": "verify-macos",
+      "criteria": [
+        "verification-toolchains"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "blocked_by": "tap-install",
+      "case": "lean-proof-gate",
+      "cell": "verify-linux",
+      "criteria": [
+        "verification-toolchains"
+      ],
+      "host": "linux",
+      "outcome": "error"
+    },
+    {
+      "case": "charon-cargo",
+      "cell": "verify-macos",
+      "criteria": [
+        "no-cargo"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "blocked_by": "tap-install",
+      "case": "charon-cargo",
+      "cell": "verify-linux",
+      "criteria": [
+        "no-cargo"
+      ],
+      "host": "linux",
+      "outcome": "error"
+    },
+    {
+      "case": "lean-boundaries",
+      "cell": "verify-macos",
+      "criteria": [
+        "lean-boundaries"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "blocked_by": "tap-install",
+      "case": "lean-boundaries",
+      "cell": "verify-linux",
+      "criteria": [
+        "lean-boundaries"
+      ],
+      "host": "linux",
+      "outcome": "error"
+    },
+    {
+      "blocked_by": "tap-install",
+      "case": "lean-without-user-namespaces",
+      "cell": "verify-linux",
+      "criteria": [
+        "lean-boundaries"
+      ],
+      "host": "linux",
+      "outcome": "error"
+    },
+    {
+      "case": "retained-assets",
+      "cell": "models-macos",
+      "criteria": [
+        "retention"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "retained-assets",
+      "cell": "models-linux",
+      "criteria": [
+        "retention"
+      ],
+      "host": "linux",
+      "outcome": "pass"
+    },
+    {
+      "case": "models-upstream-unreachable",
+      "cell": "models-macos",
+      "criteria": [
+        "retention",
+        "verification-toolchains",
+        "cold-cache"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "case": "models-upstream-unreachable",
+      "cell": "models-linux",
+      "criteria": [
+        "retention",
+        "verification-toolchains",
+        "cold-cache"
+      ],
+      "host": "linux",
+      "outcome": "pass"
+    },
+    {
+      "case": "pm-genrule-uv",
+      "cell": "cargo-macos",
+      "criteria": [
+        "no-package-manager"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "blocked_by": "tap-install",
+      "case": "pm-genrule-uv",
+      "cell": "cargo-linux",
+      "criteria": [
+        "no-package-manager"
+      ],
+      "host": "linux",
+      "outcome": "error"
+    },
+    {
+      "case": "pm-genrule-pip",
+      "cell": "cargo-macos",
+      "criteria": [
+        "no-package-manager"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "blocked_by": "tap-install",
+      "case": "pm-genrule-pip",
+      "cell": "cargo-linux",
+      "criteria": [
+        "no-package-manager"
+      ],
+      "host": "linux",
+      "outcome": "error"
+    },
+    {
+      "case": "pm-action-audit",
+      "cell": "cargo-macos",
+      "criteria": [
+        "no-package-manager"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "blocked_by": "tap-install",
+      "case": "pm-action-audit",
+      "cell": "cargo-linux",
+      "criteria": [
+        "no-package-manager"
+      ],
+      "host": "linux",
+      "outcome": "error"
+    },
+    {
+      "case": "pm-env-refused",
+      "cell": "cargo-macos",
+      "criteria": [
+        "no-package-manager"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "blocked_by": "tap-install",
+      "case": "pm-env-refused",
+      "cell": "cargo-linux",
+      "criteria": [
+        "no-package-manager"
+      ],
+      "host": "linux",
+      "outcome": "error"
+    },
+    {
+      "case": "check-launcher",
+      "cell": "cargo-macos",
+      "criteria": [
+        "no-cargo",
+        "isolation"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "blocked_by": "tap-install",
+      "case": "check-launcher",
+      "cell": "cargo-linux",
+      "criteria": [
+        "no-cargo",
+        "isolation"
+      ],
+      "host": "linux",
+      "outcome": "error"
+    },
+    {
+      "case": "check-launcher-refuses",
+      "cell": "cargo-macos",
+      "criteria": [
+        "no-cargo",
+        "no-package-manager"
+      ],
+      "host": "macos",
+      "outcome": "pass"
+    },
+    {
+      "blocked_by": "tap-install",
+      "case": "check-launcher-refuses",
+      "cell": "cargo-linux",
+      "criteria": [
+        "no-cargo",
+        "no-package-manager"
+      ],
+      "host": "linux",
+      "outcome": "error"
+    }
+  ],
+  "resolved_sha256": "efc26dfa3c52bfbed8789b4372f248d875f910fef2122fc4ed6a3b751056c44d",
+  "schema": "dev-platform.qualification/v1",
+  "state": "incomplete",
+  "trial": false,
+  "trigger": {
+    "GITHUB_EVENT_NAME": "push",
+    "GITHUB_REF": "refs/heads/main",
+    "GITHUB_RUN_ATTEMPT": "1",
+    "GITHUB_RUN_ID": "52323507846",
+    "GITHUB_SHA": "78164e100a81fdb9199e231bf4a447b653f3b397"
+  }
+}

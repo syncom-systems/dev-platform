@@ -1,0 +1,136 @@
+{
+  "cases": {
+    "cargo-build-script": {
+      "blocked_by": "tap-install",
+      "outcome": "error"
+    },
+    "cargo-control": {
+      "blocked_by": "tap-install",
+      "outcome": "error"
+    },
+    "cargo-first-on-path": {
+      "blocked_by": "tap-install",
+      "outcome": "error"
+    },
+    "cargo-genrule": {
+      "blocked_by": "tap-install",
+      "outcome": "error"
+    },
+    "cargo-repo-env": {
+      "blocked_by": "tap-install",
+      "outcome": "error"
+    },
+    "check-launcher": {
+      "blocked_by": "tap-install",
+      "outcome": "error"
+    },
+    "check-launcher-refuses": {
+      "blocked_by": "tap-install",
+      "outcome": "error"
+    },
+    "consumer-setup": {
+      "blocked_by": "tap-install",
+      "outcome": "error"
+    },
+    "crate-universe": {
+      "blocked_by": "tap-install",
+      "outcome": "error"
+    },
+    "isolation": {
+      "blocked_by": "tap-install",
+      "outcome": "error"
+    },
+    "no-cargo-static": {
+      "blocked_by": "tap-install",
+      "outcome": "error"
+    },
+    "no-package-manager-static": {
+      "blocked_by": "tap-install",
+      "outcome": "error"
+    },
+    "pm-action-audit": {
+      "blocked_by": "tap-install",
+      "outcome": "error"
+    },
+    "pm-env-refused": {
+      "blocked_by": "tap-install",
+      "outcome": "error"
+    },
+    "pm-genrule-pip": {
+      "blocked_by": "tap-install",
+      "outcome": "error"
+    },
+    "pm-genrule-uv": {
+      "blocked_by": "tap-install",
+      "outcome": "error"
+    },
+    "repository-rule-cargo": {
+      "blocked_by": "tap-install",
+      "outcome": "error"
+    },
+    "tap-install": {
+      "outcome": "error",
+      "steps": [
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/bin/brew",
+            "tap",
+            "syncom-systems/dev-platform"
+          ],
+          "exit": 1,
+          "log": "logs/001-brew_tap.log",
+          "output_tail": "\u001b[32m==>\u001b[0m \u001b[1mDownloading Homebrew API data\u001b[0m\n\u2718 JSON API packages.x86_64_linux.jws.json\n::error::Failure while executing; `/usr/bin/env /home/linuxbrew/.linuxbrew/Homebrew/Library/Homebrew/shims/shared/curl --disable --cookie /dev/null --globoff --user-agent Linuxbrew/7.0.17\\ \\(Linux\\;\\ x86_64\\ Ubuntu\\ 24.04.5\\ LTS\\)\\ curl/8.5.0 --header Accept-Language:\\ en --fail --progress-bar --silent --remote-time --output /home/runner/.cache/Homebrew/api/internal/packages.x86_64_linux.jws.json.new --location --etag-save /home/runner/.cache/Homebrew/api/internal/packages.x86_64_linux.jws.json.etag.new --compressed --speed-limit 100 --speed-time 5 --write-out \\%25\\{http_code\\} https://formulae.brew.sh/api/internal/packages.x86_64_linux.jws.json` exited with 28. Here's the output:%0A000%0A\n\u001b[34m==>\u001b[0m \u001b[1mTapping syncom-systems/dev-platform\u001b[0m\nCloning into '/home/linuxbrew/.linuxbrew/Homebrew/Library/Taps/syncom-systems/homebrew-dev-platform'...\nTapped 1 formula (18 files, 129.8KB).",
+          "seconds": 20.9,
+          "timed_out": false
+        }
+      ],
+      "unmet": [
+        "brew tap failed (runner or network)"
+      ]
+    }
+  },
+  "cell": {
+    "cell": "cargo-linux",
+    "group": "cargo",
+    "host": "linux",
+    "runs_on": "ubuntu-24.04",
+    "timeout_minutes": 90,
+    "user_namespaces": true
+  },
+  "diagnostic": [],
+  "preflight": {
+    "problems": [],
+    "workspace": [
+      ".git",
+      "qualification"
+    ]
+  },
+  "qualification": {
+    "commit": "78164e100a81fdb9199e231bf4a447b653f3b397",
+    "tree": "2487019bcac2291da475e058169aca95eb6cd51a"
+  },
+  "release": {
+    "archive_sha256": "f8b38d266c7672e59a6104443d12259cd2c65f6ccbc0fce3429b6096cf6ade89",
+    "source_revision": "98e13d859c920d1d2d4e5cae30d429870c305b32",
+    "tree_digest_pin": "e969cd783ceba59d3bdfe1a592db049f04ea532f76130de5cf2a8e65fceb090e",
+    "version": "0.23.0"
+  },
+  "runner": {
+    "image": {
+      "ImageOS": "ubuntu24",
+      "ImageVersion": "20261129.29.1"
+    },
+    "job": "cell",
+    "machine": "x86_64",
+    "release": "7.0.0-1018-aws",
+    "run_attempt": "1",
+    "run_id": "52323507846",
+    "runner_environment": "github-hosted",
+    "runner_name": "GitHub Actions 1000027784",
+    "system": "Linux",
+    "workflow_ref": "syncom-systems/dev-platform/.github/workflows/qualify-release.yml@refs/heads/main"
+  },
+  "schema": "dev-platform.qualification-cell/v1",
+  "setup": {},
+  "trial": false
+}

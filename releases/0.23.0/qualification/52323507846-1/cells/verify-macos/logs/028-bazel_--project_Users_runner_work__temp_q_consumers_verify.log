@@ -1,0 +1,22 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //leansealed:peek_control_wrong (0 packages loaded, 0 targets configured)
+Analyzing: target //leansealed:peek_control_wrong (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //leansealed:peek_control_wrong (0 packages loaded, 1 target configured).
+[3 / 5] Checking Lean module Peek (Lean 4.35.0); 1s darwin-sandbox
+[4 / 5] Checking what the modules of //leansealed:peek_control_wrong use (@@//leansealed:counter_clients); 0s darwin-sandbox
+[4 / 5] Checking what the modules of //leansealed:peek_control_wrong use (@@//leansealed:counter_clients); 11s darwin-sandbox
+ERROR: /Users/runner/work/_temp/q/consumers/verify/leansealed/BUILD.bazel:284:16: Checking what the modules of //leansealed:peek_control_wrong use (@@//leansealed:counter_clients) failed: (Exit 1): bash failed: error executing DpLeanConsumerCheck command (from dp_lean_library rule target //leansealed:peek_control_wrong) /bin/bash -c ... (remaining 6 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+dev-platform: the consumer check did not reject this negative control for exactly: Sealed.honest Sealed.peeked
+bazel-out/darwin_arm64-fastbuild/bin/leansealed/peek_control_wrong.consumer_checks/0.lean:3:0: error: 1 declarations depend on how a counter is made
+consumer: REJECTED Sealed.peeked uses Sealed.Counter.casesOn
+Target //leansealed:peek_control_wrong failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 17.265s, Critical Path: 16.79s
+INFO: 5 processes: 4 internal, 1 darwin-sandbox.
+ERROR: Build did NOT complete successfully
+dev-platform bazel build: NOT verified (exit 1)

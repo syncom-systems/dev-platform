@@ -1,0 +1,6 @@
+[32m==>[0m [1mDownloading Homebrew API data[0m
+✘ JSON API packages.x86_64_linux.jws.json
+::error::Failure while executing; `/usr/bin/env /home/linuxbrew/.linuxbrew/Homebrew/Library/Homebrew/shims/shared/curl --disable --cookie /dev/null --globoff --user-agent Linuxbrew/7.0.17\ \(Linux\;\ x86_64\ Ubuntu\ 24.04.5\ LTS\)\ curl/8.5.0 --header Accept-Language:\ en --fail --progress-bar --silent --remote-time --output /home/runner/.cache/Homebrew/api/internal/packages.x86_64_linux.jws.json.new --location --etag-save /home/runner/.cache/Homebrew/api/internal/packages.x86_64_linux.jws.json.etag.new --compressed --speed-limit 100 --speed-time 5 --write-out \%25\{http_code\} https://formulae.brew.sh/api/internal/packages.x86_64_linux.jws.json` exited with 28. Here's the output:%0A000%0A
+[34m==>[0m [1mTapping syncom-systems/dev-platform[0m
+Cloning into '/home/linuxbrew/.linuxbrew/Homebrew/Library/Taps/syncom-systems/homebrew-dev-platform'...
+Tapped 1 formula (18 files, 129.8KB).

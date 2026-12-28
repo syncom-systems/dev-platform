@@ -1,0 +1,6 @@
+  askama 0.16.1: itoa 1.0.19 does not satisfy itoa ^1.0.11
+  itoa 1.0.19: id does not match name and version
+  itoa 1.0.19: source is not crates.io's archive
+  serde_json 1.0.157: itoa 1.0.19 does not satisfy itoa ^1.0
+  dependencies.toml: itoa 1 is not satisfied by itoa 1.0.19
+dev-platform deps verify: FAIL: 93 crates
