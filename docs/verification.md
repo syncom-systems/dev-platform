@@ -242,6 +242,26 @@ dp_lean_library(
 - **Not checked:** a library that reads the sealed one through `unsealed_deps`. That it reads everything is declared in its
   build file, for review.
 
+**Testing an interface.** `dp_lean_test` runs Lean on one file and tests the verdict. The file reads what an importer reads,
+so a test can show both what the interface allows and what it refuses:
+
+```starlark
+dp_lean_test(
+    name = "client_computes_test",
+    src = "controls/Compute.lean",
+    module = "Controls.Compute",
+    module_system = True,
+    rejects = "Tactic `decide` failed",    # Lean must refuse the file and print this
+    deps = [":counter"],
+)
+```
+
+- Without `rejects`, Lean must accept the file. `prints` names text it must then print, for example the result of `#eval`.
+- `evaluates = True` adds the compiled code of the sealed modules, which `meta import` and `#eval` need. It adds no proof,
+  private declaration or unexposed body.
+- A file that is refused with another message fails the test, and so does Lean ended by a signal.
+- For a program that reads everything, such as an audit, use `dp_lean_report`.
+
 ### What a Lean check can reach
 
 These are the boundaries as enforced, each with the fixture case that shows it.

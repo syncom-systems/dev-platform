@@ -7,6 +7,9 @@ Added:
   crate is really built. Every launcher-delivered Rust profile ships it.
 - `dp_source_overlay`: a copy of a set of source files in which some are replaced, for tests that must fail on a changed
   source.
+- `dp_lean_test` (verify profile): runs Lean on one file against the libraries it depends on and tests the verdict. Lean
+  must accept the file, or refuse it with a given message. Of a sealed library the file reads the exported view only, and
+  with `evaluates` also the compiled code. A project can so test what its interfaces allow and what they refuse.
 
 Changed:
 - `--audit` reads the version of a rustc that no compile has used yet from the toolchain repository it belongs to. It
