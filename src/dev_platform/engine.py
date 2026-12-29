@@ -73,7 +73,9 @@ def git_changed(root: Path, *, base: str | None = None, staged: bool = False) ->
 
     # `git diff` refreshes (and rewrites) the index, with or without --no-optional-locks: a read-only command
     # of the platform must not change Git metadata, so git works on a private copy of the index outside the
-    # repository.
+    # repository. The copy keeps the index's modification time: Git re-reads a file whose recorded time is not
+    # older than the index's, and with a newer time on the copy it would trust the size and the time of a file
+    # rewritten in the second it was last added, and report it unchanged.
     scratch = tempfile.TemporaryDirectory(prefix="dp-git-")
     env = dict(os.environ)
     idx = subprocess.run(
@@ -84,7 +86,7 @@ def git_changed(root: Path, *, base: str | None = None, staged: bool = False) ->
         src = Path(root) / idx.stdout.strip()
         copy = Path(scratch.name) / "index"
         if src.is_file():
-            shutil.copyfile(src, copy)
+            shutil.copy2(src, copy)
         env["GIT_INDEX_FILE"] = str(copy)
 
     def run(*args: str) -> list[str] | None:

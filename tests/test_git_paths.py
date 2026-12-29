@@ -2,6 +2,7 @@
 project-relative, everything else unknown impact. Temporary git fixtures only."""
 
 import argparse
+import os
 import subprocess
 import tomllib
 import unittest
@@ -64,6 +65,16 @@ class Fixture(unittest.TestCase):
 
 
 class RootProjectTest(Fixture):
+    def test_a_file_rewritten_in_the_second_it_was_added_is_changed(self):
+        d = self.repo(["dev-platform.toml", "src/x.py"])
+        added = (d / "src/x.py").stat().st_mtime_ns - 60 * 10**9
+        os.utime(d / "src/x.py", ns=(added, added))
+        self.git(d, "add", "src/x.py")
+        (d / "src/x.py").write_text("2")
+        for path in (d / "src/x.py", d / ".git/index"):
+            os.utime(path, ns=(added, added))
+        self.assertEqual(changed(d, base="main"), ("src/x.py",))
+
     def test_repository_root_base_and_staged_are_unchanged(self):
         d = self.repo(["dev-platform.toml", "src/x.py", "docs/a.md"])
         (d / "src/x.py").write_text("2")

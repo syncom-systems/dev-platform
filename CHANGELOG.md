@@ -9,6 +9,10 @@ Changed:
 - The proof gate accepts the program that Lean 4.37 attaches to `T.ctorIdx` of a type with several constructors, and only
   that program: both bodies are compared.
 
+Fixed:
+- `check --base` and `check --staged` report a file rewritten, to the same size, in the second it was last added. Git
+  was asked on a copy of its index that carried a new time, and then trusted the file's size and time.
+
 Removed:
 - `@dp_lean_4_31`, and the `lean` attribute of the Lean rules. Every Lean rule uses the release's Lean.
 
