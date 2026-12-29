@@ -42,7 +42,8 @@ A `decl` line carries the constant's name, module and kind, and by kind:
                derives from an inductive type (`casesOn`, `recOn`, `noConfusion`, a recursor), whether it is a
                lemma Lean states by itself about a match or a definition (`lemma`), the generated
                constants its body names (`internals`), and what makes a constant something other than a checked definition: `axiom`, `opaque`, `unsafe`,
-               `partial`, `implemented_by`, `extern`
+               `partial`, `implemented_by`, `extern`; or, in place of `implemented_by` and `unsafe`,
+               `constructor_tag` for the program Lean derives for `T.ctorIdx` (`readsConstructorTag`)
 
 The file judges nothing. What is allowed is decided by the reader of these lines.
 -/
@@ -350,14 +351,36 @@ def equated (env : Environment) (within : Name → Bool) (statement : Expr) :
 def names (xs : Array Name) : Json :=
   Json.arr ((xs.map toString).qsort (· < ·) |>.map Json.str)
 
+/-- Whether `T.ctorIdx` and the program attached to it are the ones Lean derives for an inductive type `T` with several
+constructors: the function gives each constructor its position, and the program reads the constructor's tag, which is
+that position. Both bodies are compared whole, so it does not matter who wrote them. -/
+def readsConstructorTag (env : Environment) (type : Name) : Bool := Id.run do
+  let some (.inductInfo t) := env.find? type | return false
+  let some (.defnInfo index) := env.find? (.str type "ctorIdx") | return false
+  let some (.defnInfo program) := env.find? (.str index.name "_impl") | return false
+  if t.numCtors < 2 || Compiler.LCNF.isRuntimeBuiltinType type then return false
+  if Compiler.getImplementedBy? env index.name != some program.name || program.type != index.type then return false
+  let cases := index.value.getLambdaBody
+  let arguments := cases.getAppArgs
+  let before := t.numParams + 1 + t.numIndices
+  let positions := (arguments.extract (before + 1) arguments.size).map (·.getLambdaBody)
+  let tag := program.value.getLambdaBody
+  return cases.isAppOf (mkCasesOnName type) && arguments[before]? == some (.bvar 0) &&
+    positions == (Array.range t.numCtors).map mkRawNatLit &&
+    tag.isAppOfArity ``getObjTagNat 2 && tag.appArg! == .bvar 0
+
 def markers (env : Environment) (n : Name) (ci : ConstantInfo) : Array String := Id.run do
   let mut out : Array String := #[]
+  let derived := match n with
+    | .str (.str type "ctorIdx") "_impl" | .str type "ctorIdx" => readsConstructorTag env type
+    | _ => false
+  if derived then out := out.push "constructor_tag"
   if ci matches .axiomInfo _ then out := out.push "axiom"
   if ci matches .opaqueInfo _ then out := out.push "opaque"
   if ci matches .quotInfo _ then out := out.push "quot"
-  if ci.isUnsafe then out := out.push "unsafe"
+  if ci.isUnsafe && !derived then out := out.push "unsafe"
   if ci.isPartial then out := out.push "partial"
-  if (Compiler.getImplementedBy? env n).isSome then out := out.push "implemented_by"
+  if (Compiler.getImplementedBy? env n).isSome && !derived then out := out.push "implemented_by"
   if isExtern env n then out := out.push "extern"
   return out
 
@@ -459,9 +482,9 @@ unsafe def main (args : List String) : IO UInt32 := do
         ("opens", names opened), ("imports", names imported)]).compress
   let mut decls : Array (Name × ConstantInfo × Name) := #[]
   let mut matchers : Std.HashSet Name := {}
-  for (n, _) in env.constants.map₁.toList do
+  for (n, _) in env.constants.map₁ do
     if (Meta.Match.Extension.getMatcherInfo? env n).isSome then matchers := matchers.insert (privateToUserName n)
-  for (n, ci) in env.constants.map₁.toList do
+  for (n, ci) in env.constants.map₁ do
     let some idx := env.getModuleIdxFor? n | continue
     let module := moduleNames[idx.toNat]!
     if wanted.contains module then decls := decls.push (n, ci, module)

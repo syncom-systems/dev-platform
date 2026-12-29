@@ -38,8 +38,8 @@ def sameOrStatement (exported full : ConstantInfo) : Bool :=
   exported.type == full.type && exported.levelParams == full.levelParams &&
   match exported, full with
   | .axiomInfo v, .axiomInfo w => v.isUnsafe == w.isUnsafe
-  -- a partial definition (the compiler's copy of a recursive one) is exported as unsafe by Lean 4.35 and not by
-  -- 4.31; what an importer proves with it is replayed against the full view, where it is partial
+  -- a partial definition (the compiler's copy of a recursive one) may be exported as unsafe; what an importer proves
+  -- with it is replayed against the full view, where it is partial
   | .axiomInfo v, .defnInfo w => w.safety == .partial || v.isUnsafe == (w.safety == .unsafe)
   | .axiomInfo v, .thmInfo _ => !v.isUnsafe
   | .axiomInfo v, .opaqueInfo w => v.isUnsafe == w.isUnsafe
@@ -63,7 +63,6 @@ unsafe def fullModule (olean : System.FilePath) : IO ModuleData := do
   let some (data, _) := parts[2]? | throw (IO.userError s!"{olean}: the private part was not read")
   return data
 
-set_option linter.deprecated false in -- `Environment.replay` has another name in Lean 4.35 and not in 4.31
 unsafe def main (args : List String) : IO UInt32 := do
   let [moduleName] := args | throw (IO.userError "usage: kernel_replay.lean Module")
   let module := moduleName.toName
@@ -82,7 +81,7 @@ unsafe def main (args : List String) : IO UInt32 := do
           throw (IO.userError s!"{name}: the public part of {module} does not say what the module holds")
       | none => throw (IO.userError s!"{name}: in the public part of {module} and not in the module")
   let imported ← importModules data.imports {} (trustLevel := 0)
-  let _ ← imported.replay constants
+  let _ ← imported.toKernelEnv.replay constants
   for name in data.constNames, info in data.constants do
     if let some used := info.type.getUsedConstants.find? ofAProgram then
       throw (IO.userError s!"{name} is a program of the compiler or the world (its type names {used}): not allowed in the suite")

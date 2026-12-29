@@ -323,14 +323,12 @@ class Validation(unittest.TestCase):
         prof = MANIFEST["profiles"][VERIFY]
         tools = prof["tools"]
         decl = B.verify_declaration(prof, "//dev_platform:verify.bzl")
-        self.assertEqual(B.lean_toolchains(prof), ["lean", "lean-4.31"])
-        self.assertTrue(tools["lean-4.31"]["purpose"])
-        for name in ["lean", "lean-4.31", *B.lean_packages(prof)]:
+        self.assertEqual(decl.count("verify.lean("), 1)
+        for name in ["lean", *B.lean_packages(prof)]:
             self.assertIn(f'version = "{tools[name]["version"]}"', decl, name)
             self.assertIn(tools[name]["source"]["linux-x86_64"]["sha256"], decl)
-        # Mathlib sees every library of the packages it needs, transitively, and is built by Lean 4.31
+        # Mathlib sees every library of the packages it needs, transitively
         line = next(x for x in decl.splitlines() if 'name = "dp_leanpkg_mathlib"' in x)
-        self.assertIn('lean = "dp_lean_4_31"', line)
         self.assertIn("maxSynthPendingDepth=3", line)
         for lib in (
             "Batteries",
@@ -339,11 +337,12 @@ class Validation(unittest.TestCase):
             "ProofWidgets",
             "Plausible",
             "ImportGraph",
+            "ImportGraphLake",
             "LeanSearchClient",
         ):
             self.assertIn(f'\\"{lib}\\": \\"dp_leanpkg_', line)
-        # Aeneas's library is the pinned Aeneas's
-        self.assertEqual(tools["leanpkg-aeneas"]["version"], tools["aeneas"]["version"])
+        # Aeneas's library was admitted with the pinned Aeneas
+        self.assertEqual(tools["leanpkg-aeneas"]["aeneas"], tools["aeneas"]["version"])
 
     def test_lean_package_rules_are_enforced(self):
         def problems(edit):
@@ -351,18 +350,25 @@ class Validation(unittest.TestCase):
             edit(bad["profiles"][VERIFY]["tools"])
             return B.validate_profile(bad, VERIFY)
 
-        def drop_packages(t):
-            for k in [k for k in t if k.startswith("leanpkg-")]:
-                del t[k]
-
-        self.assertTrue(any("pinned only with a Lean package" in p for p in problems(drop_packages)))
         self.assertTrue(
-            any("does not pin" in p for p in problems(lambda t: t["leanpkg-qq"].update(lean="4.30.0")))
+            any("is a second Lean" in p for p in problems(lambda t: t.update({"lean-4.31": dict(t["lean"])})))
+        )
+        self.assertTrue(
+            any("the profile pins" in p for p in problems(lambda t: t["leanpkg-qq"].update(lean="4.30.0")))
         )
         self.assertTrue(
             any(
-                "library of the pinned Aeneas" in p
-                for p in problems(lambda t: t["leanpkg-aeneas"].update(version="other"))
+                "admitted with the pinned Aeneas" in p
+                for p in problems(lambda t: t["leanpkg-aeneas"].update(aeneas="other"))
+            )
+        )
+        # a library of another commit than the Aeneas build says how the two differ
+        self.assertTrue(
+            any(
+                "needs aeneas_difference" in p
+                for p in problems(
+                    lambda t: t["leanpkg-aeneas"].update(version="other", aeneas_difference=None)
+                )
             )
         )
         self.assertTrue(
@@ -371,7 +377,6 @@ class Validation(unittest.TestCase):
                 for p in problems(lambda t: t["leanpkg-qq"].update(lean_libs=["Aesop"]))
             )
         )
-        self.assertTrue(any("purpose" in p for p in problems(lambda t: t["lean-4.31"].pop("purpose"))))
         self.assertTrue(
             any(
                 "one source for every host" in p

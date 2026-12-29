@@ -2,7 +2,7 @@ load("@rules_rust//cargo:defs.bzl", "cargo_build_script")
 load("@rules_rust//dev_platform:verify.bzl", "dp_aeneas_lean", "dp_charon_llbc", "dp_golden_test", "dp_lean_library", "dp_lean_report")
 load("@rules_rust//rust:defs.bzl", "rust_library")
 
-# Rust -> Charon (LLBC) -> Aeneas (Lean model) -> Lean 4.31 against Aeneas's library: no rustup, no Cargo, no Lake
+# Rust -> Charon (LLBC) -> Aeneas (Lean model) -> Lean against Aeneas's library: no rustup, no Cargo, no Lake
 
 rust_library(name = "arith", srcs = ["arith.rs"], crate_root = "arith.rs", edition = "2021")
 
@@ -39,7 +39,6 @@ dp_lean_library(
     src_root = "money_model",
     modules = {"Money": []},
     deps = ["@dp_leanpkg_aeneas//:Aeneas"],
-    lean = "@dp_lean_4_31//:toolchain",
     tags = ["manual"],
 )
 
@@ -49,7 +48,6 @@ dp_lean_library(
     src_root = "user_model",
     modules = {"User": []},
     deps = ["@dp_leanpkg_aeneas//:Aeneas"],
-    lean = "@dp_lean_4_31//:toolchain",
     tags = ["manual"],
 )
 
@@ -74,7 +72,6 @@ dp_lean_library(
     src_root = "arith_model",
     modules = {"Arith": []},
     deps = ["@dp_leanpkg_aeneas//:Aeneas"],
-    lean = "@dp_lean_4_31//:toolchain",
     tags = ["manual"],
 )
 
@@ -83,7 +80,6 @@ dp_lean_library(
     srcs = ["ArithProofs.lean"],
     modules = {"ArithProofs": []},
     deps = [":arith_check"],
-    lean = "@dp_lean_4_31//:toolchain",
     tags = ["manual"],
 )
 
@@ -92,7 +88,6 @@ dp_lean_report(
     name = "arith_audit",
     src = "ArithAudit.lean",
     deps = [":arith_proofs"],
-    lean = "@dp_lean_4_31//:toolchain",
     tags = ["manual"],
 )
 
@@ -104,7 +99,6 @@ dp_lean_library(
     srcs = ["ArithFalse.lean"],
     modules = {"ArithFalse": []},
     deps = [":arith_check"],
-    lean = "@dp_lean_4_31//:toolchain",
     tags = ["manual"],
 )
 
@@ -113,7 +107,6 @@ dp_lean_library(
     name = "uses_lake",
     srcs = ["UsesLake.lean"],
     modules = {"UsesLake": []},
-    deps = ["@dp_lean_4_31//:Lake", "@dp_leanpkg_importgraph//:ImportGraph.Util.CurrentModule"],
-    lean = "@dp_lean_4_31//:toolchain",
+    deps = ["@dp_lean//:Lake", "@dp_leanpkg_importgraph//:ImportGraphLake.CurrentModule"],
     tags = ["manual"],
 )

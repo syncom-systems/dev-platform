@@ -126,7 +126,7 @@ The authority for `qualification/criteria.json`. Hosts: `macos` is macOS arm64, 
 | `bindings` | a PyO3 extension imported by a `py_test` and an abi3 wheel installed and imported in the pinned CPython; UniFFI bindings generated and loaded | macos, linux |
 | `mobile` | iOS device and simulator libraries with Mach-O platform checked and an XCFramework; Android libraries for arm64-v8a and x86_64 with ELF machine and 16 KB pages checked, and an AAR | iOS: macos; Android: macos, linux |
 | `no-cargo` | build script and `genrule` running `cargo`/`$CARGO`, a crate_universe extension, a repository rule running `cargo`, `--repo_env=CARGO=…`, `cargo` first on `PATH`, Charon's nightly: each refused or the run not verified with the attempt recorded; `dev-platform no-cargo` flags a Cargo invocation in source | macos, linux |
-| `verification-toolchains` | Kani, TLC/Apalache, Lean 4.35 and 4.31 with Mathlib, Verus, Charon/Aeneas: positives and negatives; a project's own toolchain declaration refused | macos, linux |
+| `verification-toolchains` | Kani, TLC/Apalache, Lean with Mathlib, Verus, Charon/Aeneas: positives and negatives; a project's own toolchain declaration refused | macos, linux |
 | `lean-boundaries` | an undeclared import and `import Lake` fail; elaboration-time network fails; without user namespaces the check is refused | macos, linux (refusal: linux) |
 | `retention` | the release's retained assets equal the manifest's pins and licences; a build with upstream unreachable fetches the pinned bytes | macos, linux |
 | `host-prerequisites` | the pinned Xcode selected beside another, without changing `xcode-select`; a clean install from the tap without `brew trust` | Xcode: macos; tap: macos, linux |
