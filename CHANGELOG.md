@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+## 0.25.0
 Changed:
 - The verify profile has one Lean, 4.37.1, the newest version that Mathlib and Aeneas's library are both published for.
   It replaces 4.35.0 and, for Mathlib and Aeneas's library, 4.31.0. With it move Mathlib (v4.37.1) and the packages it
