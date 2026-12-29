@@ -326,15 +326,9 @@ def _verify_impl(module_ctx):
             cargo_stub = t.cargo_stub,
         )
         _charon_toolchains(name = "dp_charon_toolchains", charon = "dp_charon")
-    repos = {}
     for t in lean:
-        if t.repo in repos:
-            fail("dev-platform: two Lean toolchains named {}".format(t.repo))
-        repos[t.repo] = t.version
-        _lean(name = t.repo, version = t.version, sources = t.sources)
+        _lean(name = "dp_lean", version = t.version, sources = t.sources)
     for t in lean_package:
-        if t.lean not in repos:
-            fail("dev-platform: Lean package {} needs the Lean {}, which the release does not declare".format(t.name, t.lean))
         _lean_package(
             name = t.name,
             package = t.package,
@@ -345,12 +339,10 @@ def _verify_impl(module_ctx):
             libs = t.libs,
             deps = t.deps,
             options = t.options,
-            lean = t.lean,
-            lean_version = repos[t.lean],
         )
     for t in verus:
         _verus(name = "dp_verus", version = t.version, rustc = t.rustc, sources = t.sources)
-    if len(kani) > 1 or len(tla) > 1 or len(verus) > 1 or len(charon) > 1:
+    if len(kani) > 1 or len(tla) > 1 or len(lean) > 1 or len(verus) > 1 or len(charon) > 1:
         fail("dev-platform: one declaration of each verification toolchain (the release's)")
     for t in kani:
         _kani(name = "dp_kani", version = t.version, nightly_version = t.nightly_version, bundle = t.bundle, nightly = t.nightly)
@@ -378,7 +370,6 @@ verify = module_extension(
         "lean": tag_class(attrs = {
             "version": attr.string(mandatory = True),
             "sources": attr.string(mandatory = True),
-            "repo": attr.string(default = "dp_lean"),
         }),
         "lean_package": tag_class(attrs = {
             "name": attr.string(mandatory = True),
@@ -391,7 +382,6 @@ verify = module_extension(
             "libs": attr.string_list(mandatory = True),
             "deps": attr.string(mandatory = True),
             "options": attr.string_list(),
-            "lean": attr.string(mandatory = True),
         }),
         "charon": tag_class(attrs = {
             "version": attr.string(mandatory = True),
@@ -669,7 +659,6 @@ LeanInfo = provider(
         "rejected": "whether this is a negative control, which its consumer checks had to reject",
         "roots": "depset of LEAN_PATH roots (exec paths) holding them",
         "modules": "the module names this library defines",
-        "lean_version": "the version of the Lean that compiled them",
         "project_modules": "depset of the modules, of this library and its dependencies, that are not a release package's",
     },
 )
@@ -682,12 +671,11 @@ LeanConsumerCheckInfo = provider(
         "command": "the command: it takes the names of the modules to check and ends with the line `consumer: ok`",
         "oleans": "depset of the compiled files of that module and its imports",
         "roots": "depset of LEAN_PATH roots holding them",
-        "lean_version": "the version of the Lean that compiled them",
     },
 )
 
 LeanToolchainInfo = provider(
-    doc = "One of the release's pinned Lean toolchains.",
+    doc = "The release's Lean.",
     fields = {"lean": "the lean binary", "files": "depset of its files", "version": "its version"},
 )
 
@@ -696,11 +684,9 @@ LeanToolchainInfo = provider(
 _RELEASE_REPOS = Label("//dev_platform:verify.bzl").workspace_name + "+verify+"
 
 def _release_lean_repo(label, what):
-    # the release's Lean repositories only ("<rules_rust>+verify+dp_lean[_M_m]"): a Lean a project declared would carry
-    # a self-declared version past the same-Lean check
-    repo = label.workspace_name
-    if repo != _RELEASE_REPOS + "dp_lean" and not repo.startswith(_RELEASE_REPOS + "dp_lean_"):
-        fail("dev-platform: {} {}; only the release's Lean repositories may (ADR 0029)".format(label, what))
+    # the release's Lean repository only ("<rules_rust>+verify+dp_lean")
+    if label.workspace_name != _RELEASE_REPOS + "dp_lean":
+        fail("dev-platform: {} {}; only the release's Lean repository may (ADR 0029)".format(label, what))
 
 def _lean_toolchain_impl(ctx):
     _release_lean_repo(ctx.label, "declares a Lean")
@@ -708,7 +694,7 @@ def _lean_toolchain_impl(ctx):
 
 dp_lean_toolchain = rule(
     implementation = _lean_toolchain_impl,
-    doc = "Declared by the release's Lean repositories (@dp_lean, @dp_lean_<major>_<minor>); not for projects.",
+    doc = "Declared by the release's Lean repository (@dp_lean); not for projects.",
     attrs = {
         "lean": attr.label(allow_single_file = True, mandatory = True),
         "files": attr.label(mandatory = True),
@@ -717,11 +703,7 @@ dp_lean_toolchain = rule(
 )
 
 # a module of the module system (`module` header) compiles to these parts, all of which an importer may read
-def _module_parts(lean):
-    parts = [".olean", ".olean.server", ".olean.private", ".ir"]
-
-    # Lean 4.31 does not write it, 4.35 does: without it, code that a definition's compilation split off is not found
-    return parts + ([".ir.sig"] if int(lean.version.split(".")[1]) >= 35 else [])
+_MODULE_PARTS = [".olean", ".olean.server", ".olean.private", ".ir", ".ir.sig"]
 
 def _module_path(module):
     return module.replace(".", "/")
@@ -753,16 +735,6 @@ def _lean_options(label, options):
                 fail("{}: the Lean option {} is not allowed: it weakens the check (ADR 0029)".format(label, name))
     return options
 
-def _same_lean(label, lean, deps):
-    for d in deps:
-        if d[LeanInfo].lean_version != lean.version:
-            fail("{}: {} was compiled by Lean {}, this target uses Lean {}".format(
-                label,
-                d.label,
-                d[LeanInfo].lean_version,
-                lean.version,
-            ))
-
 # A resource set takes no parameter, so there is one size. It is more than half of what Bazel gives local actions on a
 # 48 GB machine (two thirds of its memory). A machine with less than this still runs the action, but nothing beside it.
 def _lean_heavy_resources(_os, _inputs):
@@ -774,9 +746,9 @@ def _lean_compile(ctx, lean, src, module, module_system, outs, inputs, lean_path
     imports' compiled files are inputs, so an undeclared import fails."""
     flags = ["-DwarningAsError=true"] if warnings_as_errors else []
     flags += ["-D" + o for o in options]  # checked by _lean_options
-    # Lean 4.31 reads the parts it finds. 4.35 asks for every part it expects, unless a setup file says which to read
+    # Lean asks for every part it expects, unless a setup file says which to read
     setup = []
-    if exported_only and int(lean.version.split(".")[1]) >= 35:
+    if exported_only:
         setup = [ctx.actions.declare_file(outs[0].basename + ".setup.json", sibling = outs[0])]
         ctx.actions.write(setup[0], json.encode({
             "name": module,
@@ -814,9 +786,9 @@ def _lean_compile(ctx, lean, src, module, module_system, outs, inputs, lean_path
         progress_message = "Checking Lean module {} (Lean {})".format(module, lean.version),
     )
 
-def _module_outputs(ctx, lean, prefix, module, module_system):
+def _module_outputs(ctx, prefix, module, module_system):
     base = "{}/{}".format(prefix, _module_path(module))
-    return [ctx.actions.declare_file(base + ext) for ext in (_module_parts(lean) if module_system else [".olean"])]
+    return [ctx.actions.declare_file(base + ext) for ext in (_MODULE_PARTS if module_system else [".olean"])]
 
 def _closure(module, graph, memo):
     # transitive imports within the library, iteratively (Starlark has no recursion)
@@ -902,13 +874,6 @@ def _consumer_checks(ctx, lean, deps, graph, files, root):
     stamps = []
     for label in sorted(by_label):
         check = by_label[label]
-        if check.lean_version != lean.version:
-            fail("{}: the consumer check {} was compiled by Lean {}, this library by Lean {}".format(
-                ctx.label,
-                label,
-                check.lean_version,
-                lean.version,
-            ))
         base = "{}.consumer_checks/{}".format(ctx.label.name, len(stamps))
         program = ctx.actions.declare_file(base + ".lean")
         ctx.actions.write(program, "".join(["import {}\n".format(m) for m in [check.module] + sorted(graph)]) +
@@ -932,9 +897,8 @@ def _consumer_checks(ctx, lean, deps, graph, files, root):
     return checks, stamps
 
 def _lean_library_impl(ctx):
-    lean, graph = ctx.attr.lean[LeanToolchainInfo], ctx.attr.modules
+    lean, graph = ctx.attr._lean[LeanToolchainInfo], ctx.attr.modules
     deps = ctx.attr.deps + ctx.attr.unsealed_deps
-    _same_lean(ctx.label, lean, deps)
     for d in deps:
         if d[LeanInfo].rejected:
             fail("{} is a negative control of a consumer check: no library may depend on it".format(d.label))
@@ -965,7 +929,7 @@ def _lean_library_impl(ctx):
                                    [d[LeanInfo].oleans for d in ctx.attr.unsealed_deps])
     dep_roots = depset(transitive = [d[LeanInfo].roots for d in deps])
     out_dir = "_lean/" + (ctx.attr.out_dir or ctx.label.name)
-    outs = {m: _module_outputs(ctx, lean, out_dir, m, m in ctx.attr.module_system) for m in graph}
+    outs = {m: _module_outputs(ctx, out_dir, m, m in ctx.attr.module_system) for m in graph}
     exported = {m: outs[m][:1] if ctx.attr.sealed else outs[m] for m in graph}
     withheld = _withheld(ctx, graph, outs)
     root, memo = None, {}
@@ -1011,18 +975,12 @@ def _lean_library_impl(ctx):
             rejected = bool(ctx.attr.consumer_check_rejects),
             roots = depset([root] if root else [], transitive = [dep_roots]),
             modules = graph.keys(),
-            lean_version = lean.version,
             project_modules = depset(graph.keys(), transitive = [d[LeanInfo].project_modules for d in deps]),
         ),
     ]
 
 _LEAN_ATTR = {
-    "lean": attr.label(
-        default = "@dp_lean//:toolchain",
-        providers = [LeanToolchainInfo],
-        cfg = "exec",
-        doc = "the release's Lean to use: @dp_lean//:toolchain (the default) or another pinned one",
-    ),
+    "_lean": attr.label(default = "@dp_lean//:toolchain", providers = [LeanToolchainInfo], cfg = "exec"),
 }
 
 dp_lean_library = rule(
@@ -1071,8 +1029,7 @@ with a `module` header. Dependencies (other libraries, the release's Lean packag
 )
 
 def _lean_consumer_check_rule_impl(ctx):
-    lean = ctx.attr.lean[LeanToolchainInfo]
-    _same_lean(ctx.label, lean, ctx.attr.deps)
+    lean = ctx.attr._lean[LeanToolchainInfo]
     oleans = depset(transitive = [d[LeanInfo].oleans for d in ctx.attr.deps])
     return [
         DefaultInfo(files = oleans),
@@ -1082,7 +1039,6 @@ def _lean_consumer_check_rule_impl(ctx):
             command = ctx.attr.command,
             oleans = oleans,
             roots = depset(transitive = [d[LeanInfo].roots for d in ctx.attr.deps]),
-            lean_version = lean.version,
         ),
     ]
 
@@ -1101,10 +1057,9 @@ and then fails; if there is none, it prints `consumer: ok`.""",
 )
 
 def _lean_module_impl(ctx):
-    lean = ctx.attr.lean[LeanToolchainInfo]
-    _same_lean(ctx.label, lean, ctx.attr.deps)
+    lean = ctx.attr._lean[LeanToolchainInfo]
     module = ctx.label.name
-    outs = _module_outputs(ctx, lean, "lib", module, ctx.attr.module_system)
+    outs = _module_outputs(ctx, "lib", module, ctx.attr.module_system)
     root = outs[0].path[:-len(_module_path(module) + ".olean")].rstrip("/")
     dep_oleans = depset(transitive = [d[LeanInfo].oleans for d in ctx.attr.deps])
     dep_roots = depset(transitive = [d[LeanInfo].roots for d in ctx.attr.deps])
@@ -1132,7 +1087,6 @@ def _lean_module_impl(ctx):
             rejected = False,
             roots = depset([root], transitive = [dep_roots]),
             modules = [module],
-            lean_version = lean.version,
             project_modules = depset(
                 [] if ctx.label.workspace_name.startswith(_RELEASE_REPOS + "dp_leanpkg_") else [module],
                 transitive = [d[LeanInfo].project_modules for d in ctx.attr.deps],
@@ -1153,8 +1107,7 @@ dp_lean_module = rule(
 )
 
 def _lean_report_impl(ctx):
-    lean = ctx.attr.lean[LeanToolchainInfo]
-    _same_lean(ctx.label, lean, ctx.attr.deps)
+    lean = ctx.attr._lean[LeanToolchainInfo]
     oleans = depset(transitive = [d[LeanInfo].oleans for d in ctx.attr.deps])
     roots = depset(transitive = [d[LeanInfo].roots for d in ctx.attr.deps])
     out = ctx.actions.declare_file(ctx.label.name + ".txt")
@@ -1212,8 +1165,7 @@ echo "dev-platform: as expected ($VERDICT) $TEXT"
 """
 
 def _lean_test_impl(ctx):
-    lean, module = ctx.attr.lean[LeanToolchainInfo], ctx.attr.module
-    _same_lean(ctx.label, lean, ctx.attr.deps)
+    lean, module = ctx.attr._lean[LeanToolchainInfo], ctx.attr.module
     if ctx.attr.rejects and ctx.attr.prints:
         fail("{}: rejects and prints exclude each other".format(ctx.label))
     text = ctx.attr.rejects or ctx.attr.prints
@@ -1223,7 +1175,7 @@ def _lean_test_impl(ctx):
     sealed = depset(transitive = [i.withheld for i in infos]).to_list()
     code = {m.module: [f for f in m.private if f.basename.endswith(".ir.sig")] + [f for f in m.private if f.basename.endswith(".ir")] for m in sealed} if ctx.attr.evaluates else {}
     flags, setup = [], []
-    if sealed and int(lean.version.split(".")[1]) >= 35:  # as in _lean_compile
+    if sealed:  # as in _lean_compile
         setup = [ctx.actions.declare_file(ctx.label.name + ".setup.json")]
         ctx.actions.write(setup[0], json.encode({
             "name": module,
@@ -1291,7 +1243,6 @@ def _lean_lake_impl(ctx):
             rejected = False,
             roots = depset([ctx.label.workspace_root + "/lake"]),
             modules = ["Lake"],
-            lean_version = ctx.attr.version,
             project_modules = depset(),
         ),
     ]
@@ -1368,8 +1319,7 @@ exit "$refused"
 """
 
 def _lean_replay_impl(ctx):
-    lean, info = ctx.attr.lean[LeanToolchainInfo], ctx.attr.library[LeanInfo]
-    _same_lean(ctx.label, lean, [ctx.attr.library])
+    lean, info = ctx.attr._lean[LeanToolchainInfo], ctx.attr.library[LeanInfo]
     modules = sorted(info.project_modules.to_list())
     for m in ctx.attr.heavy_modules:
         if m not in modules:
@@ -1400,8 +1350,7 @@ The proof gate does this for the library it judges; this rule is for modules tha
 )
 
 def _lean_proof_gate_report_impl(ctx):
-    lean, info = ctx.attr.lean[LeanToolchainInfo], ctx.attr.library[LeanInfo]
-    _same_lean(ctx.label, lean, [ctx.attr.library])
+    lean, info = ctx.attr._lean[LeanToolchainInfo], ctx.attr.library[LeanInfo]
     if info.rejected:
         fail("{} is a negative control of a consumer check, not a suite".format(ctx.attr.library.label))
     for relation, kind in ctx.attr.relations.items():
@@ -1431,20 +1380,19 @@ def _lean_proof_gate_report_impl(ctx):
         for what in ("problems", "statements", "definitions")
     ]
 
-    # the judge runs on the release's default Lean, whichever Lean the suite uses, and sees nothing of the suite but
-    # what the reading programs wrote
-    judge_lean, judge = ctx.attr._judge_lean[LeanToolchainInfo], ctx.attr._judge[LeanInfo]
+    # the judge sees nothing of the suite but what the reading programs wrote
+    judge = ctx.attr._judge[LeanInfo]
     ctx.actions.run_shell(
         command = _TRAP_SET + 'set -eu; stage="$4.src"; rm -rf "$stage"; mkdir -p "$stage"; cp "$2" "$stage/Judge.lean"; ' +
                   '"$1" {} --run "$stage/Judge.lean" "$3" "$4" "$5" "$6"; rm -rf "$stage"\n'.format(" ".join(_LEAN_GATE_LIMITS)) + _TRAP_CHECK,
-        arguments = [judge_lean.lean.path, ctx.file._judge_main.path, request.path, problems.path, statements.path, definitions.path],
+        arguments = [lean.lean.path, ctx.file._judge_main.path, request.path, problems.path, statements.path, definitions.path],
         inputs = depset(
             [ctx.file._judge_main, request] + [f for _, files in runs for f in files],
-            transitive = [judge_lean.files, judge.oleans],
+            transitive = [lean.files, judge.oleans],
         ),
-        tools = [judge_lean.lean],
+        tools = [lean.lean],
         outputs = [problems, statements, definitions],
-        env = {"LEAN_PATH": ":".join([_lean_library_path(judge_lean)] + judge.roots.to_list())},
+        env = {"LEAN_PATH": ":".join([_lean_library_path(lean)] + judge.roots.to_list())},
         execution_requirements = _LEAN_EXEC,
         mnemonic = "DpLeanProofGate",
         resource_set = _lean_gate_resources,
@@ -1468,7 +1416,6 @@ _dp_lean_proof_gate_report = rule(
         "_obligations": attr.label(default = "//dev_platform/lean_gate:specification_obligations.lean", allow_single_file = True),
         "_judge": attr.label(default = "//dev_platform/lean_gate:judge", providers = [LeanInfo]),
         "_judge_main": attr.label(default = "//dev_platform/lean_gate:judge.lean", allow_single_file = True),
-        "_judge_lean": attr.label(default = "@dp_lean//:toolchain", providers = [LeanToolchainInfo], cfg = "exec"),
     }, **_LEAN_ATTR),
 )
 
@@ -1582,7 +1529,6 @@ def dp_lean_proof_gate(
         relations = {},
         decisions = [],
         rejects = {},
-        lean = Label("@dp_lean//:toolchain"),
         **kwargs):
     """The proof gate of a Lean suite (docs/verification.md): a test, and `<name>_record`, which writes what it compares
     against.
@@ -1599,7 +1545,6 @@ def dp_lean_proof_gate(
       decisions: functions and predicates whose every outcome some input must reach.
       rejects: a negative control: the gate must refuse the suite for exactly these categories, each to a text one of
         its problems holds.
-      lean: the release's Lean the library uses.
       **kwargs: common attributes of the test.
     """
     tags = kwargs.pop("tags", [])
@@ -1610,7 +1555,6 @@ def dp_lean_proof_gate(
         theorems = theorems,
         relations = relations,
         decisions = decisions,
-        lean = lean,
         testonly = True,
         tags = ["manual"],
     )
@@ -1712,11 +1656,7 @@ def _lean_package_impl(rctx):
             elif p.basename.endswith(".lean"):
                 files.append(rel)
     lines = [
-        "# dev-platform (ADR 0029): Lean package {} {} for Lean {}, one target per module".format(
-            rctx.attr.package,
-            rctx.attr.version,
-            rctx.attr.lean_version,
-        ),
+        "# dev-platform (ADR 0029): Lean package {} {}, one target per module".format(rctx.attr.package, rctx.attr.version),
         'load("@rules_rust//dev_platform:verify.bzl", "dp_lean_module")',
         'package(default_visibility = ["//visibility:public"])',
         "",
@@ -1737,16 +1677,15 @@ def _lean_package_impl(rctx):
             elif top in deps:
                 labels.append("@{}//:{}".format(deps[top], m))
             elif top == "Lake":
-                labels.append("@{}//:Lake".format(rctx.attr.lean))
+                labels.append("@dp_lean//:Lake")
             elif top not in _LEAN_CORE:
                 fail("dev-platform: {} {} imports {}, from no package the release pins for it".format(rctx.attr.package, module, m))
-        lines.append("dp_lean_module(name = {}, src = {}, data = {}, module_system = {}, options = {}, lean = {}, deps = {})".format(
+        lines.append("dp_lean_module(name = {}, src = {}, data = {}, module_system = {}, options = {}, deps = {})".format(
             repr(module),
             repr("src/" + f),
             '[":package_data"]' if "include_str" in text else "[]",
             module_system,
             options,
-            repr("@{}//:toolchain".format(rctx.attr.lean)),
             repr(sorted({l: None for l in labels}.keys())),
         ))
     rctx.file("BUILD.bazel", "\n".join(lines) + "\n")
@@ -1763,8 +1702,6 @@ _lean_package = repository_rule(
         "libs": attr.string_list(mandatory = True),
         "deps": attr.string(mandatory = True),
         "options": attr.string_list(),
-        "lean": attr.string(mandatory = True),
-        "lean_version": attr.string(mandatory = True),
     },
 )
 

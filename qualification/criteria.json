@@ -931,7 +931,7 @@
         "verification-toolchains",
         "cold-cache"
       ],
-      "summary": "Kani, TLC and Apalache, Lean 4.35 and 4.31, Verus, Charon and Aeneas: every positive test",
+      "summary": "Kani, TLC and Apalache, Lean, Verus, Charon and Aeneas: every positive test",
       "steps": [
         {
           "name": "every test",
@@ -1106,7 +1106,7 @@
       "criteria": [
         "verification-toolchains"
       ],
-      "summary": "a check program evaluates the module system's definitions on both Leans, and dp_lean_replay accepts a checked library and refuses a proof that skipped the kernel",
+      "summary": "a check program evaluates the module system's definitions, and dp_lean_replay accepts a checked library and refuses a proof that skipped the kernel",
       "steps": [
         {
           "name": "evaluated and replayed",
@@ -1120,7 +1120,7 @@
             "exit": 0,
             "verified": true,
             "cargo_invocations": 0,
-            "tests_passed": 4
+            "tests_passed": 2
           }
         },
         {
@@ -1148,7 +1148,7 @@
       "criteria": [
         "verification-toolchains"
       ],
-      "summary": "an importer of a sealed Lean library reads its exported view only, on both Leans: private access is granted by name or refused, and the kernel still checks every part",
+      "summary": "an importer of a sealed Lean library reads its exported view only: private access is granted by name or refused, and the kernel still checks every part",
       "steps": [
         {
           "name": "clients, a granted import, a file outside the module system, replayed",
@@ -1162,7 +1162,7 @@
             "exit": 0,
             "verified": true,
             "cargo_invocations": 0,
-            "tests_passed": 4
+            "tests_passed": 2
           }
         },
         {
@@ -1170,8 +1170,7 @@
           "do": "bazel",
           "args": [
             "build",
-            "//leansealed:client",
-            "//leansealed:client_4_31"
+            "//leansealed:client"
           ],
           "expect": {
             "exit": 0,
@@ -1185,18 +1184,6 @@
           "args": [
             "build",
             "//leansealed:ungranted"
-          ],
-          "expect": {
-            "exit": "nonzero",
-            "output": "missing data file for module Sealed\\.Counter"
-          }
-        },
-        {
-          "name": "a private import nobody granted, Lean 4.31",
-          "do": "bazel",
-          "args": [
-            "build",
-            "//leansealed:ungranted_4_31"
           ],
           "expect": {
             "exit": "nonzero",
@@ -1240,7 +1227,7 @@
       "criteria": [
         "verification-toolchains"
       ],
-      "summary": "a check that a sealed Lean library carries runs over every library depending on it, on both Leans: it rejects exactly the control's declaration, and a rejected library cannot be read",
+      "summary": "a check that a sealed Lean library carries runs over every library depending on it: it rejects exactly the control's declaration, and a rejected library cannot be read",
       "steps": [
         {
           "name": "accepted clients, replayed, and the negative controls",
@@ -1249,14 +1236,13 @@
             "test",
             "--test_output=errors",
             "//leansealed:guarded_clients",
-            "//leansealed:peek_control",
-            "//leansealed:peek_control_4_31"
+            "//leansealed:peek_control"
           ],
           "expect": {
             "exit": 0,
             "verified": true,
             "cargo_invocations": 0,
-            "tests_passed": 2
+            "tests_passed": 1
           }
         },
         {
@@ -1308,7 +1294,7 @@
       "criteria": [
         "verification-toolchains"
       ],
-      "summary": "a test of Lean's verdict on one file over sealed libraries, on both Leans: accepted, refused with the named message, and evaluated with the compiled code; a control that is accepted or refused for another reason fails",
+      "summary": "a test of Lean's verdict on one file over sealed libraries: accepted, refused with the named message, and evaluated with the compiled code; a control that is accepted or refused for another reason fails",
       "steps": [
         {
           "name": "accepted, refused and evaluated files",
@@ -1322,7 +1308,7 @@
             "exit": 0,
             "verified": true,
             "cargo_invocations": 0,
-            "tests_passed": 6
+            "tests_passed": 3
           }
         },
         {

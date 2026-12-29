@@ -109,42 +109,40 @@ VERIFY_PROFILES = {"rust-aarch64-none-verify-bazel-9.3"}
 # digest) and the JDK that runs both (Adoptium's published checksums for the exact release)
 TLA = {"version": "1.7.4", "apalache": "0.62.3", "jdk": "jdk-21.0.13.1+2"}
 # Lean 4: the official release archive (GitHub's asset digest); no elan, Lake or Mathlib
-LEAN = {"version": "4.35.0", "assets": {"darwin-arm64": "darwin_aarch64", "linux-x86_64": "linux"}}
-# A second Lean, pinned only for the packages that need it: Aeneas's Lean library at the Aeneas release
-# (backends/lean/lean-toolchain) and the Mathlib it requires are built for 4.31.0
-LEAN_COMPAT = {"version": "4.31.0", "tool": "lean-4.31"}
+# The platform has one Lean, so its version is one that Mathlib and Aeneas's library are both published for.
+LEAN = {"version": "4.37.1", "assets": {"darwin-arm64": "darwin_aarch64", "linux-x86_64": "linux"}}
 # Lean packages, built by Bazel module by module (never by Lake) from source archives at pinned commits. GitHub
 # publishes no digest for a commit archive, so admission measures it. (tool, GitHub repository, commit, version,
 # Lake package, library roots, packages whose libraries it imports, Lean options its lakefile sets for them)
 LEAN_PACKAGES = [
-    ("leanpkg-batteries", "leanprover-community/batteries", "fa08db58b30eb033edcdab331bba000827f9f785",
-     "fa08db58b30e", "batteries", ["Batteries", "BatteriesRecycling"], [], []),
-    ("leanpkg-qq", "leanprover-community/quote4", "f46324995fca5f0483b742e4eb4daec7f4ee50d2",
-     "f46324995fca", "Qq", ["Qq"], [], []),
-    ("leanpkg-aesop", "leanprover-community/aesop", "e3cb2f741431ce31bf73549fb52316a57368b06f",
-     "e3cb2f741431", "aesop", ["Aesop"], ["leanpkg-batteries"], []),
-    ("leanpkg-plausible", "leanprover-community/plausible", "63045536fe95024e6c18fc7b48e03f506701c5bc",
-     "63045536fe95", "plausible", ["Plausible"], [], []),
+    ("leanpkg-batteries", "leanprover-community/batteries", "18769424d1fbdc9c879be31a1c59d2f3aa5622b1",
+     "18769424d1fb", "batteries", ["Batteries"], [], []),
+    ("leanpkg-qq", "leanprover-community/quote4", "18f91fdfbd847b5caa9f53cab0431d61a070bb7e",
+     "18f91fdfbd84", "Qq", ["Qq"], [], []),
+    ("leanpkg-aesop", "leanprover-community/aesop", "ca855b22e68cfea2e5c1c10cc7df40ed293e1cc2",
+     "ca855b22e68c", "aesop", ["Aesop"], ["leanpkg-batteries"], []),
+    ("leanpkg-plausible", "leanprover-community/plausible", "a8bf4891aaf66ddc65658bd750547a9bf92d24e9",
+     "a8bf4891aaf6", "plausible", ["Plausible"], [], []),
     # its widgets' JavaScript is committed in the archive: npm is not needed
-    ("leanpkg-proofwidgets", "leanprover-community/ProofWidgets4", "24b0d9dc081c5423f8eec7e866c441e5184f29d9",
-     "v0.0.102", "proofwidgets", ["ProofWidgets"], [], []),
-    ("leanpkg-leansearchclient", "leanprover-community/LeanSearchClient", "c5d5b8fe6e5158def25cd28eb94e4141ad97c843",
-     "c5d5b8fe6e51", "LeanSearchClient", ["LeanSearchClient"], [], []),
-    ("leanpkg-importgraph", "leanprover-community/import-graph", "5c7542ed018c78194f1e2b903eaf6a792b74c03d",
-     "5c7542ed018c", "importGraph", ["ImportGraph"], [], []),
-    ("leanpkg-mathlib", "leanprover-community/mathlib4", "fabf563a7c95a166b8d7b6efca11c8b4dc9d911f",
-     "v4.31.0", "mathlib", ["Mathlib"],
+    ("leanpkg-proofwidgets", "leanprover-community/ProofWidgets4", "b73b2425e20b658d63cd5ae2ed30be6348834470",
+     "v0.0.123", "proofwidgets", ["ProofWidgets"], [], []),
+    ("leanpkg-leansearchclient", "leanprover-community/LeanSearchClient", "bb1df0f7eae8bd95584b37b5f6bd33c6440d2e3c",
+     "bb1df0f7eae8", "LeanSearchClient", ["LeanSearchClient"], [], []),
+    ("leanpkg-importgraph", "leanprover-community/import-graph", "f0ec96a5dd1e6b3bc30b24b8d4a8654f44400fb4",
+     "f0ec96a5dd1e", "importGraph", ["ImportGraph", "ImportGraphLake"], [], []),
+    ("leanpkg-mathlib", "leanprover-community/mathlib4", "58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+     "v4.37.1", "mathlib", ["Mathlib"],
      ["leanpkg-batteries", "leanpkg-qq", "leanpkg-aesop", "leanpkg-plausible", "leanpkg-proofwidgets",
       "leanpkg-leansearchclient", "leanpkg-importgraph"],
      # mathlibLeanOptions without its `weak.` linters (they report; they do not change what is compiled)
      ["autoImplicit=false", "maxSynthPendingDepth=3", "pp.unicode.fun=true"]),
-    # the library Aeneas's Lean models import: the same commit as the Aeneas release
-    ("leanpkg-aeneas", "AeneasVerif/aeneas", "8d58d14ad655b3d871af1038c203c3f524ab4df9",
-     None, "aeneas", ["Aeneas", "AeneasMeta"], ["leanpkg-mathlib", "leanpkg-batteries"], []),
+    # the library Aeneas's Lean models import, at the commit for this Lean (AENEAS_LIBRARY_DIFFERENCE)
+    ("leanpkg-aeneas", "AeneasVerif/aeneas", "5a1b6eb7abc81e3ec82724c23a4b027d5b7c0a91",
+     "5a1b6eb7abc8", "aeneas", ["Aeneas", "AeneasMeta"], ["leanpkg-mathlib", "leanpkg-batteries"], []),
 ]  # fmt: skip
 # Commit archives are generated on request, so each is retained by the release named here, which carries a copy
 # under its licence (docs/artifact-retention.md); a later release keeps naming it while the pin is unchanged
-LEAN_PACKAGE_RETENTION = {"release": "0.18.0", "license": "Apache-2.0"}
+LEAN_PACKAGE_RETENTION = {"release": "0.25.0", "license": "Apache-2.0"}
 # Verus: the release archive (GitHub's asset digest); its rust_verify links Rust `rustc`'s driver (version.json)
 VERUS = {
     "release": "0.2026.10.18.7d82994",
@@ -153,7 +151,14 @@ VERUS = {
 }
 # Charon and Aeneas move as a pair (Aeneas's charon-pin); Charon's driver links the nightly its release names in
 # its rust-toolchain file. Release archives by GitHub's asset digests; the archives have no top directory.
-CHARON = {"release": "nightly-2026.09.04", "nightly": "2026-08-18", "aeneas": "nightly-2026.09.07-8d58d14"}
+CHARON = {"release": "nightly-2026.12.16", "nightly": "2026-11-25", "aeneas": "nightly-2026.12.25-e70d34e"}
+# Aeneas publishes a build a day, and none of the commit that moved its library to this Lean. Why the build of the
+# commit before it goes with that library; None when both are of one commit.
+AENEAS_LIBRARY_DIFFERENCE = (
+    "The library is of the next commit, 5a1b6eb7 (Update to Lean v4.37.1). Outside the Lean files that commit adds one "
+    "name to the names Aeneas escapes, assertInstancesCommuteLiftImpl: a Rust item of that name gives a model that Lean "
+    "refuses."
+)
 CHARON_ASSETS = {"darwin-arm64": "macos-aarch64", "linux-x86_64": "linux-x86_64"}
 JDK_HOSTS = {"darwin-arm64": ("mac", "aarch64", "/Contents/Home"), "linux-x86_64": ("linux", "x64", "")}
 NDK_INDEX = "https://dl.google.com/android/repository/repository2-3.xml"
@@ -312,7 +317,8 @@ def tla_sources() -> tuple[dict, dict, dict]:
     )
 
 
-def lean_sources(v: str = LEAN["version"]) -> dict[str, dict]:
+def lean_sources() -> dict[str, dict]:
+    v = LEAN["version"]
     assets = github_assets("leanprover/lean4", f"v{v}")
     out = {}
     for key, plat in LEAN["assets"].items():
@@ -334,12 +340,11 @@ def lean_packages() -> dict[str, dict]:
                   "release": LEAN_PACKAGE_RETENTION["release"]}  # fmt: skip
         retention.check_licence(data, {"upstream_url": url, **retain})  # refuses another licence
         src = {"url": url, "sha256": sha(data), "strip_prefix": prefix, "retain": retain}
-        version = version or CHARON["aeneas"]
         out[tool] = {
             "version": version,
             "revision": commit,
             "bazel_managed": True,
-            "lean": LEAN_COMPAT["version"],
+            "lean": LEAN["version"],
             "lean_package": package,
             "lean_libs": libs,
             "lean_deps": deps,
@@ -347,6 +352,12 @@ def lean_packages() -> dict[str, dict]:
             "purl": f"pkg:github/{repo}@{commit}",
             "source": {key: dict(src) for key in PLATFORMS},
         }
+    library = out["leanpkg-aeneas"]
+    library["aeneas"] = CHARON["aeneas"]
+    if AENEAS_LIBRARY_DIFFERENCE:
+        library["aeneas_difference"] = AENEAS_LIBRARY_DIFFERENCE
+    else:
+        library["version"] = CHARON["aeneas"]
     return out
 
 
@@ -431,7 +442,8 @@ def ruff_sources_and_binary(version: str) -> tuple[dict[str, dict], dict[str, st
         srcs[key] = {"url": f"{base}/{top}.tar.gz", "sha256": want, "strip": top, "into": "bin"}
         with tarfile.open(fileobj=__import__("io").BytesIO(data), mode="r:gz") as tar:
             f = tar.extractfile(f"{top}/ruff")
-            assert f is not None
+            if f is None:
+                raise SystemExit(f"ruff {version}: {top}.tar.gz has no {top}/ruff")
             binary[key] = sha(f.read())
     return srcs, binary
 
@@ -553,14 +565,6 @@ def build(prior: dict, measures: dict) -> dict:
                     "bazel_managed": True,
                     "purl": f"pkg:github/leanprover/lean4@v{LEAN['version']}",
                     "source": lean_sources(),
-                }
-                t[LEAN_COMPAT["tool"]] = {
-                    "version": LEAN_COMPAT["version"],
-                    "bazel_managed": True,
-                    "purpose": f"Aeneas {CHARON['aeneas']}'s Lean library and the Mathlib it requires are built for "
-                    f"Lean {LEAN_COMPAT['version']}; used only for them and the models they check",
-                    "purl": f"pkg:github/leanprover/lean4@v{LEAN_COMPAT['version']}",
-                    "source": lean_sources(LEAN_COMPAT["version"]),
                 }
                 t.update(lean_packages())
                 ch, ae = charon_sources()

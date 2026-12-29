@@ -121,7 +121,7 @@ counterexample (exit 12).
 
 | Pin | Version | Pinned by |
 |---|---|---|
-| `lean` | 4.35.0 | GitHub's asset digest for the official release archive (equal to NGA's independent pins) |
+| `lean` | 4.37.1 | GitHub's asset digest for the official release archive |
 
 Lean runs standalone from the release archive: the `lean` binary, its shared libraries and the compiled core
 library (`Init`, `Std`, `Lean`). There is no elan, no Lake and no package fetch, so a proof depends only on what
@@ -156,7 +156,7 @@ dp_golden_test(name = "audit_test", report = ":audit", golden = "register.golden
   errors is a first line only. What a proof rests on is shown by its axiom audit: a `dp_lean_report` that runs
   `#print axioms`, pinned with `dp_golden_test`. A proof whose audit lists `sorryAx`, or any axiom beyond
   `propext`, `Quot.sound` and `Classical.choice`, is not a proof.
-- **Only the release's Lean.** `dp_lean_toolchain` is accepted only in the release's Lean repositories. A
+- **Only the release's Lean.** `dp_lean_toolchain` is accepted only in the release's Lean repository. A
   project's own is refused by the authority check and at analysis.
 - **Cargo is trapped.** Lean can run processes while it elaborates, so each Lean action puts a recording `cargo`
   and `rustup` first on its `PATH` and fails if either ran.
@@ -280,16 +280,16 @@ These are the boundaries as enforced, each with the fixture case that shows it.
   import fails even when its output exists elsewhere in the output base (`//leanbad:undeclared`).
 
 **Lake's library is a declared dependency.**
-- Mathlib (`Mathlib.Tactic.Linter.TextBased`) and ImportGraph (`ImportGraph.Util.CurrentModule`) import
+- Mathlib (`Mathlib.Tactic.Linter.TextBased`) and ImportGraph (`ImportGraphLake.CurrentModule`) import
   modules of Lake's library, such as `Lake.Util.Casing`. Without them, `import Mathlib` and
   `import Mathlib.Tactic` would fail.
-- So each Lean repository moves Lake's compiled library to `lake/` and offers it as the target
-  `@dp_lean[_M_m]//:Lake`. A module reaches it only by declaring that target, through `LEAN_PATH` and the
+- So the Lean repository moves Lake's compiled library to `lake/` and offers it as the target
+  `@dp_lean//:Lake`. A module reaches it only by declaring that target, through `LEAN_PATH` and the
   sandbox, like any package.
 - Package modules that import Lake get the dependency automatically. A project's module declares it in `deps`
   (`//extract:uses_lake` does both).
 - Lake the build tool never runs: its binary is deleted. Only `dp_lean_toolchain` and `dp_lean_lake` in the
-  release's Lean repositories are accepted; a project's own is refused.
+  release's Lean repository are accepted; a project's own is refused.
 
 **Network.** Lean runs code while it elaborates (`#eval`, tactics, macros). Its actions carry `block-network`, so
 that code has no network (`//leanbad:network`: `curl` fails inside the check).
@@ -357,6 +357,9 @@ nothing while the suite has any other problem.
 | `statement` | what a registered theorem states differs from the recorded file |
 | `definition` | a definition or inductive type differs from the recorded file, was added or was removed |
 
+- **Programs Lean attaches itself.** For a type `T` with several constructors Lean derives `T.ctorIdx`, the position of a
+  value's constructor, and attaches a program that reads the constructor's tag. The gate compares both bodies whole and
+  accepts exactly those. Any other `implemented_by` or `unsafe` constant is refused, under that name too.
 - **The refusal says what to prove.** For a missing or different theorem it prints the exact statement owed.
 - **Cost.** One kernel check per module, each a cached action, so a change repeats it for that module and what depends
   on it. A module takes about as long to check again as its proofs took the kernel the first time.
@@ -368,22 +371,26 @@ nothing while the suite has any other problem.
 - **`rejects`** makes a target a negative control: the suite must be refused for exactly the named categories, each with
   the named text.
 
-The fixtures are `fixtures-real/verify/leangate`: five accepted suites (two also on Lean 4.31), and 23 with one defect
+The fixtures are `fixtures-real/verify/leangate`: six accepted suites, and 24 with one defect
 each that compile and must be refused for the stated reason. A new way to get a false or empty claim past the gate
 belongs there first.
 
-### More than one Lean, and Mathlib
+### One Lean, and Mathlib
 
-The owner ruled on 2026-12-07 that Lean versions may be pinned side by side when compatibility requires it, with
-4.35.0 as the default. Mathlib is an optional, pinned dependency under platform authority, and Lake may not bypass
-the platform's dependency, hermeticity or reproducibility requirements.
+The owner decided on 2026-12-29 that a release has one Lean: the newest stable version that both Mathlib and Aeneas's
+library are published for. This replaces the ruling of 2026-12-07, which allowed versions side by side. Mathlib is an
+optional, pinned dependency under platform authority, and Lake may not bypass the platform's dependency, hermeticity or
+reproducibility requirements.
 
 | Pin | Version | Why |
 |---|---|---|
-| `lean-4.31` | 4.31.0 | Aeneas nightly-2026.09.07-8d58d14's Lean library and the Mathlib it requires are built for 4.31.0 (`backends/lean/lean-toolchain`) |
-| `leanpkg-mathlib` | v4.31.0 (`fabf563a`) | required by Aeneas's library (`lake-manifest.json` at the Aeneas commit) |
+| `leanpkg-mathlib` | v4.37.1 (`58f6e1ab`) | the release for this Lean; required by Aeneas's library (`lake-manifest.json` at its commit) |
 | `leanpkg-batteries`, `-qq`, `-aesop`, `-plausible`, `-proofwidgets`, `-leansearchclient`, `-importgraph` | the commits in that manifest | what Mathlib imports |
-| `leanpkg-aeneas` | the pinned Aeneas's commit | the library Aeneas's models import; must be the pinned Aeneas's |
+| `leanpkg-aeneas` | `5a1b6eb7` | the library Aeneas's models import, at the commit for this Lean |
+
+**Moving to another Lean** moves Lean, Mathlib with its packages, Aeneas with its library, and Charon together. Aeneas
+publishes a build a day, so the library for a new Lean may be of a commit that has no build. The manifest then pins the
+build of the nearest commit and states in `aeneas_difference` what the two commits differ in outside the Lean files.
 
 **Admission.** GitHub publishes no digest for a commit archive, so admission measures each package's source
 archive at its pinned commit. Two independent downloads gave the same digests.
@@ -391,64 +398,55 @@ archive at its pinned commit. Two independent downloads gave the same digests.
 **Packages without Lake.** Lake never runs.
 - **One target per module.** Each package is a repository with one target per module (`dp_lean_module`). Its
   imports are read from the module's header, including the `module`, `public`, `meta` and `import all` forms.
-- **Bazel's cache is the cache.** Each module is compiled by its own action with the package's Lean, so the
+- **Bazel's cache is the cache.** Each module is compiled by its own action, so the
   "Mathlib cache" is Bazel's action cache, filled from pinned sources.
-- **Module system.** A module that uses it writes four files (`.olean`, `.olean.server`, `.olean.private` and
-  `.ir`). All four are declared, because an importer reads them.
+- **Module system.** A module that uses it writes five files (`.olean`, `.olean.server`, `.olean.private`, `.ir` and
+  `.ir.sig`). All five are declared, because an importer reads them.
 - **Options.** The Lean options a package's lakefile sets for compilation are pinned with it. For Mathlib these
   are `autoImplicit=false`, `maxSynthPendingDepth=3` and `pp.unicode.fun=true`. Its `weak.` linters report but
   change nothing, so they are not run.
 - **Package data.** A module that reads package files at elaboration (`include_str`, as ProofWidgets reads its
   committed JavaScript) gets the package's non-Lean files staged at their package paths. npm is never run.
-- **Same Lean throughout.** Libraries compiled by different Leans cannot be mixed: a dependency compiled by
-  another Lean is refused at analysis.
 - **Validation.** It refuses:
-  - an extra Lean that no package needs, or that has no stated purpose;
-  - a package whose Lean is not pinned;
+  - a second Lean;
+  - a package for another Lean than the pinned one;
   - a library in two packages;
   - a package with different sources per host;
-  - an Aeneas library that is not the pinned Aeneas's.
+  - an Aeneas library that was not admitted with the pinned Aeneas, or that is of another commit and does not say how the
+    two differ.
 
 A project imports what it uses from the release's extension. It may not declare one:
 
 ```starlark
 # MODULE.bazel
 verify = use_extension("@rules_rust//dev_platform:verify.bzl", "verify")
-use_repo(verify, "dp_lean_4_31", "dp_leanpkg_aeneas")    # or dp_leanpkg_mathlib, ...
+use_repo(verify, "dp_leanpkg_aeneas")    # or dp_leanpkg_mathlib, ...
 
 # BUILD.bazel: an Aeneas model checked by Lean, and a proof over it
 dp_lean_library(name = "arith_check", srcs = [":arith_model"], src_root = "arith_model",
-                modules = {"Arith": []}, deps = ["@dp_leanpkg_aeneas//:Aeneas"],
-                lean = "@dp_lean_4_31//:toolchain")
+                module_system = ["Arith"], modules = {"Arith": []}, deps = ["@dp_leanpkg_aeneas//:Aeneas"])
 dp_lean_library(name = "arith_proofs", srcs = ["ArithProofs.lean"], modules = {"ArithProofs": []},
-                deps = [":arith_check"], lean = "@dp_lean_4_31//:toolchain")
+                deps = [":arith_check"])
 ```
 
-A module of your own that has a `module` header is listed in `module_system`. A module in the module system that
+A module that has a `module` header, as every model Aeneas writes, is listed in `module_system`. A module in the module system that
 is not listed fails with a message saying so.
 
 ### Evidence for Lean packages
 
 These ran on macOS arm64, with real Bazel through the launcher.
 
-- **Repository generation.** Mathlib's repository has 8,170 module targets. Aeneas's import closure is 1,649
-  modules, of which 1,146 are Mathlib's. That equals an independent count over the same sources.
-- **Models type-check.** `Money.lean` (serde dependency) and `User.lean` (local dependency) type-check against
-  Aeneas's library. That build compiled the whole closure in 1,651 actions, about 7 minutes on 14 cores. The run
-  was verified with no Cargo invocations.
+- **Repository generation.** Mathlib's repository has 8,786 module targets. Aeneas's import closure is 1,793 modules, of
+  which 1,224 are Mathlib's.
+- **Models type-check.** `Money.lean` (serde dependency) and `User.lean` (local dependency) type-check against Aeneas's
+  library, in runs that are verified with no Cargo invocations.
 - **A proof over a model.** `arith::max` returns a value at least as large as both arguments
-  (`ArithProofs.lean`, proved with Aeneas's `scalar_tac`). Its axiom audit is `[propext, Quot.sound]`, so it has
-  no `sorryAx`.
+  (`ArithProofs.lean`, proved with Aeneas's `scalar_tac`). Its axiom audit is
+  `[propext, Classical.choice, Quot.sound]`, so it has no `sorryAx`.
 - **Negative.** A false theorem (`max a b = ok a`) fails with "unsolved goals".
 - **Linux.** `.github/workflows/verify-toolchains.yml` runs all of this through `tools/verify_fixture.py` on
-  ubuntu-24.04 (x86_64) and macos-15 (arm64), on GitHub's runners with empty caches. Run 47829906843 at 3d66624
-  passed on both:
-  - 13 tests;
-  - the models checked, with the proof and its audit;
-  - every negative failing for its stated reason;
-  - Cargo on Charon's nightly not verified, with 2 attempts recorded.
-
-  This is implementation evidence, not qualification.
+  ubuntu-24.04 (x86_64) and macos-15 (arm64), on GitHub's runners with empty caches, for every pull request that changes
+  the profile. This is implementation evidence, not qualification.
 
 ## Verus
 
@@ -495,9 +493,9 @@ dp_verus_test(name = "broken_rejected", verification = ":broken_verus", must_fai
 
 | Pin | Version | Pinned by |
 |---|---|---|
-| `charon` | nightly-2026.09.04 | GitHub's asset digest (equal to MCP-RE's pins) |
-| `rust-nightly-charon` | nightly-2026-08-18 (`rustc`, `rust-std`) | the Rust channel manifest of that date |
-| `aeneas` | nightly-2026.09.07-8d58d14 | GitHub's asset digest |
+| `charon` | nightly-2026.12.16 | GitHub's asset digest |
+| `rust-nightly-charon` | nightly-2026-11-25 (`rustc`, `rust-std`) | the Rust channel manifest of that date |
+| `aeneas` | nightly-2026.12.25-e70d34e | GitHub's asset digest |
 
 Charon and Aeneas are pinned as a pair: Aeneas reads the LLBC of its own Charon. `rust-nightly-charon` has one
 purpose, stated in the manifest: Charon's driver links its `rustc_driver`, and Charon is the only thing that uses

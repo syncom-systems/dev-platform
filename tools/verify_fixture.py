@@ -71,7 +71,6 @@ NEGATIVES = [
         r"declaration type mismatch",
     ),
     ("sealed lean library: a private import", "build", "//leansealed:ungranted", _PRIVATE),
-    ("sealed lean library: a private import, Lean 4.31", "build", "//leansealed:ungranted_4_31", _PRIVATE),
     (
         "sealed lean library: read in full unsaid",
         "build",
@@ -240,23 +239,22 @@ def main() -> int:
         names = ["test", *flags, "//lean:names_test"]
         step("positive: a lean report reads its declared file", names, "root", True, tests=1)
         other = ["test", *flags, "//leangate:other_rules"]
-        step("positive: module-system code evaluated, and replayed", other, "root", True, tests=4)
+        step("positive: module-system code evaluated, and replayed", other, "root", True, tests=2)
         sealed = ["test", *flags, "//leansealed:sealed"]
-        step("positive: sealed lean libraries, and replayed", sealed, "root", True, tests=4)
-        controls = ["//leansealed:peek_control", "//leansealed:peek_control_4_31"]
-        guarded = ["test", *flags, "//leansealed:guarded_clients", *controls]
-        step("positive: a library that carries a consumer check", guarded, "root", True, tests=2)
+        step("positive: sealed lean libraries, and replayed", sealed, "root", True, tests=2)
+        guarded = ["test", *flags, "//leansealed:guarded_clients", "//leansealed:peek_control"]
+        step("positive: a library that carries a consumer check", guarded, "root", True, tests=1)
         checks = ["test", *flags, "//leansealed:checks"]
-        step("positive: files that lean must accept or refuse", checks, "root", True, tests=6)
+        step("positive: files that lean must accept or refuse", checks, "root", True, tests=3)
         # another proof in a sealed module: that module is checked again, and nothing that imports it
         source = project / "leansealed" / "Sealed" / "Counter.lean"
         text = source.read_text()
         source.write_text(text.replace(*RESEALED))
-        clients = ["//leansealed:client", "//leansealed:client_4_31"]
-        step("positive: a private change", ["build", *flags, "--subcommands", *clients], "root", True)
+        client = ["build", *flags, "--subcommands", "//leansealed:client"]
+        step("positive: a private change", client, "root", True)
         checked = sorted(set(re.findall(r"action 'Checking Lean module (\S+) \(Lean (\S+)\)'", last_output)))
         ev["steps"][-1]["checked"] = [" ".join(c) for c in checked]
-        ev["steps"][-1]["passed"] &= [m for m, _ in checked] == ["Sealed.Counter"] * 2
+        ev["steps"][-1]["passed"] &= [m for m, _ in checked] == ["Sealed.Counter"]
         ok = ok and ev["steps"][-1]["passed"]
         source.write_text(text)
     if a.models != "no":

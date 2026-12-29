@@ -17,7 +17,7 @@ Projects with large suites wrote their own rules to avoid both, and could not mo
 2. **Private access is a grant in the build file.** `import_all` names the module and the sealed modules it may read in
    full. A grant for a module that is not sealed is refused, and so is one for a module of the same library that is not
    imported.
-3. **Enforced by what the action is given.** The private parts are not among its inputs. Lean 4.35 also gets a setup file
+3. **Enforced by what the action is given.** The private parts are not among its inputs. Lean also gets a setup file
    that lists the one file to read for each sealed module, because it otherwise asks for every part.
 4. **Files outside the module system are the exception, and say so** (`unsealed_deps`). Lean always reads every part of
    what they import. A library with modules in the module system cannot use it.

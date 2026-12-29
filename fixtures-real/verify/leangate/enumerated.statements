@@ -1,0 +1,1 @@
+Spec.next_cycles	b5ffc0bedb04c9ad-eb4fb7bdccec	∀ (c : Spec.Colour), Spec.next (Spec.next (Spec.next c)) = c

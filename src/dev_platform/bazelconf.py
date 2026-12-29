@@ -83,61 +83,35 @@ VERIFY_TOOLS = {
     "aeneas": (),
 }
 XCODE_KEYS = {"version", "build", "sdks"}
-# Lean packages (Mathlib and what it needs, Aeneas's library), each built module by module by Bazel; and Lean
-# toolchains besides the default `lean`, each pinned only for packages that need its version
+# Lean packages (Mathlib and what it needs, Aeneas's library), each built module by module by Bazel with the
+# profile's one Lean
 LEAN_PACKAGE_PREFIX = "leanpkg-"
-LEAN_EXTRA = re.compile(r"lean-(\d+)\.(\d+)$")
+LEAN_OTHER = re.compile(r"lean-\d")
 
 
 def lean_packages(profile: dict) -> list[str]:
     return sorted(t for t in profile["tools"] if t.startswith(LEAN_PACKAGE_PREFIX))
 
 
-def lean_toolchains(profile: dict) -> list[str]:
-    """The profile's Lean toolchains: `lean` (the default) and the extra ones (lean-<major>.<minor>)."""
-    return [t for t in ("lean",) if t in profile["tools"]] + sorted(
-        t for t in profile["tools"] if LEAN_EXTRA.match(t)
-    )
-
-
 def lean_repo(tool: str) -> str:
     return "dp_" + tool.replace("-", "_").replace(".", "_")
-
-
-def _lean_repo_for(tools: dict, version: str) -> str | None:
-    for t in [t for t in ("lean",) if t in tools] + sorted(t for t in tools if LEAN_EXTRA.match(t)):
-        if tools[t].get("version") == version:
-            return lean_repo(t)
-    return None
 
 
 def _lean_problems(w: str, tools: dict) -> list[str]:
     errs: list[str] = []
     pkgs = sorted(t for t in tools if t.startswith(LEAN_PACKAGE_PREFIX))
-    used = {tools[p].get("lean") for p in pkgs}
-    for t in sorted(t for t in tools if LEAN_EXTRA.match(t)):
-        spec, m = tools[t], LEAN_EXTRA.match(t)
-        if not str(spec.get("version", "")).startswith(f"{m.group(1)}.{m.group(2)}."):
-            errs.append(
-                f"{w}: {t} must pin a Lean {m.group(1)}.{m.group(2)} release, not {spec.get('version')}"
-            )
-        if not spec.get("purpose"):
-            errs.append(f"{w}: tool {t} needs its purpose stated")
-        if spec.get("version") not in used:
-            errs.append(f"{w}: {t} is pinned only with a Lean package that needs it")
-        if "lean" in tools and tools["lean"].get("version") == spec.get("version"):
-            errs.append(f"{w}: {t} pins the default Lean's version again")
-        errs.extend(_bazel_sources(w, t, spec))
+    errs.extend(
+        f"{w}: {t} is a second Lean; a profile pins one, `lean`" for t in sorted(tools) if LEAN_OTHER.match(t)
+    )
+    lean = (tools.get("lean") or {}).get("version")
     libs: dict[str, str] = {}
     for p in pkgs:
         spec = tools[p]
         errs.extend(_bazel_sources(w, p, spec))
         if len({json.dumps(v, sort_keys=True) for v in (spec.get("source") or {}).values()}) > 1:
             errs.append(f"{w}: Lean package {p} must have one source for every host")
-        if not _lean_repo_for(tools, spec.get("lean")):
-            errs.append(
-                f"{w}: Lean package {p} needs Lean {spec.get('lean')}, which the profile does not pin"
-            )
+        if not lean or spec.get("lean") != lean:
+            errs.append(f"{w}: Lean package {p} needs Lean {spec.get('lean')}, the profile pins {lean}")
         if not spec.get("lean_libs") or not spec.get("lean_package"):
             errs.append(f"{w}: Lean package {p} needs lean_package and lean_libs")
         for lib in spec.get("lean_libs") or []:
@@ -146,15 +120,18 @@ def _lean_problems(w: str, tools: dict) -> list[str]:
         for d in spec.get("lean_deps") or []:
             if d not in pkgs:
                 errs.append(f"{w}: Lean package {p} needs {d}, which the profile does not pin")
-            elif tools[d].get("lean") != spec.get("lean"):
-                errs.append(f"{w}: Lean packages {p} and {d} are built for different Lean versions")
     if "leanpkg-aeneas" in tools:
+        library = tools["leanpkg-aeneas"]
         if "aeneas" not in tools:
             errs.append(
                 f"{w}: leanpkg-aeneas is the library of Aeneas's models; it is pinned only with aeneas"
             )
-        elif tools["leanpkg-aeneas"].get("version") != (aeneas := tools["aeneas"].get("version")):
-            errs.append(f"{w}: leanpkg-aeneas must be the library of the pinned Aeneas {aeneas}")
+        elif library.get("aeneas") != (aeneas := tools["aeneas"].get("version")):
+            errs.append(f"{w}: leanpkg-aeneas must be the library admitted with the pinned Aeneas {aeneas}")
+        elif library.get("version") != aeneas and not library.get("aeneas_difference"):
+            errs.append(
+                f"{w}: leanpkg-aeneas is of another commit than Aeneas {aeneas}: it needs aeneas_difference"
+            )
     return errs
 
 
@@ -264,12 +241,6 @@ def verify_declaration(profile: dict, extension: str) -> str:
             f"sources = {json.dumps(json.dumps(lean['source'], sort_keys=True))})\n"
             'use_repo(verify, "dp_lean")\n'
         )
-    for t in lean_toolchains(profile)[("lean" in tools) :]:
-        out += (
-            f'verify.lean(repo = "{lean_repo(t)}", version = "{tools[t]["version"]}", '
-            f"sources = {json.dumps(json.dumps(tools[t]['source'], sort_keys=True))})\n"
-            f'use_repo(verify, "{lean_repo(t)}")\n'
-        )
     for p in lean_packages(profile):
         spec = tools[p]
         src = next(iter(spec["source"].values()))
@@ -280,8 +251,7 @@ def verify_declaration(profile: dict, extension: str) -> str:
             f'sha256 = "{src["sha256"]}", '
             f'strip_prefix = "{src.get("strip_prefix", "")}", libs = {json.dumps(spec["lean_libs"])}, '
             f"deps = {json.dumps(json.dumps(deps, sort_keys=True))}, "
-            f"options = {json.dumps(spec.get('lean_options') or [])}, "
-            f'lean = "{_lean_repo_for(tools, spec["lean"])}")\n'
+            f"options = {json.dumps(spec.get('lean_options') or [])})\n"
             f'use_repo(verify, "{lean_repo(p)}")\n'
         )
     return out

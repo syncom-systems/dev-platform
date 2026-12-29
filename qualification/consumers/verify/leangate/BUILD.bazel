@@ -17,6 +17,10 @@ _THEOREMS = [
 _DEFECTS = {
     "assumed_statement": {"declaration": "Spec.helper"},
     "axiom": {"declaration": "Spec.cheat"},
+    "constructor_tag_forged": {
+        "declaration": "Spec.Colour.ctorIdx is implemented_by",
+        "definition": "Spec.Colour",
+    },
     "empty_relation": {
         "definition": "Spec.Never",
         "emptiness": "nothing shows determinate relation Spec.Never relates any input to an outcome",
@@ -85,12 +89,6 @@ _DEFECTS = {
     },
 }
 
-# suffix of a target -> the release's Lean it uses (4.35 is the default)
-_LEANS = {
-    "": None,
-    "_4_31": "@dp_lean_4_31//:toolchain",
-}
-
 _RELATIONS = {
     "empty_relation": {"Spec.Never": "determinate"},
     "partial_declared_total": {"Spec.Halves": "total_determinate"},
@@ -113,7 +111,7 @@ _DECISIONS = {
         modules = {"Spec": []},
         src_root = case,
     )
-    for case in ["honest", "obliged", "witnessed"] + _DEFECTS.keys()
+    for case in ["enumerated", "honest", "obliged", "witnessed"] + _DEFECTS.keys()
 ]
 
 # each defective suite is compared with the honest suite's recorded files
@@ -139,6 +137,16 @@ dp_lean_proof_gate(
     statements = "honest.statements",
     tags = ["manual"],
     theorems = _THEOREMS,
+)
+
+# types with several constructors: Lean attaches a program to each one's `ctorIdx`
+dp_lean_proof_gate(
+    name = "enumerated_gate",
+    definitions = "enumerated.definitions",
+    library = ":enumerated",
+    statements = "enumerated.statements",
+    tags = ["manual"],
+    theorems = ["Spec.next_cycles"],
 )
 
 # registered theorems with a hypothesis and with an invariant-carrying structure, each witnessed
@@ -256,65 +264,14 @@ dp_lean_proof_gate(
     ],
 )
 
-# two of the suites on the release's other Lean
-dp_lean_library(
-    name = "honest_4_31",
-    srcs = ["honest/Spec.lean"],
-    lean = "@dp_lean_4_31//:toolchain",
-    modules = {"Spec": []},
-    src_root = "honest",
-)
-
-dp_lean_proof_gate(
-    name = "honest_4_31_gate",
-    definitions = "honest.definitions",
-    lean = "@dp_lean_4_31//:toolchain",
-    library = ":honest_4_31",
-    statements = "honest.statements",
-    tags = ["manual"],
-    theorems = _THEOREMS,
-)
-
-dp_lean_library(
-    name = "native_4_31",
-    srcs = [
-        "native/Native/Model.lean",
-        "native/Native/Use.lean",
-    ],
-    lean = "@dp_lean_4_31//:toolchain",
-    module_system = [
-        "Native.Model",
-        "Native.Use",
-    ],
-    modules = {
-        "Native.Model": [],
-        "Native.Use": ["Native.Model"],
-    },
-    src_root = "native",
-)
-
-dp_lean_proof_gate(
-    name = "native_4_31_gate",
-    definitions = "native.definitions",
-    lean = "@dp_lean_4_31//:toolchain",
-    library = ":native_4_31",
-    statements = "native.statements",
-    tags = ["manual"],
-    theorems = [
-        "Native.next_twice",
-        "Native.twice_eq",
-    ],
-)
-
 test_suite(
     name = "suites",
     tags = ["manual"],
     tests = [
         ":axiom_below_refused",
-        ":honest_4_31_gate",
+        ":enumerated_gate",
         ":honest_gate",
         ":layered_gate",
-        ":native_4_31_gate",
         ":native_gate",
         ":obliged_gate",
         ":witnessed_gate",
@@ -355,45 +312,34 @@ dp_lean_library(
 
 # the suites used by the other Lean rules: a check program evaluates the module system's definitions, hidden bodies
 # included, and dp_lean_replay has the kernel check a library that no gate judges
-[
-    dp_lean_report(
-        name = "native_evaluated" + suffix,
-        src = "NativeEvaluated.lean",
-        lean = lean,
-        tags = ["manual"],
-        deps = [":native" + suffix],
-    )
-    for suffix, lean in _LEANS.items()
-]
+dp_lean_report(
+    name = "native_evaluated",
+    src = "NativeEvaluated.lean",
+    tags = ["manual"],
+    deps = [":native"],
+)
 
-[
-    dp_lean_replay(
-        name = "native_replay" + suffix,
-        lean = lean,
-        library = ":native" + suffix,
-        tags = ["manual"],
-    )
-    for suffix, lean in _LEANS.items()
-]
+dp_lean_replay(
+    name = "native_replay",
+    library = ":native",
+    tags = ["manual"],
+)
 
 [
     dp_golden_test(
-        name = "{}{}_test".format(report, suffix),
+        name = report + "_test",
         golden = report + ".golden",
-        report = ":" + report + suffix,
+        report = ":" + report,
         tags = ["manual"],
     )
     for report in ["native_evaluated", "native_replay"]
-    for suffix in _LEANS
 ]
 
 test_suite(
     name = "other_rules",
     tags = ["manual"],
     tests = [
-        ":native_evaluated_4_31_test",
         ":native_evaluated_test",
-        ":native_replay_4_31_test",
         ":native_replay_test",
     ],
 )

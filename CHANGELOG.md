@@ -1,6 +1,29 @@
 # Changelog
 
 ## Unreleased
+Changed:
+- The verify profile has one Lean, 4.37.1, the newest version that Mathlib and Aeneas's library are both published for.
+  It replaces 4.35.0 and, for Mathlib and Aeneas's library, 4.31.0. With it move Mathlib (v4.37.1) and the packages it
+  needs, Aeneas (nightly-2026.12.25-e70d34e, its library at the next commit), Charon (nightly-2026.12.16) and Charon's
+  Rust nightly (2026-11-25).
+- The proof gate accepts the program that Lean 4.37 attaches to `T.ctorIdx` of a type with several constructors, and only
+  that program: both bodies are compared.
+
+Removed:
+- `@dp_lean_4_31`, and the `lean` attribute of the Lean rules. Every Lean rule uses the release's Lean.
+
+Moving a project:
+- Delete `dp_lean_4_31` from `use_repo` and `lean = …` from the Lean targets.
+- In check programs, `env.constants.map₁` is no longer a hash map: iterate over it (`for (n, ci) in env.constants.map₁ do`)
+  or use its `toArray` in place of `toList`.
+- A check program that refuses every `implemented_by` or `unsafe` constant meets Lean's own `T.ctorIdx._impl`.
+- Aeneas writes its models as modules of Lean's module system: list each in `module_system` of its `dp_lean_library`, and
+  record a golden model again (its header changes).
+- `ImportGraph.Util.CurrentModule` is now `ImportGraphLake.CurrentModule`. `BatteriesRecycling` no longer exists.
+- Review the recorded files of a proof gate and of a register of axioms. Three changes come from Lean itself: a definition
+  `T.ctorIdx._impl` for each type with several constructors; `Classical.choice` below theorems that did not use it
+  before; and, in a list literal of more than 32 elements, another name for a bound variable (`have x :=` for
+  `have y :=`), which changes the hash of a definition that holds one.
 
 ## 0.24.0
 Added:

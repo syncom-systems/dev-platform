@@ -1,112 +1,85 @@
-# Sealed libraries: what an importer reads of them, on both Leans. Everything is manual, so `//...` stays the
-# toolchains' own tests (tools/verify_fixture.py and qualification/criteria.json run it).
+# Sealed libraries: what an importer reads of them. Everything is manual, so `//...` stays the toolchains' own tests
+# (tools/verify_fixture.py and qualification/criteria.json run it).
 
 load("@rules_rust//dev_platform:verify.bzl", "dp_golden_test", "dp_lean_consumer_check", "dp_lean_library", "dp_lean_replay", "dp_lean_test")
 
-# suffix of a target -> the release's Lean it uses (4.35 is the default)
-_LEANS = {
-    "": None,
-    "_4_31": "@dp_lean_4_31//:toolchain",
-}
-
-[
-    dp_lean_library(
-        name = "counter" + suffix,
-        srcs = [
-            "Sealed/Counter.lean",
-            "Sealed/Laws.lean",
-        ],
-        lean = lean,
-        module_system = [
-            "Sealed.Counter",
-            "Sealed.Laws",
-        ],
-        modules = {
-            "Sealed.Counter": [],
-            "Sealed.Laws": ["Sealed.Counter"],
-        },
-        out_dir = "sealed" + suffix,
-        sealed = True,
-        tags = ["manual"],
-    )
-    for suffix, lean in _LEANS.items()
-]
+dp_lean_library(
+    name = "counter",
+    srcs = [
+        "Sealed/Counter.lean",
+        "Sealed/Laws.lean",
+    ],
+    module_system = [
+        "Sealed.Counter",
+        "Sealed.Laws",
+    ],
+    modules = {
+        "Sealed.Counter": [],
+        "Sealed.Laws": ["Sealed.Counter"],
+    },
+    out_dir = "sealed",
+    sealed = True,
+    tags = ["manual"],
+)
 
 # a second library with the same top-level name, over the exported view
-[
-    dp_lean_library(
-        name = "client" + suffix,
-        srcs = ["Sealed/Client.lean"],
-        lean = lean,
-        module_system = ["Sealed.Client"],
-        modules = {"Sealed.Client": []},
-        out_dir = "sealed" + suffix,
-        sealed = True,
-        tags = ["manual"],
-        deps = [":counter" + suffix],
-    )
-    for suffix, lean in _LEANS.items()
-]
+dp_lean_library(
+    name = "client",
+    srcs = ["Sealed/Client.lean"],
+    module_system = ["Sealed.Client"],
+    modules = {"Sealed.Client": []},
+    out_dir = "sealed",
+    sealed = True,
+    tags = ["manual"],
+    deps = [":counter"],
+)
 
 # `import all`, granted
-[
-    dp_lean_library(
-        name = "inside" + suffix,
-        srcs = ["Sealed/Inside.lean"],
-        import_all = {"Sealed.Inside": ["Sealed.Counter"]},
-        lean = lean,
-        module_system = ["Sealed.Inside"],
-        modules = {"Sealed.Inside": []},
-        out_dir = "sealed" + suffix,
-        tags = ["manual"],
-        deps = [":counter" + suffix],
-    )
-    for suffix, lean in _LEANS.items()
-]
+dp_lean_library(
+    name = "inside",
+    srcs = ["Sealed/Inside.lean"],
+    import_all = {"Sealed.Inside": ["Sealed.Counter"]},
+    module_system = ["Sealed.Inside"],
+    modules = {"Sealed.Inside": []},
+    out_dir = "sealed",
+    tags = ["manual"],
+    deps = [":counter"],
+)
 
 # a file outside the module system
-[
-    dp_lean_library(
-        name = "outside" + suffix,
-        srcs = ["Outside.lean"],
-        lean = lean,
-        modules = {"Outside": []},
-        tags = ["manual"],
-        unsealed_deps = [":client" + suffix],
-    )
-    for suffix, lean in _LEANS.items()
-]
+dp_lean_library(
+    name = "outside",
+    srcs = ["Outside.lean"],
+    modules = {"Outside": []},
+    tags = ["manual"],
+    unsealed_deps = [":client"],
+)
 
 # the kernel checks each library again, private parts included: sealing hides nothing from a check of the whole
 [
     dp_lean_replay(
-        name = "{}_replay{}".format(library, suffix),
-        lean = lean,
-        library = ":" + library + suffix,
+        name = library + "_replay",
+        library = ":" + library,
         tags = ["manual"],
     )
     for library in ["inside", "outside"]
-    for suffix, lean in _LEANS.items()
 ]
 
 [
     dp_golden_test(
-        name = "{}_replay{}_test".format(library, suffix),
+        name = library + "_replay_test",
         golden = library + "_replay.golden",
-        report = ":{}_replay{}".format(library, suffix),
+        report = ":{}_replay".format(library),
         tags = ["manual"],
     )
     for library in ["inside", "outside"]
-    for suffix in _LEANS
 ]
 
 test_suite(
     name = "sealed",
     tags = ["manual"],
     tests = [
-        ":inside_replay_4_31_test",
         ":inside_replay_test",
-        ":outside_replay_4_31_test",
         ":outside_replay_test",
     ],
 )
@@ -114,32 +87,25 @@ test_suite(
 # negatives, built one by one
 
 # the same `import all` without the grant
-[
-    dp_lean_library(
-        name = "ungranted" + suffix,
-        srcs = ["Sealed/Inside.lean"],
-        lean = lean,
-        module_system = ["Sealed.Inside"],
-        modules = {"Sealed.Inside": []},
-        out_dir = "ungranted" + suffix,
-        tags = ["manual"],
-        deps = [":counter_apart" + suffix],
-    )
-    for suffix, lean in _LEANS.items()
-]
-[
-    dp_lean_library(
-        name = "counter_apart" + suffix,
-        srcs = ["Sealed/Counter.lean"],
-        lean = lean,
-        module_system = ["Sealed.Counter"],
-        modules = {"Sealed.Counter": []},
-        out_dir = "ungranted" + suffix,
-        sealed = True,
-        tags = ["manual"],
-    )
-    for suffix, lean in _LEANS.items()
-]
+dp_lean_library(
+    name = "ungranted",
+    srcs = ["Sealed/Inside.lean"],
+    module_system = ["Sealed.Inside"],
+    modules = {"Sealed.Inside": []},
+    out_dir = "ungranted",
+    tags = ["manual"],
+    deps = [":counter_apart"],
+)
+
+dp_lean_library(
+    name = "counter_apart",
+    srcs = ["Sealed/Counter.lean"],
+    module_system = ["Sealed.Counter"],
+    modules = {"Sealed.Counter": []},
+    out_dir = "ungranted",
+    sealed = True,
+    tags = ["manual"],
+)
 
 # a file outside the module system that does not say it reads everything
 dp_lean_library(
@@ -163,111 +129,81 @@ dp_lean_library(
 
 # A check the counter's library carries. It runs over that library and over every library depending on it, which neither
 # name it nor can leave it out.
-[
-    dp_lean_library(
-        name = "counter_clients_lib" + suffix,
-        srcs = ["CounterClients.lean"],
-        lean = lean,
-        modules = {"CounterClients": []},
-        tags = ["manual"],
-    )
-    for suffix, lean in _LEANS.items()
-]
+dp_lean_library(
+    name = "counter_clients_lib",
+    srcs = ["CounterClients.lean"],
+    modules = {"CounterClients": []},
+    tags = ["manual"],
+)
 
-[
-    dp_lean_consumer_check(
-        name = "counter_clients" + suffix,
-        command = "#check_counter_clients",
-        lean = lean,
-        module = "CounterClients",
-        tags = ["manual"],
-        deps = [":counter_clients_lib" + suffix],
-    )
-    for suffix, lean in _LEANS.items()
-]
+dp_lean_consumer_check(
+    name = "counter_clients",
+    command = "#check_counter_clients",
+    module = "CounterClients",
+    tags = ["manual"],
+    deps = [":counter_clients_lib"],
+)
 
-[
-    dp_lean_library(
-        name = "guarded" + suffix,
-        srcs = [
-            "Sealed/Counter.lean",
-            "Sealed/Laws.lean",
-        ],
-        consumer_checks = [":counter_clients" + suffix],
-        lean = lean,
-        module_system = [
-            "Sealed.Counter",
-            "Sealed.Laws",
-        ],
-        modules = {
-            "Sealed.Counter": [],
-            "Sealed.Laws": ["Sealed.Counter"],
-        },
-        out_dir = "guarded" + suffix,
-        sealed = True,
-        tags = ["manual"],
-    )
-    for suffix, lean in _LEANS.items()
-]
+dp_lean_library(
+    name = "guarded",
+    srcs = [
+        "Sealed/Counter.lean",
+        "Sealed/Laws.lean",
+    ],
+    consumer_checks = [":counter_clients"],
+    module_system = [
+        "Sealed.Counter",
+        "Sealed.Laws",
+    ],
+    modules = {
+        "Sealed.Counter": [],
+        "Sealed.Laws": ["Sealed.Counter"],
+    },
+    out_dir = "guarded",
+    sealed = True,
+    tags = ["manual"],
+)
 
-[
-    dp_lean_library(
-        name = "guarded_client" + suffix,
-        srcs = ["Sealed/Client.lean"],
-        lean = lean,
-        module_system = ["Sealed.Client"],
-        modules = {"Sealed.Client": []},
-        out_dir = "guarded" + suffix,
-        sealed = True,
-        tags = ["manual"],
-        deps = [":guarded" + suffix],
-    )
-    for suffix, lean in _LEANS.items()
-]
+dp_lean_library(
+    name = "guarded_client",
+    srcs = ["Sealed/Client.lean"],
+    module_system = ["Sealed.Client"],
+    modules = {"Sealed.Client": []},
+    out_dir = "guarded",
+    sealed = True,
+    tags = ["manual"],
+    deps = [":guarded"],
+)
 
 # the negative control: it reaches the counter through the client only, and the check must reject exactly `peeked`
-[
-    dp_lean_library(
-        name = "peek_control" + suffix,
-        testonly = True,
-        srcs = ["Peek.lean"],
-        consumer_check_rejects = ["Sealed.peeked"],
-        lean = lean,
-        module_system = ["Peek"],
-        modules = {"Peek": []},
-        tags = ["manual"],
-        deps = [":guarded_client" + suffix],
-    )
-    for suffix, lean in _LEANS.items()
-]
+dp_lean_library(
+    name = "peek_control",
+    testonly = True,
+    srcs = ["Peek.lean"],
+    consumer_check_rejects = ["Sealed.peeked"],
+    module_system = ["Peek"],
+    modules = {"Peek": []},
+    tags = ["manual"],
+    deps = [":guarded_client"],
+)
 
-[
-    dp_lean_replay(
-        name = "guarded_client_replay" + suffix,
-        lean = lean,
-        library = ":guarded_client" + suffix,
-        tags = ["manual"],
-    )
-    for suffix, lean in _LEANS.items()
-]
+dp_lean_replay(
+    name = "guarded_client_replay",
+    library = ":guarded_client",
+    tags = ["manual"],
+)
 
-[
-    dp_golden_test(
-        name = "guarded_client_replay{}_test".format(suffix),
-        golden = "guarded_client_replay.golden",
-        report = ":guarded_client_replay" + suffix,
-        tags = ["manual"],
-    )
-    for suffix in _LEANS
-]
+dp_golden_test(
+    name = "guarded_client_replay_test",
+    golden = "guarded_client_replay.golden",
+    report = ":guarded_client_replay",
+    tags = ["manual"],
+)
 
 test_suite(
     name = "guarded_clients",
     tags = ["manual"],
-    tests = [
-        ":guarded_client_replay_4_31_test",
-        ":guarded_client_replay_test",
-    ],
+    tests = [":guarded_client_replay_test"],
 )
 
 # negatives, built one by one: a client that takes a counter apart, and nobody said so
@@ -305,18 +241,16 @@ dp_lean_replay(
 # one file against the sealed libraries: accepted, refused with a reason, and evaluated with the compiled code
 [
     dp_lean_test(
-        name = name + suffix + "_test",
+        name = name + "_test",
         src = "check/{}.lean".format(module),
         evaluates = module == "Evaluate",
-        lean = lean,
         module = "Check." + module,
         module_system = True,
         prints = prints,
         rejects = rejects,
         tags = ["manual"],
-        deps = [":client" + suffix],
+        deps = [":client"],
     )
-    for suffix, lean in _LEANS.items()
     for name, module, prints, rejects in [
         ("reasons", "Laws", "", ""),
         ("computes", "Compute", "", "Tactic `decide` failed"),
@@ -328,11 +262,8 @@ test_suite(
     name = "checks",
     tags = ["manual"],
     tests = [
-        ":computes_4_31_test",
         ":computes_test",
-        ":evaluates_4_31_test",
         ":evaluates_test",
-        ":reasons_4_31_test",
         ":reasons_test",
     ],
 )

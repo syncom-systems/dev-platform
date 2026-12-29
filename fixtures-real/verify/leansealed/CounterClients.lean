@@ -19,7 +19,7 @@ def expressions : ConstantInfo → List Expr
 elab "#check_counter_clients " modules:ident+ : command => do
   let env ← getEnv
   let mut refused : Nat := 0
-  for (name, constant) in env.constants.map₁.toList do
+  for (name, constant) in env.constants.map₁ do
     let some index := env.getModuleIdxFor? name | continue
     let declaredIn := env.header.moduleNames[index.toNat]!
     if declaredIn == `Sealed.Counter || !(modules.any (·.getId == declaredIn)) then continue
