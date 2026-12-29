@@ -126,11 +126,24 @@ The authority for `qualification/criteria.json`. Hosts: `macos` is macOS arm64, 
 | `bindings` | a PyO3 extension imported by a `py_test` and an abi3 wheel installed and imported in the pinned CPython; UniFFI bindings generated and loaded | macos, linux |
 | `mobile` | iOS device and simulator libraries with Mach-O platform checked and an XCFramework; Android libraries for arm64-v8a and x86_64 with ELF machine and 16 KB pages checked, and an AAR | iOS: macos; Android: macos, linux |
 | `no-cargo` | build script and `genrule` running `cargo`/`$CARGO`, a crate_universe extension, a repository rule running `cargo`, `--repo_env=CARGO=…`, `cargo` first on `PATH`, Charon's nightly: each refused or the run not verified with the attempt recorded; `dev-platform no-cargo` flags a Cargo invocation in source | macos, linux |
-| `verification-toolchains` | Kani, TLC/Apalache, Lean 4.35 and 4.31 with Mathlib, Verus, Charon/Aeneas: positives and negatives; a project's own toolchain declaration refused | macos, linux |
+| `verification-toolchains` | Kani, TLC/Apalache, Lean with Mathlib, Verus, Charon/Aeneas: positives and negatives; a project's own toolchain declaration refused | macos, linux |
 | `lean-boundaries` | an undeclared import and `import Lake` fail; elaboration-time network fails; without user namespaces the check is refused | macos, linux (refusal: linux) |
 | `retention` | the release's retained assets equal the manifest's pins and licences; a build with upstream unreachable fetches the pinned bytes | macos, linux |
 | `host-prerequisites` | the pinned Xcode selected beside another, without changing `xcode-select`; a clean install from the tap without `brew trust` | Xcode: macos; tap: macos, linux |
 | `isolation` | after setup and every case: no platform-written file in the consumer except `dev-platform.toml` and the committed lock | macos, linux |
+
+## Authorized criteria changes
+
+The owner decided on 2026-12-29 that the platform has one Lean, and that what was duplicated for a second Lean is
+removed. These cases ran some of their tests once for each of two Leans. They now run each test once, on the release's
+Lean, and the step that existed only for the second Lean is removed. No kind of check is removed.
+
+| Case | Change |
+|---|---|
+| `lean-module-system-use` | evaluated and replayed: 4 tests become 2 |
+| `lean-sealed-library` | 4 tests become 2; the client of the exported view is built once; the step for a private import on the second Lean is removed |
+| `lean-consumer-check` | 2 tests become 1; one negative control in place of two |
+| `lean-verdict-test` | 6 tests become 3 |
 
 ## Root failures and dependents
 A case that fails after an earlier step of its cell failed (`preflight`, `tap-install`, or the consumer's setup) is
