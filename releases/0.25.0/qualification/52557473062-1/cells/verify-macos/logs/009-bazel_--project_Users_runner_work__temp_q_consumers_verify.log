@@ -1,0 +1,192 @@
+bazel-out/darwin_arm64-fastbuild/bin/leangate/_lean/sorry/Spec.olean.src/Spec.lean:6:8: warning: declaration uses `sorry`
+//extract:arith_model_test                                               PASSED in 0.1s
+//extract:money_model_test                                               PASSED in 0.1s
+//extract:user_model_test                                                PASSED in 0.1s
+//lean:audit_test                                                        PASSED in 0.3s
+//proofs:order_mutant_rejected                                           PASSED in 1.3s
+//proofs:order_proofs                                                    PASSED in 1.3s
+//spec:broken_mutex_rejected                                             PASSED in 1.7s
+//spec:mutex_apalache_rejected                                           PASSED in 3.6s
+//spec:mutex_apalache_test                                               PASSED in 6.1s
+//spec:mutex_tlc_test                                                    PASSED in 1.6s
+//verus:arith_test                                                       PASSED in 0.1s
+//verus:broken_rejected                                                  PASSED in 0.2s
+//verus:user_test                                                        PASSED in 0.1s
+
+Executed 13 out of 13 tests: 13 tests pass.
+There were tests whose specified size is too big. Use the --test_verbose_timeout_warnings command line option to see which ones these are.
+Computing main repo mapping: 
+Loading: 
+Loading: 1 packages loaded
+Analyzing: 75 targets (16 packages loaded, 6 targets configured)
+Analyzing: 75 targets (16 packages loaded, 6 targets configured)
+
+Analyzing: 75 targets (20 packages loaded, 60 targets configured)
+[1 / 1] no actions running
+Analyzing: 75 targets (20 packages loaded, 60 targets configured)
+[1 / 1] no actions running
+Analyzing: 75 targets (20 packages loaded, 60 targets configured)
+[1 / 1] no actions running
+Analyzing: 75 targets (20 packages loaded, 60 targets configured)
+[1 / 1] no actions running
+Analyzing: 75 targets (20 packages loaded, 60 targets configured)
+[1 / 1] no actions running
+Analyzing: 75 targets (20 packages loaded, 60 targets configured)
+[1 / 1] no actions running
+Analyzing: 75 targets (20 packages loaded, 60 targets configured)
+[1 / 1] no actions running
+Analyzing: 75 targets (21 packages loaded, 522 targets configured)
+[1 / 1] no actions running
+Analyzing: 75 targets (21 packages loaded, 522 targets configured)
+[1 / 1] no actions running
+Analyzing: 75 targets (22 packages loaded, 522 targets configured)
+[1 / 1] no actions running
+Analyzing: 75 targets (58 packages loaded, 522 targets configured)
+[1 / 1] no actions running
+Analyzing: 75 targets (62 packages loaded, 522 targets configured)
+[1 / 1] no actions running
+Analyzing: 75 targets (62 packages loaded, 522 targets configured)
+[1 / 1] no actions running
+Analyzing: 75 targets (84 packages loaded, 892 targets configured)
+[5 / 6] checking cached actions
+Analyzing: 75 targets (101 packages loaded, 1021 targets configured)
+[5 / 8] checking cached actions
+Analyzing: 75 targets (101 packages loaded, 1021 targets configured)
+[8 / 8] no actions running
+Analyzing: 75 targets (101 packages loaded, 1021 targets configured)
+[8 / 8] no actions running
+Analyzing: 75 targets (101 packages loaded, 1021 targets configured)
+[8 / 8] no actions running
+Analyzing: 75 targets (101 packages loaded, 1021 targets configured)
+[8 / 8] no actions running
+Analyzing: 75 targets (101 packages loaded, 1021 targets configured)
+[8 / 8] no actions running
+Analyzing: 75 targets (104 packages loaded, 6169 targets configured)
+[8 / 8] no actions running
+Analyzing: 75 targets (104 packages loaded, 6169 targets configured)
+[8 / 8] no actions running
+Analyzing: 75 targets (104 packages loaded, 6169 targets configured)
+[8 / 8] no actions running
+Analyzing: 75 targets (104 packages loaded, 6169 targets configured)
+[8 / 8] no actions running
+Analyzing: 75 targets (104 packages loaded, 6169 targets configured)
+[8 / 8] no actions running
+Analyzing: 75 targets (104 packages loaded, 6169 targets configured)
+[8 / 8] no actions running
+Analyzing: 75 targets (104 packages loaded, 6169 targets configured)
+[8 / 8] no actions running
+Analyzing: 75 targets (109 packages loaded, 12716 targets configured)
+[8 / 8] no actions running
+Analyzing: 75 targets (109 packages loaded, 18840 targets configured)
+[8 / 8] no actions running
+Analyzing: 75 targets (109 packages loaded, 18840 targets configured)
+[8 / 8] no actions running
+Analyzing: 75 targets (109 packages loaded, 18840 targets configured)
+[8 / 8] no actions running
+Analyzing: 75 targets (109 packages loaded, 18840 targets configured)
+[8 / 8] no actions running
+Analyzing: 75 targets (109 packages loaded, 18840 targets configured)
+[8 / 8] no actions running
+Analyzing: 75 targets (113 packages loaded, 19141 targets configured)
+[9 / 34] checking cached actions
+Analyzing: 75 targets (118 packages loaded, 19251 targets configured)
+[9 / 43] checking cached actions
+Analyzing: 75 targets (120 packages loaded, 19321 targets configured)
+[9 / 43] checking cached actions
+Analyzing: 75 targets (128 packages loaded, 19613 targets configured)
+[9 / 51] checking cached actions
+Analyzing: 75 targets (132 packages loaded, 20575 targets configured)
+[9 / 51] checking cached actions
+Analyzing: 75 targets (132 packages loaded, 20575 targets configured)
+[9 / 51] checking cached actions
+Analyzing: 75 targets (132 packages loaded, 20575 targets configured)
+[9 / 51] checking cached actions
+Analyzing: 75 targets (132 packages loaded, 20575 targets configured)
+[9 / 55] [Prepa] Writing script spec/mutex_tlc_test.sh
+Analyzing: 75 targets (132 packages loaded, 20575 targets configured)
+[17 / 61] Checking Lean module Spec (Lean 4.37.1); 1s darwin-sandbox ... (3 actions running)
+Analyzing: 75 targets (132 packages loaded, 20575 targets configured)
+[17 / 61] Checking Lean module Spec (Lean 4.37.1); 6s darwin-sandbox ... (3 actions running)
+Analyzing: 75 targets (132 packages loaded, 20575 targets configured)
+[20 / 61] [Prepa] Checking Lean module Spec (Lean 4.37.1)
+Analyzing: 75 targets (132 packages loaded, 20575 targets configured)
+[20 / 61] Checking Lean module Spec (Lean 4.37.1); 1s darwin-sandbox ... (3 actions running)
+Analyzing: 75 targets (132 packages loaded, 20575 targets configured)
+[23 / 61] Checking Lean module Spec (Lean 4.37.1); 0s darwin-sandbox ... (3 actions running)
+Analyzing: 75 targets (132 packages loaded, 20575 targets configured)
+[26 / 61] Checking Lean module Use.Total (Lean 4.37.1); 0s darwin-sandbox ... (3 actions running)
+Analyzing: 75 targets (132 packages loaded, 20575 targets configured)
+[51 / 88] Checking Lean module ProofGate.Facts (Lean 4.37.1); 0s darwin-sandbox
+Analyzing: 75 targets (133 packages loaded, 20575 targets configured)
+[51 / 88] Checking Lean module ProofGate.Facts (Lean 4.37.1); 1s darwin-sandbox
+Analyzing: 75 targets (133 packages loaded, 21835 targets configured)
+[55 / 92] Checking Lean module ProofGate.Facts (Lean 4.37.1); 2s darwin-sandbox ... (3 actions running)
+Analyzing: 75 targets (133 packages loaded, 21835 targets configured)
+[57 / 92] Testing //spec:mutex_apalache_test; 1s darwin-sandbox ... (3 actions running)
+Analyzing: 75 targets (133 packages loaded, 21835 targets configured)
+[59 / 92] Testing //spec:mutex_apalache_test; 2s darwin-sandbox ... (3 actions running)
+Analyzing: 75 targets (134 packages loaded, 21872 targets configured)
+[60 / 92] Testing //spec:mutex_apalache_test; 3s darwin-sandbox ... (3 actions running)
+Analyzing: 75 targets (134 packages loaded, 22621 targets configured, 41 aspect applications)
+[61 / 92] Testing //spec:mutex_apalache_test; 4s darwin-sandbox ... (3 actions running)
+INFO: Analyzed 75 targets (134 packages loaded, 23459 targets configured, 55 aspect applications).
+[62 / 92] Testing //spec:mutex_apalache_test; 5s darwin-sandbox ... (3 actions running)
+[65 / 92] 1 / 13 tests; Checking Lean module Spec (Lean 4.37.1); 0s darwin-sandbox ... (3 actions running)
+INFO: From Checking Lean module Spec (Lean 4.37.1):
+[69 / 92] 1 / 13 tests; Testing //spec:mutex_apalache_rejected; 1s darwin-sandbox ... (3 actions, 2 running)
+[70 / 92] 1 / 13 tests; Testing //spec:mutex_apalache_rejected; 2s darwin-sandbox ... (3 actions, 2 running)
+[70 / 92] 1 / 13 tests; Testing //spec:mutex_apalache_rejected; 3s darwin-sandbox ... (3 actions, 2 running)
+[71 / 92] 2 / 13 tests; Checking Lean module Spec (Lean 4.37.1); 2s darwin-sandbox ... (3 actions, 2 running)
+[72 / 92] 3 / 13 tests; Checking Lean module Spec (Lean 4.37.1); 4s darwin-sandbox ... (3 actions, 2 running)
+[73 / 92] 4 / 13 tests; Checking Lean module Spec (Lean 4.37.1); 5s darwin-sandbox ... (3 actions, 2 running)
+[73 / 92] 4 / 13 tests; Checking Lean module Spec (Lean 4.37.1); 6s darwin-sandbox ... (3 actions, 2 running)
+[74 / 92] 5 / 13 tests; Checking Lean module Spec (Lean 4.37.1); 7s darwin-sandbox ... (3 actions, 2 running)
+[147 / 267] 6 / 13 tests; Checking Lean module Spec (Lean 4.37.1); 8s darwin-sandbox ... (2 actions, 1 running)
+[295 / 485] 6 / 13 tests; Checking Lean module Spec (Lean 4.37.1); 9s darwin-sandbox ... (3 actions, 1 running)
+[304 / 485] 6 / 13 tests; Checking Lean module Spec (Lean 4.37.1); 10s darwin-sandbox ... (2 actions, 1 running)
+[304 / 493] 6 / 13 tests; Checking Lean module Spec (Lean 4.37.1); 13s darwin-sandbox ... (3 actions, 1 running)
+[410 / 555] 6 / 13 tests; Checking Lean module Spec (Lean 4.37.1); 14s darwin-sandbox ... (2 actions, 1 running)
+[413 / 555] 6 / 13 tests; Checking Lean module Spec (Lean 4.37.1); 15s darwin-sandbox ... (3 actions, 2 running)
+[414 / 555] 6 / 13 tests; Checking Lean module Spec (Lean 4.37.1); 19s darwin-sandbox ... (3 actions, 1 running)
+[420 / 555] 6 / 13 tests; Checking Lean module Spec (Lean 4.37.1); 20s darwin-sandbox ... (3 actions, 1 running)
+[470 / 555] 6 / 13 tests; Checking Lean module Order.Total (Lean 4.37.1); 0s darwin-sandbox ... (3 actions, 1 running)
+[479 / 555] 6 / 13 tests; Checking Lean module Native.Use (Lean 4.37.1); 0s darwin-sandbox ... (3 actions running)
+[481 / 555] 6 / 13 tests; Running Lean check //lean:audit; 1s darwin-sandbox ... (3 actions running)
+[482 / 555] 6 / 13 tests; Running Lean check //lean:audit; 4s darwin-sandbox ... (3 actions, 2 running)
+[486 / 555] 6 / 13 tests; Running Lean check //lean:audit; 5s darwin-sandbox ... (3 actions, 2 running)
+[487 / 555] 6 / 13 tests; Running Lean check //lean:audit; 6s darwin-sandbox ... (2 actions running)
+[487 / 555] 6 / 13 tests; Running Lean check //lean:audit; 7s darwin-sandbox ... (3 actions running)
+[488 / 555] 6 / 13 tests; Running Lean check //lean:audit; 8s darwin-sandbox ... (3 actions running)
+[490 / 555] 6 / 13 tests; Running Lean check //lean:audit; 9s darwin-sandbox ... (2 actions running)
+[491 / 555] 6 / 13 tests; Running Lean check //lean:audit; 11s darwin-sandbox ... (3 actions running)
+[493 / 555] 6 / 13 tests; Running Lean check //lean:audit; 12s darwin-sandbox ... (3 actions running)
+[498 / 556] 6 / 13 tests; Running Lean check //lean:names; 0s darwin-sandbox ... (2 actions running)
+[499 / 556] 6 / 13 tests; Running Lean check //lean:names; 1s darwin-sandbox ... (3 actions running)
+[500 / 556] 6 / 13 tests; Running Lean check //lean:names; 3s darwin-sandbox ... (3 actions, 2 running)
+[502 / 556] 6 / 13 tests; Compiling Rust bin runner (1 file) [for tool]; 1s darwin-sandbox ... (2 actions running)
+[506 / 556] 6 / 13 tests; Compiling Rust bin runner (1 file) [for tool]; 2s darwin-sandbox ... (3 actions running)
+[514 / 556] 6 / 13 tests; Compiling Rust rlib lib_host v1.0.113 (22 files) [for tool]; 0s darwin-sandbox ... (2 actions, 1 running)
+[515 / 556] 7 / 13 tests; Compiling Rust rlib lib_host v1.0.113 (22 files) [for tool]; 1s darwin-sandbox ... (2 actions running)
+[517 / 556] 7 / 13 tests; Compiling Rust rlib lib_host v1.0.113 (22 files) [for tool]; 2s darwin-sandbox ... (3 actions running)
+[521 / 556] 7 / 13 tests; Verifying //verus:user_verus with the release's Verus; 0s darwin-sandbox ... (3 actions running)
+[527 / 559] 8 / 13 tests; Compiling Rust rlib lib_host v3.0.12 (96 files) [for tool]; 1s darwin-sandbox ... (3 actions, 2 running)
+[531 / 559] 9 / 13 tests; Compiling Rust rlib lib_host v3.0.12 (96 files) [for tool]; 2s darwin-sandbox ... (3 actions, 2 running)
+[531 / 559] 9 / 13 tests; Compiling Rust rlib lib_host v3.0.12 (96 files) [for tool]; 3s darwin-sandbox ... (3 actions running)
+[532 / 559] 9 / 13 tests; Compiling Rust rlib lib_host v3.0.12 (96 files) [for tool]; 8s darwin-sandbox ... (3 actions, 2 running)
+[533 / 559] 9 / 13 tests; Compiling Rust rlib lib_host v3.0.12 (96 files) [for tool]; 9s darwin-sandbox ... (3 actions, 2 running)
+[535 / 559] 9 / 13 tests; Compiling Rust rlib lib_host v3.0.12 (96 files) [for tool]; 11s darwin-sandbox ... (3 actions running)
+[536 / 559] 9 / 13 tests; Compiling Rust rlib lib_host v3.0.12 (96 files) [for tool]; 13s darwin-sandbox ... (3 actions, 2 running)
+[541 / 559] 9 / 13 tests; Compiling Rust proc-macro lib_host v1.0.230 (28 files) [for tool]; 0s darwin-sandbox ... (3 actions, 2 running)
+[545 / 559] 9 / 13 tests; Compiling Rust proc-macro lib_host v1.0.230 (28 files) [for tool]; 2s darwin-sandbox ... (3 actions, 2 running)
+[546 / 559] 9 / 13 tests; Compiling Rust proc-macro lib_host v1.0.230 (28 files) [for tool]; 3s darwin-sandbox ... (3 actions running)
+[547 / 559] 9 / 13 tests; Compiling Rust proc-macro lib_host v1.0.230 (28 files) [for tool]; 6s darwin-sandbox ... (3 actions, 2 running)
+[548 / 560] 9 / 13 tests; Compiling Rust proc-macro lib_host v1.0.230 (28 files) [for tool]; 7s darwin-sandbox ... (3 actions running)
+[553 / 561] 12 / 13 tests; Compiling Rust proc-macro lib_host v1.0.230 (28 files) [for tool]; 8s darwin-sandbox ... (2 actions running)
+[554 / 561] 12 / 13 tests; Compiling Rust proc-macro lib_host v1.0.230 (28 files) [for tool]; 12s darwin-sandbox ... (2 actions, 1 running)
+[556 / 561] 12 / 13 tests; Compiling Rust rlib lib v1.0.230 (25 files); 0s darwin-sandbox ... (2 actions, 1 running)
+[560 / 561] 12 / 13 tests; [Prepa] runfiles for //extract:money_model_test
+INFO: Found 62 targets and 13 test targets...
+INFO: Elapsed time: 159.696s, Critical Path: 41.85s
+INFO: 562 processes: 448 internal, 127 darwin-sandbox.
+INFO: Build completed successfully, 562 total actions
+dev-platform bazel test: verified (exit 0)

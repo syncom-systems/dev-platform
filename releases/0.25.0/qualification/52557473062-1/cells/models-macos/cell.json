@@ -1,0 +1,340 @@
+{
+  "cases": {
+    "consumer-setup": {
+      "consumers": {
+        "verify": "pass"
+      },
+      "outcome": "pass"
+    },
+    "isolation": {
+      "consumers": {
+        "verify": []
+      },
+      "outcome": "pass"
+    },
+    "models-upstream-unreachable": {
+      "outcome": "pass",
+      "steps": [
+        {
+          "blocked": [
+            "codeload.github.com"
+          ],
+          "do": "block",
+          "name": "upstream unreachable",
+          "outcome": "pass",
+          "unmet": []
+        },
+        {
+          "do": "reach",
+          "name": "upstream is unreachable",
+          "outcome": "pass",
+          "reached": false,
+          "unmet": []
+        },
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/Users/runner/work/_temp/q/consumers/verify",
+            "--record",
+            "/Users/runner/work/_temp/evidence/models-macos/records/models-upstream-unreachable-011.json",
+            "test",
+            "--jobs=2",
+            "--symlink_prefix=/",
+            "--test_output=errors",
+            "//extract:money_check",
+            "//extract:user_check",
+            "//extract:arith_proofs",
+            "//extract:arith_audit_test",
+            "//extract:uses_lake"
+          ],
+          "do": "bazel",
+          "exit": 0,
+          "log": "logs/011-bazel_--project_Users_runner_work__temp_q_consumers_verify.log",
+          "name": "models, a proof over one, its axioms, Lake's library as a declared dependency",
+          "outcome": "pass",
+          "output_tail": "[1,970 / 2,013] Checking Lean module Aeneas.Command.Decompose.TestsBig (Lean 4.37.1); 8s darwin-sandbox ... (2 actions running)\n[1,971 / 2,013] Checking Lean module Aeneas.Command.Decompose.TestsBig (Lean 4.37.1); 9s darwin-sandbox ... (2 actions running)\n[1,972 / 2,013] Checking Lean module Aeneas.Command.Decompose.TestsBig (Lean 4.37.1); 12s darwin-sandbox ... (2 actions, 1 running)\n[1,972 / 2,013] Checking Lean module Aeneas.Command.Decompose.TestsBig (Lean 4.37.1); 13s darwin-sandbox ... (2 actions running)\n[1,973 / 2,013] Checking Lean module Aeneas.Command.Decompose.TestsBig (Lean 4.37.1); 19s darwin-sandbox ... (2 actions, 1 running)\n[1,973 / 2,013] Checking Lean module Aeneas.Command.Decompose.TestsBig (Lean 4.37.1); 21s darwin-sandbox ... (2 actions running)\n[1,974 / 2,013] Checking Lean module Aeneas.Command.Decompose.TestsBig (Lean 4.37.1); 23s darwin-sandbox\n[1,974 / 2,013] Checking Lean module Aeneas.Command.Decompose.TestsBig (Lean 4.37.1); 24s darwin-sandbox ... (2 actions running)\n[1,975 / 2,013] Checking Lean module Aeneas.Tactic.Simp.SimpListsScalar (Lean 4.37.1); 2s darwin-sandbox ... (2 actions, 1 running)\n[1,976 / 2,013] Checking Lean module Aeneas.Command.Decompose.TestsRec (Lean 4.37.1); 1s darwin-sandbox ... (2 actions, 1 running)\n[1,976 / 2,013] Checking Lean module Aeneas.Command.Decompose.TestsRec (Lean 4.37.1); 2s darwin-sandbox ... (2 actions running)\n[1,978 / 2,013] Checking Lean module Aeneas.Command (Lean 4.37.1); 0s darwin-sandbox ... (2 actions running)\n[1,980 / 2,013] Checking Lean module Aeneas.Do.Tests (Lean 4.37.1); 0s darwin-sandbox\n[1,981 / 2,013] [Prepa] Checking Lean module Aeneas.Do (Lean 4.37.1)\n[1,982 / 2,013] [Prepa] Checking Lean module Aeneas.Tactic.Step.Step (Lean 4.37.1)\n[1,982 / 2,013] Checking Lean module Aeneas.Tactic.Step.Step (Lean 4.37.1); 1s darwin-sandbox\n[1,982 / 2,013] Checking Lean module Aeneas.Tactic.Step.Step (Lean 4.37.1); 11s darwin-sandbox\n[1,983 / 2,013] [Prepa] Checking Lean module Aeneas.Tactic.Step.Tests.DspecInduction (Lean 4.37.1) ... (2 actions, 0 running)\n[1,983 / 2,013] Checking Lean module Aeneas.Tactic.Step.StepArraySpec (Lean 4.37.1); 1s darwin-sandbox ... (2 actions running)\n[1,984 / 2,013] Checking Lean module Aeneas.Tactic.Step.StepArraySpec (Lean 4.37.1); 3s darwin-sandbox ... (2 actions, 1 running)\n[1,985 / 2,013] Checking Lean module Aeneas.Tactic.Step.StepStar (Lean 4.37.1); 1s darwin-sandbox\n[1,986 / 2,013] checking cached actions\n[1,986 / 2,013] Checking Lean module Aeneas.Tactic.Step.Deprecated (Lean 4.37.1); 1s darwin-sandbox\nINFO: From Checking Lean module Aeneas.Tactic.Step.Deprecated (Lean 4.37.1):\n[1,987 / 2,013] [Prepa] Checking Lean module Aeneas.Tactic.Step (Lean 4.37.1)\n[1,987 / 2,013] Checking Lean module Aeneas.Tactic.Step (Lean 4.37.1); 1s darwin-sandbox\n[1,988 / 2,013] Checking Lean module Aeneas.Tactic.Step.Tests.ArrayFromFn (Lean 4.37.1); 0s darwin-sandbox ... (2 actions running)\n[1,989 / 2,013] Checking Lean module Aeneas.Tactic.Step.Tests.ArrayFromFn (Lean 4.37.1); 2s darwin-sandbox ... (2 actions, 1 running)\n[1,990 / 2,013] Checking Lean module Aeneas.Tactic.Step.Tests.TupleDestruct (Lean 4.37.1); 2s darwin-sandbox ... (2 actions running)\n[1,991 / 2,013] Checking Lean module Aeneas.Tactic.Step.Tests.Coin (Lean 4.37.1); 3s darwin-sandbox ... (2 actions, 1 running)\n[1,992 / 2,013] Checking Lean module Aeneas.Tactic.Step.Tests.Triple (Lean 4.37.1); 1s darwin-sandbox ... (2 actions, 1 running)\n[1,992 / 2,013] Checking Lean module Aeneas.Tactic.Step.Tests.Triple (Lean 4.37.1); 2s darwin-sandbox ... (2 actions running)\n[1,993 / 2,013] Checking Lean module Aeneas.Tactic.Step.Tests.Triple (Lean 4.37.1); 4s darwin-sandbox\n[1,994 / 2,013] Checking Lean module Aeneas.Tactic.Step.Tests.HigherOrder (Lean 4.37.1); 0s darwin-sandbox ... (2 actions running)\n[1,995 / 2,013] Checking Lean module Aeneas.Tactic.Step.Tests.HigherOrder (Lean 4.37.1); 2s darwin-sandbox ... (2 actions, 1 running)\n[1,995 / 2,013] Checking Lean module Aeneas.Tactic.Step.Tests.HigherOrder (Lean 4.37.1); 4s darwin-sandbox ... (2 actions running)\n[1,996 / 2,013] Checking Lean module Aeneas.Tactic.Step.Tests.ParserErrors (Lean 4.37.1); 2s darwin-sandbox ... (2 actions, 1 running)\n[1,997 / 2,013] Checking Lean module Aeneas.Tactic.Step.Tests.HigherOrderOption (Lean 4.37.1); 1s darwin-sandbox ... (2 actions running)\n[1,998 / 2,013] Checking Lean module Aeneas.Tactic.Step.Tests.HigherOrderOption (Lean 4.37.1); 3s darwin-sandbox ... (2 actions, 1 running)\n[1,999 / 2,013] Checking Lean module Aeneas.Tactic.Step.Tests.MaxRecDepthMetavar (Lean 4.37.1); 1s darwin-sandbox ... (2 actions running)\n[2,000 / 2,013] Checking Lean module Aeneas.Tactic.Step.Tests.HigherOrderResult (Lean 4.37.1); 2s darwin-sandbox ... (2 actions, 1 running)\n[2,001 / 2,013] Checking Lean module Aeneas.Tactic.Step.Tests.IntroOutputsRecursion (Lean 4.37.1); 1s darwin-sandbox ... (2 actions running)\n[2,002 / 2,013] Checking Lean module Aeneas.Tactic.Step.Tests.IntroOutputs (Lean 4.37.1); 4s darwin-sandbox\n[2,003 / 2,013] Checking Lean module Aeneas.Tactic.Step.Tests (Lean 4.37.1); 0s darwin-sandbox\n[2,004 / 2,013] [Prepa] Checking Lean module Aeneas.Tactic.Tests (Lean 4.37.1)\n[2,005 / 2,013] Checking Lean module Aeneas.Tactic (Lean 4.37.1); 0s darwin-sandbox\n[2,006 / 2,013] [Prepa] Checking Lean module Aeneas (Lean 4.37.1)\n[2,007 / 2,013] [Prepa] Checking Lean module Arith (Lean 4.37.1)\n[2,007 / 2,013] Checking Lean module Money (Lean 4.37.1); 1s darwin-sandbox ... (2 actions running)\n[2,008 / 2,013] Checking Lean module Money (Lean 4.37.1); 2s darwin-sandbox\n[2,009 / 2,013] Checking Lean module ArithProofs (Lean 4.37.1); 1s darwin-sandbox ... (2 actions running)\n[2,010 / 2,013] Checking Lean module ArithProofs (Lean 4.37.1); 2s darwin-sandbox\n[2,011 / 2,013] [Prepa] Running Lean check //extract:arith_audit\n[2,011 / 2,013] Running Lean check //extract:arith_audit; 1s darwin-sandbox\n[2,012 / 2,013] [Prepa] runfiles for //extract:arith_audit_test\nINFO: Found 4 targets and 1 test target...\nINFO: Elapsed time: 2160.717s, Critical Path: 339.16s\nINFO: 2014 processes: 187 internal, 1828 darwin-sandbox.\nINFO: Build completed successfully, 2014 total actions\ndev-platform bazel test: verified (exit 0)",
+          "record": "records/models-upstream-unreachable-011.json",
+          "seconds": 2170.4,
+          "timed_out": false,
+          "unmet": []
+        },
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/Users/runner/work/_temp/q/consumers/verify",
+            "--record",
+            "/Users/runner/work/_temp/evidence/models-macos/records/models-upstream-unreachable-012.json",
+            "build",
+            "--jobs=2",
+            "--symlink_prefix=/",
+            "//extract:arith_false"
+          ],
+          "do": "bazel",
+          "exit": 1,
+          "log": "logs/012-bazel_--project_Users_runner_work__temp_q_consumers_verify.log",
+          "name": "a false theorem about a model",
+          "outcome": "pass",
+          "output_tail": "bazel-out/darwin_arm64-fastbuild/bin/extract/_lean/arith_false/ArithFalse.olean.src/ArithFalse.lean:5:66: error: unsolved goals\ncase isFalse\na b : U32\nh\u271d : \u2191a < \u2191b\n\u22a2 False\nComputing main repo mapping: \nLoading: \nLoading: 0 packages loaded\nAnalyzing: target //extract:arith_false (0 packages loaded, 0 targets configured)\nAnalyzing: target //extract:arith_false (0 packages loaded, 0 targets configured)\n\nINFO: Analyzed target //extract:arith_false (0 packages loaded, 2 targets configured).\n[1 / 2] Checking Lean module ArithFalse (Lean 4.37.1); 1s darwin-sandbox\nERROR: /Users/runner/work/_temp/q/consumers/verify/extract/BUILD.bazel:100:16: Checking Lean module ArithFalse (Lean 4.37.1) failed: (Exit 1): bash failed: error executing DpLeanCheck command (from dp_lean_library rule target //extract:arith_false) /bin/bash -c ... (remaining 12 arguments skipped)\n\nUse --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging\nTarget //extract:arith_false failed to build\nUse --verbose_failures to see the command lines of failed build steps.\nINFO: Elapsed time: 7.908s, Critical Path: 6.07s\nINFO: 2 processes: 2 internal.\nERROR: Build did NOT complete successfully\ndev-platform bazel build: NOT verified (exit 1)",
+          "record": "records/models-upstream-unreachable-012.json",
+          "seconds": 15.5,
+          "timed_out": false,
+          "unmet": []
+        }
+      ],
+      "unmet": []
+    },
+    "retained-assets": {
+      "outcome": "pass",
+      "steps": [
+        {
+          "do": "retained",
+          "name": "retained assets",
+          "outcome": "pass",
+          "pins": [
+            "profiles.rust-aarch64-none-verify-bazel-9.3.tools.leanpkg-aeneas.source.darwin-arm64",
+            "profiles.rust-aarch64-none-verify-bazel-9.3.tools.leanpkg-aeneas.source.linux-x86_64",
+            "profiles.rust-aarch64-none-verify-bazel-9.3.tools.leanpkg-aesop.source.darwin-arm64",
+            "profiles.rust-aarch64-none-verify-bazel-9.3.tools.leanpkg-aesop.source.linux-x86_64",
+            "profiles.rust-aarch64-none-verify-bazel-9.3.tools.leanpkg-batteries.source.darwin-arm64",
+            "profiles.rust-aarch64-none-verify-bazel-9.3.tools.leanpkg-batteries.source.linux-x86_64",
+            "profiles.rust-aarch64-none-verify-bazel-9.3.tools.leanpkg-importgraph.source.darwin-arm64",
+            "profiles.rust-aarch64-none-verify-bazel-9.3.tools.leanpkg-importgraph.source.linux-x86_64",
+            "profiles.rust-aarch64-none-verify-bazel-9.3.tools.leanpkg-leansearchclient.source.darwin-arm64",
+            "profiles.rust-aarch64-none-verify-bazel-9.3.tools.leanpkg-leansearchclient.source.linux-x86_64",
+            "profiles.rust-aarch64-none-verify-bazel-9.3.tools.leanpkg-mathlib.source.darwin-arm64",
+            "profiles.rust-aarch64-none-verify-bazel-9.3.tools.leanpkg-mathlib.source.linux-x86_64",
+            "profiles.rust-aarch64-none-verify-bazel-9.3.tools.leanpkg-plausible.source.darwin-arm64",
+            "profiles.rust-aarch64-none-verify-bazel-9.3.tools.leanpkg-plausible.source.linux-x86_64",
+            "profiles.rust-aarch64-none-verify-bazel-9.3.tools.leanpkg-proofwidgets.source.darwin-arm64",
+            "profiles.rust-aarch64-none-verify-bazel-9.3.tools.leanpkg-proofwidgets.source.linux-x86_64",
+            "profiles.rust-aarch64-none-verify-bazel-9.3.tools.leanpkg-qq.source.darwin-arm64",
+            "profiles.rust-aarch64-none-verify-bazel-9.3.tools.leanpkg-qq.source.linux-x86_64"
+          ],
+          "releases": [
+            "0.25.0"
+          ],
+          "steps": [
+            {
+              "argv": [
+                "gh",
+                "release",
+                "download",
+                "v0.25.0",
+                "-R",
+                "syncom-systems/dev-platform",
+                "-p",
+                "dev-platform-0.25.0.retained.json",
+                "-p",
+                "upstream-*",
+                "-D",
+                "/Users/runner/work/_temp/q/retained/0.25.0",
+                "--clobber"
+              ],
+              "exit": 0,
+              "log": "logs/009-gh_release_download.log",
+              "output_tail": "",
+              "seconds": 1.4,
+              "timed_out": false
+            },
+            {
+              "argv": [
+                "gh",
+                "attestation",
+                "verify",
+                "/Users/runner/work/_temp/q/retained/0.25.0/dev-platform-0.25.0.retained.json",
+                "-R",
+                "syncom-systems/dev-platform",
+                "--signer-workflow",
+                "syncom-systems/dev-platform/.github/workflows/release.yml"
+              ],
+              "exit": 0,
+              "log": "logs/010-attestation.log",
+              "output_tail": "",
+              "seconds": 2.5,
+              "timed_out": false
+            }
+          ],
+          "unmet": []
+        }
+      ],
+      "unmet": []
+    },
+    "tap-install": {
+      "brew_trust_available": true,
+      "brew_trust_run": false,
+      "checks": {
+        "cli_tree_digest": true,
+        "cli_version": true,
+        "formula_sha256": true,
+        "formula_tree_pin": true,
+        "formula_url": true,
+        "installed": true,
+        "trusted_formula_logged": true
+      },
+      "outcome": "pass",
+      "path": "tap",
+      "steps": [
+        {
+          "argv": [
+            "/opt/homebrew/bin/brew",
+            "tap",
+            "syncom-systems/dev-platform"
+          ],
+          "exit": 0,
+          "log": "logs/001-brew_tap.log",
+          "output_tail": "\u001b[34m==>\u001b[0m \u001b[1mTapping syncom-systems/dev-platform\u001b[0m\nCloning into '/opt/homebrew/Library/Taps/syncom-systems/homebrew-dev-platform'...\nTapped 1 formula (18 files, 58.9KB).",
+          "seconds": 5.4,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/opt/homebrew/bin/brew",
+            "install",
+            "syncom-systems/dev-platform/dev-platform"
+          ],
+          "exit": 0,
+          "log": "logs/002-brew_install.log",
+          "output_tail": "\u001b[34m==>\u001b[0m \u001b[1mInstalling dev-platform from syncom-systems/dev-platform\u001b[0m\n\ud83c\udf7a  /opt/homebrew/Cellar/dev-platform/0.25.0: 106 files, 1.3MB, built in 6 seconds\n\u001b[32m==>\u001b[0m \u001b[1mCaveats\u001b[0m\n\u001b[34m==>\u001b[0m \u001b[1mdev-platform\u001b[0m\nThis is the dev-platform CLI and launcher only. A project's committed pins\n(dev-platform.toml, dev-platform.release-pins.json) select its platform release:\n  dev-platform setup\ninstalls exactly that release with its own pinned trusted installer (release\nattestations are verified with gh: run `gh auth login` once), provisions its\ntoolchains and runs its doctor. `brew upgrade` changes this CLI only; project\npins, installed releases and CI are unaffected.\n\u001b[34m==>\u001b[0m \u001b[1mTrusted formula syncom-systems/dev-platform/dev-platform\u001b[0m\n\u001b[32m==>\u001b[0m \u001b[1mFetching downloads for: \u001b[32mdev-platform\u001b[39m\u001b[0m\n\u2714\ufe0e Formula dev-platform (0.25.0)",
+          "seconds": 10.0,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "--version"
+          ],
+          "exit": 0,
+          "log": "logs/003-version.log",
+          "output_tail": "dev-platform 0.25.0",
+          "seconds": 1.0,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "digest",
+            "/opt/homebrew/opt/dev-platform/libexec"
+          ],
+          "exit": 0,
+          "log": "logs/004-digest.log",
+          "output_tail": "dfb96c15d108e5d820cdecddb8a04372a66d6d8ed33bcac06ba3def4aa868db1",
+          "seconds": 0.4,
+          "timed_out": false
+        }
+      ],
+      "unmet": []
+    }
+  },
+  "cell": {
+    "cell": "models-macos",
+    "group": "models",
+    "host": "macos",
+    "runs_on": "xcode-27",
+    "timeout_minutes": 330,
+    "user_namespaces": false
+  },
+  "diagnostic": [],
+  "preflight": {
+    "problems": [],
+    "workspace": [
+      ".git",
+      "qualification"
+    ]
+  },
+  "qualification": {
+    "commit": "09900db5b16fbb8c82a5bb3df647140c1954ca84",
+    "tree": "e18fee365f6bd05d9519df38d0527749c1a2a972"
+  },
+  "release": {
+    "archive_sha256": "b8bbe244957c77ff33ee61a4a018f8c4bed2682aad593e611353e69e2219b6ae",
+    "source_revision": "3142306d9557fc915559771e53b36997d670fa3e",
+    "tree_digest_pin": "dfb96c15d108e5d820cdecddb8a04372a66d6d8ed33bcac06ba3def4aa868db1",
+    "version": "0.25.0"
+  },
+  "runner": {
+    "image": {
+      "ImageOS": "macos27",
+      "ImageVersion": "20261216.0451.1"
+    },
+    "job": "cell",
+    "machine": "arm64",
+    "release": "27.0.0",
+    "run_attempt": "1",
+    "run_id": "52557473062",
+    "runner_environment": "github-hosted",
+    "runner_name": "GitHub Actions 1000028624",
+    "system": "Darwin",
+    "workflow_ref": "syncom-systems/dev-platform/.github/workflows/qualify-release.yml@refs/heads/main"
+  },
+  "schema": "dev-platform.qualification-cell/v1",
+  "setup": {
+    "verify": {
+      "outcome": "pass",
+      "root": "/Users/runner/work/_temp/q/consumers/verify",
+      "steps": [
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "install",
+            "--version",
+            "0.25.0",
+            "--profile",
+            "rust-aarch64-none-verify-bazel-9.3"
+          ],
+          "exit": 0,
+          "log": "logs/005-install_--version_0.25.0.log",
+          "output_tail": "created   /Users/runner/work/_temp/q/consumers/verify/dev-platform.toml (the only file written in the project)\ncli        dev-platform 0.25.0 (/opt/homebrew/Cellar/dev-platform/0.25.0/libexec/src): launcher only: the project's pins select the release\nlocations  job: store /Users/runner/work/_temp/dev-platform/versions; toolchains /Users/runner/work/_temp/dev-platform/toolchains; cache /Users/runner/work/_temp/dev-platform/cache\nproject    /Users/runner/work/_temp/q/consumers/verify\nexecutes   release 0.25.0 (the pinned release runs; the CLI above only verifies and launches it)\npinned     0.25.0 tree dfb96c15d108e5d820cdecddb8a04372a66d6d8ed33bcac06ba3def4aa868db1 archive b8bbe244957c77ff33ee61a4a018f8c4bed2682aad593e611353e69e2219b6ae revision 3142306d9557fc915559771e53b36997d670fa3e profile rust-aarch64-none-verify-bazel-9.3\nrelease    installed: /Users/runner/work/_temp/dev-platform/versions/0.25.0; state verified (verified now, by the pinned trusted installer (provenance, SBOM and build environment attestations; archive, revision and tree digest pins))\ntoolchain  provisioned: rust-aarch64-none-verify-bazel-9.3 /Users/runner/work/_temp/dev-platform/toolchains/0.25.0/rust-aarch64-none-verify-bazel-9.3 (conformant, diagnostic, identity c6866e2369f2a2c7ac2bbae7e560be633cb98a7ee3f5141962a54a12af0e65b8)\ndoctor     exit 0\nready      in this shell: eval \"$(dev-platform setup --print-env)\", which prints:\n  export DEV_PLATFORM_STORE=/Users/runner/work/_temp/dev-platform/versions\n  unset DEV_PLATFORM_PYTHON\n  export PATH=/Users/runner/work/_temp/dev-platform/toolchains/0.25.0/rust-aarch64-none-verify-bazel-9.3/bin:/Users/runner/work/_temp/dev-platform/toolchains/0.25.0/rust-aarch64-none-verify-bazel-9.3/rust-dev/bin:\"$PATH\"",
+          "seconds": 33.2,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "setup"
+          ],
+          "exit": 0,
+          "log": "logs/006-setup.log",
+          "output_tail": "cli        dev-platform 0.25.0 (/opt/homebrew/Cellar/dev-platform/0.25.0/libexec/src): launcher only: the project's pins select the release\nlocations  job: store /Users/runner/work/_temp/dev-platform/versions; toolchains /Users/runner/work/_temp/dev-platform/toolchains; cache /Users/runner/work/_temp/dev-platform/cache\nproject    /Users/runner/work/_temp/q/consumers/verify\nexecutes   release 0.25.0 (the pinned release runs; the CLI above only verifies and launches it)\npinned     0.25.0 tree dfb96c15d108e5d820cdecddb8a04372a66d6d8ed33bcac06ba3def4aa868db1 archive b8bbe244957c77ff33ee61a4a018f8c4bed2682aad593e611353e69e2219b6ae revision 3142306d9557fc915559771e53b36997d670fa3e profile rust-aarch64-none-verify-bazel-9.3\nrelease    present: /Users/runner/work/_temp/dev-platform/versions/0.25.0; state verified (verified by the pinned trusted installer at installation; tree digest re-checked now)\ntoolchain  reused: rust-aarch64-none-verify-bazel-9.3 /Users/runner/work/_temp/dev-platform/toolchains/0.25.0/rust-aarch64-none-verify-bazel-9.3 (conformant, diagnostic, identity c6866e2369f2a2c7ac2bbae7e560be633cb98a7ee3f5141962a54a12af0e65b8)\ndoctor     exit 0\nready      in this shell: eval \"$(dev-platform setup --print-env)\", which prints:\n  export DEV_PLATFORM_STORE=/Users/runner/work/_temp/dev-platform/versions\n  unset DEV_PLATFORM_PYTHON\n  export PATH=/Users/runner/work/_temp/dev-platform/toolchains/0.25.0/rust-aarch64-none-verify-bazel-9.3/bin:/Users/runner/work/_temp/dev-platform/toolchains/0.25.0/rust-aarch64-none-verify-bazel-9.3/rust-dev/bin:\"$PATH\"",
+          "seconds": 6.6,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "deps",
+            "lock",
+            "--write"
+          ],
+          "exit": 0,
+          "log": "logs/007-deps_lock_--write.log",
+          "output_tail": "  proc-macro2: - -> 1.0.113\n  quote: - -> 1.0.47\n  serde: - -> 1.0.230\n  serde_core: - -> 1.0.230\n  serde_derive: - -> 1.0.230\n  syn: - -> 3.0.12\n  unicode-ident: - -> 1.0.27\ndev-platform deps lock: 7 crates, dependencies.lock written",
+          "seconds": 0.7,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/Users/runner/work/_temp/q/consumers/verify",
+            "--record",
+            "/Users/runner/work/_temp/evidence/models-macos/records/setup-verify-lock.json",
+            "lock"
+          ],
+          "exit": 0,
+          "log": "logs/008-bazel_--project_Users_runner_work__temp_q_consumers_verify.log",
+          "output_tail": "<root> (verify_fixture@_)\n\nExtracting Bazel installation...\nStarting local Bazel server (9.3.1) and connecting to it...\n no actions running\n no actions running\n no actions running\n no actions running\n no actions running\n no actions running\n no actions running\n no actions running\ndev-platform bazel lock: verified (exit 0)",
+          "seconds": 15.5,
+          "timed_out": false
+        }
+      ],
+      "unmet": [],
+      "usable": true
+    }
+  },
+  "trial": false
+}

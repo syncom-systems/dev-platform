@@ -1,0 +1,12 @@
+cli        dev-platform 0.25.0 (/home/linuxbrew/.linuxbrew/Cellar/dev-platform/0.25.0/libexec/src): launcher only: the project's pins select the release
+locations  job: store /home/runner/work/_temp/dev-platform/versions; toolchains /home/runner/work/_temp/dev-platform/toolchains; cache /home/runner/work/_temp/dev-platform/cache
+project    /home/runner/work/_temp/q/consumers/cargo-cu
+executes   release 0.25.0 (the pinned release runs; the CLI above only verifies and launches it)
+pinned     0.25.0 tree dfb96c15d108e5d820cdecddb8a04372a66d6d8ed33bcac06ba3def4aa868db1 archive b8bbe244957c77ff33ee61a4a018f8c4bed2682aad593e611353e69e2219b6ae revision 3142306d9557fc915559771e53b36997d670fa3e profile rust-bazel-9.3
+release    present: /home/runner/work/_temp/dev-platform/versions/0.25.0; state verified (verified by the pinned trusted installer at installation; tree digest re-checked now)
+toolchain  reused: rust-bazel-9.3 /home/runner/work/_temp/dev-platform/toolchains/0.25.0/rust-bazel-9.3 (conformant, diagnostic, identity 99f9214299ff9f9dce03f5d39f10da8fbb074c578d7340b63e37ff3b6e76941a)
+doctor     exit 0
+ready      in this shell: eval "$(dev-platform setup --print-env)", which prints:
+  export DEV_PLATFORM_STORE=/home/runner/work/_temp/dev-platform/versions
+  unset DEV_PLATFORM_PYTHON
+  export PATH=/home/runner/work/_temp/dev-platform/toolchains/0.25.0/rust-bazel-9.3/bin:/home/runner/work/_temp/dev-platform/toolchains/0.25.0/rust-bazel-9.3/rust-dev/bin:"$PATH"

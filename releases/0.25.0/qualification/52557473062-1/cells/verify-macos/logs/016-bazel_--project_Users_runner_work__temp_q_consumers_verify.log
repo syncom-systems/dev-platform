@@ -1,0 +1,20 @@
+//leangate:native_evaluated_test                                         PASSED in 0.1s
+//leangate:native_replay_test                                            PASSED in 0.1s
+
+Executed 2 out of 2 tests: 2 tests pass.
+There were tests whose specified size is too big. Use the --test_verbose_timeout_warnings command line option to see which ones these are.
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: 2 targets (0 packages loaded, 0 targets configured)
+Analyzing: 2 targets (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed 2 targets (0 packages loaded, 8 targets configured).
+[10 / 15] Reading the compiled proofs of @@//leangate:native (Native.Model); 1s darwin-sandbox ... (3 actions, 2 running)
+[12 / 16] 1 / 2 tests; Reading the compiled proofs of @@//leangate:native (Native.Model); 2s darwin-sandbox ... (2 actions running)
+[14 / 16] 1 / 2 tests; [Prepa] Collecting the kernel replay of @@//leangate:native
+INFO: Found 2 test targets...
+INFO: Elapsed time: 10.693s, Critical Path: 10.03s
+INFO: 17 processes: 11 internal, 8 darwin-sandbox.
+INFO: Build completed successfully, 17 total actions
+dev-platform bazel test: verified (exit 0)

@@ -1,0 +1,19 @@
+//leansealed:guarded_client_replay_test                                  PASSED in 0.0s
+
+Executed 1 out of 1 test: 1 test passes.
+There were tests whose specified size is too big. Use the --test_verbose_timeout_warnings command line option to see which ones these are.
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: 2 targets (0 packages loaded, 0 targets configured)
+Analyzing: 2 targets (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed 2 targets (0 packages loaded, 10 targets configured).
+[14 / 24] Checking what the modules of //leansealed:guarded use (@@//leansealed:counter_clients); 1s linux-sandbox
+[17 / 24] [Prepa] Reading the compiled proofs of @@//leansealed:guarded_client (Sealed.Counter) ... (3 actions, 0 running)
+[18 / 24] Reading the compiled proofs of @@//leansealed:guarded_client (Sealed.Laws); 1s linux-sandbox ... (4 actions running)
+INFO: Found 1 target and 1 test target...
+INFO: Elapsed time: 5.485s, Critical Path: 5.18s
+INFO: 25 processes: 12 internal, 14 linux-sandbox.
+INFO: Build completed successfully, 25 total actions
+dev-platform bazel test: verified (exit 0)

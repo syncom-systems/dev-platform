@@ -1,0 +1,19 @@
+//leansealed:computes_test                                               PASSED in 0.0s
+//leansealed:evaluates_test                                              PASSED in 0.0s
+//leansealed:reasons_test                                                PASSED in 0.0s
+
+Executed 3 out of 3 tests: 3 tests pass.
+There were tests whose specified size is too big. Use the --test_verbose_timeout_warnings command line option to see which ones these are.
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: 3 targets (0 packages loaded, 0 targets configured)
+Analyzing: 3 targets (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed 3 targets (0 packages loaded, 6 targets configured).
+[16 / 22] Running Lean on //leansealed:computes_test; 1s linux-sandbox ... (3 actions running)
+INFO: Found 3 test targets...
+INFO: Elapsed time: 2.522s, Critical Path: 2.30s
+INFO: 25 processes: 19 internal, 9 linux-sandbox.
+INFO: Build completed successfully, 25 total actions
+dev-platform bazel test: verified (exit 0)

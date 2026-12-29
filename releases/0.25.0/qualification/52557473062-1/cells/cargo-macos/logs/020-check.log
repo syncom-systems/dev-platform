@@ -1,0 +1,74 @@
+stage full  platform pinned 0.25.0
+changes: UNKNOWN (fail closed: all owed checks selected)
+  FAIL    bazel.test [change, slow] -> failed
+            why: full validation runs every check
+unsatisfied obligations: bazel.test
+admission: blocked
+certified: no (tool identity too weak for certification (below closure level; unsupported platform?): bazel, rust-toolchain; check bazel.test did not pass in this run (failed))
+cli        dev-platform 0.25.0 (/opt/homebrew/Cellar/dev-platform/0.25.0/libexec/src): launcher only: the project's pins select the release
+locations  job: store /Users/runner/work/_temp/dev-platform/versions; toolchains /Users/runner/work/_temp/dev-platform/toolchains; cache /Users/runner/work/_temp/dev-platform/cache
+project    /Users/runner/work/_temp/q/consumers/cargo
+executes   release 0.25.0 (the pinned release runs; the CLI above only verifies and launches it)
+pinned     0.25.0 tree dfb96c15d108e5d820cdecddb8a04372a66d6d8ed33bcac06ba3def4aa868db1 archive b8bbe244957c77ff33ee61a4a018f8c4bed2682aad593e611353e69e2219b6ae revision 3142306d9557fc915559771e53b36997d670fa3e profile rust-bazel-9.3
+release    present: /Users/runner/work/_temp/dev-platform/versions/0.25.0; state verified (verified by the pinned trusted installer at installation; tree digest re-checked now)
+toolchain  reused: rust-bazel-9.3 /Users/runner/work/_temp/dev-platform/toolchains/0.25.0/rust-bazel-9.3 (conformant, diagnostic, identity 99f9214299ff9f9dce03f5d39f10da8fbb074c578d7340b63e37ff3b6e76941a)
+doctor     exit 0
+ready      in this shell: eval "$(dev-platform setup --print-env)", which prints:
+  export DEV_PLATFORM_STORE=/Users/runner/work/_temp/dev-platform/versions
+  unset DEV_PLATFORM_PYTHON
+  export PATH=/Users/runner/work/_temp/dev-platform/toolchains/0.25.0/rust-bazel-9.3/bin:/Users/runner/work/_temp/dev-platform/toolchains/0.25.0/rust-bazel-9.3/rust-dev/bin:"$PATH"
+Computing main repo mapping: 
+Loading: 
+Loading: 1 packages loaded
+Analyzing: 7 targets (2 packages loaded)
+Analyzing: 7 targets (6 packages loaded)
+Analyzing: 7 targets (6 packages loaded, 6 targets configured)
+Analyzing: 7 targets (6 packages loaded, 6 targets configured)
+
+INFO: From Executing genrule //:gen_pip:
+dev-platform: pip execution refused (ADR 0029): /Users/runner/work/_temp/dev-platform/cache/bazel/cargo-tripwire/c5f561f3e93638ed/bin/pip --version
+INFO: From Executing genrule //:gen:
+dev-platform: cargo execution refused (ADR 0029): /Users/runner/work/_temp/dev-platform/cache/bazel/cargo-tripwire/c5f561f3e93638ed/bin/cargo --version
+INFO: From Executing genrule //:gen_uv:
+dev-platform: uv execution refused (ADR 0029): /Users/runner/work/_temp/dev-platform/cache/bazel/cargo-tripwire/c5f561f3e93638ed/bin/uv --version
+Analyzing: 7 targets (63 packages loaded, 13 targets configured)
+[5 / 5] no actions running
+Analyzing: 7 targets (96 packages loaded, 938 targets configured)
+[5 / 5] no actions running
+Analyzing: 7 targets (96 packages loaded, 938 targets configured)
+[5 / 5] no actions running
+Analyzing: 7 targets (102 packages loaded, 972 targets configured)
+[5 / 5] no actions running
+Analyzing: 7 targets (102 packages loaded, 972 targets configured)
+[5 / 5] no actions running
+Analyzing: 7 targets (102 packages loaded, 972 targets configured)
+[5 / 5] no actions running
+Analyzing: 7 targets (102 packages loaded, 972 targets configured)
+[5 / 5] no actions running
+Analyzing: 7 targets (102 packages loaded, 972 targets configured)
+[5 / 5] no actions running
+Analyzing: 7 targets (105 packages loaded, 1111 targets configured)
+[5 / 5] no actions running
+Analyzing: 7 targets (105 packages loaded, 1111 targets configured)
+[5 / 5] no actions running
+Analyzing: 7 targets (105 packages loaded, 1111 targets configured)
+[5 / 5] no actions running
+INFO: Analyzed 7 targets (106 packages loaded, 1151 targets configured).
+[176 / 189] checking cached actions
+[178 / 189] Compiling Rust (without process_wrapper) rlib tinyjson (4 files) [for tool]; 0s darwin-sandbox
+[179 / 189] Compiling Rust (without process_wrapper) bin process_wrapper (6 files) [for tool]; 1s darwin-sandbox
+[180 / 189] [Prepa] runfiles for @@rules_rust+//util/process_wrapper:process_wrapper
+[184 / 189] Compiling Rust rlib cargo_build_script_runner (2 files) [for tool]; 1s darwin-sandbox
+[185 / 189] Compiling Rust bin runner (1 file) [for tool]; 0s darwin-sandbox
+[186 / 189] [Prepa] runfiles for @@rules_rust+//cargo/private/cargo_build_script_runner:runner
+INFO: Found 7 targets and 0 test targets...
+INFO: Elapsed time: 35.547s, Critical Path: 7.13s
+INFO: 189 processes: 177 internal, 12 darwin-sandbox.
+INFO: Build completed successfully, 189 total actions
+ERROR: No test targets were found, yet testing was requested
+dev-platform bazel test: NOT verified (exit 4)
+  problem: pip was invoked in this run (--version); pip, uv and uvx never execute (ADR 0029)
+  problem: uv was invoked in this run (--version); pip, uv and uvx never execute (ADR 0029)
+  problem: Cargo was invoked in this run (/Users/runner/Library/Caches/bazel/_bazel_runner/0017e049289e6c48c8bd49683c04854d/sandbox/darwin-sandbox/11/execroot/_main/bazel-out/darwin_arm64-fastbuild/bin/external/rules_rust++rust+rust_macos_aarch64__aarch64-apple-darwin__stable_tools/rust_toolchain/bin/cargo metadata); Cargo never executes (ADR 0029)
+  problem: Cargo was invoked in this run (/Users/runner/work/_temp/dev-platform/cache/bazel/cargo-tripwire/c5f561f3e93638ed/bin/cargo --version); Cargo never executes (ADR 0029)
+  problem: Cargo was invoked in this run (/Users/runner/work/_temp/dev-platform/cache/bazel/cargo-tripwire/c5f561f3e93638ed/bin/cargo --version); Cargo never executes (ADR 0029)

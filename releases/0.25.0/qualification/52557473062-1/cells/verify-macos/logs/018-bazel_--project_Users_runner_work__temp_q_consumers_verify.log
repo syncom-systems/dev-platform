@@ -1,0 +1,28 @@
+//leansealed:inside_replay_test                                          PASSED in 0.2s
+//leansealed:outside_replay_test                                         PASSED in 0.1s
+
+Executed 2 out of 2 tests: 2 tests pass.
+There were tests whose specified size is too big. Use the --test_verbose_timeout_warnings command line option to see which ones these are.
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: 2 targets (0 packages loaded, 0 targets configured)
+Analyzing: 2 targets (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed 2 targets (0 packages loaded, 15 targets configured).
+[13 / 28] [Prepa] Checking Lean module Sealed.Laws (Lean 4.37.1)
+[14 / 28] [Prepa] Checking Lean module Sealed.Client (Lean 4.37.1) ... (2 actions, 0 running)
+[17 / 28] Reading the compiled proofs of @@//leansealed:inside (Sealed.Laws); 0s darwin-sandbox ... (3 actions, 2 running)
+[17 / 28] Reading the compiled proofs of @@//leansealed:inside (Sealed.Laws); 1s darwin-sandbox ... (3 actions, 2 running)
+[17 / 28] Reading the compiled proofs of @@//leansealed:inside (Sealed.Laws); 4s darwin-sandbox ... (3 actions running)
+[19 / 28] Reading the compiled proofs of @@//leansealed:outside (Outside); 1s darwin-sandbox ... (3 actions, 2 running)
+[19 / 28] Reading the compiled proofs of @@//leansealed:outside (Outside); 3s darwin-sandbox ... (3 actions running)
+[23 / 29] Reading the compiled proofs of @@//leansealed:outside (Sealed.Laws); 1s darwin-sandbox ... (3 actions, 2 running)
+[23 / 29] Reading the compiled proofs of @@//leansealed:outside (Sealed.Laws); 3s darwin-sandbox ... (3 actions running)
+[26 / 29] 1 / 2 tests; Reading the compiled proofs of @@//leansealed:outside (Sealed.Counter); 1s darwin-sandbox
+[27 / 29] 1 / 2 tests; [Prepa] Collecting the kernel replay of @@//leansealed:outside
+INFO: Found 2 test targets...
+INFO: Elapsed time: 20.443s, Critical Path: 12.51s
+INFO: 30 processes: 14 internal, 18 darwin-sandbox.
+INFO: Build completed successfully, 30 total actions
+dev-platform bazel test: verified (exit 0)

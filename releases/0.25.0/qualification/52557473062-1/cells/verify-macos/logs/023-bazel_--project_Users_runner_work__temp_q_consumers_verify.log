@@ -1,0 +1,27 @@
+//leansealed:guarded_client_replay_test                                  PASSED in 0.1s
+
+Executed 1 out of 1 test: 1 test passes.
+There were tests whose specified size is too big. Use the --test_verbose_timeout_warnings command line option to see which ones these are.
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: 2 targets (0 packages loaded, 0 targets configured)
+Analyzing: 2 targets (0 packages loaded, 6 targets configured)
+
+INFO: Analyzed 2 targets (0 packages loaded, 10 targets configured).
+[12 / 24] Checking Lean module CounterClients (Lean 4.37.1); 0s darwin-sandbox ... (2 actions running)
+[13 / 24] Checking Lean module CounterClients (Lean 4.37.1); 2s darwin-sandbox
+[14 / 24] [Prepa] Checking what the modules of //leansealed:guarded use (@@//leansealed:counter_clients)
+[14 / 24] Checking what the modules of //leansealed:guarded use (@@//leansealed:counter_clients); 1s darwin-sandbox
+[15 / 24] [Prepa] Checking Lean module Sealed.Client (Lean 4.37.1)
+[16 / 24] Checking what the modules of //leansealed:guarded_client use (@@//leansealed:counter_clients); 1s darwin-sandbox
+[17 / 24] [Prepa] Checking Lean module Peek (Lean 4.37.1)
+[18 / 24] Reading the compiled proofs of @@//leansealed:guarded_client (Sealed.Laws); 1s darwin-sandbox ... (3 actions running)
+[20 / 24] Checking what the modules of //leansealed:peek_control use (@@//leansealed:counter_clients); 3s darwin-sandbox ... (2 actions, 1 running)
+[21 / 24] Reading the compiled proofs of @@//leansealed:guarded_client (Sealed.Counter); 1s darwin-sandbox
+[22 / 24] [Prepa] Collecting the kernel replay of @@//leansealed:guarded_client
+INFO: Found 1 target and 1 test target...
+INFO: Elapsed time: 20.693s, Critical Path: 17.54s
+INFO: 25 processes: 12 internal, 14 darwin-sandbox.
+INFO: Build completed successfully, 25 total actions
+dev-platform bazel test: verified (exit 0)

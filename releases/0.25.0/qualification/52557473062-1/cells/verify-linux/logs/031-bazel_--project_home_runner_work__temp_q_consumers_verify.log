@@ -1,0 +1,23 @@
+==================== Test output for //leansealed:control_accepted_test:
+dev-platform: Lean accepted the file; it must reject it
+================================================================================
+//leansealed:control_accepted_test                                       FAILED in 0.0s
+  /home/runner/.cache/bazel/_bazel_runner/ca9324abaf7d412fcce07a202ad48454/execroot/_main/bazel-out/k8-fastbuild/testlogs/leansealed/control_accepted_test/test.log
+
+Executed 1 out of 1 test: 1 fails locally.
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //leansealed:control_accepted_test (0 packages loaded, 0 targets configured)
+Analyzing: target //leansealed:control_accepted_test (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //leansealed:control_accepted_test (0 packages loaded, 1 target configured).
+FAIL: //leansealed:control_accepted_test (Exit 1) (see /home/runner/.cache/bazel/_bazel_runner/ca9324abaf7d412fcce07a202ad48454/execroot/_main/bazel-out/k8-fastbuild/testlogs/leansealed/control_accepted_test/test.log)
+INFO: From Testing //leansealed:control_accepted_test:
+INFO: Found 1 test target...
+Target //leansealed:control_accepted_test up-to-date:
+  /home/runner/.cache/bazel/_bazel_runner/ca9324abaf7d412fcce07a202ad48454/execroot/_main/bazel-out/k8-fastbuild/bin/leansealed/control_accepted_test.sh
+INFO: Elapsed time: 0.521s, Critical Path: 0.26s
+INFO: 9 processes: 7 internal, 3 linux-sandbox.
+INFO: Build completed, 1 test FAILED, 9 total actions
+dev-platform bazel test: NOT verified (exit 3)
