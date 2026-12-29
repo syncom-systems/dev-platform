@@ -132,6 +132,19 @@ The authority for `qualification/criteria.json`. Hosts: `macos` is macOS arm64, 
 | `host-prerequisites` | the pinned Xcode selected beside another, without changing `xcode-select`; a clean install from the tap without `brew trust` | Xcode: macos; tap: macos, linux |
 | `isolation` | after setup and every case: no platform-written file in the consumer except `dev-platform.toml` and the committed lock | macos, linux |
 
+## Authorized criteria changes
+
+The owner decided on 2026-12-29 that the platform has one Lean, and that what was duplicated for a second Lean is
+removed. These cases ran some of their tests once for each of two Leans. They now run each test once, on the release's
+Lean, and the step that existed only for the second Lean is removed. No kind of check is removed.
+
+| Case | Change |
+|---|---|
+| `lean-module-system-use` | evaluated and replayed: 4 tests become 2 |
+| `lean-sealed-library` | 4 tests become 2; the client of the exported view is built once; the step for a private import on the second Lean is removed |
+| `lean-consumer-check` | 2 tests become 1; one negative control in place of two |
+| `lean-verdict-test` | 6 tests become 3 |
+
 ## Root failures and dependents
 A case that fails after an earlier step of its cell failed (`preflight`, `tap-install`, or the consumer's setup) is
 recorded with `blocked_by`; the verdict's `failures` lists the roots (non-passing cases that ran, and a failed
