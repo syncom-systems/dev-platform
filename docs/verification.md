@@ -436,24 +436,17 @@ is not listed fails with a message saying so.
 
 These ran on macOS arm64, with real Bazel through the launcher.
 
-- **Repository generation.** Mathlib's repository has 8,170 module targets. Aeneas's import closure is 1,649
-  modules, of which 1,146 are Mathlib's. That equals an independent count over the same sources.
-- **Models type-check.** `Money.lean` (serde dependency) and `User.lean` (local dependency) type-check against
-  Aeneas's library. That build compiled the whole closure in 1,651 actions, about 7 minutes on 14 cores. The run
-  was verified with no Cargo invocations.
+- **Repository generation.** Mathlib's repository has 8,786 module targets. Aeneas's import closure is 1,793 modules, of
+  which 1,224 are Mathlib's.
+- **Models type-check.** `Money.lean` (serde dependency) and `User.lean` (local dependency) type-check against Aeneas's
+  library, in runs that are verified with no Cargo invocations.
 - **A proof over a model.** `arith::max` returns a value at least as large as both arguments
-  (`ArithProofs.lean`, proved with Aeneas's `scalar_tac`). Its axiom audit is `[propext, Quot.sound]`, so it has
-  no `sorryAx`.
+  (`ArithProofs.lean`, proved with Aeneas's `scalar_tac`). Its axiom audit is
+  `[propext, Classical.choice, Quot.sound]`, so it has no `sorryAx`.
 - **Negative.** A false theorem (`max a b = ok a`) fails with "unsolved goals".
 - **Linux.** `.github/workflows/verify-toolchains.yml` runs all of this through `tools/verify_fixture.py` on
-  ubuntu-24.04 (x86_64) and macos-15 (arm64), on GitHub's runners with empty caches. Run 47829906843 at 3d66624
-  passed on both:
-  - 13 tests;
-  - the models checked, with the proof and its audit;
-  - every negative failing for its stated reason;
-  - Cargo on Charon's nightly not verified, with 2 attempts recorded.
-
-  This is implementation evidence, not qualification.
+  ubuntu-24.04 (x86_64) and macos-15 (arm64), on GitHub's runners with empty caches, for every pull request that changes
+  the profile. This is implementation evidence, not qualification.
 
 ## Verus
 
