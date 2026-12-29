@@ -1,0 +1,28 @@
+==================== Test output for //leangate:sound_declared_defective:
+--- categories expected
++++ categories found
+@@ -1 +0,0 @@
+-declaration
+dev-platform proof gate: not refused for the expected reasons
+================================================================================
+//leangate:sound_declared_defective                                      FAILED in 0.0s
+  /home/runner/.cache/bazel/_bazel_runner/ca9324abaf7d412fcce07a202ad48454/execroot/_main/bazel-out/k8-fastbuild/testlogs/leangate/sound_declared_defective/test.log
+
+Executed 1 out of 1 test: 1 fails locally.
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //leangate:sound_declared_defective (0 packages loaded, 0 targets configured)
+Analyzing: target //leangate:sound_declared_defective (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //leangate:sound_declared_defective (0 packages loaded, 2 targets configured).
+[9 / 12] Reading the compiled proofs of @@//leangate:honest (facts); 1s linux-sandbox
+FAIL: //leangate:sound_declared_defective (Exit 1) (see /home/runner/.cache/bazel/_bazel_runner/ca9324abaf7d412fcce07a202ad48454/execroot/_main/bazel-out/k8-fastbuild/testlogs/leangate/sound_declared_defective/test.log)
+INFO: From Testing //leangate:sound_declared_defective:
+INFO: Found 1 test target...
+Target //leangate:sound_declared_defective up-to-date:
+  /home/runner/.cache/bazel/_bazel_runner/ca9324abaf7d412fcce07a202ad48454/execroot/_main/bazel-out/k8-fastbuild/bin/leangate/sound_declared_defective.sh
+INFO: Elapsed time: 2.697s, Critical Path: 2.48s
+INFO: 13 processes: 8 internal, 6 linux-sandbox.
+INFO: Build completed, 1 test FAILED, 13 total actions
+dev-platform bazel test: NOT verified (exit 3)

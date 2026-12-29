@@ -1,0 +1,17 @@
+bazel-out/k8-fastbuild/bin/leansealed/_lean/ungranted/Sealed/Inside.olean.src/Sealed/Inside.lean:1:0: error: missing data file for module Sealed.Counter
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //leansealed:ungranted (0 packages loaded, 0 targets configured)
+Analyzing: target //leansealed:ungranted (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //leansealed:ungranted (0 packages loaded, 2 targets configured).
+ERROR: /home/runner/work/_temp/q/consumers/verify/leansealed/BUILD.bazel:90:16: Checking Lean module Sealed.Inside (Lean 4.37.1) failed: (Exit 1): bash failed: error executing DpLeanCheck command (from dp_lean_library rule target //leansealed:ungranted) /bin/bash -c ... (remaining 13 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+Target //leansealed:ungranted failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 0.611s, Critical Path: 0.40s
+INFO: 4 processes: 3 internal, 1 linux-sandbox.
+ERROR: Build did NOT complete successfully
+dev-platform bazel build: NOT verified (exit 1)

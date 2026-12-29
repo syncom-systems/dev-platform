@@ -1,0 +1,10 @@
+  .github/workflows/ci.yml:7: package-manager action: astral-sh/setup-uv@v10
+  .github/workflows/ci.yml:8: uv: uvx ruff check .
+  BUILD.bazel:20: cargo in a Starlark command string: (cargo --version || true) > $@
+  BUILD.bazel:33: uv in a Starlark command string: (uv --version || true) > $@
+  BUILD.bazel:39: pip in a Starlark command string: (pip --version || true) > $@
+  build.rs:2: reads the Cargo path (CARGO): let cargo = std::env::var("CARGO").unwrap_or_default();
+  build.rs:5: Command::new(cargo): let _ = std::process::Command::new("cargo").arg("--version").status();
+  tools/setup.sh:4: uv: uv pip install --require-hashes -r requirements.txt
+  tools/setup.sh:5: pip: pip3 install --no-deps x
+dev-platform no-cargo: FAIL: 9 files read, 9 Cargo, uv, uvx or pip invocation(s) (ADR 0029: they never execute)

@@ -1,0 +1,19 @@
+//facts:facts_test                                                       PASSED in 0.1s
+//facts:overlay_test                                                     PASSED in 0.1s
+
+Executed 2 out of 2 tests: 2 tests pass.
+There were tests whose specified size is too big. Use the --test_verbose_timeout_warnings command line option to see which ones these are.
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: 2 targets (0 packages loaded, 0 targets configured)
+Analyzing: 2 targets (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed 2 targets (1 packages loaded, 9 targets configured).
+[7 / 11] Compiling Rust bin overlay_test (1 file); 1s darwin-sandbox ... (2 actions running)
+[11 / 13] 1 / 2 tests; Testing //facts:overlay_test; 0s darwin-sandbox ... (2 actions running)
+INFO: Found 2 test targets...
+INFO: Elapsed time: 2.431s, Critical Path: 2.09s
+INFO: 13 processes: 9 internal, 6 darwin-sandbox.
+INFO: Build completed successfully, 13 total actions
+dev-platform bazel test: verified (exit 0)

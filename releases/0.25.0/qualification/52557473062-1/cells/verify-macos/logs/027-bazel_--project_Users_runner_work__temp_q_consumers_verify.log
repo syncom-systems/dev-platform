@@ -1,0 +1,19 @@
+//leansealed:computes_test                                               PASSED in 0.1s
+//leansealed:evaluates_test                                              PASSED in 0.1s
+//leansealed:reasons_test                                                PASSED in 0.1s
+
+Executed 3 out of 3 tests: 3 tests pass.
+There were tests whose specified size is too big. Use the --test_verbose_timeout_warnings command line option to see which ones these are.
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: 3 targets (0 packages loaded, 0 targets configured)
+Analyzing: 3 targets (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed 3 targets (0 packages loaded, 6 targets configured).
+[18 / 22] Running Lean on //leansealed:evaluates_test; 1s darwin-sandbox ... (2 actions, 1 running)
+INFO: Found 3 test targets...
+INFO: Elapsed time: 2.769s, Critical Path: 2.29s
+INFO: 25 processes: 19 internal, 9 darwin-sandbox.
+INFO: Build completed successfully, 25 total actions
+dev-platform bazel test: verified (exit 0)

@@ -1,0 +1,18 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //leansealed:client (0 packages loaded, 0 targets configured)
+Analyzing: target //leansealed:client (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //leansealed:client (0 packages loaded, 0 targets configured).
+INFO: Found 1 target...
+Target //leansealed:client up-to-date:
+  /Users/runner/Library/Caches/bazel/_bazel_runner/70d78151d7b407b56a647669a5b54205/execroot/_main/bazel-out/darwin_arm64-fastbuild/bin/leansealed/_lean/sealed/Sealed/Client.olean
+  /Users/runner/Library/Caches/bazel/_bazel_runner/70d78151d7b407b56a647669a5b54205/execroot/_main/bazel-out/darwin_arm64-fastbuild/bin/leansealed/_lean/sealed/Sealed/Client.olean.server
+  /Users/runner/Library/Caches/bazel/_bazel_runner/70d78151d7b407b56a647669a5b54205/execroot/_main/bazel-out/darwin_arm64-fastbuild/bin/leansealed/_lean/sealed/Sealed/Client.olean.private
+  /Users/runner/Library/Caches/bazel/_bazel_runner/70d78151d7b407b56a647669a5b54205/execroot/_main/bazel-out/darwin_arm64-fastbuild/bin/leansealed/_lean/sealed/Sealed/Client.ir
+  /Users/runner/Library/Caches/bazel/_bazel_runner/70d78151d7b407b56a647669a5b54205/execroot/_main/bazel-out/darwin_arm64-fastbuild/bin/leansealed/_lean/sealed/Sealed/Client.ir.sig
+INFO: Elapsed time: 0.597s, Critical Path: 0.00s
+INFO: 1 process: 1 internal.
+INFO: Build completed successfully, 1 total action
+dev-platform bazel build: verified (exit 0)

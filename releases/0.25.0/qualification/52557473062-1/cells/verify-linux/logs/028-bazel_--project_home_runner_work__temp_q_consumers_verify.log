@@ -1,0 +1,22 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //leansealed:peek_replay (0 packages loaded, 0 targets configured)
+Analyzing: target //leansealed:peek_replay (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //leansealed:peek_replay (0 packages loaded, 1 target configured).
+ERROR: /home/runner/work/_temp/q/consumers/verify/leansealed/BUILD.bazel:210:16: Checking what the modules of //leansealed:peek use (@@//leansealed:counter_clients) failed: (Exit 1): bash failed: error executing DpLeanConsumerCheck command (from dp_lean_library rule target //leansealed:peek) /bin/bash -c ... (remaining 6 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+dev-platform: the consumer check did not pass
+bazel-out/k8-fastbuild/bin/leansealed/peek.consumer_checks/0.lean:3:0: error: 1 declarations depend on how a counter is made
+consumer: REJECTED Sealed.peeked uses Sealed.Counter.casesOn
+Target //leansealed:peek_replay failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+ERROR: /home/runner/work/_temp/q/consumers/verify/leansealed/BUILD.bazel:235:15 Collecting the kernel replay of @@//leansealed:peek failed: (Exit 1): bash failed: error executing DpLeanConsumerCheck command (from dp_lean_library rule target //leansealed:peek) /bin/bash -c ... (remaining 6 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+INFO: Elapsed time: 1.093s, Critical Path: 0.90s
+INFO: 2 processes: 2 internal.
+ERROR: Build did NOT complete successfully
+dev-platform bazel build: NOT verified (exit 1)
