@@ -17,4 +17,6 @@ def next : Colour → Colour
 
 theorem next_cycles (c : Colour) : next (next (next c)) = c := by cases c <;> rfl
 
+theorem next_cycles.witness : ∃ (_ : Colour), True := ⟨.red, trivial⟩
+
 end Spec

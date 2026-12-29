@@ -1529,7 +1529,6 @@ def dp_lean_proof_gate(
         relations = {},
         decisions = [],
         rejects = {},
-        lean = Label("@dp_lean//:toolchain"),
         **kwargs):
     """The proof gate of a Lean suite (docs/verification.md): a test, and `<name>_record`, which writes what it compares
     against.
@@ -1546,7 +1545,6 @@ def dp_lean_proof_gate(
       decisions: functions and predicates whose every outcome some input must reach.
       rejects: a negative control: the gate must refuse the suite for exactly these categories, each to a text one of
         its problems holds.
-      lean: the release's Lean the library uses.
       **kwargs: common attributes of the test.
     """
     tags = kwargs.pop("tags", [])
@@ -1557,7 +1555,6 @@ def dp_lean_proof_gate(
         theorems = theorems,
         relations = relations,
         decisions = decisions,
-        lean = lean,
         testonly = True,
         tags = ["manual"],
     )
