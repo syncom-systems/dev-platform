@@ -424,12 +424,12 @@ use_repo(verify, "dp_leanpkg_aeneas")    # or dp_leanpkg_mathlib, ...
 
 # BUILD.bazel: an Aeneas model checked by Lean, and a proof over it
 dp_lean_library(name = "arith_check", srcs = [":arith_model"], src_root = "arith_model",
-                modules = {"Arith": []}, deps = ["@dp_leanpkg_aeneas//:Aeneas"])
+                module_system = ["Arith"], modules = {"Arith": []}, deps = ["@dp_leanpkg_aeneas//:Aeneas"])
 dp_lean_library(name = "arith_proofs", srcs = ["ArithProofs.lean"], modules = {"ArithProofs": []},
                 deps = [":arith_check"])
 ```
 
-A module of your own that has a `module` header is listed in `module_system`. A module in the module system that
+A module that has a `module` header, as every model Aeneas writes, is listed in `module_system`. A module in the module system that
 is not listed fails with a message saying so.
 
 ### Evidence for Lean packages

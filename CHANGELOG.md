@@ -17,8 +17,13 @@ Moving a project:
 - In check programs, `env.constants.map₁` is no longer a hash map: iterate over it (`for (n, ci) in env.constants.map₁ do`)
   or use its `toArray` in place of `toList`.
 - A check program that refuses every `implemented_by` or `unsafe` constant meets Lean's own `T.ctorIdx._impl`.
+- Aeneas writes its models as modules of Lean's module system: list each in `module_system` of its `dp_lean_library`, and
+  record a golden model again (its header changes).
 - `ImportGraph.Util.CurrentModule` is now `ImportGraphLake.CurrentModule`. `BatteriesRecycling` no longer exists.
-- Review the recorded statements and definitions of a proof gate where they change.
+- Review the recorded files of a proof gate and of a register of axioms. Three changes come from Lean itself: a definition
+  `T.ctorIdx._impl` for each type with several constructors; `Classical.choice` below theorems that did not use it
+  before; and, in a list literal of more than 32 elements, another name for a bound variable (`have x :=` for
+  `have y :=`), which changes the hash of a definition that holds one.
 
 ## 0.24.0
 Added:
