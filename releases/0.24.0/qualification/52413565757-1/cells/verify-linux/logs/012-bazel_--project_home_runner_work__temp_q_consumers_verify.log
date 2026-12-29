@@ -1,0 +1,184 @@
+bazel-out/k8-fastbuild/bin/leangate/_lean/sorry/Spec.olean.src/Spec.lean:6:8: warning: declaration uses `sorry`
+//extract:arith_model_test                                               PASSED in 0.1s
+//extract:money_model_test                                               PASSED in 0.0s
+//extract:user_model_test                                                PASSED in 0.0s
+//lean:audit_test                                                        PASSED in 0.0s
+//proofs:order_mutant_rejected                                           PASSED in 0.4s
+//proofs:order_proofs                                                    PASSED in 0.3s
+//spec:broken_mutex_rejected                                             PASSED in 6.2s
+//spec:mutex_apalache_rejected                                           PASSED in 6.7s
+//spec:mutex_apalache_test                                               PASSED in 6.5s
+//spec:mutex_tlc_test                                                    PASSED in 6.2s
+//verus:arith_test                                                       PASSED in 0.1s
+//verus:broken_rejected                                                  PASSED in 0.3s
+//verus:user_test                                                        PASSED in 0.1s
+
+Executed 13 out of 13 tests: 13 tests pass.
+There were tests whose specified size is too big. Use the --test_verbose_timeout_warnings command line option to see which ones these are.
+Computing main repo mapping: 
+Loading: 
+Loading: 1 packages loaded
+Analyzing: 75 targets (16 packages loaded, 6 targets configured)
+Analyzing: 75 targets (16 packages loaded, 6 targets configured)
+
+Analyzing: 75 targets (19 packages loaded, 56 targets configured)
+
+Analyzing: 75 targets (19 packages loaded, 56 targets configured)
+
+Analyzing: 75 targets (19 packages loaded, 56 targets configured)
+
+Analyzing: 75 targets (19 packages loaded, 56 targets configured)
+
+Analyzing: 75 targets (19 packages loaded, 56 targets configured)
+
+Analyzing: 75 targets (19 packages loaded, 56 targets configured)
+
+Analyzing: 75 targets (19 packages loaded, 56 targets configured)
+
+Analyzing: 75 targets (19 packages loaded, 56 targets configured)
+
+Analyzing: 75 targets (19 packages loaded, 56 targets configured)
+
+Analyzing: 75 targets (23 packages loaded, 525 targets configured)
+[1 / 3] checking cached actions
+Analyzing: 75 targets (23 packages loaded, 525 targets configured)
+[1 / 3] checking cached actions
+Analyzing: 75 targets (64 packages loaded, 525 targets configured)
+[1 / 3] checking cached actions
+Analyzing: 75 targets (99 packages loaded, 1414 targets configured)
+[8 / 9] checking cached actions
+Analyzing: 75 targets (102 packages loaded, 1462 targets configured)
+[9 / 9] no actions running
+Analyzing: 75 targets (102 packages loaded, 1462 targets configured)
+[9 / 9] no actions running
+Analyzing: 75 targets (102 packages loaded, 1462 targets configured)
+[9 / 9] no actions running
+Analyzing: 75 targets (102 packages loaded, 1462 targets configured)
+[9 / 9] no actions running
+Analyzing: 75 targets (102 packages loaded, 1462 targets configured)
+[9 / 9] no actions running
+Analyzing: 75 targets (102 packages loaded, 1462 targets configured)
+[9 / 9] no actions running
+Analyzing: 75 targets (102 packages loaded, 1462 targets configured)
+[9 / 9] no actions running
+Analyzing: 75 targets (102 packages loaded, 1462 targets configured)
+[9 / 9] no actions running
+Analyzing: 75 targets (102 packages loaded, 1462 targets configured)
+[9 / 9] no actions running
+Analyzing: 75 targets (104 packages loaded, 3931 targets configured)
+[9 / 9] no actions running
+Analyzing: 75 targets (105 packages loaded, 3931 targets configured)
+[9 / 9] no actions running
+Analyzing: 75 targets (105 packages loaded, 3931 targets configured)
+[9 / 9] no actions running
+Analyzing: 75 targets (105 packages loaded, 3931 targets configured)
+[9 / 9] no actions running
+Analyzing: 75 targets (105 packages loaded, 3931 targets configured)
+[9 / 9] no actions running
+Analyzing: 75 targets (105 packages loaded, 3931 targets configured)
+[9 / 9] no actions running
+Analyzing: 75 targets (105 packages loaded, 3931 targets configured)
+[9 / 9] no actions running
+Analyzing: 75 targets (105 packages loaded, 3931 targets configured)
+[9 / 9] no actions running
+Analyzing: 75 targets (105 packages loaded, 3931 targets configured)
+[9 / 9] no actions running
+Analyzing: 75 targets (105 packages loaded, 3931 targets configured)
+[9 / 9] no actions running
+Analyzing: 75 targets (105 packages loaded, 3931 targets configured)
+[9 / 9] no actions running
+Analyzing: 75 targets (105 packages loaded, 3931 targets configured)
+[9 / 9] no actions running
+Analyzing: 75 targets (118 packages loaded, 4584 targets configured)
+[9 / 9] no actions running
+Analyzing: 75 targets (118 packages loaded, 4584 targets configured)
+[9 / 9] no actions running
+Analyzing: 75 targets (118 packages loaded, 4584 targets configured)
+[9 / 9] no actions running
+Analyzing: 75 targets (118 packages loaded, 4584 targets configured)
+[9 / 9] no actions running
+Analyzing: 75 targets (118 packages loaded, 4584 targets configured)
+[9 / 9] no actions running
+Analyzing: 75 targets (132 packages loaded, 7691 targets configured, 41 aspect applications)
+[29 / 33] Testing //spec:mutex_tlc_test; 0s linux-sandbox ... (4 actions running)
+Analyzing: 75 targets (133 packages loaded, 17353 targets configured, 55 aspect applications)
+[29 / 33] Testing //spec:mutex_tlc_test; 1s linux-sandbox ... (4 actions running)
+Analyzing: 75 targets (133 packages loaded, 17353 targets configured, 55 aspect applications)
+[29 / 33] Testing //spec:mutex_tlc_test; 2s linux-sandbox ... (4 actions running)
+Analyzing: 75 targets (134 packages loaded, 29256 targets configured, 55 aspect applications)
+[29 / 33] Testing //spec:mutex_tlc_test; 3s linux-sandbox ... (4 actions running)
+Analyzing: 75 targets (134 packages loaded, 29266 targets configured, 55 aspect applications)
+[29 / 33] Testing //spec:mutex_tlc_test; 5s linux-sandbox ... (4 actions running)
+Analyzing: 75 targets (134 packages loaded, 29266 targets configured, 55 aspect applications)
+[60 / 264] 2 / 11 tests; Testing //spec:mutex_apalache_rejected; 6s linux-sandbox ... (2 actions running)
+Analyzing: 75 targets (134 packages loaded, 29266 targets configured, 55 aspect applications)
+[66 / 291] 4 / 11 tests; checking cached actions
+Analyzing: 75 targets (134 packages loaded, 29266 targets configured, 55 aspect applications)
+[402 / 542] 4 / 11 tests; checking cached actions
+Analyzing: 75 targets (134 packages loaded, 29266 targets configured, 55 aspect applications)
+[421 / 542] 4 / 11 tests; Compiling Rust (without process_wrapper) bin process_wrapper (6 files) [for tool]; 0s linux-sandbox
+Analyzing: 75 targets (134 packages loaded, 29266 targets configured, 55 aspect applications)
+[421 / 542] 4 / 11 tests; Compiling Rust (without process_wrapper) bin process_wrapper (6 files) [for tool]; 1s linux-sandbox ... (2 actions running)
+INFO: From Compiling Rust (without process_wrapper) bin process_wrapper (6 files) [for tool]:
+warning: the gold linker is deprecated and has known bugs with Rust
+  |
+  = help: consider using LLD or ld from GNU binutils instead
+
+warning: 1 warning emitted
+
+Analyzing: 75 targets (134 packages loaded, 29266 targets configured, 55 aspect applications)
+[426 / 542] 4 / 11 tests; Checking Lean module Spec (Lean 4.31.0); 1s linux-sandbox ... (4 actions, 3 running)
+Analyzing: 75 targets (134 packages loaded, 29266 targets configured, 55 aspect applications)
+[427 / 542] 4 / 11 tests; Checking Lean module Spec (Lean 4.31.0); 2s linux-sandbox ... (4 actions, 3 running)
+Analyzing: 75 targets (134 packages loaded, 29266 targets configured, 55 aspect applications)
+[434 / 542] 4 / 11 tests; Checking Lean module Spec (Lean 4.35.0); 3s linux-sandbox ... (4 actions, 3 running)
+INFO: From Checking Lean module Spec (Lean 4.35.0):
+INFO: Analyzed 75 targets (135 packages loaded, 29495 targets configured, 55 aspect applications).
+[442 / 543] 4 / 13 tests; Compiling Rust rlib cargo_build_script_runner (2 files) [for tool]; 0s linux-sandbox ... (3 actions, 2 running)
+[445 / 543] 4 / 13 tests; Compiling Rust (without process_wrapper) bin process_wrapper (6 files) [for tool]; 1s linux-sandbox ... (4 actions running)
+INFO: From Compiling Rust bin runner (1 file) [for tool]:
+warning: the gold linker is deprecated and has known bugs with Rust
+  |
+  = help: consider using LLD or ld from GNU binutils instead
+
+warning: 1 warning emitted
+
+INFO: From Compiling Rust (without process_wrapper) bin process_wrapper (6 files) [for tool]:
+warning: the gold linker is deprecated and has known bugs with Rust
+  |
+  = help: consider using LLD or ld from GNU binutils instead
+
+warning: 1 warning emitted
+
+[451 / 543] 4 / 13 tests; Checking Lean module Spec (Lean 4.35.0); 1s linux-sandbox ... (4 actions, 3 running)
+[464 / 545] 4 / 13 tests; Compiling Rust rlib lib v1.0.230 (20 files); 1s linux-sandbox ... (4 actions, 3 running)
+[475 / 551] 5 / 13 tests; Compiling Rust rlib cargo_build_script_runner (2 files) [for tool]; 1s linux-sandbox ... (4 actions running)
+[483 / 551] 7 / 13 tests; Compiling Rust bin runner (1 file) [for tool]; 1s linux-sandbox ... (4 actions, 3 running)
+INFO: From Compiling Rust bin runner (1 file) [for tool]:
+warning: the gold linker is deprecated and has known bugs with Rust
+  |
+  = help: consider using LLD or ld from GNU binutils instead
+
+warning: 1 warning emitted
+
+[493 / 551] 8 / 13 tests; Compiling Rust rlib lib_host v3.0.12 (96 files) [for tool]; 0s linux-sandbox ... (4 actions, 3 running)
+[498 / 552] 8 / 13 tests; Compiling Rust rlib lib_host v3.0.12 (96 files) [for tool]; 1s linux-sandbox ... (4 actions running)
+[504 / 552] 8 / 13 tests; Compiling Rust rlib lib_host v3.0.12 (96 files) [for tool]; 2s linux-sandbox ... (4 actions running)
+[513 / 552] 8 / 13 tests; Compiling Rust rlib lib_host v3.0.12 (96 files) [for tool]; 4s linux-sandbox ... (4 actions, 3 running)
+[516 / 552] 8 / 13 tests; Compiling Rust rlib lib_host v3.0.12 (96 files) [for tool]; 1s linux-sandbox ... (4 actions, 2 running)
+[518 / 552] 8 / 13 tests; Compiling Rust rlib lib_host v3.0.12 (96 files) [for tool]; 3s linux-sandbox ... (4 actions, 2 running)
+[519 / 552] 8 / 13 tests; Compiling Rust rlib lib_host v3.0.12 (96 files) [for tool]; 4s linux-sandbox ... (4 actions, 3 running)
+[520 / 552] 8 / 13 tests; Compiling Rust rlib lib_host v3.0.12 (96 files) [for tool]; 5s linux-sandbox ... (4 actions, 3 running)
+[521 / 552] 8 / 13 tests; Compiling Rust proc-macro lib_host v1.0.230 (28 files) [for tool]; 4s linux-sandbox ... (4 actions, 2 running)
+[523 / 552] 8 / 13 tests; Compiling Rust proc-macro lib_host v1.0.230 (28 files) [for tool]; 6s linux-sandbox ... (4 actions, 2 running)
+[528 / 552] 8 / 13 tests; Compiling Rust proc-macro lib_host v1.0.230 (28 files) [for tool]; 2s linux-sandbox ... (3 actions, 1 running)
+[530 / 552] 8 / 13 tests; Compiling Rust proc-macro lib_host v1.0.230 (28 files) [for tool]; 3s linux-sandbox ... (4 actions, 3 running)
+[533 / 552] 8 / 13 tests; Compiling Rust proc-macro lib_host v1.0.230 (28 files) [for tool]; 4s linux-sandbox ... (4 actions, 2 running)
+[541 / 552] 8 / 13 tests; Translating //extract:money_model with the release's Aeneas; 0s linux-sandbox ... (4 actions, 2 running)
+[555 / 560] 11 / 13 tests; Testing //proofs:order_proofs; 0s linux-sandbox ... (2 actions running)
+[557 / 560] 12 / 13 tests; Running Lean check //lean:audit; 1s linux-sandbox ... (2 actions running)
+INFO: Found 62 targets and 13 test targets...
+INFO: Elapsed time: 110.868s, Critical Path: 21.55s
+INFO: 561 processes: 446 internal, 128 linux-sandbox.
+INFO: Build completed successfully, 561 total actions
+dev-platform bazel test: verified (exit 0)
