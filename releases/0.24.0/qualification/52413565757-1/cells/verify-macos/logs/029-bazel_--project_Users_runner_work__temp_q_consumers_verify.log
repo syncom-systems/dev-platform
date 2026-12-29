@@ -1,0 +1,24 @@
+==================== Test output for //leansealed:control_accepted_test:
+dev-platform: Lean accepted the file; it must reject it
+================================================================================
+//leansealed:control_accepted_test                                       FAILED in 0.1s
+  /Users/runner/Library/Caches/bazel/_bazel_runner/70d78151d7b407b56a647669a5b54205/execroot/_main/bazel-out/darwin_arm64-fastbuild/testlogs/leansealed/control_accepted_test/test.log
+
+Executed 1 out of 1 test: 1 fails locally.
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //leansealed:control_accepted_test (0 packages loaded, 0 targets configured)
+Analyzing: target //leansealed:control_accepted_test (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //leansealed:control_accepted_test (0 packages loaded, 1 target configured).
+[6 / 8] Running Lean on //leansealed:control_accepted_test; 0s darwin-sandbox
+FAIL: //leansealed:control_accepted_test (Exit 1) (see /Users/runner/Library/Caches/bazel/_bazel_runner/70d78151d7b407b56a647669a5b54205/execroot/_main/bazel-out/darwin_arm64-fastbuild/testlogs/leansealed/control_accepted_test/test.log)
+INFO: From Testing //leansealed:control_accepted_test:
+INFO: Found 1 test target...
+Target //leansealed:control_accepted_test up-to-date:
+  /Users/runner/Library/Caches/bazel/_bazel_runner/70d78151d7b407b56a647669a5b54205/execroot/_main/bazel-out/darwin_arm64-fastbuild/bin/leansealed/control_accepted_test.sh
+INFO: Elapsed time: 2.493s, Critical Path: 1.82s
+INFO: 9 processes: 7 internal, 3 darwin-sandbox.
+INFO: Build completed, 1 test FAILED, 9 total actions
+dev-platform bazel test: NOT verified (exit 3)

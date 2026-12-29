@@ -1,0 +1,18 @@
+bazel-out/darwin_arm64-fastbuild/bin/leansealed/_lean/sealed/Sealed/Unproved.olean.src/Sealed/Unproved.lean:9:8: error: declaration uses `sorry`
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //leansealed:unproved (0 packages loaded, 0 targets configured)
+Analyzing: target //leansealed:unproved (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //leansealed:unproved (0 packages loaded, 2 targets configured).
+[2 / 3] Checking Lean module Sealed.Unproved (Lean 4.35.0); 0s darwin-sandbox
+ERROR: /Users/runner/work/_temp/q/consumers/verify/leansealed/BUILD.bazel:154:16: Checking Lean module Sealed.Unproved (Lean 4.35.0) failed: (Exit 1): bash failed: error executing DpLeanCheck command (from dp_lean_library rule target //leansealed:unproved) /bin/bash -c ... (remaining 13 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+Target //leansealed:unproved failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 2.454s, Critical Path: 1.80s
+INFO: 3 processes: 3 internal.
+ERROR: Build did NOT complete successfully
+dev-platform bazel build: NOT verified (exit 1)

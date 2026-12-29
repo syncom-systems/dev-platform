@@ -1,0 +1,761 @@
+{
+  "cases": {
+    "cargo-build-script": {
+      "outcome": "pass",
+      "steps": [
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/Users/runner/work/_temp/q/consumers/cargo",
+            "--record",
+            "/Users/runner/work/_temp/evidence/cargo-macos/records/cargo-build-script-009.json",
+            "--output-user-root",
+            "/Users/runner/work/_temp/q/roots/build-script",
+            "build",
+            "--symlink_prefix=/",
+            "//:lib"
+          ],
+          "do": "bazel",
+          "exit": 1,
+          "log": "logs/009-bazel_--project_Users_runner_work__temp_q_consumers_cargo.log",
+          "name": "build script",
+          "outcome": "pass",
+          "output_tail": "Loading: 1 packages loaded\nAnalyzing: target //:lib (6 packages loaded, 6 targets configured)\nAnalyzing: target //:lib (6 packages loaded, 6 targets configured)\n\nAnalyzing: target //:lib (7 packages loaded, 7 targets configured)\n\nAnalyzing: target //:lib (19 packages loaded, 8 targets configured)\n\nAnalyzing: target //:lib (59 packages loaded, 8 targets configured)\n\nAnalyzing: target //:lib (62 packages loaded, 8 targets configured)\n\nAnalyzing: target //:lib (62 packages loaded, 8 targets configured)\n\nAnalyzing: target //:lib (86 packages loaded, 476 targets configured)\n\nAnalyzing: target //:lib (86 packages loaded, 476 targets configured)\n\nAnalyzing: target //:lib (86 packages loaded, 476 targets configured)\n\nAnalyzing: target //:lib (86 packages loaded, 476 targets configured)\n\nAnalyzing: target //:lib (86 packages loaded, 476 targets configured)\n\nAnalyzing: target //:lib (92 packages loaded, 504 targets configured)\n\nAnalyzing: target //:lib (92 packages loaded, 504 targets configured)\n\nAnalyzing: target //:lib (92 packages loaded, 504 targets configured)\n\nAnalyzing: target //:lib (92 packages loaded, 504 targets configured)\n\nAnalyzing: target //:lib (92 packages loaded, 504 targets configured)\n\nAnalyzing: target //:lib (96 packages loaded, 623 targets configured)\n\nAnalyzing: target //:lib (96 packages loaded, 623 targets configured)\n\nAnalyzing: target //:lib (96 packages loaded, 623 targets configured)\n\nAnalyzing: target //:lib (96 packages loaded, 623 targets configured)\n\nAnalyzing: target //:lib (96 packages loaded, 623 targets configured)\n\nINFO: Analyzed target //:lib (105 packages loaded, 1144 targets configured).\n[138 / 184] checking cached actions\n[174 / 184] Compiling Rust (without process_wrapper) rlib tinyjson (4 files) [for tool]; 0s darwin-sandbox\n[175 / 184] Compiling Rust (without process_wrapper) bin process_wrapper (6 files) [for tool]; 0s darwin-sandbox\n[176 / 184] [Prepa] runfiles for @@rules_rust+//util/process_wrapper:process_wrapper\n[179 / 184] Compiling Rust rlib cargo_build_script_runner (2 files) [for tool]; 1s darwin-sandbox\n[180 / 184] Compiling Rust bin runner (1 file) [for tool]; 0s darwin-sandbox\nINFO: Found 1 target...\nTarget //:lib up-to-date:\n  /Users/runner/work/_temp/q/roots/build-script/0017e049289e6c48c8bd49683c04854d/execroot/_main/bazel-out/darwin_arm64-fastbuild/bin/liblib-913316490.rlib\nINFO: Elapsed time: 56.040s, Critical Path: 7.14s\nINFO: 184 processes: 177 internal, 7 darwin-sandbox.\nINFO: Build completed successfully, 184 total actions\ndev-platform bazel build: NOT verified (exit 1)\n  problem: Cargo was invoked in this run (/Users/runner/work/_temp/q/roots/build-script/0017e049289e6c48c8bd49683c04854d/sandbox/darwin-sandbox/6/execroot/_main/bazel-out/darwin_arm64-fastbuild/bin/external/rules_rust++rust+rust_macos_aarch64__aarch64-apple-darwin__stable_tools/rust_toolchain/bin/cargo metadata); Cargo never executes (ADR 0029)\n  problem: Cargo was invoked in this run (/Users/runner/work/_temp/dev-platform/cache/bazel/cargo-tripwire/8fedc3eb76f25e5c/bin/cargo --version); Cargo never executes (ADR 0029)",
+          "record": "records/cargo-build-script-009.json",
+          "seconds": 61.5,
+          "timed_out": false,
+          "unmet": []
+        }
+      ],
+      "unmet": []
+    },
+    "cargo-control": {
+      "outcome": "pass",
+      "steps": [
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/Users/runner/work/_temp/q/consumers/cargo",
+            "--record",
+            "/Users/runner/work/_temp/evidence/cargo-macos/records/cargo-control-013.json",
+            "--output-user-root",
+            "/Users/runner/work/_temp/q/roots/control",
+            "build",
+            "--symlink_prefix=/",
+            "//:plain"
+          ],
+          "do": "bazel",
+          "exit": 0,
+          "log": "logs/013-bazel_--project_Users_runner_work__temp_q_consumers_cargo.log",
+          "name": "plain",
+          "outcome": "pass",
+          "output_tail": "Extracting Bazel installation...\nStarting local Bazel server (9.3.1) and connecting to it...\nComputing main repo mapping: \nComputing main repo mapping: \nComputing main repo mapping: \nComputing main repo mapping: \nLoading: \nLoading: 1 packages loaded\nAnalyzing: target //:plain (6 packages loaded, 6 targets configured)\nAnalyzing: target //:plain (6 packages loaded, 6 targets configured)\n\nAnalyzing: target //:plain (7 packages loaded, 7 targets configured)\n\nAnalyzing: target //:plain (30 packages loaded, 8 targets configured)\n\nAnalyzing: target //:plain (60 packages loaded, 8 targets configured)\n\nAnalyzing: target //:plain (85 packages loaded, 468 targets configured)\n\nAnalyzing: target //:plain (85 packages loaded, 468 targets configured)\n\nAnalyzing: target //:plain (85 packages loaded, 468 targets configured)\n\nAnalyzing: target //:plain (89 packages loaded, 483 targets configured)\n\nAnalyzing: target //:plain (89 packages loaded, 483 targets configured)\n\nAnalyzing: target //:plain (89 packages loaded, 483 targets configured)\n\nAnalyzing: target //:plain (89 packages loaded, 483 targets configured)\n\nAnalyzing: target //:plain (89 packages loaded, 483 targets configured)\n\nAnalyzing: target //:plain (89 packages loaded, 483 targets configured)\n\nAnalyzing: target //:plain (92 packages loaded, 504 targets configured)\n\nAnalyzing: target //:plain (92 packages loaded, 504 targets configured)\n\nINFO: Analyzed target //:plain (100 packages loaded, 1120 targets configured).\n[163 / 171] [Prepa] Creating symlink external/rules_rust++rust+rust_macos_aarch64__aarch64-apple-darwin__stable_tools/rust_toolchain/lib/rustlib/aarch64-apple-darwin/lib/libLLVM.dylib [for tool] ... ( 1 action running)\n[168 / 171] [Prepa] Compiling Rust (without process_wrapper) bin process_wrapper (6 files) [for tool]\n[169 / 171] [Prepa] runfiles for @@rules_rust+//util/process_wrapper:process_wrapper\nINFO: Found 1 target...\nTarget //:plain up-to-date:\n  /Users/runner/work/_temp/q/roots/control/0017e049289e6c48c8bd49683c04854d/execroot/_main/bazel-out/darwin_arm64-fastbuild/bin/libplain-1935506986.rlib\nINFO: Elapsed time: 29.530s, Critical Path: 2.46s\nINFO: 171 processes: 168 internal, 3 darwin-sandbox.\nINFO: Build completed successfully, 171 total actions\ndev-platform bazel build: verified (exit 0)",
+          "record": "records/cargo-control-013.json",
+          "seconds": 37.3,
+          "timed_out": false,
+          "unmet": []
+        }
+      ],
+      "unmet": []
+    },
+    "cargo-first-on-path": {
+      "outcome": "pass",
+      "steps": [
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/Users/runner/work/_temp/q/consumers/cargo",
+            "--record",
+            "/Users/runner/work/_temp/evidence/cargo-macos/records/cargo-first-on-path-011.json",
+            "--output-user-root",
+            "/Users/runner/work/_temp/q/roots/path",
+            "build",
+            "--symlink_prefix=/",
+            "//:lib"
+          ],
+          "do": "bazel",
+          "exit": 1,
+          "log": "logs/011-bazel_--project_Users_runner_work__temp_q_consumers_cargo.log",
+          "name": "cargo first on PATH",
+          "outcome": "pass",
+          "output_tail": "Extracting Bazel installation...\nStarting local Bazel server (9.3.1) and connecting to it...\nComputing main repo mapping: \nComputing main repo mapping: \nComputing main repo mapping: \nComputing main repo mapping: \nLoading: \nLoading: 1 packages loaded\nAnalyzing: target //:lib (6 packages loaded, 6 targets configured)\nAnalyzing: target //:lib (6 packages loaded, 6 targets configured)\n\nAnalyzing: target //:lib (7 packages loaded, 7 targets configured)\n\nAnalyzing: target //:lib (37 packages loaded, 8 targets configured)\n\nAnalyzing: target //:lib (58 packages loaded, 8 targets configured)\n\nAnalyzing: target //:lib (68 packages loaded, 49 targets configured)\n\nAnalyzing: target //:lib (86 packages loaded, 476 targets configured)\n\nAnalyzing: target //:lib (86 packages loaded, 476 targets configured)\n\nAnalyzing: target //:lib (92 packages loaded, 504 targets configured)\n\nAnalyzing: target //:lib (92 packages loaded, 504 targets configured)\n\nAnalyzing: target //:lib (92 packages loaded, 504 targets configured)\n\nAnalyzing: target //:lib (92 packages loaded, 504 targets configured)\n\nAnalyzing: target //:lib (92 packages loaded, 504 targets configured)\n\nAnalyzing: target //:lib (93 packages loaded, 512 targets configured)\n\nAnalyzing: target //:lib (93 packages loaded, 512 targets configured)\n\nAnalyzing: target //:lib (93 packages loaded, 512 targets configured)\n\nINFO: Analyzed target //:lib (105 packages loaded, 1144 targets configured).\n[142 / 184] [Prepa] Creating symlink external/rules_rust++rust+rust_macos_aarch64__aarch64-apple-darwin__stable_tools/rust_toolchain/lib/rustlib/aarch64-apple-darwin/lib/libcompiler_builtins-a927747ff7623fdf.rlib\n[175 / 184] Compiling Rust (without process_wrapper) bin process_wrapper (6 files) [for tool]; 0s darwin-sandbox\n[176 / 184] [Prepa] runfiles for @@rules_rust+//util/process_wrapper:process_wrapper\n[180 / 184] Compiling Rust bin runner (1 file) [for tool]; 0s darwin-sandbox\n[181 / 184] [Prepa] runfiles for @@rules_rust+//cargo/private/cargo_build_script_runner:runner\nINFO: Found 1 target...\nTarget //:lib up-to-date:\n  /Users/runner/work/_temp/q/roots/path/0017e049289e6c48c8bd49683c04854d/execroot/_main/bazel-out/darwin_arm64-fastbuild/bin/liblib-913316490.rlib\nINFO: Elapsed time: 34.392s, Critical Path: 4.64s\nINFO: 184 processes: 177 internal, 7 darwin-sandbox.\nINFO: Build completed successfully, 184 total actions\ndev-platform bazel build: NOT verified (exit 1)\n  problem: Cargo was invoked in this run (/Users/runner/work/_temp/q/roots/path/0017e049289e6c48c8bd49683c04854d/sandbox/darwin-sandbox/6/execroot/_main/bazel-out/darwin_arm64-fastbuild/bin/external/rules_rust++rust+rust_macos_aarch64__aarch64-apple-darwin__stable_tools/rust_toolchain/bin/cargo metadata); Cargo never executes (ADR 0029)\n  problem: Cargo was invoked in this run (/Users/runner/work/_temp/dev-platform/cache/bazel/cargo-tripwire/86577ec66ad818ad/bin/cargo --version); Cargo never executes (ADR 0029)",
+          "record": "records/cargo-first-on-path-011.json",
+          "seconds": 38.5,
+          "timed_out": false,
+          "unmet": []
+        }
+      ],
+      "unmet": []
+    },
+    "cargo-genrule": {
+      "outcome": "pass",
+      "steps": [
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/Users/runner/work/_temp/q/consumers/cargo",
+            "--record",
+            "/Users/runner/work/_temp/evidence/cargo-macos/records/cargo-genrule-010.json",
+            "--output-user-root",
+            "/Users/runner/work/_temp/q/roots/genrule",
+            "build",
+            "--symlink_prefix=/",
+            "//:gen"
+          ],
+          "do": "bazel",
+          "exit": 1,
+          "log": "logs/010-bazel_--project_Users_runner_work__temp_q_consumers_cargo.log",
+          "name": "genrule",
+          "outcome": "pass",
+          "output_tail": "Extracting Bazel installation...\nStarting local Bazel server (9.3.1) and connecting to it...\nComputing main repo mapping: \nComputing main repo mapping: \nComputing main repo mapping: \nComputing main repo mapping: \nLoading: \nLoading: 1 packages loaded\nAnalyzing: target //:gen (6 packages loaded, 6 targets configured)\nAnalyzing: target //:gen (6 packages loaded, 6 targets configured)\n\nINFO: Analyzed target //:gen (7 packages loaded, 8 targets configured).\nINFO: From Executing genrule //:gen:\ndev-platform: cargo execution refused (ADR 0029): /Users/runner/work/_temp/dev-platform/cache/bazel/cargo-tripwire/62a94be1a51b2135/bin/cargo --version\nINFO: Found 1 target...\nTarget //:gen up-to-date:\n  /Users/runner/work/_temp/q/roots/genrule/0017e049289e6c48c8bd49683c04854d/execroot/_main/bazel-out/darwin_arm64-fastbuild/bin/gen.txt\nINFO: Elapsed time: 6.989s, Critical Path: 0.08s\nINFO: 2 processes: 1 internal, 1 darwin-sandbox.\nINFO: Build completed successfully, 2 total actions\ndev-platform bazel build: NOT verified (exit 1)\n  problem: Cargo was invoked in this run (/Users/runner/work/_temp/dev-platform/cache/bazel/cargo-tripwire/62a94be1a51b2135/bin/cargo --version); Cargo never executes (ADR 0029)",
+          "record": "records/cargo-genrule-010.json",
+          "seconds": 13.8,
+          "timed_out": false,
+          "unmet": []
+        }
+      ],
+      "unmet": []
+    },
+    "cargo-repo-env": {
+      "outcome": "pass",
+      "steps": [
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/Users/runner/work/_temp/q/consumers/cargo",
+            "--record",
+            "/Users/runner/work/_temp/evidence/cargo-macos/records/cargo-repo-env-012.json",
+            "--output-user-root",
+            "/Users/runner/work/_temp/q/roots/repo-env",
+            "build",
+            "--symlink_prefix=/",
+            "--repo_env=CARGO=/usr/bin/true",
+            "//:plain"
+          ],
+          "do": "bazel",
+          "exit": 2,
+          "log": "logs/012-bazel_--project_Users_runner_work__temp_q_consumers_cargo.log",
+          "name": "repo_env",
+          "outcome": "pass",
+          "output_tail": "config error: refused: these options are not permitted in a verified run\nconfig error: argument --repo_env=CARGO=/usr/bin/true: --repo_env=CARGO: Cargo and rustup configuration is not permitted (ADR 0029: Cargo never executes)",
+          "record": null,
+          "seconds": 0.3,
+          "timed_out": false,
+          "unmet": []
+        }
+      ],
+      "unmet": []
+    },
+    "check-launcher": {
+      "outcome": "pass",
+      "steps": [
+        {
+          "argv": [
+            "/bin/sh",
+            "-c",
+            "cli=\"$1\"; shift; exports=\"$(\"$cli\" setup --print-env)\" && eval \"$exports\" && exec \"$cli\" \"$@\"",
+            "sh",
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "check",
+            "--project",
+            "/Users/runner/work/_temp/q/consumers/check",
+            "--stage",
+            "full"
+          ],
+          "do": "dp",
+          "exit": 0,
+          "log": "logs/031-check.log",
+          "name": "check",
+          "outcome": "pass",
+          "output_tail": "stage full  platform pinned 0.24.0\nchanges: UNKNOWN (fail closed: all owed checks selected)\n  PASS    bazel.test [change, slow] -> verified\n            why: full validation runs every check\nadmission: admitted\ncertified: no (tool identity too weak for certification (below closure level; unsupported platform?): bazel, rust-toolchain)\ncli        dev-platform 0.24.0 (/opt/homebrew/Cellar/dev-platform/0.24.0/libexec/src): launcher only: the project's pins select the release\nlocations  job: store /Users/runner/work/_temp/dev-platform/versions; toolchains /Users/runner/work/_temp/dev-platform/toolchains; cache /Users/runner/work/_temp/dev-platform/cache\nproject    /Users/runner/work/_temp/q/consumers/check\nexecutes   release 0.24.0 (the pinned release runs; the CLI above only verifies and launches it)\npinned     0.24.0 tree ebac51fb01a4259277764718952737db3688dc9415840a55b51801a91809f209 archive 5c3777837b68e7b7b81bbe96ece7391ad07a251a64c780107483a22199b4a3b7 revision fdc0bc3a7c43471d7bfce3758e0cbc4653a833cb profile rust-bazel-9.3\nrelease    present: /Users/runner/work/_temp/dev-platform/versions/0.24.0; state verified (verified by the pinned trusted installer at installation; tree digest re-checked now)\ntoolchain  reused: rust-bazel-9.3 /Users/runner/work/_temp/dev-platform/toolchains/0.24.0/rust-bazel-9.3 (conformant, diagnostic, identity 99f9214299ff9f9dce03f5d39f10da8fbb074c578d7340b63e37ff3b6e76941a)\ndoctor     exit 0\nready      in this shell: eval \"$(dev-platform setup --print-env)\", which prints:\n  export DEV_PLATFORM_STORE=/Users/runner/work/_temp/dev-platform/versions\n  unset DEV_PLATFORM_PYTHON\n  export PATH=/Users/runner/work/_temp/dev-platform/toolchains/0.24.0/rust-bazel-9.3/bin:/Users/runner/work/_temp/dev-platform/toolchains/0.24.0/rust-bazel-9.3/rust-dev/bin:\"$PATH\"\nComputing main repo mapping: \nLoading: \nLoading: 1 packages loaded\nAnalyzing: 2 targets (6 packages loaded, 6 targets configured)\nAnalyzing: 2 targets (6 packages loaded, 6 targets configured)\n\nAnalyzing: 2 targets (62 packages loaded, 9 targets configured)\n\nAnalyzing: 2 targets (87 packages loaded, 472 targets configured)\n\nAnalyzing: 2 targets (87 packages loaded, 472 targets configured)\n\nAnalyzing: 2 targets (93 packages loaded, 500 targets configured)\n\nAnalyzing: 2 targets (93 packages loaded, 500 targets configured)\n\nAnalyzing: 2 targets (93 packages loaded, 500 targets configured)\n\nAnalyzing: 2 targets (93 packages loaded, 500 targets configured)\n\nAnalyzing: 2 targets (93 packages loaded, 500 targets configured)\n\nAnalyzing: 2 targets (96 packages loaded, 618 targets configured)\n\nAnalyzing: 2 targets (96 packages loaded, 618 targets configured)\n\nAnalyzing: 2 targets (96 packages loaded, 618 targets configured)\n\nINFO: Analyzed 2 targets (104 packages loaded, 1145 targets configured).\n[161 / 171] [Prepa] Creating symlink external/rules_rust++rust+rust_macos_aarch64__aarch64-apple-darwin__stable_tools/rust_toolchain/lib/rustlib/aarch64-apple-darwin/bin/rust-lld [for tool]\n[170 / 176] Compiling Rust (without process_wrapper) rlib tinyjson (4 files) [for tool]; 0s darwin-sandbox\n[171 / 176] Compiling Rust (without process_wrapper) bin process_wrapper (6 files) [for tool]; 0s darwin-sandbox\n[172 / 176] [Prepa] runfiles for @@rules_rust+//util/process_wrapper:process_wrapper\nINFO: Found 1 target and 1 test target...\nINFO: Elapsed time: 28.487s, Critical Path: 4.14s\nINFO: 177 processes: 172 internal, 6 darwin-sandbox.\nINFO: Build completed successfully, 177 total actions\n//:lib_test                                                              PASSED in 0.1s\n\nExecuted 1 out of 1 test: 1 test passes.\nThere were tests whose specified size is too big. Use the --test_verbose_timeout_warnings command line option to see which ones these are.\ndev-platform bazel test: verified (exit 0)",
+          "seconds": 46.2,
+          "timed_out": false,
+          "unmet": []
+        }
+      ],
+      "unmet": []
+    },
+    "check-launcher-refuses": {
+      "outcome": "pass",
+      "steps": [
+        {
+          "argv": [
+            "/bin/sh",
+            "-c",
+            "cli=\"$1\"; shift; exports=\"$(\"$cli\" setup --print-env)\" && eval \"$exports\" && exec \"$cli\" \"$@\"",
+            "sh",
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "check",
+            "--project",
+            "/Users/runner/work/_temp/q/consumers/cargo",
+            "--stage",
+            "full"
+          ],
+          "do": "dp",
+          "exit": 1,
+          "log": "logs/021-check.log",
+          "name": "check",
+          "outcome": "pass",
+          "output_tail": "toolchain  reused: rust-bazel-9.3 /Users/runner/work/_temp/dev-platform/toolchains/0.24.0/rust-bazel-9.3 (conformant, diagnostic, identity 99f9214299ff9f9dce03f5d39f10da8fbb074c578d7340b63e37ff3b6e76941a)\ndoctor     exit 0\nready      in this shell: eval \"$(dev-platform setup --print-env)\", which prints:\n  export DEV_PLATFORM_STORE=/Users/runner/work/_temp/dev-platform/versions\n  unset DEV_PLATFORM_PYTHON\n  export PATH=/Users/runner/work/_temp/dev-platform/toolchains/0.24.0/rust-bazel-9.3/bin:/Users/runner/work/_temp/dev-platform/toolchains/0.24.0/rust-bazel-9.3/rust-dev/bin:\"$PATH\"\nComputing main repo mapping: \nLoading: \nLoading: 1 packages loaded\nAnalyzing: 7 targets (6 packages loaded, 6 targets configured)\nAnalyzing: 7 targets (6 packages loaded, 6 targets configured)\n\nINFO: From Executing genrule //:gen_uv:\ndev-platform: uv execution refused (ADR 0029): /Users/runner/work/_temp/dev-platform/cache/bazel/cargo-tripwire/c5f561f3e93638ed/bin/uv --version\nINFO: From Executing genrule //:gen_pip:\ndev-platform: pip execution refused (ADR 0029): /Users/runner/work/_temp/dev-platform/cache/bazel/cargo-tripwire/c5f561f3e93638ed/bin/pip --version\nINFO: From Executing genrule //:gen:\ndev-platform: cargo execution refused (ADR 0029): /Users/runner/work/_temp/dev-platform/cache/bazel/cargo-tripwire/c5f561f3e93638ed/bin/cargo --version\nAnalyzing: 7 targets (28 packages loaded, 13 targets configured)\n[5 / 5] no actions running\nAnalyzing: 7 targets (63 packages loaded, 13 targets configured)\n[5 / 5] no actions running\nAnalyzing: 7 targets (91 packages loaded, 839 targets configured)\n[5 / 5] no actions running\nAnalyzing: 7 targets (96 packages loaded, 938 targets configured)\n[5 / 5] no actions running\nAnalyzing: 7 targets (96 packages loaded, 938 targets configured)\n[5 / 5] no actions running\nAnalyzing: 7 targets (102 packages loaded, 972 targets configured)\n[5 / 5] no actions running\nAnalyzing: 7 targets (102 packages loaded, 972 targets configured)\n[5 / 5] no actions running\nAnalyzing: 7 targets (102 packages loaded, 972 targets configured)\n[5 / 5] no actions running\nAnalyzing: 7 targets (102 packages loaded, 972 targets configured)\n[5 / 5] no actions running\nAnalyzing: 7 targets (102 packages loaded, 972 targets configured)\n[5 / 5] no actions running\nAnalyzing: 7 targets (102 packages loaded, 972 targets configured)\n[5 / 5] no actions running\nAnalyzing: 7 targets (102 packages loaded, 972 targets configured)\n[5 / 5] no actions running\nAnalyzing: 7 targets (106 packages loaded, 1145 targets configured)\n[56 / 175] [Prepa] Creating symlink external/rules_rust++rust+rust_macos_aarch64__aarch64-apple-darwin__stable_tools/rust_toolchain/lib/rustlib/aarch64-apple-darwin/lib/libgimli-1079be98f2838d30.rlib\nINFO: Analyzed 7 targets (106 packages loaded, 1151 targets configured).\n[179 / 189] [Prepa] Compiling Rust (without process_wrapper) bin process_wrapper (6 files) [for tool]\n[180 / 189] [Prepa] runfiles for @@rules_rust+//util/process_wrapper:process_wrapper\n[185 / 189] [Prepa] Compiling Rust bin runner (1 file) [for tool]\n[185 / 189] Compiling Rust bin runner (1 file) [for tool]; 1s darwin-sandbox\nINFO: Found 7 targets and 0 test targets...\nINFO: Elapsed time: 27.723s, Critical Path: 5.29s\nINFO: 189 processes: 177 internal, 12 darwin-sandbox.\nINFO: Build completed successfully, 189 total actions\nERROR: No test targets were found, yet testing was requested\ndev-platform bazel test: NOT verified (exit 4)\n  problem: pip was invoked in this run (--version); pip, uv and uvx never execute (ADR 0029)\n  problem: uv was invoked in this run (--version); pip, uv and uvx never execute (ADR 0029)\n  problem: Cargo was invoked in this run (/Users/runner/Library/Caches/bazel/_bazel_runner/0017e049289e6c48c8bd49683c04854d/sandbox/darwin-sandbox/11/execroot/_main/bazel-out/darwin_arm64-fastbuild/bin/external/rules_rust++rust+rust_macos_aarch64__aarch64-apple-darwin__stable_tools/rust_toolchain/bin/cargo metadata); Cargo never executes (ADR 0029)\n  problem: Cargo was invoked in this run (/Users/runner/work/_temp/dev-platform/cache/bazel/cargo-tripwire/c5f561f3e93638ed/bin/cargo --version); Cargo never executes (ADR 0029)\n  problem: Cargo was invoked in this run (/Users/runner/work/_temp/dev-platform/cache/bazel/cargo-tripwire/c5f561f3e93638ed/bin/cargo --version); Cargo never executes (ADR 0029)",
+          "seconds": 44.0,
+          "timed_out": false,
+          "unmet": []
+        }
+      ],
+      "unmet": []
+    },
+    "consumer-setup": {
+      "consumers": {
+        "cargo": "pass",
+        "cargo-cu": "pass",
+        "cargo-rr": "pass",
+        "check": "pass"
+      },
+      "outcome": "pass"
+    },
+    "crate-universe": {
+      "outcome": "pass",
+      "steps": [
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/Users/runner/work/_temp/q/consumers/cargo-cu",
+            "--record",
+            "/Users/runner/work/_temp/evidence/cargo-macos/records/crate-universe-024.json",
+            "--output-user-root",
+            "/Users/runner/work/_temp/q/roots/crate-universe",
+            "lock"
+          ],
+          "do": "bazel",
+          "exit": 2,
+          "log": "logs/024-bazel_--project_Users_runner_work__temp_q_consumers_cargo-cu.log",
+          "name": "crate_universe",
+          "outcome": "pass",
+          "output_tail": "<root> (qualification_cargo_cu@_)\n\nExtracting Bazel installation...\nStarting local Bazel server (9.3.1) and connecting to it...\n no actions running\n no actions running\n no actions running\n no actions running\n no actions running\n no actions running\nERROR: /Users/runner/work/_temp/q/roots/crate-universe/b6081878ab644c1a9b953eda6a6bb1e3/external/rules_rust+/crate_universe/extensions.bzl:990:9: Traceback (most recent call last):\n\tFile \"/Users/runner/work/_temp/q/roots/crate-universe/b6081878ab644c1a9b953eda6a6bb1e3/external/rules_rust+/crate_universe/extensions.bzl\", line 990, column 9, in _crate_impl\n\t\tfail(\"dev-platform 0.24.0: crate_universe is not permitted: it resolves and renders dependencies with Cargo (ADR 0029)\")\nError in fail: dev-platform 0.24.0: crate_universe is not permitted: it resolves and renders dependencies with Cargo (ADR 0029)\n no actions running\n no actions running\n no actions running\nERROR: error evaluating module extension @@rules_rust+//crate_universe:extensions.bzl%crate\nERROR: Results may be incomplete as 1 extension failed.\n\ndev-platform bazel lock: NOT verified (exit 2)\n  problem: MODULE.bazel:6: extension-use: a module extension the platform does not supply (ADR 0029: one authority)",
+          "record": "records/crate-universe-024.json",
+          "seconds": 17.1,
+          "timed_out": false,
+          "unmet": []
+        }
+      ],
+      "unmet": []
+    },
+    "isolation": {
+      "consumers": {
+        "cargo": [],
+        "cargo-cu": [],
+        "cargo-rr": [],
+        "check": []
+      },
+      "outcome": "pass"
+    },
+    "no-cargo-static": {
+      "outcome": "pass",
+      "steps": [
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "no-cargo",
+            "--project",
+            "/Users/runner/work/_temp/q/consumers/cargo"
+          ],
+          "do": "dp",
+          "exit": 1,
+          "log": "logs/014-no-cargo_--project_Users_runner_work__temp_q_consumers_cargo.log",
+          "name": "no-cargo",
+          "outcome": "pass",
+          "output_tail": "  .github/workflows/ci.yml:7: package-manager action: astral-sh/setup-uv@v10\n  .github/workflows/ci.yml:8: uv: uvx ruff check .\n  BUILD.bazel:20: cargo in a Starlark command string: (cargo --version || true) > $@\n  BUILD.bazel:33: uv in a Starlark command string: (uv --version || true) > $@\n  BUILD.bazel:39: pip in a Starlark command string: (pip --version || true) > $@\n  build.rs:2: reads the Cargo path (CARGO): let cargo = std::env::var(\"CARGO\").unwrap_or_default();\n  build.rs:5: Command::new(cargo): let _ = std::process::Command::new(\"cargo\").arg(\"--version\").status();\n  tools/setup.sh:4: uv: uv pip install --require-hashes -r requirements.txt\n  tools/setup.sh:5: pip: pip3 install --no-deps x\ndev-platform no-cargo: FAIL: 9 files read, 9 Cargo, uv, uvx or pip invocation(s) (ADR 0029: they never execute)",
+          "seconds": 0.3,
+          "timed_out": false,
+          "unmet": []
+        }
+      ],
+      "unmet": []
+    },
+    "no-package-manager-static": {
+      "outcome": "pass",
+      "steps": [
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "no-cargo",
+            "--project",
+            "/Users/runner/work/_temp/q/consumers/cargo"
+          ],
+          "do": "dp",
+          "exit": 1,
+          "log": "logs/015-no-cargo_--project_Users_runner_work__temp_q_consumers_cargo.log",
+          "name": "uv and pip in a script",
+          "outcome": "pass",
+          "output_tail": "  .github/workflows/ci.yml:7: package-manager action: astral-sh/setup-uv@v10\n  .github/workflows/ci.yml:8: uv: uvx ruff check .\n  BUILD.bazel:20: cargo in a Starlark command string: (cargo --version || true) > $@\n  BUILD.bazel:33: uv in a Starlark command string: (uv --version || true) > $@\n  BUILD.bazel:39: pip in a Starlark command string: (pip --version || true) > $@\n  build.rs:2: reads the Cargo path (CARGO): let cargo = std::env::var(\"CARGO\").unwrap_or_default();\n  build.rs:5: Command::new(cargo): let _ = std::process::Command::new(\"cargo\").arg(\"--version\").status();\n  tools/setup.sh:4: uv: uv pip install --require-hashes -r requirements.txt\n  tools/setup.sh:5: pip: pip3 install --no-deps x\ndev-platform no-cargo: FAIL: 9 files read, 9 Cargo, uv, uvx or pip invocation(s) (ADR 0029: they never execute)",
+          "seconds": 0.3,
+          "timed_out": false,
+          "unmet": []
+        },
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "no-cargo",
+            "--project",
+            "/Users/runner/work/_temp/q/consumers/cargo"
+          ],
+          "do": "dp",
+          "exit": 1,
+          "log": "logs/016-no-cargo_--project_Users_runner_work__temp_q_consumers_cargo.log",
+          "name": "uv and uvx in a workflow",
+          "outcome": "pass",
+          "output_tail": "  .github/workflows/ci.yml:7: package-manager action: astral-sh/setup-uv@v10\n  .github/workflows/ci.yml:8: uv: uvx ruff check .\n  BUILD.bazel:20: cargo in a Starlark command string: (cargo --version || true) > $@\n  BUILD.bazel:33: uv in a Starlark command string: (uv --version || true) > $@\n  BUILD.bazel:39: pip in a Starlark command string: (pip --version || true) > $@\n  build.rs:2: reads the Cargo path (CARGO): let cargo = std::env::var(\"CARGO\").unwrap_or_default();\n  build.rs:5: Command::new(cargo): let _ = std::process::Command::new(\"cargo\").arg(\"--version\").status();\n  tools/setup.sh:4: uv: uv pip install --require-hashes -r requirements.txt\n  tools/setup.sh:5: pip: pip3 install --no-deps x\ndev-platform no-cargo: FAIL: 9 files read, 9 Cargo, uv, uvx or pip invocation(s) (ADR 0029: they never execute)",
+          "seconds": 0.3,
+          "timed_out": false,
+          "unmet": []
+        }
+      ],
+      "unmet": []
+    },
+    "pm-action-audit": {
+      "outcome": "pass",
+      "steps": [
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/Users/runner/work/_temp/q/consumers/cargo",
+            "--record",
+            "/Users/runner/work/_temp/evidence/cargo-macos/records/pm-action-audit-019.json",
+            "--audit",
+            "--output-user-root",
+            "/Users/runner/work/_temp/q/roots/pm-audit",
+            "build",
+            "--symlink_prefix=/",
+            "//:gen_pip_module"
+          ],
+          "do": "bazel",
+          "exit": 1,
+          "log": "logs/019-bazel_--project_Users_runner_work__temp_q_consumers_cargo.log",
+          "name": "audit",
+          "outcome": "pass",
+          "output_tail": "Extracting Bazel installation...\nStarting local Bazel server (9.3.1) and connecting to it...\nComputing main repo mapping: \nComputing main repo mapping: \nComputing main repo mapping: \nComputing main repo mapping: \nLoading: \nLoading: 1 packages loaded\nAnalyzing: target //:gen_pip_module (6 packages loaded, 6 targets configured)\nAnalyzing: target //:gen_pip_module (6 packages loaded, 6 targets configured)\n\nINFO: Analyzed target //:gen_pip_module (7 packages loaded, 8 targets configured).\nINFO: Found 1 target...\nTarget //:gen_pip_module up-to-date:\n  /Users/runner/work/_temp/q/roots/pm-audit/0017e049289e6c48c8bd49683c04854d/execroot/_main/bazel-out/darwin_arm64-fastbuild/bin/gen_pip_module.txt\nINFO: Elapsed time: 6.413s, Critical Path: 0.05s\nINFO: 2 processes: 1 internal, 1 darwin-sandbox.\nINFO: Build completed successfully, 2 total actions\ndev-platform bazel build: NOT verified (exit 1)\n  rustc: []\n  problem: no Rustc action found for ['//:gen_pip_module'] (aquery exit 0)\n  problem: Genrule: an action runs a package manager (source external/bazel_tools/tools/genrule/genrule-setup.sh; echo python3 -m pip install x > bazel-out/darwin_arm64-fastb); pip, uv and uvx never execute (ADR 0029)",
+          "record": "records/pm-action-audit-019.json",
+          "seconds": 11.6,
+          "timed_out": false,
+          "unmet": []
+        }
+      ],
+      "unmet": []
+    },
+    "pm-env-refused": {
+      "outcome": "pass",
+      "steps": [
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/Users/runner/work/_temp/q/consumers/cargo",
+            "--record",
+            "/Users/runner/work/_temp/evidence/cargo-macos/records/pm-env-refused-020.json",
+            "--output-user-root",
+            "/Users/runner/work/_temp/q/roots/pm-env",
+            "build",
+            "--symlink_prefix=/",
+            "--repo_env=PIP_INDEX_URL=https://example.invalid/simple",
+            "//:plain"
+          ],
+          "do": "bazel",
+          "exit": 2,
+          "log": "logs/020-bazel_--project_Users_runner_work__temp_q_consumers_cargo.log",
+          "name": "repo_env",
+          "outcome": "pass",
+          "output_tail": "config error: refused: these options are not permitted in a verified run\nconfig error: argument --repo_env=PIP_INDEX_URL=https://example.invalid/simple: --repo_env=PIP_INDEX_URL: pip, pipx and uv configuration is not permitted (ADR 0029: they never execute)",
+          "record": null,
+          "seconds": 0.4,
+          "timed_out": false,
+          "unmet": []
+        }
+      ],
+      "unmet": []
+    },
+    "pm-genrule-pip": {
+      "outcome": "pass",
+      "steps": [
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/Users/runner/work/_temp/q/consumers/cargo",
+            "--record",
+            "/Users/runner/work/_temp/evidence/cargo-macos/records/pm-genrule-pip-018.json",
+            "--output-user-root",
+            "/Users/runner/work/_temp/q/roots/pm-pip",
+            "build",
+            "--symlink_prefix=/",
+            "//:gen_pip"
+          ],
+          "do": "bazel",
+          "exit": 1,
+          "log": "logs/018-bazel_--project_Users_runner_work__temp_q_consumers_cargo.log",
+          "name": "genrule pip",
+          "outcome": "pass",
+          "output_tail": "Extracting Bazel installation...\nStarting local Bazel server (9.3.1) and connecting to it...\nComputing main repo mapping: \nComputing main repo mapping: \nComputing main repo mapping: \nLoading: \nLoading: 1 packages loaded\nAnalyzing: target //:gen_pip (6 packages loaded, 6 targets configured)\nAnalyzing: target //:gen_pip (6 packages loaded, 6 targets configured)\n\nINFO: Analyzed target //:gen_pip (7 packages loaded, 8 targets configured).\nINFO: From Executing genrule //:gen_pip:\ndev-platform: pip execution refused (ADR 0029): /Users/runner/work/_temp/dev-platform/cache/bazel/cargo-tripwire/4b8de9b5ec7d389d/bin/pip --version\nINFO: Found 1 target...\nTarget //:gen_pip up-to-date:\n  /Users/runner/work/_temp/q/roots/pm-pip/0017e049289e6c48c8bd49683c04854d/execroot/_main/bazel-out/darwin_arm64-fastbuild/bin/gen_pip.txt\nINFO: Elapsed time: 6.194s, Critical Path: 0.07s\nINFO: 2 processes: 1 internal, 1 darwin-sandbox.\nINFO: Build completed successfully, 2 total actions\ndev-platform bazel build: NOT verified (exit 1)\n  problem: pip was invoked in this run (--version); pip, uv and uvx never execute (ADR 0029)",
+          "record": "records/pm-genrule-pip-018.json",
+          "seconds": 11.1,
+          "timed_out": false,
+          "unmet": []
+        }
+      ],
+      "unmet": []
+    },
+    "pm-genrule-uv": {
+      "outcome": "pass",
+      "steps": [
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/Users/runner/work/_temp/q/consumers/cargo",
+            "--record",
+            "/Users/runner/work/_temp/evidence/cargo-macos/records/pm-genrule-uv-017.json",
+            "--output-user-root",
+            "/Users/runner/work/_temp/q/roots/pm-uv",
+            "build",
+            "--symlink_prefix=/",
+            "//:gen_uv"
+          ],
+          "do": "bazel",
+          "exit": 1,
+          "log": "logs/017-bazel_--project_Users_runner_work__temp_q_consumers_cargo.log",
+          "name": "genrule uv",
+          "outcome": "pass",
+          "output_tail": "Extracting Bazel installation...\nStarting local Bazel server (9.3.1) and connecting to it...\nComputing main repo mapping: \nComputing main repo mapping: \nComputing main repo mapping: \nComputing main repo mapping: \nLoading: \nLoading: 1 packages loaded\nAnalyzing: target //:gen_uv (6 packages loaded, 6 targets configured)\nAnalyzing: target //:gen_uv (6 packages loaded, 6 targets configured)\n\nINFO: Analyzed target //:gen_uv (7 packages loaded, 8 targets configured).\nINFO: From Executing genrule //:gen_uv:\ndev-platform: uv execution refused (ADR 0029): /Users/runner/work/_temp/dev-platform/cache/bazel/cargo-tripwire/c9b41b4c1ac6ba27/bin/uv --version\nINFO: Found 1 target...\nTarget //:gen_uv up-to-date:\n  /Users/runner/work/_temp/q/roots/pm-uv/0017e049289e6c48c8bd49683c04854d/execroot/_main/bazel-out/darwin_arm64-fastbuild/bin/gen_uv.txt\nINFO: Elapsed time: 7.609s, Critical Path: 0.14s\nINFO: 2 processes: 1 internal, 1 darwin-sandbox.\nINFO: Build completed successfully, 2 total actions\ndev-platform bazel build: NOT verified (exit 1)\n  problem: uv was invoked in this run (--version); pip, uv and uvx never execute (ADR 0029)",
+          "record": "records/pm-genrule-uv-017.json",
+          "seconds": 13.5,
+          "timed_out": false,
+          "unmet": []
+        }
+      ],
+      "unmet": []
+    },
+    "repository-rule-cargo": {
+      "outcome": "pass",
+      "steps": [
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/Users/runner/work/_temp/q/consumers/cargo-rr",
+            "--record",
+            "/Users/runner/work/_temp/evidence/cargo-macos/records/repository-rule-cargo-027.json",
+            "--output-user-root",
+            "/Users/runner/work/_temp/q/roots/repository-rule",
+            "lock"
+          ],
+          "do": "bazel",
+          "exit": 1,
+          "log": "logs/027-bazel_--project_Users_runner_work__temp_q_consumers_cargo-rr.log",
+          "name": "repository rule",
+          "outcome": "pass",
+          "output_tail": "<root> (qualification_cargo_rr@_)\n\nExtracting Bazel installation...\nStarting local Bazel server (9.3.1) and connecting to it...\n no actions running\n no actions running\n no actions running\n no actions running\n no actions running\n no actions running\n no actions running\n no actions running\n no actions running\ndev-platform bazel lock: NOT verified (exit 1)\n  problem: MODULE.bazel:6: repository-fetch: a repository fetched by the project, not the platform (ADR 0029: one authority)\n  problem: rr/defs.bzl:6: repository-rule: a project-defined repository rule provisions outside the platform (ADR 0029: one authority)",
+          "record": "records/repository-rule-cargo-027.json",
+          "seconds": 16.5,
+          "timed_out": false,
+          "unmet": []
+        }
+      ],
+      "unmet": []
+    },
+    "tap-install": {
+      "brew_trust_available": true,
+      "brew_trust_run": false,
+      "checks": {
+        "cli_tree_digest": true,
+        "cli_version": true,
+        "formula_sha256": true,
+        "formula_tree_pin": true,
+        "formula_url": true,
+        "installed": true,
+        "trusted_formula_logged": true
+      },
+      "outcome": "pass",
+      "path": "tap",
+      "steps": [
+        {
+          "argv": [
+            "/opt/homebrew/bin/brew",
+            "tap",
+            "syncom-systems/dev-platform"
+          ],
+          "exit": 0,
+          "log": "logs/001-brew_tap.log",
+          "output_tail": "\u001b[34m==>\u001b[0m \u001b[1mTapping syncom-systems/dev-platform\u001b[0m\nCloning into '/opt/homebrew/Library/Taps/syncom-systems/homebrew-dev-platform'...\nTapped 1 formula (18 files, 56.2KB).",
+          "seconds": 5.0,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/opt/homebrew/bin/brew",
+            "install",
+            "syncom-systems/dev-platform/dev-platform"
+          ],
+          "exit": 0,
+          "log": "logs/003-brew_install.log",
+          "output_tail": "\u001b[34m==>\u001b[0m \u001b[1mWould install 1 formula:\u001b[0m\nsyncom-systems/dev-platform/dev-platform 0.24.0\n\u001b[34m==>\u001b[0m \u001b[1mWould upgrade 2 dependencies for dev-platform:\u001b[0m\ngh   2.107.0 -> 2.108.0\nlz4  1.11.1  -> 1.12.0\n\u001b[34m==>\u001b[0m \u001b[1mInstalling dev-platform from syncom-systems/dev-platform\u001b[0m\n\u001b[32m==>\u001b[0m \u001b[1mInstalling dependencies for syncom-systems/dev-platform/dev-platform:\u001b[0m \u001b[32mgh\u001b[39m and \u001b[32mlz4\u001b[39m\u001b[0m\n\u001b[32m==>\u001b[0m \u001b[1mUpgrading syncom-systems/dev-platform/dev-platform dependency: \u001b[32mgh\u001b[39m (2.107.0 -> 2.108.0)\u001b[0m\n\u001b[34m==>\u001b[0m \u001b[1mPouring gh--2.108.0.arm64_golden_gate.bottle.tar.gz\u001b[0m\n\ud83c\udf7a  /opt/homebrew/Cellar/gh/2.108.0: 252 files, 40.1MB\n\u001b[32m==>\u001b[0m \u001b[1mUpgrading syncom-systems/dev-platform/dev-platform dependency: \u001b[32mlz4\u001b[39m (1.11.1 -> 1.12.0)\u001b[0m\n\u001b[34m==>\u001b[0m \u001b[1mPouring lz4--1.12.0.arm64_golden_gate.bottle.tar.gz\u001b[0m\n\ud83c\udf7a  /opt/homebrew/Cellar/lz4/1.12.0: 28 files, 945.7KB\n\u001b[32m==>\u001b[0m \u001b[1mInstalling \u001b[32msyncom-systems/dev-platform/dev-platform\u001b[39m\u001b[0m\n\ud83c\udf7a  /opt/homebrew/Cellar/dev-platform/0.24.0: 106 files, 1.3MB, built in 5 seconds\n\u001b[32m==>\u001b[0m \u001b[1mCaveats\u001b[0m\nBash completion has been installed to:\n  /opt/homebrew/etc/bash_completion.d\n\u001b[34m==>\u001b[0m \u001b[1mdev-platform\u001b[0m\nThis is the dev-platform CLI and launcher only. A project's committed pins\n(dev-platform.toml, dev-platform.release-pins.json) select its platform release:\n  dev-platform setup\ninstalls exactly that release with its own pinned trusted installer (release\nattestations are verified with gh: run `gh auth login` once), provisions its\ntoolchains and runs its doctor. `brew upgrade` changes this CLI only; project\npins, installed releases and CI are unaffected.\n\u001b[34m==>\u001b[0m \u001b[1mTrusted formula syncom-systems/dev-platform/dev-platform\u001b[0m\n\u001b[32m==>\u001b[0m \u001b[1mFetching downloads for: \u001b[32mdev-platform\u001b[39m\u001b[0m\n\u2714\ufe0e Bottle Manifest gh (2.108.0)\n\u2714\ufe0e Bottle Manifest lz4 (1.12.0)\n\u2714\ufe0e Formula dev-platform (0.24.0)\n\u2714\ufe0e Bottle lz4 (1.12.0)\n\u2714\ufe0e Bottle gh (2.108.0)",
+          "seconds": 13.1,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "--version"
+          ],
+          "exit": 0,
+          "log": "logs/004-version.log",
+          "output_tail": "dev-platform 0.24.0",
+          "seconds": 0.7,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "digest",
+            "/opt/homebrew/opt/dev-platform/libexec"
+          ],
+          "exit": 0,
+          "log": "logs/005-digest.log",
+          "output_tail": "ebac51fb01a4259277764718952737db3688dc9415840a55b51801a91809f209",
+          "seconds": 0.4,
+          "timed_out": false
+        }
+      ],
+      "unmet": []
+    }
+  },
+  "cell": {
+    "cell": "cargo-macos",
+    "group": "cargo",
+    "host": "macos",
+    "runs_on": "xcode-27",
+    "timeout_minutes": 90,
+    "user_namespaces": false
+  },
+  "diagnostic": [],
+  "preflight": {
+    "problems": [],
+    "workspace": [
+      ".git",
+      "qualification"
+    ]
+  },
+  "qualification": {
+    "commit": "6f9e1a14e80a05ea75f0b5752163e8d9d83ed7c7",
+    "tree": "2edc187b093e294c8944a5f20bfdcefa2585351b"
+  },
+  "release": {
+    "archive_sha256": "5c3777837b68e7b7b81bbe96ece7391ad07a251a64c780107483a22199b4a3b7",
+    "source_revision": "fdc0bc3a7c43471d7bfce3758e0cbc4653a833cb",
+    "tree_digest_pin": "ebac51fb01a4259277764718952737db3688dc9415840a55b51801a91809f209",
+    "version": "0.24.0"
+  },
+  "runner": {
+    "image": {
+      "ImageOS": "macos27",
+      "ImageVersion": "20261216.0451.1"
+    },
+    "job": "cell",
+    "machine": "arm64",
+    "release": "27.0.0",
+    "run_attempt": "1",
+    "run_id": "52413565757",
+    "runner_environment": "github-hosted",
+    "runner_name": "GitHub Actions 1000028243",
+    "system": "Darwin",
+    "workflow_ref": "syncom-systems/dev-platform/.github/workflows/qualify-release.yml@refs/heads/main"
+  },
+  "schema": "dev-platform.qualification-cell/v1",
+  "setup": {
+    "cargo": {
+      "outcome": "pass",
+      "root": "/Users/runner/work/_temp/q/consumers/cargo",
+      "steps": [
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "install",
+            "--version",
+            "0.24.0",
+            "--profile",
+            "rust-bazel-9.3"
+          ],
+          "exit": 0,
+          "log": "logs/006-install_--version_0.24.0.log",
+          "output_tail": "created   /Users/runner/work/_temp/q/consumers/cargo/dev-platform.toml (the only file written in the project)\ncli        dev-platform 0.24.0 (/opt/homebrew/Cellar/dev-platform/0.24.0/libexec/src): launcher only: the project's pins select the release\nlocations  job: store /Users/runner/work/_temp/dev-platform/versions; toolchains /Users/runner/work/_temp/dev-platform/toolchains; cache /Users/runner/work/_temp/dev-platform/cache\nproject    /Users/runner/work/_temp/q/consumers/cargo\nexecutes   release 0.24.0 (the pinned release runs; the CLI above only verifies and launches it)\npinned     0.24.0 tree ebac51fb01a4259277764718952737db3688dc9415840a55b51801a91809f209 archive 5c3777837b68e7b7b81bbe96ece7391ad07a251a64c780107483a22199b4a3b7 revision fdc0bc3a7c43471d7bfce3758e0cbc4653a833cb profile rust-bazel-9.3\nrelease    installed: /Users/runner/work/_temp/dev-platform/versions/0.24.0; state verified (verified now, by the pinned trusted installer (provenance, SBOM and build environment attestations; archive, revision and tree digest pins))\ntoolchain  provisioned: rust-bazel-9.3 /Users/runner/work/_temp/dev-platform/toolchains/0.24.0/rust-bazel-9.3 (conformant, diagnostic, identity 99f9214299ff9f9dce03f5d39f10da8fbb074c578d7340b63e37ff3b6e76941a)\ndoctor     exit 0\nready      in this shell: eval \"$(dev-platform setup --print-env)\", which prints:\n  export DEV_PLATFORM_STORE=/Users/runner/work/_temp/dev-platform/versions\n  unset DEV_PLATFORM_PYTHON\n  export PATH=/Users/runner/work/_temp/dev-platform/toolchains/0.24.0/rust-bazel-9.3/bin:/Users/runner/work/_temp/dev-platform/toolchains/0.24.0/rust-bazel-9.3/rust-dev/bin:\"$PATH\"",
+          "seconds": 42.0,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "setup"
+          ],
+          "exit": 0,
+          "log": "logs/007-setup.log",
+          "output_tail": "cli        dev-platform 0.24.0 (/opt/homebrew/Cellar/dev-platform/0.24.0/libexec/src): launcher only: the project's pins select the release\nlocations  job: store /Users/runner/work/_temp/dev-platform/versions; toolchains /Users/runner/work/_temp/dev-platform/toolchains; cache /Users/runner/work/_temp/dev-platform/cache\nproject    /Users/runner/work/_temp/q/consumers/cargo\nexecutes   release 0.24.0 (the pinned release runs; the CLI above only verifies and launches it)\npinned     0.24.0 tree ebac51fb01a4259277764718952737db3688dc9415840a55b51801a91809f209 archive 5c3777837b68e7b7b81bbe96ece7391ad07a251a64c780107483a22199b4a3b7 revision fdc0bc3a7c43471d7bfce3758e0cbc4653a833cb profile rust-bazel-9.3\nrelease    present: /Users/runner/work/_temp/dev-platform/versions/0.24.0; state verified (verified by the pinned trusted installer at installation; tree digest re-checked now)\ntoolchain  reused: rust-bazel-9.3 /Users/runner/work/_temp/dev-platform/toolchains/0.24.0/rust-bazel-9.3 (conformant, diagnostic, identity 99f9214299ff9f9dce03f5d39f10da8fbb074c578d7340b63e37ff3b6e76941a)\ndoctor     exit 0\nready      in this shell: eval \"$(dev-platform setup --print-env)\", which prints:\n  export DEV_PLATFORM_STORE=/Users/runner/work/_temp/dev-platform/versions\n  unset DEV_PLATFORM_PYTHON\n  export PATH=/Users/runner/work/_temp/dev-platform/toolchains/0.24.0/rust-bazel-9.3/bin:/Users/runner/work/_temp/dev-platform/toolchains/0.24.0/rust-bazel-9.3/rust-dev/bin:\"$PATH\"",
+          "seconds": 6.0,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/Users/runner/work/_temp/q/consumers/cargo",
+            "--record",
+            "/Users/runner/work/_temp/evidence/cargo-macos/records/setup-cargo-lock.json",
+            "lock"
+          ],
+          "exit": 0,
+          "log": "logs/008-bazel_--project_Users_runner_work__temp_q_consumers_cargo.log",
+          "output_tail": "<root> (qualification_cargo@_)\n\nExtracting Bazel installation...\nStarting local Bazel server (9.3.1) and connecting to it...\n no actions running\n no actions running\n no actions running\n no actions running\n no actions running\n no actions running\n no actions running\n no actions running\n no actions running\ndev-platform bazel lock: verified (exit 0)",
+          "seconds": 17.5,
+          "timed_out": false
+        }
+      ],
+      "unmet": [],
+      "usable": true
+    },
+    "cargo-cu": {
+      "outcome": "pass",
+      "root": "/Users/runner/work/_temp/q/consumers/cargo-cu",
+      "steps": [
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "install",
+            "--version",
+            "0.24.0",
+            "--profile",
+            "rust-bazel-9.3"
+          ],
+          "exit": 0,
+          "log": "logs/022-install_--version_0.24.0.log",
+          "output_tail": "created   /Users/runner/work/_temp/q/consumers/cargo-cu/dev-platform.toml (the only file written in the project)\ncli        dev-platform 0.24.0 (/opt/homebrew/Cellar/dev-platform/0.24.0/libexec/src): launcher only: the project's pins select the release\nlocations  job: store /Users/runner/work/_temp/dev-platform/versions; toolchains /Users/runner/work/_temp/dev-platform/toolchains; cache /Users/runner/work/_temp/dev-platform/cache\nproject    /Users/runner/work/_temp/q/consumers/cargo-cu\nexecutes   release 0.24.0 (the pinned release runs; the CLI above only verifies and launches it)\npinned     0.24.0 tree ebac51fb01a4259277764718952737db3688dc9415840a55b51801a91809f209 archive 5c3777837b68e7b7b81bbe96ece7391ad07a251a64c780107483a22199b4a3b7 revision fdc0bc3a7c43471d7bfce3758e0cbc4653a833cb profile rust-bazel-9.3\nrelease    present: /Users/runner/work/_temp/dev-platform/versions/0.24.0; state verified (verified by the pinned trusted installer at installation; tree digest re-checked now)\ntoolchain  reused: rust-bazel-9.3 /Users/runner/work/_temp/dev-platform/toolchains/0.24.0/rust-bazel-9.3 (conformant, diagnostic, identity 99f9214299ff9f9dce03f5d39f10da8fbb074c578d7340b63e37ff3b6e76941a)\ndoctor     exit 0\nready      in this shell: eval \"$(dev-platform setup --print-env)\", which prints:\n  export DEV_PLATFORM_STORE=/Users/runner/work/_temp/dev-platform/versions\n  unset DEV_PLATFORM_PYTHON\n  export PATH=/Users/runner/work/_temp/dev-platform/toolchains/0.24.0/rust-bazel-9.3/bin:/Users/runner/work/_temp/dev-platform/toolchains/0.24.0/rust-bazel-9.3/rust-dev/bin:\"$PATH\"",
+          "seconds": 9.5,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "setup"
+          ],
+          "exit": 0,
+          "log": "logs/023-setup.log",
+          "output_tail": "cli        dev-platform 0.24.0 (/opt/homebrew/Cellar/dev-platform/0.24.0/libexec/src): launcher only: the project's pins select the release\nlocations  job: store /Users/runner/work/_temp/dev-platform/versions; toolchains /Users/runner/work/_temp/dev-platform/toolchains; cache /Users/runner/work/_temp/dev-platform/cache\nproject    /Users/runner/work/_temp/q/consumers/cargo-cu\nexecutes   release 0.24.0 (the pinned release runs; the CLI above only verifies and launches it)\npinned     0.24.0 tree ebac51fb01a4259277764718952737db3688dc9415840a55b51801a91809f209 archive 5c3777837b68e7b7b81bbe96ece7391ad07a251a64c780107483a22199b4a3b7 revision fdc0bc3a7c43471d7bfce3758e0cbc4653a833cb profile rust-bazel-9.3\nrelease    present: /Users/runner/work/_temp/dev-platform/versions/0.24.0; state verified (verified by the pinned trusted installer at installation; tree digest re-checked now)\ntoolchain  reused: rust-bazel-9.3 /Users/runner/work/_temp/dev-platform/toolchains/0.24.0/rust-bazel-9.3 (conformant, diagnostic, identity 99f9214299ff9f9dce03f5d39f10da8fbb074c578d7340b63e37ff3b6e76941a)\ndoctor     exit 0\nready      in this shell: eval \"$(dev-platform setup --print-env)\", which prints:\n  export DEV_PLATFORM_STORE=/Users/runner/work/_temp/dev-platform/versions\n  unset DEV_PLATFORM_PYTHON\n  export PATH=/Users/runner/work/_temp/dev-platform/toolchains/0.24.0/rust-bazel-9.3/bin:/Users/runner/work/_temp/dev-platform/toolchains/0.24.0/rust-bazel-9.3/rust-dev/bin:\"$PATH\"",
+          "seconds": 6.6,
+          "timed_out": false
+        }
+      ],
+      "unmet": [],
+      "usable": true
+    },
+    "cargo-rr": {
+      "outcome": "pass",
+      "root": "/Users/runner/work/_temp/q/consumers/cargo-rr",
+      "steps": [
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "install",
+            "--version",
+            "0.24.0",
+            "--profile",
+            "rust-bazel-9.3"
+          ],
+          "exit": 0,
+          "log": "logs/025-install_--version_0.24.0.log",
+          "output_tail": "created   /Users/runner/work/_temp/q/consumers/cargo-rr/dev-platform.toml (the only file written in the project)\ncli        dev-platform 0.24.0 (/opt/homebrew/Cellar/dev-platform/0.24.0/libexec/src): launcher only: the project's pins select the release\nlocations  job: store /Users/runner/work/_temp/dev-platform/versions; toolchains /Users/runner/work/_temp/dev-platform/toolchains; cache /Users/runner/work/_temp/dev-platform/cache\nproject    /Users/runner/work/_temp/q/consumers/cargo-rr\nexecutes   release 0.24.0 (the pinned release runs; the CLI above only verifies and launches it)\npinned     0.24.0 tree ebac51fb01a4259277764718952737db3688dc9415840a55b51801a91809f209 archive 5c3777837b68e7b7b81bbe96ece7391ad07a251a64c780107483a22199b4a3b7 revision fdc0bc3a7c43471d7bfce3758e0cbc4653a833cb profile rust-bazel-9.3\nrelease    present: /Users/runner/work/_temp/dev-platform/versions/0.24.0; state verified (verified by the pinned trusted installer at installation; tree digest re-checked now)\ntoolchain  reused: rust-bazel-9.3 /Users/runner/work/_temp/dev-platform/toolchains/0.24.0/rust-bazel-9.3 (conformant, diagnostic, identity 99f9214299ff9f9dce03f5d39f10da8fbb074c578d7340b63e37ff3b6e76941a)\ndoctor     exit 0\nready      in this shell: eval \"$(dev-platform setup --print-env)\", which prints:\n  export DEV_PLATFORM_STORE=/Users/runner/work/_temp/dev-platform/versions\n  unset DEV_PLATFORM_PYTHON\n  export PATH=/Users/runner/work/_temp/dev-platform/toolchains/0.24.0/rust-bazel-9.3/bin:/Users/runner/work/_temp/dev-platform/toolchains/0.24.0/rust-bazel-9.3/rust-dev/bin:\"$PATH\"",
+          "seconds": 8.7,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "setup"
+          ],
+          "exit": 0,
+          "log": "logs/026-setup.log",
+          "output_tail": "cli        dev-platform 0.24.0 (/opt/homebrew/Cellar/dev-platform/0.24.0/libexec/src): launcher only: the project's pins select the release\nlocations  job: store /Users/runner/work/_temp/dev-platform/versions; toolchains /Users/runner/work/_temp/dev-platform/toolchains; cache /Users/runner/work/_temp/dev-platform/cache\nproject    /Users/runner/work/_temp/q/consumers/cargo-rr\nexecutes   release 0.24.0 (the pinned release runs; the CLI above only verifies and launches it)\npinned     0.24.0 tree ebac51fb01a4259277764718952737db3688dc9415840a55b51801a91809f209 archive 5c3777837b68e7b7b81bbe96ece7391ad07a251a64c780107483a22199b4a3b7 revision fdc0bc3a7c43471d7bfce3758e0cbc4653a833cb profile rust-bazel-9.3\nrelease    present: /Users/runner/work/_temp/dev-platform/versions/0.24.0; state verified (verified by the pinned trusted installer at installation; tree digest re-checked now)\ntoolchain  reused: rust-bazel-9.3 /Users/runner/work/_temp/dev-platform/toolchains/0.24.0/rust-bazel-9.3 (conformant, diagnostic, identity 99f9214299ff9f9dce03f5d39f10da8fbb074c578d7340b63e37ff3b6e76941a)\ndoctor     exit 0\nready      in this shell: eval \"$(dev-platform setup --print-env)\", which prints:\n  export DEV_PLATFORM_STORE=/Users/runner/work/_temp/dev-platform/versions\n  unset DEV_PLATFORM_PYTHON\n  export PATH=/Users/runner/work/_temp/dev-platform/toolchains/0.24.0/rust-bazel-9.3/bin:/Users/runner/work/_temp/dev-platform/toolchains/0.24.0/rust-bazel-9.3/rust-dev/bin:\"$PATH\"",
+          "seconds": 6.0,
+          "timed_out": false
+        }
+      ],
+      "unmet": [],
+      "usable": true
+    },
+    "check": {
+      "outcome": "pass",
+      "root": "/Users/runner/work/_temp/q/consumers/check",
+      "steps": [
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "install",
+            "--version",
+            "0.24.0",
+            "--profile",
+            "rust-bazel-9.3"
+          ],
+          "exit": 0,
+          "log": "logs/028-install_--version_0.24.0.log",
+          "output_tail": "created   /Users/runner/work/_temp/q/consumers/check/dev-platform.toml (the only file written in the project)\ncli        dev-platform 0.24.0 (/opt/homebrew/Cellar/dev-platform/0.24.0/libexec/src): launcher only: the project's pins select the release\nlocations  job: store /Users/runner/work/_temp/dev-platform/versions; toolchains /Users/runner/work/_temp/dev-platform/toolchains; cache /Users/runner/work/_temp/dev-platform/cache\nproject    /Users/runner/work/_temp/q/consumers/check\nexecutes   release 0.24.0 (the pinned release runs; the CLI above only verifies and launches it)\npinned     0.24.0 tree ebac51fb01a4259277764718952737db3688dc9415840a55b51801a91809f209 archive 5c3777837b68e7b7b81bbe96ece7391ad07a251a64c780107483a22199b4a3b7 revision fdc0bc3a7c43471d7bfce3758e0cbc4653a833cb profile rust-bazel-9.3\nrelease    present: /Users/runner/work/_temp/dev-platform/versions/0.24.0; state verified (verified by the pinned trusted installer at installation; tree digest re-checked now)\ntoolchain  reused: rust-bazel-9.3 /Users/runner/work/_temp/dev-platform/toolchains/0.24.0/rust-bazel-9.3 (conformant, diagnostic, identity 99f9214299ff9f9dce03f5d39f10da8fbb074c578d7340b63e37ff3b6e76941a)\ndoctor     exit 0\nready      in this shell: eval \"$(dev-platform setup --print-env)\", which prints:\n  export DEV_PLATFORM_STORE=/Users/runner/work/_temp/dev-platform/versions\n  unset DEV_PLATFORM_PYTHON\n  export PATH=/Users/runner/work/_temp/dev-platform/toolchains/0.24.0/rust-bazel-9.3/bin:/Users/runner/work/_temp/dev-platform/toolchains/0.24.0/rust-bazel-9.3/rust-dev/bin:\"$PATH\"",
+          "seconds": 8.5,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "setup"
+          ],
+          "exit": 0,
+          "log": "logs/029-setup.log",
+          "output_tail": "cli        dev-platform 0.24.0 (/opt/homebrew/Cellar/dev-platform/0.24.0/libexec/src): launcher only: the project's pins select the release\nlocations  job: store /Users/runner/work/_temp/dev-platform/versions; toolchains /Users/runner/work/_temp/dev-platform/toolchains; cache /Users/runner/work/_temp/dev-platform/cache\nproject    /Users/runner/work/_temp/q/consumers/check\nexecutes   release 0.24.0 (the pinned release runs; the CLI above only verifies and launches it)\npinned     0.24.0 tree ebac51fb01a4259277764718952737db3688dc9415840a55b51801a91809f209 archive 5c3777837b68e7b7b81bbe96ece7391ad07a251a64c780107483a22199b4a3b7 revision fdc0bc3a7c43471d7bfce3758e0cbc4653a833cb profile rust-bazel-9.3\nrelease    present: /Users/runner/work/_temp/dev-platform/versions/0.24.0; state verified (verified by the pinned trusted installer at installation; tree digest re-checked now)\ntoolchain  reused: rust-bazel-9.3 /Users/runner/work/_temp/dev-platform/toolchains/0.24.0/rust-bazel-9.3 (conformant, diagnostic, identity 99f9214299ff9f9dce03f5d39f10da8fbb074c578d7340b63e37ff3b6e76941a)\ndoctor     exit 0\nready      in this shell: eval \"$(dev-platform setup --print-env)\", which prints:\n  export DEV_PLATFORM_STORE=/Users/runner/work/_temp/dev-platform/versions\n  unset DEV_PLATFORM_PYTHON\n  export PATH=/Users/runner/work/_temp/dev-platform/toolchains/0.24.0/rust-bazel-9.3/bin:/Users/runner/work/_temp/dev-platform/toolchains/0.24.0/rust-bazel-9.3/rust-dev/bin:\"$PATH\"",
+          "seconds": 6.4,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/Users/runner/work/_temp/q/consumers/check",
+            "--record",
+            "/Users/runner/work/_temp/evidence/cargo-macos/records/setup-check-lock.json",
+            "lock"
+          ],
+          "exit": 0,
+          "log": "logs/030-bazel_--project_Users_runner_work__temp_q_consumers_check.log",
+          "output_tail": "<root> (qualification_check@_)\n\nStarting local Bazel server (9.3.1) and connecting to it...\n no actions running\n no actions running\n no actions running\n no actions running\n no actions running\n no actions running\n no actions running\ndev-platform bazel lock: verified (exit 0)",
+          "seconds": 13.9,
+          "timed_out": false
+        }
+      ],
+      "unmet": [],
+      "usable": true
+    }
+  },
+  "trial": false
+}

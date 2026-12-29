@@ -1,0 +1,23 @@
+//leansealed:computes_4_31_test                                          PASSED in 0.1s
+//leansealed:computes_test                                               PASSED in 0.0s
+//leansealed:evaluates_4_31_test                                         PASSED in 0.0s
+//leansealed:evaluates_test                                              PASSED in 0.0s
+//leansealed:reasons_4_31_test                                           PASSED in 0.1s
+//leansealed:reasons_test                                                PASSED in 0.3s
+
+Executed 6 out of 6 tests: 6 tests pass.
+There were tests whose specified size is too big. Use the --test_verbose_timeout_warnings command line option to see which ones these are.
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: 6 targets (0 packages loaded, 0 targets configured)
+Analyzing: 6 targets (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed 6 targets (0 packages loaded, 9 targets configured).
+[13 / 25] Running Lean on //leansealed:computes_4_31_test; 1s linux-sandbox ... (4 actions running)
+[28 / 40] 1 / 6 tests; Running Lean on //leansealed:computes_test; 3s linux-sandbox ... (4 actions, 3 running)
+INFO: Found 6 test targets...
+INFO: Elapsed time: 4.397s, Critical Path: 3.53s
+INFO: 46 processes: 34 internal, 18 linux-sandbox.
+INFO: Build completed successfully, 46 total actions
+dev-platform bazel test: verified (exit 0)
