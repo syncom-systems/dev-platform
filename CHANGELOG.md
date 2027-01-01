@@ -10,6 +10,9 @@ Added:
   `[platform]`. `env adopt --write` moves an existing pin out. One source only: a pin and a different assignment
   are refused. See [docs/environments.md](docs/environments.md).
 - A result records `platform.environment` (the environment's identity) and `platform.environment_source`.
+- **`.github/actions/setup`** (and `cleanup`): the job entry point for a consumer. It installs and verifies the
+  repository's release for the job and puts `dev-platform` on `PATH`; a repository carries no wrapper or action of
+  its own.
 - **A repository needs no `dev-platform.toml`.** With an assigned environment that names the profile it is a
   project without checks of its own; `setup`, `doctor`, `check`, `bazel` and `deps` run in the assigned release,
   and writes into its tree are refused as for any project.

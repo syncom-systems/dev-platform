@@ -1,0 +1,94 @@
+# The platform's entry point for a consumer's job (ADR 0036, work package 2): it installs and verifies the release
+# the repository is built with, for this job only, and puts `dev-platform` on PATH. A repository needs no wrapper
+# script, no launcher of its own and no local action.
+#
+#   - uses: actions/checkout@<sha>
+#     with: {persist-credentials: false}
+#   - uses: syncom-systems/dev-platform/.github/actions/setup@<full commit sha>
+#     with: {token: "${{ github.token }}"}
+#   - run: dev-platform bazel test //...
+#
+# The commit named after `@` is only the launcher: it selects nothing. The release that runs is the one the
+# repository pins in dev-platform.toml (ADR 0027) or is assigned (`version`, ADR 0036); the launcher takes the
+# trusted installer, verifier and policy from the public repository at that release's revision, requires them to
+# equal the pinned digests, and verifies the release's attestations before it is used. Everything is written under
+# $RUNNER_TEMP, nothing in the repository. The token reads public attestations in this step and is not passed on.
+name: dev-platform setup
+description: Install and verify the Dev Platform release a repository is built with, for this job
+inputs:
+  token:
+    description: A token that can read the public platform repository (the job's own token is enough)
+    required: true
+  project:
+    description: The repository's directory (where it is checked out)
+    required: false
+    default: .
+  version:
+    description: >-
+      Assign this exact release to the repository for this job (a repository that pins no release in
+      dev-platform.toml). Empty: the repository's own pin.
+    required: false
+    default: ""
+  profile:
+    description: The toolchain profile to assign with `version`, when the repository's dev-platform.toml chooses none
+    required: false
+    default: ""
+  python:
+    description: The interpreter that starts the launcher (Python 3.11 or later; it does not run the checks)
+    required: false
+    default: python3
+runs:
+  using: composite
+  steps:
+    - name: Install and verify the repository's Dev Platform release
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        DP_PROJECT: ${{ inputs.project }}
+        DP_VERSION: ${{ inputs.version }}
+        DP_PROFILE: ${{ inputs.profile }}
+        DP_PYTHON: ${{ inputs.python }}
+        DP_SOURCE: ${{ github.action_path }}/../../..
+        # a runner account's Git configuration (URL rewrites, credential helpers) takes no part
+        GIT_CONFIG_GLOBAL: /dev/null
+      run: |
+        set -euo pipefail
+        command -v "$DP_PYTHON" >/dev/null || { echo "::error::dev-platform setup: $DP_PYTHON not found"; exit 1; }
+        "$DP_PYTHON" -c 'import sys; sys.exit(sys.version_info < (3, 11))' \
+          || { echo "::error::dev-platform setup: $DP_PYTHON is older than Python 3.11"; exit 1; }
+        source_dir="$(cd "$DP_SOURCE" && pwd -P)"
+        [ -d "$source_dir/src/dev_platform" ] || { echo "::error::dev-platform setup: no platform source"; exit 1; }
+        bin="$RUNNER_TEMP/dev-platform-bin"
+        mkdir -p "$bin"
+        python_path="$(command -v "$DP_PYTHON")"
+        printf '#!/bin/sh\nPYTHONPATH=%s exec %s -P -B -m dev_platform "$@"\n' \
+          "$(printf '%q' "$source_dir/src")" "$(printf '%q' "$python_path")" > "$bin/dev-platform"
+        chmod +x "$bin/dev-platform"
+        project="$(cd "$DP_PROJECT" && pwd -P)"
+        if [ -n "$DP_VERSION" ]; then
+          if [ -n "$DP_PROFILE" ]; then
+            "$bin/dev-platform" env use --project "$project" --version "$DP_VERSION" --profile "$DP_PROFILE"
+          else
+            "$bin/dev-platform" env use --project "$project" --version "$DP_VERSION"
+          fi
+        fi
+        "$bin/dev-platform" env show --project "$project"
+        record="$RUNNER_TEMP/dev-platform-setup.json"
+        "$bin/dev-platform" setup --project "$project" --json > "$record" || { cat "$record"; exit 1; }
+        # what later steps need: the launcher on PATH, and the store and tools `setup` prepared
+        "$DP_PYTHON" - "$record" "$bin" <<'PY'
+        import json, os, sys
+        rec = json.load(open(sys.argv[1]))
+        env = rec.get("env") or {}
+        with open(os.environ["GITHUB_ENV"], "a") as f:
+            f.write(f"DEV_PLATFORM={sys.argv[2]}/dev-platform\n")
+            for key, value in env.items():
+                if key != "PATH" and isinstance(value, str) and "\n" not in value:
+                    f.write(f"{key}={value}\n")
+        with open(os.environ["GITHUB_PATH"], "a") as f:
+            for entry in [sys.argv[2], *(env.get("PATH") or [])]:
+                f.write(entry + "\n")
+        pinned = rec.get("pinned") or {}
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+            f.write(f"dev-platform: release {pinned.get('version')} (tree {pinned.get('tree_digest')})\n")
+        PY
