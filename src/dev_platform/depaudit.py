@@ -63,7 +63,9 @@ def components(lock: dict) -> list[dict]:
     """Every locked component once: {ecosystem, name, version, purl, hashes, sources, where, direct}."""
     out: dict[tuple[str, str, str], dict] = {}
 
-    def add(eco: str, name: str, version: str, where: str, direct: bool, hashes: list[str], sources: list[str]):
+    def add(
+        eco: str, name: str, version: str, where: str, direct: bool, hashes: list[str], sources: list[str]
+    ):
         c = out.setdefault(
             (eco, name, version),
             {
@@ -83,7 +85,15 @@ def components(lock: dict) -> list[dict]:
 
     roots = {r["id"] for r in lock.get("roots", [])}
     for c in lock.get("crates", []):
-        add("crates.io", c["name"], c["version"], "crates", c["id"] in roots, [f"sha256:{c['sha256']}"], [c["source"]])
+        add(
+            "crates.io",
+            c["name"],
+            c["version"],
+            "crates",
+            c["id"] in roots,
+            [f"sha256:{c['sha256']}"],
+            [c["source"]],
+        )
     py = lock.get("python") or {}
     roots = {r["id"] for r in py.get("roots", [])}
     for d in py.get("distributions", []):
@@ -100,7 +110,15 @@ def components(lock: dict) -> list[dict]:
     for path, sec in sorted(((lock.get("npm") or {}).get("directories") or {}).items()):
         roots = {r["id"] for r in sec.get("roots", [])}
         for p in sec.get("packages", []):
-            add("npm", p["name"], p["version"], f"npm:{path}", p["id"] in roots, [p["integrity"]], [p["tarball"]])
+            add(
+                "npm",
+                p["name"],
+                p["version"],
+                f"npm:{path}",
+                p["id"] in roots,
+                [p["integrity"]],
+                [p["tarball"]],
+            )
     return [out[k] for k in sorted(out)]
 
 
@@ -232,7 +250,11 @@ def audit(lock: dict, *, fetch: Fetch = _fetch, when: str | None = None) -> dict
             files = {w["filename"] for w in (d.get("wheels") or {}).values()}
             gone = _yanked_wheels(d["name"], files, fetch)
             if gone:
-                c = next(x for x in comps if (x["ecosystem"], x["name"], x["version"]) == ("PyPI", d["name"], d["version"]))
+                c = next(
+                    x
+                    for x in comps
+                    if (x["ecosystem"], x["name"], x["version"]) == ("PyPI", d["name"], d["version"])
+                )
                 findings.append(_withdrawn(c, "yanked", f"PyPI lists {', '.join(gone)} as yanked"))
     except ConfigError:
         raise
@@ -241,7 +263,11 @@ def audit(lock: dict, *, fetch: Fetch = _fetch, when: str | None = None) -> dict
     for sec in ((lock.get("npm") or {}).get("directories") or {}).values():
         for p in sec.get("packages", []):
             if p.get("deprecated"):
-                c = next(x for x in comps if (x["ecosystem"], x["name"], x["version"]) == ("npm", p["name"], p["version"]))
+                c = next(
+                    x
+                    for x in comps
+                    if (x["ecosystem"], x["name"], x["version"]) == ("npm", p["name"], p["version"])
+                )
                 row = _withdrawn(c, "deprecated", p["deprecated"][:300])
                 if row not in notices:
                     notices.append(row)
@@ -249,7 +275,11 @@ def audit(lock: dict, *, fetch: Fetch = _fetch, when: str | None = None) -> dict
     return {
         "schema": SCHEMA,
         "audited_at": when,
-        "sources": {"advisories": OSV_BATCH, "crates": "https://index.crates.io/", "python": "https://pypi.org/simple/"},
+        "sources": {
+            "advisories": OSV_BATCH,
+            "crates": "https://index.crates.io/",
+            "python": "https://pypi.org/simple/",
+        },
         "components": counts,
         "findings": sorted(findings, key=_order),
         "notices": sorted(notices, key=_order),
@@ -288,7 +318,8 @@ def render(record: dict, strict: bool = False) -> list[str]:
             fixed = f"; fixed in {', '.join(r['fixed'])}" if r["fixed"] else ""
             sev = f" [{r['severity']}]" if r["severity"] else ""
             lines.append(
-                f"  {label}: {r['ecosystem']} {r['name']} {r['version']} ({'direct' if r['direct'] else 'transitive'}, "
+                f"  {label}: {r['ecosystem']} {r['name']} {r['version']} "
+                f"({'direct' if r['direct'] else 'transitive'}, "
                 f"{', '.join(r['where'])}): {r['kind']}{ident}{alias}{sev}: {r['summary']}{fixed}"
             )
     return lines

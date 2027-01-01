@@ -45,7 +45,9 @@ ROOT_KINDS = (
 EDGE_KINDS = ("normal", "optional", "peer")
 _NAME = re.compile(r"^(?:@[A-Za-z0-9][A-Za-z0-9._~-]*/)?[A-Za-z0-9._~-]{1,214}$")
 _TAG = re.compile(r"^[A-Za-z][A-Za-z0-9._-]*$")
-_NOT_REGISTRY = re.compile(r"^(git[+:]|https?:|file:|link:|workspace:|github:|gitlab:|bitbucket:|[\w.-]+/[\w.-]+$)")
+_NOT_REGISTRY = re.compile(
+    r"^(git[+:]|https?:|file:|link:|workspace:|github:|gitlab:|bitbucket:|[\w.-]+/[\w.-]+$)"
+)
 _INTEGRITY = re.compile(r"^sha512-[A-Za-z0-9+/]{86}==$")
 _DIRECTORY = re.compile(r"^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$")
 
@@ -77,8 +79,10 @@ def parse_spec(name: str, spec: object, where: str) -> Spec:
         raise ConfigError([f"{where}: {package!r} is not an npm package name"])
     if _NOT_REGISTRY.match(text):
         raise ConfigError(
-            [f"{where}: {name}: {spec!r} is not a registry requirement (git, URL, file, link and workspace "
-             "sources are not supported: the platform locks registry packages by their published sha512)"]
+            [
+                f"{where}: {name}: {spec!r} is not a registry requirement (git, URL, file, link, workspace "
+                "sources are not supported: the platform locks registry packages by their published sha512)"
+            ]
         )
     if is_range(text):
         return Spec(package, text, False)
@@ -96,7 +100,11 @@ class NpmDirectory:
     overrides: tuple[tuple[str, str], ...]
 
     def canonical(self) -> dict:
-        return {"path": self.path, "roots": [list(r) for r in self.roots], "overrides": [list(o) for o in self.overrides]}
+        return {
+            "path": self.path,
+            "roots": [list(r) for r in self.roots],
+            "overrides": [list(o) for o in self.overrides],
+        }
 
 
 @dataclass(frozen=True)
@@ -163,7 +171,7 @@ def parse_manifest(data: object, path: str, where: str) -> NpmDirectory:
             continue
         for name, spec in sorted(table.items()):
             if kind == "peer" and (name in roots or (meta.get(name) or {}).get("optional")):
-                continue  # an optional peer is the consumer's to supply; one also declared above is a root already
+                continue  # an optional peer is the consumer's to supply; one declared above is a root already
             try:
                 parse_spec(name, spec, f"{where}: {key}")
             except ConfigError as e:
@@ -178,7 +186,7 @@ def parse_manifest(data: object, path: str, where: str) -> NpmDirectory:
     for name, spec in sorted(table.items()):
         if not isinstance(spec, str):
             errs.append(
-                f"{where}: overrides: {name}: only the flat form (a package name to a requirement) is supported"
+                f"{where}: overrides: {name}: only the flat form (package name to requirement) is supported"
             )
             continue
         if spec.startswith("$"):  # npm: the requirement of the root's own dependency of that name
@@ -328,7 +336,9 @@ class Resolver:
                             continue
                         if target is None:
                             if kind != "optional":
-                                problems.append(f"{pid}: {name}: no version of {spec.package} satisfies {spec.text!r}")
+                                problems.append(
+                                    f"{pid}: {name}: no version of {spec.package} satisfies {spec.text!r}"
+                                )
                             continue
                         out.append({"name": name, "id": target, "req": spec.text, "kind": kind})
 
@@ -357,9 +367,13 @@ class Resolver:
                 target = take(spec, v) if v is not None and (v in have or not optional) else None
                 if target is None:
                     if not optional:
-                        problems.append(f"{pid}: peer {name}: no version of {spec.package} satisfies {spec.text!r}")
+                        problems.append(
+                            f"{pid}: peer {name}: no version of {spec.package} satisfies {spec.text!r}"
+                        )
                     continue
-                edges.setdefault(pid, []).append({"name": name, "id": target, "req": spec.text, "kind": "peer"})
+                edges.setdefault(pid, []).append(
+                    {"name": name, "id": target, "req": spec.text, "kind": "peer"}
+                )
 
         peered: set[str] = set()
         while True:
@@ -439,7 +453,10 @@ def lock(
     idle = sorted(set(decl.built) - used)
     if idle:
         raise ConfigError(
-            [f"dependencies.toml: npm.built: {', '.join(idle)}: no locked package of that name has install scripts"]
+            [
+                f"dependencies.toml: npm.built: {', '.join(idle)}: no locked package of that name has "
+                "install scripts"
+            ]
         )
     return out
 

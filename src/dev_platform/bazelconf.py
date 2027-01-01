@@ -70,7 +70,7 @@ TARGETS = {
         "ndk": True,
     },
     # Linux (glibc 2.28) from either host (ADR 0035 decision 5). `zig` names the C toolchain of
-    # hermetic_cc_toolchain that links for the target; on the host in `native` the host's own C toolchain does.
+    # hermetic_cc_toolchain that links for the target; on the host in `native` the host's C toolchain does.
     "x86_64-unknown-linux-gnu": {
         "config": "dp-linux-x86_64",
         "platform": "linux_x86_64",
@@ -88,10 +88,10 @@ TARGETS = {
     },
 }
 NDK_TOOL = "android-ndk"
-# The C toolchain of the Linux targets: zig, through the release's hermetic_cc_toolchain (which pins zig's archives)
+# The C toolchain of the Linux targets: zig, through the release's hermetic_cc_toolchain (which pins zig)
 ZIG_TOOL = "zig-cc"
 ZIG_MODULE = "hermetic_cc_toolchain"
-# Node.js (ADR 0035 decision 4): the ruleset tool pins aspect_rules_js and rules_nodejs; `node-<major>` tools pin
+# Node.js (ADR 0035 decision 4): the ruleset tool pins aspect_rules_js and rules_nodejs; `node-<major>` pins
 # the runtimes, and `bazel.node` names the default line
 NODE_RULES_TOOL = "rules-js"
 NODE_MODULES = ("aspect_rules_js", "rules_nodejs")
@@ -222,7 +222,7 @@ def zig_declaration(profile: dict, extension: str) -> str:
 
 
 def python_runtimes(profile: dict) -> dict[str, dict]:
-    """minor line ("3.15") -> the CPython tool pinned for it: the profile's default first, then `python-<line>`
+    """minor line ("3.15") -> the CPython tool pinned for it: the profile's default, then `python-<line>`
     tools (ADR 0035 decision 3)."""
     tools = profile["tools"]
     out: dict[str, dict] = {}
@@ -260,13 +260,16 @@ def select_node(profile: dict, want: str | None) -> str | None:
         return next(iter(have), None)
     if want not in have:
         raise ConfigError(
-            [f"platforms.node = {want!r}: this profile pins Node.js {sorted(have, key=int) or 'no line'} only"]
+            [
+                f"platforms.node = {want!r}: this profile pins Node.js "
+                f"{sorted(have, key=int) or 'no line'} only"
+            ]
         )
     return want
 
 
 def own_outputs(triple: str) -> bool:
-    """Mobile and Linux targets get their own output tree (`--platform_suffix`): Bazel 9 does not put the platform in
+    """Mobile and Linux targets get their own output tree (`--platform_suffix`): Bazel 9 does not put it in
     output paths, so builds for two of them would replace each other's outputs."""
     t = TARGETS[triple]
     return bool(t.get("sdk") or t.get("ndk") or t.get("zig"))

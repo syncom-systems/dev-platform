@@ -33,7 +33,9 @@ from dev_platform import deps, nocargo
 from dev_platform.errors import ConfigError
 
 _SPEC_KEYS = {"package", "version", "features", "default_features", "repositories"}
-_REQ = re.compile(r"^\s*([A-Za-z0-9][A-Za-z0-9._-]*)\s*(\[[^\]]*\])?\s*([^;#]*?)\s*(?:;\s*([^#]*?))?\s*(?:#.*)?$")
+_REQ = re.compile(
+    r"^\s*([A-Za-z0-9][A-Za-z0-9._-]*)\s*(\[[^\]]*\])?\s*([^;#]*?)\s*(?:;\s*([^#]*?))?\s*(?:#.*)?$"
+)
 _SKIP_DIRS = ("node_modules/", "bazel-", ".git/", "target/", "dist/", ".venv/")
 
 
@@ -92,7 +94,9 @@ def read_crate_specs(project: Path) -> tuple[list[dict], list[str], str | None]:
                         "dependencies.toml (git and path sources are not supported)"
                     )
                 if not isinstance(kw.get("package"), str) or not isinstance(kw.get("version"), str):
-                    attention.append(f"{where}: crate.spec without a literal package and version: not imported")
+                    attention.append(
+                        f"{where}: crate.spec without a literal package and version: not imported"
+                    )
                     continue
                 specs.append({**kw, "where": where})
             elif node.func.attr == "annotation":
@@ -140,8 +144,7 @@ def crates_table(specs: list[dict]) -> tuple[dict[str, dict], list[str]]:
             key = f"{s['package']}-{s['version'].lstrip('=^~<> ').split('.')[0]}"
             entry["package"] = s["package"]
             attention.append(
-                f"{s['where']}: a second requirement on {s['package']}: declared as {key} "
-                f"(`@crates//:{key}`)"
+                f"{s['where']}: a second requirement on {s['package']}: declared as {key} (`@crates//:{key}`)"
             )
         out[key] = entry
     return out, attention
@@ -311,7 +314,8 @@ def plan(project: Path, npm_directories: list[str] | None = None) -> dict:
     attention += more
     previous: dict = {"crates": [], "python": {"distributions": []}, "npm": {"directories": {}}}
     cargo_lock = next(
-        (project / c for c in (lockfile, "Cargo.lock", "bazel/crates.lock") if c and (project / c).is_file()), None
+        (project / c for c in (lockfile, "Cargo.lock", "bazel/crates.lock") if c and (project / c).is_file()),
+        None,
     )
     if cargo_lock is not None:
         previous["crates"] = cargo_lock_versions(cargo_lock)
@@ -327,7 +331,7 @@ def plan(project: Path, npm_directories: list[str] | None = None) -> dict:
     attention += more
     previous["python"]["distributions"] = pinned
     text = (
-        "# Written by `dev-platform deps import` from this project's earlier declarations; maintained by hand\n"
+        "# Written by `dev-platform deps import` from this project's earlier declarations; kept by hand\n"
         "# from here on. `dev-platform deps lock --write` resolves it into dependencies.lock.\n"
     )
     if crates:

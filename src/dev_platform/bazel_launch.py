@@ -387,9 +387,7 @@ def toolchain_tag(manifest: dict, profile: str) -> str:
     )
 
 
-def policy_files(
-    manifest: dict, profile: str, release: str, selection: dict | None = None
-) -> dict[str, str]:
+def policy_files(manifest: dict, profile: str, release: str, selection: dict | None = None) -> dict[str, str]:
     """`dev_platform/` inside the overlay: formatter and lint policy and the cross-compilation platforms."""
     prof = manifest["profiles"][profile]
     version = prof["tools"]["rust-toolchain"]["version"]
@@ -605,7 +603,7 @@ def python_policy_files(
 
 def pytools_lock(python_version: str) -> str:
     """The lock of the platform's Python tools for the CPython a project builds on: native wheels differ by
-    CPython line, so each pinned line has its own lock (`pytools/<line>/`); the default line's is `pytools/`."""
+    CPython line, so each pinned line has its own lock (`pytools/<line>/`); the default's is `pytools/`."""
     line = ".".join(python_version.split(".")[:2])
     tools = bazelconf.TEMPLATES / "pytools"
     for f in (tools / line / "dependencies.lock", tools / "dependencies.lock"):
@@ -749,7 +747,7 @@ def apply_patch(root: Path, patch: str, strip: int) -> None:
 
 
 def node_table(prof: dict) -> str:
-    """The Starlark table of the profile's Node.js lines for rules_nodejs: each version's archives by sha256."""
+    """The Starlark table of the profile's Node.js lines for rules_nodejs: each version's archives by hash."""
     lines = []
     for line, tool in sorted(bazelconf.node_runtimes(prof).items(), key=lambda kv: int(kv[0])):
         v = tool["version"]
@@ -763,7 +761,9 @@ def node_table(prof: dict) -> str:
     return "{\n" + "\n".join(lines) + "\n}"
 
 
-def js_policy_files(manifest: dict, profile: str, release: str, selection: dict | None = None) -> dict[str, str]:
+def js_policy_files(
+    manifest: dict, profile: str, release: str, selection: dict | None = None
+) -> dict[str, str]:
     """`dev_platform/` inside the rules_js overlay: the pinned Node.js runtimes, the lock-only npm extension
     and the platform's Node.js and TypeScript rules."""
     prof = manifest["profiles"][profile]
@@ -799,8 +799,11 @@ def derive_js(src: Path, manifest: dict, profile: str, release: str, selection: 
     lines = sorted(bazelconf.node_runtimes(prof), key=int)
     if not lines:
         raise ConfigError([f"profile {profile!r} pins no Node.js runtime"])
-    repos = [f"{name}_{suffix}" for name in ["dp_node", *(f"dp_node{n}" for n in lines)]
-             for suffix in ("toolchains", *sorted(NODE_OS.values()))]
+    repos = [
+        f"{name}_{suffix}"
+        for name in ["dp_node", *(f"dp_node{n}" for n in lines)]
+        for suffix in ("toolchains", *sorted(NODE_OS.values()))
+    ]
     mod = src / "MODULE.bazel"
     mod.write_text(
         mod.read_text()
@@ -835,8 +838,8 @@ def derive_oci(src: Path, manifest: dict, profile: str, release: str, selection:
         "        for pull in mod.tags.pull:\n"
         f"            # dev-platform {release} (ADR 0035): a base image is named by digest\n"
         '            if not pull.digest.startswith("sha256:") or pull.tag or not pull.reproducible:\n'
-        '                fail("dev-platform (ADR 0035): oci.pull(name = \\"{}\\") must name its image by digest "'
-        '.format(pull.name) + "(digest = \\"sha256:...\\"), without a tag")\n'
+        '                fail("dev-platform (ADR 0035): oci.pull(name = \\"{}\\") must name its image by "'
+        '.format(pull.name) + "digest (digest = \\"sha256:...\\"), without a tag")\n'
         "            if not pull.reproducible or not pull.digest:\n"
         "                reproducible = False\n",
         "oci/extensions.bzl",
@@ -847,8 +850,8 @@ def derive_oci(src: Path, manifest: dict, profile: str, release: str, selection:
         _ANCHOR_OCI_TOOLS
         + f"            # dev-platform {release} (ADR 0035): the image tools are the ones rules_oci pins\n"
         '            if mod.name != "rules_oci":\n'
-        '                fail("dev-platform (ADR 0035): oci.toolchains is the platform\'s: module {} may not "'
-        '.format(mod.name) + "declare it")\n',
+        '                fail("dev-platform (ADR 0035): oci.toolchains is the platform\'s: module {} may "'
+        '.format(mod.name) + "not declare it")\n',
         "oci/extensions.bzl",
     )
     ext.write_text(text)
@@ -875,7 +878,9 @@ def _resolve_links(root: Path) -> None:
             path.unlink()
             if inside and target.is_file():
                 shutil.copyfile(target, path)
-        dirnames[:] = [d for d in dirnames if not (Path(dirpath) / d).is_symlink() and (Path(dirpath) / d).is_dir()]
+        dirnames[:] = [
+            d for d in dirnames if not (Path(dirpath) / d).is_symlink() and (Path(dirpath) / d).is_dir()
+        ]
 
 
 # hermetic_cc_toolchain 4.3.0 toolchain/zig-wrapper.zig: the loop that hands the caller's arguments to zig
@@ -898,7 +903,10 @@ def derive_zig(src: Path, manifest: dict, profile: str, release: str, selection:
     text = wrapper.read_text()
     if text.count(_ANCHOR_ZIG_ARGS) != 1:
         raise ConfigError(
-            ["hermetic_cc_toolchain toolchain/zig-wrapper.zig is not the source the platform is qualified for"]
+            [
+                "hermetic_cc_toolchain toolchain/zig-wrapper.zig is not the source the platform is qualified "
+                "for"
+            ]
         )
     wrapper.write_text(text.replace(_ANCHOR_ZIG_ARGS, drop + _ANCHOR_ZIG_ARGS))
 

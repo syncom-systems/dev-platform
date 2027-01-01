@@ -565,7 +565,7 @@ def project_files(root: Path) -> list[str]:
 def scan(files: list[str], read: Callable[[str], str], npm: bool = False) -> list[dict]:
     """`npm`: the project's npm packages are the platform's (ADR 0035), so npm-family invocations are
     findings too."""
-    global _npm_owned  # noqa: PLW0603
+    global _npm_owned
     _npm_owned = npm
     try:
         return _scan(files, read)

@@ -139,7 +139,11 @@ def _one(text: str) -> list[Comparator]:
         return [low, _below(major + 1)] if minor is None else [low, _below(major, minor + 1)]
     if major is None:
         # `>*` and `<*` match nothing; `>=*` and `<=*` match everything
-        return [Comparator("<", Version(0, 0, 0, (0,)))] if op in (">", "<") else [Comparator(">=", Version(0, 0, 0))]
+        return (
+            [Comparator("<", Version(0, 0, 0, (0,)))]
+            if op in (">", "<")
+            else [Comparator(">=", Version(0, 0, 0))]
+        )
     if full:
         return [Comparator(op, Version(major, minor, patch, pre))]
     if op == ">":

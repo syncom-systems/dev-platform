@@ -1,0 +1,99 @@
+# Reusable dependency update for a consumer (ADR 0035 decision 9; docs/dependencies.md). A consumer calls it on a
+# schedule or by hand: it re-resolves the consumer's dependencies.lock (crates, Python distributions and npm
+# packages alike) with the consumer's pinned platform release, brings MODULE.bazel.lock along, audits the result
+# and opens or updates ONE pull request that says what moved and what the audit still finds. The consumer's own
+# gates then judge that pull request like any other.
+#
+# The platform is selected as consumer-pilot.yml selects it (the identity in the consumer's dev-platform.toml,
+# verified install from the pinned revision). The resolving step runs without the token; only the last step,
+# which pushes the branch and opens the pull request, uses it. Cargo, pip, uv and npm never run.
+#
+# The caller grants: contents: write and pull-requests: write. Third-party actions are pinned by commit SHA.
+name: deps-update
+on:
+  workflow_call:
+    inputs:
+      platform_source_revision:
+        description: "Full commit SHA of the pinned platform release ([platform] source_revision of dev-platform.toml)"
+        required: true
+        type: string
+      packages:
+        description: "Space-separated package names to re-resolve (default: everything)"
+        required: false
+        type: string
+        default: ""
+      branch:
+        description: "The branch the update is pushed to (replaced on every run)"
+        required: false
+        type: string
+        default: dev-platform/deps-update
+      allow_unaccepted:
+        required: false
+        type: boolean
+        default: false
+      runs_on:
+        required: false
+        type: string
+        default: ubuntu-24.04
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  update:
+    runs-on: ${{ inputs.runs_on }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: consumer
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: syncom-systems/dev-platform
+          ref: ${{ inputs.platform_source_revision }}
+          path: platform
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: {python-version: "3.14"}
+      - name: Re-resolve, verify, lock, audit
+        # GH_TOKEN is for `gh attestation verify` of the pinned release only: consumer_deps.py hands it to the
+        # installer alone and removes it from the environment of every other process.
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PACKAGES: ${{ inputs.packages }}
+          ALLOW_UNACCEPTED: ${{ inputs.allow_unaccepted && '--allow-unaccepted' || '' }}
+        run: |
+          args=()
+          for p in $PACKAGES; do args+=(--package "$p"); done
+          python platform/tools/consumer_deps.py --consumer-dir consumer --work "$RUNNER_TEMP/dp" \
+            --report report --dev-platform-checkout platform $ALLOW_UNACCEPTED "${args[@]}"
+      - name: Summary
+        if: always()
+        run: cat report/summary.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: {name: dp-deps-update, path: report, if-no-files-found: ignore}
+      - name: Open or update the pull request
+        working-directory: consumer
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ inputs.branch }}
+          BASE: ${{ github.event.repository.default_branch }}
+        run: |
+          if git diff --quiet -- dependencies.lock MODULE.bazel.lock; then
+            echo "nothing moved: no pull request"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add dependencies.lock
+          git ls-files --error-unmatch MODULE.bazel.lock >/dev/null 2>&1 && git add MODULE.bazel.lock
+          git commit -m "Update dependencies.lock"
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$BRANCH"
+          if [ -n "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')" ]; then
+            gh pr edit "$BRANCH" --body-file ../report/summary.md
+          else
+            gh pr create --base "$BASE" --head "$BRANCH" --title "Update dependencies.lock" \
+              --body-file ../report/summary.md
+          fi

@@ -300,6 +300,13 @@ def build_parser() -> argparse.ArgumentParser:
     ds.add_argument("--job-id", required=True)
     ds.add_argument("--scanned", required=True, help="RFC 3339 UTC timestamp")
     ds.add_argument("--out", type=Path)
+    ds.add_argument(
+        "--lock",
+        type=Path,
+        action="append",
+        default=[],
+        help="a project's dependencies.lock: submit what it holds instead of the platform's own tools",
+    )
     pc = sub.add_parser(
         "pr-check",
         help="static workflow check against the infra profile (violations, incomplete, indicators)",
@@ -605,7 +612,9 @@ def build_parser() -> argparse.ArgumentParser:
     dp.add_argument("action", choices=["lock", "update", "verify", "audit", "inventory", "import"])
     dp.add_argument("crates", nargs="*", help="update: the packages to re-resolve (default: all)")
     dp.add_argument("--record", type=Path, help="audit: write the audit record (refused inside the project)")
-    dp.add_argument("--strict", action="store_true", help="audit: notices (deprecated, unmaintained) fail too")
+    dp.add_argument(
+        "--strict", action="store_true", help="audit: notices (deprecated, unmaintained) fail too"
+    )
     dp.add_argument("--licenses", action="store_true", help="inventory: ask the registries for each license")
     dp.add_argument("--out", type=Path, help="inventory: write the inventory here instead of printing it")
     dp.add_argument(
@@ -1197,6 +1206,17 @@ def cmd_dependency_snapshot(args) -> int:
         profiles=args.profile or None,
         manifest_file=str(args.manifest),
     )
+    if args.lock:
+        # a project's dependencies.lock instead of the platform's own tools (ADR 0035 decision 8): the
+        # repository's dependency graph, and so Dependabot alerts, sees the crates, distributions and npm
+        # packages the lock holds
+        from dev_platform import depaudit
+
+        doc["manifests"] = {}
+        for f in args.lock:
+            doc["manifests"].update(depaudit.submission_manifests(json.loads(f.read_text()), str(f)))
+        doc["job"]["correlator"] = "dev-platform-dependencies-lock"
+        doc["metadata"] = {"platform_version": args.platform_version}
     text = json.dumps(doc, indent=2, sort_keys=True) + "\n"
     if args.out:
         args.out.write_text(text)
@@ -1740,10 +1760,7 @@ def cmd_deps(args) -> int:
         problems = deps.verify(decl, previous, rust_version=rust, python=python)
         for p in problems:
             print(f"  {p}")
-        print(
-            f"dev-platform deps verify: {'FAIL' if problems else 'OK'}: "
-            f"{_lock_counts(previous)}"
-        )
+        print(f"dev-platform deps verify: {'FAIL' if problems else 'OK'}: {_lock_counts(previous)}")
         return EXIT_UNSATISFIED if problems else EXIT_OK
     if args.action == "lock" and args.crates:
         raise ConfigError(["deps lock takes no crate names (deps update does)"])
@@ -1772,7 +1789,7 @@ def cmd_deps(args) -> int:
 
 
 def _lock_counts(lock: dict) -> str:
-    """"27 crates, 3 Python distributions, 219 npm packages": what a lock holds, by ecosystem."""
+    """ "27 crates, 3 Python distributions, 219 npm packages": what a lock holds, by ecosystem."""
     from dev_platform import depaudit
 
     n = {e: 0 for e in depaudit.ECOSYSTEMS}
@@ -1796,12 +1813,17 @@ def _deps_import(args, project: Path, manifest: dict, profile: str) -> int:
     edited = target.exists()
     if edited and (project / deps.LOCK).exists():
         raise ConfigError(
-            [f"{target} and {deps.LOCK} exist: deps import writes a project's first declarations and lock only"]
+            [
+                f"{target} and {deps.LOCK} exist: deps import writes a project's first declarations and "
+                "lock only"
+            ]
         )
     plan = depimport.plan(project, args.npm_directory or None)
     if edited:
         # an import whose first lock failed, and whose declarations were then reconciled by hand: they stand
-        print(f"dev-platform deps import: using the existing {deps.DECLARATIONS} with the old locks' versions")
+        print(
+            f"dev-platform deps import: using the existing {deps.DECLARATIONS} with the old locks' versions"
+        )
     src = plan["sources"]
     print(
         f"dev-platform deps import: {src['crate_specs']} crate.spec, {src['python_requirements']} Python "
@@ -1819,7 +1841,9 @@ def _deps_import(args, project: Path, manifest: dict, profile: str) -> int:
     try:
         decl = deps.read_declarations(project)
         rust, targets, hosts = deps_context(manifest, profile)
-        python = (bazelconf.select_python(manifest["profiles"][profile], decl.python_version) or {}).get("version")
+        python = (bazelconf.select_python(manifest["profiles"][profile], decl.python_version) or {}).get(
+            "version"
+        )
         cache = pathguard.guard(args.cache, "--cache", project) or locations.locate(project=project).cache
         new = deps.lock(
             decl,
@@ -1835,7 +1859,8 @@ def _deps_import(args, project: Path, manifest: dict, profile: str) -> int:
             [
                 *e.problems,
                 f"{deps.DECLARATIONS} is written and {deps.LOCK} is not: reconcile the declarations and run "
-                "`dev-platform deps import --write` again (it keeps the old locks' versions; `deps lock` would not)",
+                "`dev-platform deps import --write` again (it keeps the old locks' versions; `deps lock` "
+                "would not)",
             ]
         ) from e
     moved = deps.diff(plan["previous"], new)
@@ -1913,7 +1938,8 @@ def cmd_no_cargo(args) -> int:
         for f in failures:
             print(f"  selftest: {f}", file=sys.stderr)
         print(
-            f"dev-platform no-cargo selftest: {'FAIL' if failures else 'PASS'} ({len(nocargo.CASES) + len(nocargo.NPM_CASES)} cases)"
+            f"dev-platform no-cargo selftest: {'FAIL' if failures else 'PASS'} "
+            f"({len(nocargo.CASES) + len(nocargo.NPM_CASES)} cases)"
         )
         return EXIT_UNSATISFIED if failures else EXIT_OK
     if args.record:

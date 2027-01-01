@@ -54,6 +54,24 @@ class Pins(unittest.TestCase):
         _, _, p = C.read_pins(consumer(self, pins=None))
         self.assertTrue(p)
 
+    def test_the_identity_in_dev_platform_toml_is_enough(self):
+        """ADR 0035 decision 11: a project pinned by `dev-platform install` has one pin file."""
+        toml = (
+            TOML
+            + f'source_revision = "{REV}"\narchive_sha256 = "{ARCH}"\n[platform.verifier_pins]\n'
+            + "".join(f'"{k}" = "{v}"\n' for k, v in PINS["verifier_pins"].items())
+        )
+        pins, _, problems = C.read_pins(consumer(self, pins=None, toml=toml))
+        self.assertEqual(problems, [])
+        self.assertEqual(pins, PINS)
+        # the older file is not consulted once the identity is in dev-platform.toml
+        pins, _, problems = C.read_pins(consumer(self, pins={**PINS, "version": "0.7.0"}, toml=toml))
+        self.assertEqual((pins, problems), (PINS, []))
+
+    def test_a_partial_identity_in_dev_platform_toml_is_refused(self):
+        _, _, p = C.read_pins(consumer(self, pins=None, toml=TOML + f'source_revision = "{REV}"\n'))
+        self.assertTrue(any("dev-platform.toml [platform]: archive_sha256" in x for x in p))
+
     def test_self_hosted_is_not_a_consumer(self):
         _, _, p = C.read_pins(consumer(self, toml="schema_version = 1\n[platform]\nself_hosted = true\n"))
         self.assertTrue(any("self-hosted" in x for x in p))

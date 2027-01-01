@@ -20,6 +20,7 @@ NONE, MIXED_NONE = "rust-aarch64-none-bazel-9.3", "rust-python-ty-aarch64-none-b
 TRIPLE = "aarch64-unknown-none-softfloat"
 MOBILE = "rust-python-ty-mobile-bazel-9.3"
 VERIFY = "rust-aarch64-none-verify-bazel-9.3"
+COMBINED = "rust-python-node-verify-bazel-9.3"
 
 
 def rust_module(profile):

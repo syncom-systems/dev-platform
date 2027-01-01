@@ -899,7 +899,9 @@ def read_declarations(project: Path) -> Declarations:
     if decl.npm_directories:
         from dev_platform import npmdeps
 
-        decl = replace(decl, npm=npmdeps.read_declarations(Path(project), decl.npm_directories, decl.npm_built))
+        decl = replace(
+            decl, npm=npmdeps.read_declarations(Path(project), decl.npm_directories, decl.npm_built)
+        )
     return decl
 
 
