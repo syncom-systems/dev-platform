@@ -554,6 +554,22 @@ def build_parser() -> argparse.ArgumentParser:
     upd.add_argument("--platform-repo", default="https://github.com/syncom-systems/dev-platform")
     upd.add_argument("--write", action="store_true", help="apply the proposal to dev-platform.toml")
     upd.add_argument("--json", action="store_true")
+    en = sub.add_parser(
+        "env",
+        help="the repository's environment (its exact platform release) and its assignment outside the "
+        "repository (ADR 0036)",
+    )
+    en.add_argument("action", choices=["show", "use", "adopt", "history", "rollback"])
+    en.add_argument(
+        "--project", type=Path, help="default: the nearest dev-platform.toml, else the repository"
+    )
+    en.add_argument("--version", help="use: the platform release to assign (exact; there is no 'latest')")
+    en.add_argument("--profile", help="use: the toolchain profile, when the project's own file chooses none")
+    en.add_argument("--write", action="store_true", help="adopt: take the pin out of dev-platform.toml")
+    en.add_argument("--to", type=int, metavar="N", help="rollback: the history entry to assign again")
+    en.add_argument("--home", type=Path, help="the data root (default: DEV_PLATFORM_HOME, else the user's)")
+    en.add_argument("--platform-repo", default="https://github.com/syncom-systems/dev-platform")
+    en.add_argument("--json", action="store_true")
     dg = sub.add_parser("digest", help="print the release tree digest of a directory")
     dg.add_argument("path", type=Path)
     wf = sub.add_parser(
@@ -1656,6 +1672,78 @@ def project_install_text(rec: dict) -> list[str]:
     return project_install._text_identity(rec)
 
 
+def cmd_env(args) -> int:
+    """`dev-platform env`: nothing here installs or runs a release; `setup` does, from what is assigned."""
+    from dev_platform import environment, pinning
+
+    root = environment.project_root(args.project)
+    store = environment.store(os.environ, root, home=args.home)
+    key = environment.repository_key(root)
+
+    def line(a) -> str:
+        profile = f", profile {a.profile}" if a.profile else ""
+        return (
+            f"{a.sequence:>3}  {a.assigned_at}  {a.platform['version']}{profile}  {a.identity}  ({a.reason})"
+        )
+
+    if args.action == "show":
+        rec = environment.describe(root, store)
+        if args.json:
+            print(json.dumps(rec, indent=2, sort_keys=True))
+        else:
+            print(f"repository   {rec['repository']}")
+            if rec.get("problem"):
+                print(f"environment  none: {rec['problem']}")
+            else:
+                where = "dev-platform.toml (ADR 0027)" if rec["source"] == "repository" else rec["store"]
+                print(f"environment  {rec['identity'] or 'a pin without the release identity'}")
+                print(f"release      {rec['platform'].get('version')} (tree {rec['platform'].get('sha256')})")
+                print(f"profile      {rec['profile']}")
+                print(f"source       {rec['source']}: {where}")
+        return EXIT_UNSATISFIED if rec.get("problem") else EXIT_OK
+    if args.action == "history":
+        entries = environment.history(store, key)
+        if args.json:
+            print(json.dumps([a.record() for a in entries], indent=2, sort_keys=True))
+        else:
+            print(f"repository {key}: {len(entries)} assignment(s)")
+            for a in entries:
+                print(line(a))
+        return EXIT_OK
+    if args.action == "use":
+        if not args.version:
+            raise ConfigError(["env use needs --version (exact; there is no 'latest')"])
+        a = environment.use(
+            root,
+            store,
+            args.version,
+            args.profile,
+            identity_of=lambda v: pinning.platform_identity(v, _repo_slug(args.platform_repo)),
+        )
+        if args.json:
+            print(json.dumps(a.record(), indent=2, sort_keys=True))
+        else:
+            print(f"repository {key} is assigned:\n{line(a)}\n`dev-platform setup` installs and verifies it")
+        return EXIT_OK
+    if args.action == "adopt":
+        rec = environment.adopt(root, store, write=args.write)
+        if args.json:
+            print(json.dumps(rec, indent=2, sort_keys=True))
+        else:
+            print(rec["diff"], end="")
+            if rec["written"]:
+                print(f"written: {rec['file']}; repository {key} is assigned {rec['assignment']['identity']}")
+            else:
+                print(f"would assign {rec['would_assign']} to {key}; nothing written (pass --write)")
+        return EXIT_OK
+    a = environment.rollback(store, key, args.to)
+    if args.json:
+        print(json.dumps(a.record(), indent=2, sort_keys=True))
+    else:
+        print(f"repository {key} is assigned again:\n{line(a)}")
+    return EXIT_OK
+
+
 def _repo_slug(url: str) -> str:
     return url.removeprefix("https://github.com/").removesuffix("/")
 
@@ -1685,13 +1773,49 @@ def running_manifest(explicit: Path | None, root: Path | None = None) -> dict:
     raise ConfigError([f"no toolchain manifest in {root} (not a checkout or a release): pass --manifest"])
 
 
+def _in_environment(args, project: Path) -> dict:
+    """Run the command in the project's environment (ADR 0036): when the project has one (a release pinned
+    in its dev-platform.toml, or assigned to its repository) and this is not that release's code, the
+    command is run again in that release, verified, and this process ends with its status. Returns the
+    resolved `[platform]` table ({} for a project without an environment, which is built with the release
+    that is running). `--manifest` names the toolchains explicitly and takes no part in this."""
+    from types import SimpleNamespace
+
+    from dev_platform import environment
+    from dev_platform.config import PlatformPin
+
+    if getattr(args, "manifest", None):
+        return {}
+    found = environment.of_project(project)
+    if found is None:
+        return {}
+    table, _source = found
+    problems = environment.check_platform(environment.repository_pin(table))
+    if problems:
+        raise ConfigError(
+            [f"{project}: the environment lacks the release identity ({problems[0]}): `dev-platform update`"]
+        )
+    pin = PlatformPin(
+        table["version"],
+        table["sha256"],
+        False,
+        table.get("profile"),
+        table["source_revision"],
+        table["archive_sha256"],
+        dict(table["verifier_pins"]),
+    )
+    _resolve_and_delegate(SimpleNamespace(platform=pin), args)
+    return table
+
+
 def cmd_bazel(args) -> int:
     """Verified Bazel execution (ADR 0028). Only a run whose record says `verified: true` is one."""
     from dev_platform import bazel_launch, locations
 
     project = args.project.resolve()
+    assigned = _in_environment(args, project)
     manifest = running_manifest(args.manifest)
-    profile = args.profile or bazel_launch.project_profile(project)
+    profile = args.profile or bazel_launch.project_profile(project) or assigned.get("profile")
     if not profile:
         raise ConfigError(["no profile: pass --profile or set [platform].profile in dev-platform.toml"])
     cache = pathguard.guard(args.cache, "--cache", project) or locations.locate(project=project).cache
@@ -1739,8 +1863,9 @@ def cmd_deps(args) -> int:
     project = args.project.resolve()
     if args.action in ("audit", "inventory"):
         return _deps_report(args, project)  # about the lock alone: no profile, no toolchain
+    assigned = _in_environment(args, project)
     manifest = running_manifest(args.manifest)
-    profile = args.profile or bazel_launch.project_profile(project)
+    profile = args.profile or bazel_launch.project_profile(project) or assigned.get("profile")
     if not profile or profile not in manifest["profiles"]:
         raise ConfigError([f"no usable profile ({profile!r}): pass --profile or set [platform].profile"])
     if args.action == "import":
@@ -1978,6 +2103,7 @@ _COMMANDS = {
     "evidence": cmd_evidence,
     "install": cmd_install,
     "update": cmd_update,
+    "env": cmd_env,
     "dependency-snapshot": cmd_dependency_snapshot,
     "release": cmd_release,
     "plan": cmd_plan,

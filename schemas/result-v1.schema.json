@@ -18,7 +18,9 @@
                  "properties": {"running_version": {"type": "string"},
                                 "mode": {"enum": ["pinned", "override", "self"]},
                                 "pinned_version": {"type": ["string", "null"]},
-                                "digest": {"type": ["string", "null"]}}},
+                                "digest": {"type": ["string", "null"]},
+                                "environment": {"type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$"},
+                                "environment_source": {"enum": ["repository", "assigned"]}}},
     "environment": {"type": "object", "required": ["release", "profile", "conformant", "tools"],
                     "properties": {
                       "release": {"type": "object", "properties": {

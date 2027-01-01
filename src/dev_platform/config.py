@@ -106,6 +106,11 @@ class Config:
     checks: tuple[Check, ...] = ()
     host_tools: tuple[HostTool, ...] = ()
     infra: InfraPin | None = None
+    # Where the release identity came from (ADR 0036): "repository" ([platform] of dev-platform.toml, ADR
+    # 0027) or "assigned" (the repository's assignment outside it); and the environment's identity, None for
+    # the platform's own repository and for a pin from before 0.17.0.
+    environment_source: str = "repository"
+    environment: str | None = None
 
 
 def parse_pin(table: dict, errs: list[str]) -> InfraPin | None:
@@ -420,7 +425,14 @@ def parse(data: dict) -> Config:
     )
 
 
-def load(project: Path) -> Config:
+def load(project: Path, env=None) -> Config:
+    """The project's configuration. Its environment (the release identity) is `[platform]` of the file, or,
+    when that table names no release, the repository's assignment outside it (ADR 0036): one source only."""
+    import dataclasses
+    import os
+
+    from dev_platform import environment
+
     path = Path(project) / CONFIG_FILENAME
     try:
         data = tomllib.loads(path.read_text())
@@ -428,4 +440,35 @@ def load(project: Path) -> Config:
         raise ConfigError([f"{path}: not found (run `dev-platform init`)"]) from None
     except tomllib.TOMLDecodeError as e:
         raise ConfigError([f"{path}: invalid TOML: {e}"]) from None
-    return parse(data)
+    plat = data.get("platform", {})
+    source = "repository"
+    if isinstance(plat, dict) and plat.get("self_hosted") is not True:
+        try:
+            store = environment.store(os.environ if env is None else env, Path(project))
+        except ConfigError:
+            # no usable data root (a job without one): a repository that pins its release needs none
+            if environment.repository_pin(plat) is None:
+                raise
+            store = None
+        # no store on this machine: no repository has an assignment, and nothing is asked of Git
+        assigned = (
+            environment.current(store, environment.repository_key(Path(project)))
+            if store is not None and store.is_dir()
+            else None
+        )
+        if assigned is not None or environment.repository_pin(plat) is None:
+            table, source = environment.resolve_table(plat, assigned, str(path))
+            data = {**data, "platform": table}
+    cfg = parse(data)
+    p = cfg.platform
+    ident = None
+    if not p.self_hosted and p.source_revision is not None:
+        keys = {
+            "version": p.version,
+            "sha256": p.sha256,
+            "source_revision": p.source_revision,
+            "archive_sha256": p.archive_sha256,
+            "verifier_pins": dict(p.verifier_pins),
+        }
+        ident = environment.identity(keys, p.profile)
+    return dataclasses.replace(cfg, environment_source=source, environment=ident)

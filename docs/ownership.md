@@ -16,6 +16,7 @@ project's files; `dev-platform bazel` checks it on every run.
 | Security | the audit of the lock, the inventory, the dependency submission, the update pull request | its policy: which findings block a merge or a release, which licenses it accepts |
 | Targets | the approved target triples, their platforms and `--config` names | which of them it builds for (`[platforms] targets`) |
 | Images | the image rules and tools; base images fetched by digest | image contents, names, the push target and its credentials |
+| Environment | the release identity (version, digests, verifier pins): in `[platform]` of `dev-platform.toml` ([ADR 0027](adr/0027-repository-isolation.md)) or assigned outside the repository ([ADR 0036](adr/0036-environments-outside-the-repository.md), proposed) | `[platform] profile`: which of the release's profiles it builds on |
 | CI | the reusable workflows (`consumer-pilot.yml`, `deps-update.yml`), the evidence format | its own workflows and required checks; runners |
 
 What is project-specific is configuration, never mechanism: crate names and types, feature sets, which
