@@ -608,6 +608,9 @@ def build_parser() -> argparse.ArgumentParser:
     dp.add_argument("--strict", action="store_true", help="audit: notices (deprecated, unmaintained) fail too")
     dp.add_argument("--licenses", action="store_true", help="inventory: ask the registries for each license")
     dp.add_argument("--out", type=Path, help="inventory: write the inventory here instead of printing it")
+    dp.add_argument(
+        "--npm-directory", action="append", default=[], help="import: only these package.json directories"
+    )
     dp.add_argument("--project", type=Path, default=Path("."), help="the project (default: .)")
     dp.add_argument("--manifest", type=Path, help="toolchain manifest (default: this release's)")
     dp.add_argument("--profile", help="toolchain profile (default: [platform].profile in dev-platform.toml)")
@@ -1784,7 +1787,66 @@ def _lock_counts(lock: dict) -> str:
 
 
 def _deps_import(args, project: Path, manifest: dict, profile: str) -> int:
-    raise ConfigError(["deps import: not available in this build"])
+    """`deps import`: dependencies.toml from the project's earlier declarations (crate.spec, package.json,
+    requirement files), and a first lock that keeps the versions the old locks hold where they still satisfy.
+    Prints what needs a person's attention; writes only with --write and never over a dependencies.toml."""
+    from dev_platform import bazelconf, depimport, deps, locations
+
+    target = project / deps.DECLARATIONS
+    edited = target.exists()
+    if edited and (project / deps.LOCK).exists():
+        raise ConfigError(
+            [f"{target} and {deps.LOCK} exist: deps import writes a project's first declarations and lock only"]
+        )
+    plan = depimport.plan(project, args.npm_directory or None)
+    if edited:
+        # an import whose first lock failed, and whose declarations were then reconciled by hand: they stand
+        print(f"dev-platform deps import: using the existing {deps.DECLARATIONS} with the old locks' versions")
+    src = plan["sources"]
+    print(
+        f"dev-platform deps import: {src['crate_specs']} crate.spec, {src['python_requirements']} Python "
+        f"requirement(s), npm directories: {', '.join(src['npm_directories']) or 'none'}; "
+        f"old crate lock: {src['cargo_lock'] or 'none'}"
+    )
+    for line in plan["attention"]:
+        print(f"  attention: {line}")
+    if not args.write:
+        print(plan["text"], end="")
+        print("dev-platform deps import: nothing written (pass --write)")
+        return EXIT_OK
+    if not edited:
+        target.write_text(plan["text"])
+    try:
+        decl = deps.read_declarations(project)
+        rust, targets, hosts = deps_context(manifest, profile)
+        python = (bazelconf.select_python(manifest["profiles"][profile], decl.python_version) or {}).get("version")
+        cache = pathguard.guard(args.cache, "--cache", project) or locations.locate(project=project).cache
+        new = deps.lock(
+            decl,
+            rust_version=rust,
+            targets=targets,
+            hosts=hosts,
+            cache=Path(cache) / "deps" / "crates",
+            previous=plan["previous"],
+            python=python,
+        )
+    except ConfigError as e:
+        raise ConfigError(
+            [
+                *e.problems,
+                f"{deps.DECLARATIONS} is written and {deps.LOCK} is not: reconcile the declarations and run "
+                "`dev-platform deps import --write` again (it keeps the old locks' versions; `deps lock` would not)",
+            ]
+        ) from e
+    moved = deps.diff(plan["previous"], new)
+    for c in moved:
+        print(f"  differs from the old locks: {c}")
+    (project / deps.LOCK).write_text(deps.render(new))
+    print(
+        f"dev-platform deps import: {deps.DECLARATIONS} and {deps.LOCK} written: {_lock_counts(new)}; "
+        f"{len(moved)} package(s) differ from the old locks, {len(plan['attention'])} item(s) need attention"
+    )
+    return EXIT_OK
 
 
 def _deps_report(args, project: Path) -> int:
