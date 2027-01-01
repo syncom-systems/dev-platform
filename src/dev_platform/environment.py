@@ -494,6 +494,78 @@ def describe(root: Path, store_dir: Path, run=subprocess.run) -> dict:
     }
 
 
+# -------------------------------------------------------------------- what a repository holds of the platform
+_GLUE_DIRS = ("tools", "scripts", "ci", ".github")
+_GLUE_MAX = 256 * 1024
+_LAUNCHER = re.compile(r"-m\s+dev_platform\b|dev-platform-launcher|DEV_PLATFORM_REEXEC")
+_NAMES_RELEASE = re.compile(
+    r"\bDP_(?:VERSION|REVISION|SHA256)\b|source_revision\s*=|repository:\s*[\w.-]+/dev-platform\s*$", re.M
+)
+_MODULE_VERSION = re.compile(r'bazel_dep\(\s*name\s*=\s*"([^"]+)"\s*,\s*version\s*=\s*"([^"]+)"')
+
+
+def platform_content(root: Path) -> list[dict]:
+    """What the repository at `root` holds that the platform owns or selects, one entry per finding: `path`,
+    `kind` and `what`. Reads only; it judges nothing and changes nothing. `kind` is one of
+
+    - `release-pin`: the exact release, in dev-platform.toml (ADR 0027; `env adopt` moves it out)
+    - `infra-pin`: the infrastructure pin, in dev-platform.toml (ADR 0036, open decision O-5)
+    - `bazel-version`: `.bazelversion` (the launcher runs the release's Bazel whatever it says)
+    - `module-version`: a version of a module the launcher replaces, in MODULE.bazel (open decision O-4)
+    - `launcher`: a script or local action that starts the platform itself (`.github/actions/setup` does that)
+    - `names-release`: a workflow or script that names the platform's release or revision"""
+    import tomllib
+
+    from dev_platform.bazel_launch import PLATFORM_MODULES
+
+    root = Path(root)
+    found: list[dict] = []
+
+    def add(path: Path, kind: str, what: str) -> None:
+        found.append({"path": path.relative_to(root).as_posix(), "kind": kind, "what": what})
+
+    toml = root / CONFIG
+    if toml.is_file():
+        try:
+            data = tomllib.loads(toml.read_text())
+        except (tomllib.TOMLDecodeError, UnicodeDecodeError):
+            data = {}
+        plat = data.get("platform") if isinstance(data.get("platform"), dict) else {}
+        pinned = [k for k in IDENTITY_KEYS if k in plat]
+        if pinned:
+            add(toml, "release-pin", "[platform] " + ", ".join(pinned))
+        if "infra" in data:
+            add(toml, "infra-pin", "[infra]")
+    if (root / ".bazelversion").is_file():
+        add(
+            root / ".bazelversion",
+            "bazel-version",
+            (root / ".bazelversion").read_text(errors="replace").strip(),
+        )
+    module = root / "MODULE.bazel"
+    if module.is_file():
+        for name, version in _MODULE_VERSION.findall(module.read_text(errors="replace")):
+            if name in PLATFORM_MODULES:
+                add(module, "module-version", f"{name} {version}")
+    files: list[Path] = []
+    for d in _GLUE_DIRS:
+        for dirpath, dirs, names in os.walk(root / d):
+            dirs[:] = sorted(x for x in dirs if x not in {".git", "node_modules"})
+            files += [Path(dirpath) / n for n in sorted(names)]
+    for f in files:
+        try:
+            if f.is_symlink() or not f.is_file() or f.stat().st_size > _GLUE_MAX:
+                continue
+            text = f.read_text()
+        except (OSError, UnicodeDecodeError):
+            continue
+        if _LAUNCHER.search(text):
+            add(f, "launcher", "starts the platform itself")
+        elif _NAMES_RELEASE.search(text):
+            add(f, "names-release", "names the platform's release or revision")
+    return found
+
+
 def use(
     root: Path,
     store_dir: Path,

@@ -55,6 +55,15 @@ pins and attestations. A repository needs no wrapper script and no action of its
 (required; reads public attestations in that step only), `project` (default `.`), `version`, `profile`,
 `python` (default `python3`, 3.11 or later).
 
+## What a repository still holds
+
+`dev-platform env content` lists, without changing or judging anything, what a repository holds that the
+platform owns or selects: the release pin and the infrastructure pin in `dev-platform.toml`, `.bazelversion`,
+versions of modules the launcher replaces in `MODULE.bazel`, scripts and local actions that start the platform
+themselves, and workflows that name its release. It looks at the root files and under `tools/`, `scripts/`,
+`ci/` and `.github/`. It is the measure of a migration: the list of a migrated repository is empty, apart from
+what an open decision of ADR 0036 still leaves there.
+
 ## What is recorded
 
 `env show --json` and each result (`platform.environment`, `platform.environment_source`) give the identity:

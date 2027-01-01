@@ -226,6 +226,33 @@ class Operations(unittest.TestCase):
     def use(self, version, profile=None):
         return environment.use(self.root, self.store, version, profile, identity_of=pins)
 
+    def test_platform_content_lists_what_a_repository_holds_of_the_platform(self):
+        self.assertEqual(environment.platform_content(self.root), [])
+        for rel, text in {
+            "dev-platform.toml": '[platform]\nversion = "0.25.0"\nsha256 = "x"\nprofile = "py"\n[infra]\n',
+            ".bazelversion": "9.3.1\n",
+            "MODULE.bazel": 'bazel_dep(name = "rules_rust", version = "0.74.0")\nbazel_dep(name = "own", version = "1")\n',
+            "tools/bazel": '#!/bin/sh\nexec python3 -m dev_platform bazel "$@"\n',
+            ".github/workflows/ci.yml": "env:\n  DP_VERSION: 0.25.0\n",
+            "tools/own.sh": "#!/bin/sh\necho the project's own\n",
+            "src/app.py": "DP_VERSION = 1  # not where glue lives\n",
+        }.items():
+            (self.root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (self.root / rel).write_text(text)
+        before = sorted(p.as_posix() for p in self.root.rglob("*"))
+        self.assertEqual(
+            [(f["kind"], f["path"], f["what"]) for f in environment.platform_content(self.root)],
+            [
+                ("release-pin", "dev-platform.toml", "[platform] version, sha256"),
+                ("infra-pin", "dev-platform.toml", "[infra]"),
+                ("bazel-version", ".bazelversion", "9.3.1"),
+                ("module-version", "MODULE.bazel", "rules_rust 0.74.0"),
+                ("launcher", "tools/bazel", "starts the platform itself"),
+                ("names-release", ".github/workflows/ci.yml", "names the platform's release or revision"),
+            ],
+        )
+        self.assertEqual(sorted(p.as_posix() for p in self.root.rglob("*")), before)
+
     def test_use_assigns_a_repository_without_any_platform_file(self):
         a = self.use("0.26.0", "py")
         self.assertEqual((a.platform, a.profile, a.sequence), (platform(), "py", 1))
