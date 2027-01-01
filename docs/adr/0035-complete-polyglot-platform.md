@@ -65,8 +65,10 @@ MCP-RE (2026-12-31, by the MCP-RE project) found that the platform could not car
    - **In Bazel** a platform extension in the derived tree reads only the lock, and hands rules_js the graph in the
      form it already consumes. rules_js fetches by integrity and links `node_modules`.
 5. **Linux targets from either host.** `x86_64-unknown-linux-gnu` and `aarch64-unknown-linux-gnu` are approved targets
-   (glibc 2.28). Their C toolchain is zig, through a verified `hermetic_cc_toolchain` tree with its pinned zig. It is
-   registered for a Linux target built on another platform only, so a native build keeps the host's C toolchain.
+   (glibc 2.28). Their C toolchain is zig, through a verified `hermetic_cc_toolchain` tree with its pinned zig,
+   on both hosts: what is built for a Linux target links against glibc 2.28 wherever it is built. A build for the
+   host itself (no configuration) keeps the host's C toolchain. The dependency lock holds, for a host triple that
+   is also a target, the build for it from the other host as well.
 6. **Images.** A verified `rules_oci` tree is delivered the same way. A base image is declared with rules_oci's
    own `oci.pull`, by digest: the derived tree refuses a pull that names a tag or no digest, and refuses a
    project's `oci.toolchains` (the image tools are the ones rules_oci pins). A binary for an image is built for
@@ -91,7 +93,10 @@ MCP-RE (2026-12-31, by the MCP-RE project) found that the platform could not car
    move a version. It reports every difference from the old graph. The old files are then deleted by the project.
 10. **A project's Python and Node packaging come from the platform.** Wheel tags are derived from the build (an
     `abi3` wheel carries the lowest supported version it is built for), and the Node addon rule names the library
-    for the platform it was built for.
+    for the platform it was built for. A manylinux tag is a claim, so it is made only on request
+    (`manylinux = "2_28"`, the glibc of the Linux targets) and checked against the wheel's ELF files when the wheel
+    is built; a wheel whose claim does not hold is not produced. No CPython is pinned for Linux aarch64: wheels and
+    extension modules are built for it, Python programs are not.
 11. **Consumer CI reads `dev-platform.toml` only.** The reusable workflow and `consumer_run.py` take the release
     identity from `[platform]`, as `setup` does since 0.17.0. `dev-platform.release-pins.json` is read only for a pin
     older than 0.17.0.

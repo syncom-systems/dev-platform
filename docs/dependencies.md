@@ -223,7 +223,7 @@ dp_node_test(name = "native_test", entry_point = "native_test.cjs", data = [":na
 | `dp_vitest_test` | `vitest run` from the directory's `vitest` package |
 | `dp_node_test` | a script run by Node.js; passes on exit 0 |
 | `dp_npm_run`, `dp_npm_test` | any locked package's `bin` as a build action or a test (a bundler, a linter, a code generator) |
-| `dp_napi_addon` | a Rust `cdylib` as `<binary_name>.<platform>.node` (`darwin-arm64`, `linux-x64-gnu`, `linux-arm64-gnu`), and its type definitions as `<name>_type_defs`; no `@napi-rs/cli` |
+| `dp_napi_addon` | a Rust `cdylib` as `<binary_name>.<platform>.node` (`darwin-arm64`, `linux-x64-gnu`, `linux-arm64-gnu`), in `out_dir` if given (where the package's loader looks, such as `native`), and its type definitions as `<name>_type_defs`; no `@napi-rs/cli` |
 
 `node_versions` makes one target per pinned Node.js line; without it a target runs on the project's selected line.
 The extension reads only the lock and hands rules_js the graph in the form it consumes; rules_js fetches each

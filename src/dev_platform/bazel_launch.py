@@ -73,6 +73,10 @@ RULES_OCI = bazelconf.OCI_MODULE
 # except where a derivation below says otherwise.
 PLATFORM_MODULES = (RULES_RUST, RULES_PYTHON, ZIG_MODULE, RULES_JS, RULES_NODEJS, RULES_OCI)
 TOOLCHAIN_REPO_PREFIX = "rules_rust++rust+"
+# Charon's driver is compiled against one Rust nightly, which the release pins (`rust-nightly-charon`) and the
+# verification extension fetches by hash: dp_charon_llbc compiles a crate's dependencies with it
+CHARON_REPO = "rules_rust++verify+dp_charon"
+CHARON_NIGHTLY_TOOL = "rust-nightly-charon"
 POLICY_PKG = "dev_platform"
 LOCKFILE = "MODULE.bazel.lock"
 ASPECTS = (
@@ -1561,6 +1565,7 @@ def audit_rustc(
     want: str,
     *,
     run_rustc: Callable[[Path], str] | None = None,
+    charon_nightly: str | None = None,
 ) -> dict:
     """Every rustc the Rustc actions of `targets` name must come from the platform's toolchain repositories
     and report the release's version. The version is read from the binary, not inferred from the repository
@@ -1568,7 +1573,10 @@ def audit_rustc(
 
     Bazel links a toolchain's rustc into a configuration's output tree when the first compile there runs. A
     compile that was only analysed (`dp_rust_compile_facts` reads such compiles) names a link that does not
-    exist: the version is then read from the binary it would point to, in the same toolchain repository."""
+    exist: the version is then read from the binary it would point to, in the same toolchain repository.
+
+    One other compiler is the platform's: the nightly of the verification extension's Charon repository, which
+    must report the nightly the release pins for Charon (`charon_nightly`)."""
     from dev_platform import bazel_rust
 
     def default_rustc(p: Path) -> str:
@@ -1594,18 +1602,39 @@ def audit_rustc(
         repo = m.group(1) if m else None
         linked = os.path.lexists(root / rel)
         # root is <output base>/execroot/<workspace>, a repository <output base>/external/<name>
-        binary = (
-            root / rel if linked or not repo else root.parent.parent / "external" / repo / "bin" / "rustc"
-        )
+        sub = "toolchain/bin" if repo == CHARON_REPO else "bin"
+        binary = root / rel if linked or not repo else root.parent.parent / "external" / repo / sub / "rustc"
         out = run_rustc(Path(os.path.realpath(binary)))
         vm = re.match(r"rustc (\S+)", out.strip())
         row = {"path": rel, "repository": repo, "version": vm.group(1) if vm else None, "linked": linked}
         rec["rustc"].append(row)
+        if repo == CHARON_REPO and charon_nightly:
+            # the verifier's own compiler: the nightly the release pins for Charon, and no other
+            row["nightly"] = charon_nightly
+            if not _is_nightly(out, charon_nightly):
+                rec["problems"].append(
+                    f"{rel}: rustc reports {out.strip() or None!r}, "
+                    f"the release pins {charon_nightly} for Charon"
+                )
+            continue
         if not repo or not repo.startswith(TOOLCHAIN_REPO_PREFIX):
             rec["problems"].append(f"{rel}: not a platform toolchain repository")
         if row["version"] != want:
             rec["problems"].append(f"{rel}: rustc reports {row['version']}, the release pins {want}")
     return rec
+
+
+def _is_nightly(version_output: str, pin: str) -> bool:
+    """Is `rustc --version` output that of the nightly `pin` ("nightly-YYYY-MM-DD")? A nightly is built from
+    the previous day's last commit, and reports that commit's date."""
+    import datetime
+
+    m = re.match(r"rustc \S+-nightly \(\w+ (\d{4}-\d{2}-\d{2})\)", version_output.strip())
+    p = re.fullmatch(r"nightly-(\d{4}-\d{2}-\d{2})", pin)
+    if not m or not p:
+        return False
+    day = datetime.date.fromisoformat(p.group(1))
+    return datetime.date.fromisoformat(m.group(1)) in (day, day - datetime.timedelta(days=1))
 
 
 # --------------------------------------------------------------------------------------------------- the run
@@ -1831,6 +1860,9 @@ def execute(
                         targets,
                         option_args,
                         manifest["profiles"][profile]["tools"]["rust-toolchain"]["version"],
+                        charon_nightly=(
+                            manifest["profiles"][profile]["tools"].get(CHARON_NIGHTLY_TOOL) or {}
+                        ).get("version"),
                     )
                     record["audit"] = aud
                     problems += aud["problems"]

@@ -19,10 +19,13 @@ Added:
 - **`dp_napi_addon`** (`@rules_rust//dev_platform:napi.bzl`): a Rust library as a Node.js addon named for its
   platform, with its type definitions. **`dp_rust_coverage_tools`** (`coverage.bzl`): the toolchain's `llvm-cov`
   and `llvm-profdata`.
+- **`dp_py_wheel(manylinux = "2_28")`**: `manylinux_2_28_x86_64` and `manylinux_2_28_aarch64` wheels, each checked
+  against its ELF files (architecture, glibc symbol versions, libraries) when it is built. `linux_aarch64` is a
+  wheel platform. **`dp_pyo3_module(package = ...)`** places the module in a Python package.
 - **Linux targets from either host.** `x86_64-unknown-linux-gnu` and `aarch64-unknown-linux-gnu` (glibc 2.28),
   `--config=dp-linux-x86_64` and `dp-linux-aarch64`. zig 0.15.2, through a verified `hermetic_cc_toolchain` 4.3.0
-  tree, links a Linux target the host cannot. **`dp_for_target`** (`cross.bzl`) builds chosen targets for one of them
-  inside a host build.
+  tree, links them on both hosts. **`dp_for_target`** (`cross.bzl`) builds chosen targets for one of them inside a
+  host build.
 - **Images.** A verified `rules_oci` 2.3.5 tree. `oci.pull` must name its image by digest; a tag is refused.
 - **`deps audit`**: advisories (OSV), yanked and deprecated releases for every crate, Python distribution and npm
   package in the lock, direct or transitive. Exit 1 on a finding; `--record` writes `dev-platform.deps-audit/v1`.

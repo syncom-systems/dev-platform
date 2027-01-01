@@ -170,7 +170,8 @@ Not mechanical:
 | | |
 |---|---|
 | PyO3 | `@crates//:pyo3` replaces the PyO3 toolchain and `current_py_cc_headers` dependencies, in the extension and in `native_binding_test` |
-| The wheel | built from the `py_library` of the package (sources and the extension module), with one strip prefix |
+| The wheel | built from the `py_library` of the package (sources and the extension module), with one strip prefix. The Linux wheels are built with `--config=dp-linux-x86_64` and `--config=dp-linux-aarch64` (on either host), which is what makes the `manylinux_2_28` claim true; the release job builds the three wheels from one macOS or Linux runner |
+| Linux aarch64 | the release pins no CPython for it: the wheel and the addon are built for it, Python tests run on the hosts |
 | TypeScript tests | they ran under npm; under Bazel the shared fixtures need a `js_library` in `//sdk/fixtures` and `parity_vectors.json` in its `exports_files` |
 | `scripts/build-native.mjs`, `write-binding.mjs` | replaced by `:native` and `:native_type_defs`; rendering `binding.js` from the type definitions is a `dp_npm_run` of `@napi-rs/cli`, or the committed files stay |
 | `start_from` | an attribute of `dp_charon_llbc`, not a build flag: `tools/verification/regenerate-lean` stops passing it, and the symbols live in the BUILD file (or a `.bzl` constant the manifest check compares with) |
@@ -192,7 +193,7 @@ On the converted tree, macOS arm64, through the launcher:
 | Verus | 3 crates: 5, 29 and 30 functions verified; the probe crate's 2 expected errors are reported |
 | Charon, Aeneas | the model is extracted on the host, no container; it differs from the committed one only in Lean's module header |
 | Lean | the model checks against the release's Aeneas library; the theorem needs porting (below) |
-| Cross | the proxy for `aarch64-unknown-linux-gnu` and, in an image, for `x86_64-unknown-linux-gnu` |
+| Cross | from macOS: the proxy for `aarch64-unknown-linux-gnu`; the proxy's image (`oci_image` on the digest-pinned distroless base) for `x86_64-unknown-linux-gnu`; the SDK wheel as `mcp_re_sdk-0.1.0-cp39-abi3-manylinux_2_28_x86_64.whl` and `..._aarch64.whl`, both passing the manylinux check; the Node.js addon as `native/mcp-re-sdk-core.linux-x64-gnu.node` and `linux-arm64-gnu.node` |
 | `deps audit` | 1 finding: `zod 4.4.3` (transitive, `sdk/typescript`), GHSA-mrhx-c7xc-m3w5, fixed in 4.6.6. It is in MCP-RE's `package-lock.json` today |
 | Coverage tools | `dp_rust_coverage_tools` builds |
 
