@@ -1722,13 +1722,14 @@ def cmd_bazel(args) -> int:
 
 
 def deps_context(manifest: dict, profile: str) -> tuple[str | None, list[str], list[str]]:
-    """The profile's Rust version, target triples and host triples, which a lock is resolved for."""
+    """The profile's Rust version, the triples a build can be for beyond its own host, and the host triples,
+    which a lock is resolved for."""
     from dev_platform import bazelconf
 
     prof = manifest["profiles"][profile]
     rust = (prof["tools"].get("rust-toolchain") or {}).get("version")
     hosts = sorted(p["triple"] for p in bazelconf.PLATFORMS.values())
-    return rust, sorted({*hosts, *bazelconf.extra_targets(prof)}), hosts
+    return rust, sorted(bazelconf.extra_targets(prof)), hosts
 
 
 def cmd_deps(args) -> int:

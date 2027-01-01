@@ -3,6 +3,7 @@
 import sys
 
 import fastmath
+import fmapi
 import idna
 
 
@@ -14,6 +15,11 @@ def test_selected_python() -> None:
 def test_sum_squares() -> None:
     """Rust computes it."""
     assert fastmath.sum_squares(4) == 14
+
+
+def test_python_source_beside_the_extension() -> None:
+    """A module of the same library calls the extension."""
+    assert fmapi.squares_below(3) == 5
 
 
 def test_locked_distribution() -> None:

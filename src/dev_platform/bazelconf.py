@@ -70,14 +70,16 @@ TARGETS = {
         "ndk": True,
     },
     # Linux (glibc 2.28) from either host (ADR 0035 decision 5). `zig` names the C toolchain of
-    # hermetic_cc_toolchain that links for the target; on the host in `native` the host's C toolchain does.
+    # hermetic_cc_toolchain that links for the target, on every host: the platform carries zig's libc
+    # constraint, so what is built for the target needs glibc 2.28 and no more, whichever host built it. A
+    # plain build on a Linux host is for the host, with the host's C toolchain and glibc.
     "x86_64-unknown-linux-gnu": {
         "config": "dp-linux-x86_64",
         "platform": "linux_x86_64",
         "cpu": "x86_64",
         "os": "linux",
         "zig": "linux_amd64_gnu.2.28",
-        "native": "linux-x86_64",
+        "constraints": ["zig_sdk//libc:gnu.2.28"],
     },
     "aarch64-unknown-linux-gnu": {
         "config": "dp-linux-aarch64",
@@ -85,6 +87,10 @@ TARGETS = {
         "cpu": "aarch64",
         "os": "linux",
         "zig": "linux_arm64_gnu.2.28",
+        "constraints": ["zig_sdk//libc:gnu.2.28"],
+        # no release pins a CPython for it (CPython is pinned for the hosts): extension modules and wheels
+        # are built for it, Python programs are not, and no Python source is compiled to bytecode for it
+        "no_python": True,
     },
 }
 NDK_TOOL = "android-ndk"
@@ -210,7 +216,7 @@ def zig_targets(profile: dict) -> list[str]:
 
 def zig_declaration(profile: dict, extension: str) -> str:
     """The zig C toolchains of the profile's Linux targets as MODULE.bazel statements (rules_rust's overlay).
-    They are declared here and registered by the launcher, for a target the host cannot link natively only."""
+    They are declared here and registered by the launcher; they match the platform's Linux platforms only."""
     if not zig_targets(profile):
         return ""
     version = _module_version(profile["tools"][ZIG_TOOL], ZIG_MODULE)

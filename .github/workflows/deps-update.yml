@@ -90,7 +90,9 @@ jobs:
           git add dependencies.lock
           git ls-files --error-unmatch MODULE.bazel.lock >/dev/null 2>&1 && git add MODULE.bazel.lock
           git commit -m "Update dependencies.lock"
-          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$BRANCH"
+          # git asks gh for the job's token: it is in no URL, no argument and no file of the checkout
+          gh auth setup-git
+          git push --force "https://github.com/${GITHUB_REPOSITORY}.git" "$BRANCH"
           if [ -n "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')" ]; then
             gh pr edit "$BRANCH" --body-file ../report/summary.md
           else

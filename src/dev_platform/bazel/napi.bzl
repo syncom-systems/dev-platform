@@ -100,7 +100,8 @@ _type_defs = rule(
 )
 
 def _addon_impl(ctx):
-    out = ctx.actions.declare_file("{}.{}.node".format(ctx.attr.binary_name, ctx.attr.platform))
+    name = "{}.{}.node".format(ctx.attr.binary_name, ctx.attr.platform)
+    out = ctx.actions.declare_file(ctx.attr.out_dir + "/" + name if ctx.attr.out_dir else name)
     ctx.actions.symlink(output = out, target_file = ctx.file.lib)
     return [DefaultInfo(files = depset([out]), runfiles = ctx.runfiles(files = [out]))]
 
@@ -109,6 +110,7 @@ _addon = rule(
     attrs = {
         "binary_name": attr.string(mandatory = True),
         "lib": attr.label(allow_single_file = True, mandatory = True),
+        "out_dir": attr.string(),
         "platform": attr.string(mandatory = True),
     },
 )
@@ -121,6 +123,7 @@ def dp_napi_addon(
         deps = [],
         proc_macro_deps = [],
         edition = "2021",
+        out_dir = None,
         visibility = None,
         **kwargs):
     """A Node.js addon `<binary_name>.<platform>.node` and its napi type definitions, from one crate.
@@ -133,6 +136,8 @@ def dp_napi_addon(
         deps: the crate's dependencies (with `@crates//:napi`).
         proc_macro_deps: its procedural macros (with `@crates//:napi-derive`).
         edition: the crate's edition.
+        out_dir: the directory, below the package, the addon is written to (where the package's loader
+            looks for it, such as `native`); default: the package itself.
         visibility: of the addon and the type definitions.
         **kwargs: passed to rules_rust's `rust_shared_library`.
     """
@@ -153,6 +158,7 @@ def dp_napi_addon(
         name = name,
         binary_name = binary_name,
         lib = ":" + name + "_lib",
+        out_dir = out_dir,
         platform = _PLATFORM,
         visibility = visibility,
     )

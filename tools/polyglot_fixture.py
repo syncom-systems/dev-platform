@@ -34,7 +34,7 @@ PROFILE = "rust-python-node-verify-bazel-9.3"
 POSITIVE_TESTS = 19
 # ELF e_machine of what a Linux configuration must produce
 LINUX = {"dp-linux-x86_64": 62, "dp-linux-aarch64": 183}
-CROSS_TARGETS = ["//rs:digest_tool", "//ext:fastmath", "//web:native"]
+CROSS_TARGETS = ["//rs:digest_tool", "//ext:fastmath", "//ext:wheel", "//web:native"]
 
 
 def run_dp(args: list[str], cwd: Path = ROOT) -> tuple[int, str]:
@@ -94,12 +94,13 @@ def main() -> int:
         return step
 
     def bazel(name: str, args: list[str], root: str = "root", expect_ok: bool = True, pattern: str | None = None,
-              tests: int | None = None) -> tuple[dict, str]:  # fmt: skip
+              tests: int | None = None, audit: bool = False) -> tuple[dict, str]:  # fmt: skip
         record = work / f"record-{len(ev['steps'])}.json"
         code, out = run_dp(
             ["bazel", "--project", str(project), "--manifest", manifest, "--bazel", a.bazel,
              "--cache", str(work / "cache"), "--output-user-root", str(work / root),
-             "--repository-cache", str(work / "repository-cache"), "--record", str(record), *args]
+             "--repository-cache", str(work / "repository-cache"), "--record", str(record),
+             *(["--audit"] if audit else []), *args]
         )  # fmt: skip
         rec = json.loads(record.read_text()) if record.exists() else {}
         attempts = [
@@ -134,8 +135,8 @@ def main() -> int:
         ["deps", "verify", "--project", str(project), "--manifest", manifest],
     )
     plain("no project-defined rule, toolchain or extension", ["authority", "--project", str(project)])
-    step, _ = bazel("positive: every test, every language and verifier", ["test", "--audit", *flags, "//..."],
-                    tests=POSITIVE_TESTS)  # fmt: skip
+    step, _ = bazel("positive: every test, every language and verifier", ["test", *flags, "//..."],
+                    tests=POSITIVE_TESTS, audit=True)  # fmt: skip
     sel = step.get("selection") or {}
     step["passed"] = (
         step["passed"]
@@ -149,19 +150,23 @@ def main() -> int:
     for config, machine in LINUX.items():
         step, _ = bazel(f"linux: {config}", ["build", *flags, f"--config={config}", *CROSS_TARGETS])
         _, out = bazel(f"linux: {config}: what was built",
-                       ["cquery", "--symlink_prefix=/", f"--config={config}", "--output=files", *CROSS_TARGETS])  # fmt: skip
+                       ["cquery", "--symlink_prefix=/", f"--config={config}", "--output=files",
+                        f"set({' '.join(CROSS_TARGETS)})"])  # fmt: skip
         files = [
             line
             for line in out.splitlines()
             if line.startswith("bazel-out/") and line.endswith((".so", ".node", "digest_tool"))
         ]
+        arch = "x86_64" if machine == 62 else "aarch64"
+        wheels = [line for line in out.splitlines() if line.endswith(f"-manylinux_2_28_{arch}.whl")]
         info = subprocess.run([a.bazel, f"--output_user_root={work / 'root'}", "info", "execution_root"],
                               cwd=project, capture_output=True, text=True).stdout.strip()  # fmt: skip
         found = {f: elf_machine(Path(info) / f) for f in files if (Path(info) / f).is_file()}
         last = ev["steps"][-1]
         last["elf_machine"] = found
+        last["wheels"] = [w.rsplit("/", 1)[-1] for w in wheels]
         last["passed"] = (
-            last["passed"] and len(found) >= len(CROSS_TARGETS) and set(found.values()) == {machine}
+            last["passed"] and len(found) >= 3 and set(found.values()) == {machine} and len(wheels) == 1
         )
         ok = ok and last["passed"]
 

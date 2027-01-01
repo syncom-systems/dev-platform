@@ -567,11 +567,16 @@ def fetch_archive(rel: Release, cache: Path, get: Callable[[str], bytes] = _http
 
 
 def contexts(targets: Iterable[str], hosts: Iterable[str]) -> list[tuple[str, str]]:
-    """(target, host) pairs a build can be: native builds on a host, cross builds from every host."""
-    hosts = sorted(set(hosts))
+    """(target, host) pairs a build can be: native builds on each host, and cross builds from every host
+    for each of `targets` (the triples a build can be for beyond its own host). A host that is also a target
+    (Linux x86_64, which macOS builds for too) has both: its host-context crates differ by host."""
+    targets, hosts = set(targets), sorted(set(hosts))
     out = []
-    for t in sorted(set(targets) | set(hosts)):
-        out += [(t, t)] if t in hosts else [(t, h) for h in hosts]
+    for t in sorted(targets | set(hosts)):
+        if t in hosts:
+            out.append((t, t))
+        if t in targets:
+            out += [(t, h) for h in hosts if h != t]
     return out
 
 

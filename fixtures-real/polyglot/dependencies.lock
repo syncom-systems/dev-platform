@@ -6431,6 +6431,819 @@
     }
    },
    "target_triple": "x86_64-unknown-linux-gnu"
+  },
+  "x86_64-unknown-linux-gnu on aarch64-apple-darwin": {
+   "host": {
+    "cc 1.16.0": {
+     "deps": [
+      [
+       "find-msvc-tools",
+       "find-msvc-tools 0.1.18",
+       "normal"
+      ],
+      [
+       "shlex",
+       "shlex 2.0.1",
+       "normal"
+      ]
+     ],
+     "features": []
+    },
+    "convert_case 0.12.0": {
+     "deps": [
+      [
+       "unicode-segmentation",
+       "unicode-segmentation 1.14.0",
+       "normal"
+      ]
+     ],
+     "features": []
+    },
+    "find-msvc-tools 0.1.18": {
+     "deps": [],
+     "features": []
+    },
+    "futures-macro 0.3.34": {
+     "deps": [
+      [
+       "proc-macro2",
+       "proc-macro2 1.0.113",
+       "normal"
+      ],
+      [
+       "quote",
+       "quote 1.0.47",
+       "normal"
+      ],
+      [
+       "syn",
+       "syn 3.0.15",
+       "normal"
+      ]
+     ],
+     "features": []
+    },
+    "heck 0.5.0": {
+     "deps": [],
+     "features": []
+    },
+    "napi-build 2.8.0": {
+     "deps": [],
+     "features": [
+      "wasi-heap-sync"
+     ]
+    },
+    "napi-derive 3.9.0": {
+     "deps": [
+      [
+       "convert_case",
+       "convert_case 0.12.0",
+       "normal"
+      ],
+      [
+       "napi-derive-backend",
+       "napi-derive-backend 9.0.0",
+       "normal"
+      ],
+      [
+       "proc-macro2",
+       "proc-macro2 1.0.113",
+       "normal"
+      ],
+      [
+       "quote",
+       "quote 1.0.47",
+       "normal"
+      ],
+      [
+       "syn",
+       "syn 3.0.15",
+       "normal"
+      ],
+      [
+       "unicode-ident",
+       "unicode-ident 1.0.27",
+       "normal"
+      ]
+     ],
+     "features": [
+      "default",
+      "strict",
+      "type-def"
+     ]
+    },
+    "napi-derive-backend 9.0.0": {
+     "deps": [
+      [
+       "convert_case",
+       "convert_case 0.12.0",
+       "normal"
+      ],
+      [
+       "proc-macro2",
+       "proc-macro2 1.0.113",
+       "normal"
+      ],
+      [
+       "quote",
+       "quote 1.0.47",
+       "normal"
+      ],
+      [
+       "semver",
+       "semver 1.0.28",
+       "normal"
+      ],
+      [
+       "syn",
+       "syn 3.0.15",
+       "normal"
+      ]
+     ],
+     "features": [
+      "semver",
+      "strict",
+      "type-def"
+     ]
+    },
+    "proc-macro2 1.0.113": {
+     "deps": [
+      [
+       "unicode-ident",
+       "unicode-ident 1.0.27",
+       "normal"
+      ]
+     ],
+     "features": [
+      "default",
+      "proc-macro"
+     ]
+    },
+    "pyo3-build-config 0.30.1": {
+     "deps": [
+      [
+       "target-lexicon",
+       "target-lexicon 0.13.6",
+       "normal"
+      ]
+     ],
+     "features": [
+      "default"
+     ]
+    },
+    "pyo3-macros 0.30.1": {
+     "deps": [
+      [
+       "proc-macro2",
+       "proc-macro2 1.0.113",
+       "normal"
+      ],
+      [
+       "pyo3-macros-backend",
+       "pyo3-macros-backend 0.30.1",
+       "normal"
+      ],
+      [
+       "quote",
+       "quote 1.0.47",
+       "normal"
+      ],
+      [
+       "syn",
+       "syn 3.0.15",
+       "normal"
+      ]
+     ],
+     "features": []
+    },
+    "pyo3-macros-backend 0.30.1": {
+     "deps": [
+      [
+       "heck",
+       "heck 0.5.0",
+       "normal"
+      ],
+      [
+       "proc-macro2",
+       "proc-macro2 1.0.113",
+       "normal"
+      ],
+      [
+       "quote",
+       "quote 1.0.47",
+       "normal"
+      ],
+      [
+       "syn",
+       "syn 3.0.15",
+       "normal"
+      ]
+     ],
+     "features": []
+    },
+    "quote 1.0.47": {
+     "deps": [
+      [
+       "proc-macro2",
+       "proc-macro2 1.0.113",
+       "normal"
+      ]
+     ],
+     "features": [
+      "default",
+      "proc-macro"
+     ]
+    },
+    "semver 1.0.28": {
+     "deps": [],
+     "features": [
+      "default",
+      "std"
+     ]
+    },
+    "serde_derive 1.0.230": {
+     "deps": [
+      [
+       "proc-macro2",
+       "proc-macro2 1.0.113",
+       "normal"
+      ],
+      [
+       "quote",
+       "quote 1.0.47",
+       "normal"
+      ],
+      [
+       "syn",
+       "syn 3.0.15",
+       "normal"
+      ]
+     ],
+     "features": [
+      "default"
+     ]
+    },
+    "shlex 2.0.1": {
+     "deps": [],
+     "features": [
+      "default",
+      "std"
+     ]
+    },
+    "syn 3.0.15": {
+     "deps": [
+      [
+       "proc-macro2",
+       "proc-macro2 1.0.113",
+       "normal"
+      ],
+      [
+       "quote",
+       "quote 1.0.47",
+       "normal"
+      ],
+      [
+       "unicode-ident",
+       "unicode-ident 1.0.27",
+       "normal"
+      ]
+     ],
+     "features": [
+      "clone-impls",
+      "default",
+      "derive",
+      "extra-traits",
+      "fold",
+      "full",
+      "parsing",
+      "printing",
+      "proc-macro",
+      "visit-mut"
+     ]
+    },
+    "target-lexicon 0.13.6": {
+     "deps": [],
+     "features": [
+      "default"
+     ]
+    },
+    "unicode-ident 1.0.27": {
+     "deps": [],
+     "features": []
+    },
+    "unicode-segmentation 1.14.0": {
+     "deps": [],
+     "features": []
+    }
+   },
+   "host_triple": "aarch64-apple-darwin",
+   "target": {
+    "bitflags 2.13.4": {
+     "deps": [],
+     "features": []
+    },
+    "cfg-if 1.0.5": {
+     "deps": [],
+     "features": []
+    },
+    "ctor 1.0.15": {
+     "deps": [],
+     "features": []
+    },
+    "futures 0.3.34": {
+     "deps": [
+      [
+       "futures-channel",
+       "futures-channel 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-core",
+       "futures-core 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-executor",
+       "futures-executor 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-io",
+       "futures-io 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-sink",
+       "futures-sink 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-task",
+       "futures-task 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-util",
+       "futures-util 0.3.34",
+       "normal"
+      ]
+     ],
+     "features": [
+      "alloc",
+      "async-await",
+      "default",
+      "executor",
+      "futures-executor",
+      "std"
+     ]
+    },
+    "futures-channel 0.3.34": {
+     "deps": [
+      [
+       "futures-core",
+       "futures-core 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-sink",
+       "futures-sink 0.3.34",
+       "normal"
+      ]
+     ],
+     "features": [
+      "alloc",
+      "futures-sink",
+      "sink",
+      "std"
+     ]
+    },
+    "futures-core 0.3.34": {
+     "deps": [],
+     "features": [
+      "alloc",
+      "std"
+     ]
+    },
+    "futures-executor 0.3.34": {
+     "deps": [
+      [
+       "futures-core",
+       "futures-core 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-task",
+       "futures-task 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-util",
+       "futures-util 0.3.34",
+       "normal"
+      ]
+     ],
+     "features": [
+      "std"
+     ]
+    },
+    "futures-io 0.3.34": {
+     "deps": [],
+     "features": [
+      "std"
+     ]
+    },
+    "futures-sink 0.3.34": {
+     "deps": [],
+     "features": [
+      "alloc",
+      "std"
+     ]
+    },
+    "futures-task 0.3.34": {
+     "deps": [],
+     "features": [
+      "alloc",
+      "std"
+     ]
+    },
+    "futures-util 0.3.34": {
+     "deps": [
+      [
+       "futures-channel",
+       "futures-channel 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-core",
+       "futures-core 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-io",
+       "futures-io 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-macro",
+       "futures-macro 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-sink",
+       "futures-sink 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-task",
+       "futures-task 0.3.34",
+       "normal"
+      ],
+      [
+       "memchr",
+       "memchr 2.8.4",
+       "normal"
+      ],
+      [
+       "pin-project-lite",
+       "pin-project-lite 0.2.19",
+       "normal"
+      ],
+      [
+       "slab",
+       "slab 0.4.12",
+       "normal"
+      ]
+     ],
+     "features": [
+      "alloc",
+      "async-await",
+      "async-await-macro",
+      "channel",
+      "futures-channel",
+      "futures-io",
+      "futures-macro",
+      "futures-sink",
+      "io",
+      "memchr",
+      "sink",
+      "slab",
+      "std"
+     ]
+    },
+    "getrandom 0.2.17": {
+     "deps": [
+      [
+       "cfg-if",
+       "cfg-if 1.0.5",
+       "normal"
+      ],
+      [
+       "libc",
+       "libc 0.2.192",
+       "normal"
+      ]
+     ],
+     "features": []
+    },
+    "itoa 1.0.19": {
+     "deps": [],
+     "features": []
+    },
+    "libc 0.2.192": {
+     "deps": [],
+     "features": [
+      "default",
+      "std"
+     ]
+    },
+    "libloading 0.9.1": {
+     "deps": [
+      [
+       "cfg-if",
+       "cfg-if 1.0.5",
+       "normal"
+      ]
+     ],
+     "features": [
+      "default",
+      "std"
+     ]
+    },
+    "memchr 2.8.4": {
+     "deps": [],
+     "features": [
+      "alloc",
+      "default",
+      "std"
+     ]
+    },
+    "napi 3.18.0": {
+     "deps": [
+      [
+       "bitflags",
+       "bitflags 2.13.4",
+       "normal"
+      ],
+      [
+       "ctor",
+       "ctor 1.0.15",
+       "normal"
+      ],
+      [
+       "futures",
+       "futures 0.3.34",
+       "normal"
+      ],
+      [
+       "libc",
+       "libc 0.2.192",
+       "normal"
+      ],
+      [
+       "napi-build",
+       "napi-build 2.8.0",
+       "build"
+      ],
+      [
+       "napi-sys",
+       "napi-sys 3.4.1",
+       "normal"
+      ],
+      [
+       "nohash-hasher",
+       "nohash-hasher 0.2.0",
+       "normal"
+      ],
+      [
+       "rustc-hash",
+       "rustc-hash 2.1.5",
+       "normal"
+      ]
+     ],
+     "features": [
+      "napi1",
+      "napi2",
+      "napi3",
+      "napi4",
+      "napi5",
+      "napi6",
+      "napi7",
+      "napi8"
+     ]
+    },
+    "napi-sys 3.4.1": {
+     "deps": [
+      [
+       "libloading",
+       "libloading 0.9.1",
+       "normal"
+      ]
+     ],
+     "features": [
+      "napi1",
+      "napi2",
+      "napi3",
+      "napi4",
+      "napi5",
+      "napi6",
+      "napi7",
+      "napi8"
+     ]
+    },
+    "nohash-hasher 0.2.0": {
+     "deps": [],
+     "features": [
+      "default",
+      "std"
+     ]
+    },
+    "once_cell 1.21.4": {
+     "deps": [],
+     "features": [
+      "alloc",
+      "default",
+      "race",
+      "std"
+     ]
+    },
+    "pin-project-lite 0.2.19": {
+     "deps": [],
+     "features": []
+    },
+    "pyo3 0.30.1": {
+     "deps": [
+      [
+       "libc",
+       "libc 0.2.192",
+       "normal"
+      ],
+      [
+       "once_cell",
+       "once_cell 1.21.4",
+       "normal"
+      ],
+      [
+       "pyo3-build-config",
+       "pyo3-build-config 0.30.1",
+       "build"
+      ],
+      [
+       "pyo3-ffi",
+       "pyo3-ffi 0.30.1",
+       "normal"
+      ],
+      [
+       "pyo3-macros",
+       "pyo3-macros 0.30.1",
+       "normal"
+      ]
+     ],
+     "features": [
+      "abi3",
+      "abi3-py310",
+      "abi3-py311",
+      "abi3-py312",
+      "abi3-py313",
+      "abi3-py314",
+      "abi3-py315",
+      "abi3-py39",
+      "default",
+      "macros",
+      "pyo3-macros"
+     ]
+    },
+    "pyo3-ffi 0.30.1": {
+     "deps": [
+      [
+       "libc",
+       "libc 0.2.192",
+       "normal"
+      ],
+      [
+       "pyo3-build-config",
+       "pyo3-build-config 0.30.1",
+       "build"
+      ]
+     ],
+     "features": [
+      "abi3",
+      "abi3-py310",
+      "abi3-py311",
+      "abi3-py312",
+      "abi3-py313",
+      "abi3-py314",
+      "abi3-py315",
+      "abi3-py39",
+      "default"
+     ]
+    },
+    "ring 0.17.14": {
+     "deps": [
+      [
+       "cc",
+       "cc 1.16.0",
+       "build"
+      ],
+      [
+       "cfg-if",
+       "cfg-if 1.0.5",
+       "normal"
+      ],
+      [
+       "getrandom",
+       "getrandom 0.2.17",
+       "normal"
+      ],
+      [
+       "untrusted",
+       "untrusted 0.9.0",
+       "normal"
+      ]
+     ],
+     "features": [
+      "alloc",
+      "default",
+      "dev_urandom_fallback"
+     ]
+    },
+    "rustc-hash 2.1.5": {
+     "deps": [],
+     "features": [
+      "default",
+      "std"
+     ]
+    },
+    "serde 1.0.230": {
+     "deps": [
+      [
+       "serde_core",
+       "serde_core 1.0.230",
+       "normal"
+      ],
+      [
+       "serde_derive",
+       "serde_derive 1.0.230",
+       "normal"
+      ]
+     ],
+     "features": [
+      "default",
+      "derive",
+      "serde_derive",
+      "std"
+     ]
+    },
+    "serde_core 1.0.230": {
+     "deps": [],
+     "features": [
+      "result",
+      "std"
+     ]
+    },
+    "serde_json 1.0.158": {
+     "deps": [
+      [
+       "itoa",
+       "itoa 1.0.19",
+       "normal"
+      ],
+      [
+       "memchr",
+       "memchr 2.8.4",
+       "normal"
+      ],
+      [
+       "serde_core",
+       "serde_core 1.0.230",
+       "normal"
+      ],
+      [
+       "zmij",
+       "zmij 1.0.23",
+       "normal"
+      ]
+     ],
+     "features": [
+      "default",
+      "std"
+     ]
+    },
+    "slab 0.4.12": {
+     "deps": [],
+     "features": [
+      "std"
+     ]
+    },
+    "untrusted 0.9.0": {
+     "deps": [],
+     "features": []
+    },
+    "zmij 1.0.23": {
+     "deps": [],
+     "features": []
+    }
+   },
+   "target_triple": "x86_64-unknown-linux-gnu"
   }
  },
  "python": {

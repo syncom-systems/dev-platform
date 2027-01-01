@@ -56,6 +56,27 @@ class Profile(unittest.TestCase):
         for line in ("20", "22", "24", "26"):
             self.assertIn(f'"{line}": ("{PROF["tools"][f"node-{line}"]["version"]}"', table)
 
+    def test_linux_targets_link_with_zig_on_every_host_and_only_there(self):
+        """The Linux platforms carry zig's libc constraint and the libc-aware toolchains are registered: a
+        build for the target needs glibc 2.28 whichever host built it; a host build keeps the host's."""
+        for host in ("darwin-arm64", "linux-x86_64"):
+            rc = BL.platform_rc(MANIFEST, COMBINED, "9.9.9", tmpdir(self), host=host).read_text()
+            for zig, config, plat in (
+                ("linux_amd64_gnu.2.28", "dp-linux-x86_64", "linux_x86_64"),
+                ("linux_arm64_gnu.2.28", "dp-linux-aarch64", "linux_aarch64"),
+            ):
+                self.assertIn(f"build --extra_toolchains={BL.ZIG_REPO}//libc_aware/toolchain:{zig}\n", rc)
+                self.assertIn(f"build:{config} --platforms={BL.RULES_RUST_REPO}//dev_platform:{plat}\n", rc)
+            self.assertNotIn(f"{BL.ZIG_REPO}//toolchain:", rc)  # never the toolchains that match any Linux
+            # no CPython is pinned for Linux aarch64: nothing is compiled to bytecode for it
+            self.assertIn(f"build:dp-linux-aarch64 --{BL.PY_PRECOMPILE}=force_disabled\n", rc)
+            self.assertNotIn("build:dp-linux-x86_64 --@@rules_python", rc)
+        cross = BL.policy_files(MANIFEST, COMBINED, "9.9.9")["dev_platform/cross.bzl"]
+        self.assertIn('_NO_PYTHON = ["aarch64-unknown-linux-gnu"]', cross)
+        self.assertIn(f'_PRECOMPILE = "{BL.PY_PRECOMPILE}"', cross)
+        build = BL.policy_files(MANIFEST, COMBINED, "9.9.9")["dev_platform/BUILD.bazel"]
+        self.assertEqual(build.count('"@zig_sdk//libc:gnu.2.28"'), 2)
+
     def test_existing_profiles_have_no_node_and_no_zig(self):
         for name, prof in MANIFEST["profiles"].items():
             if name != COMBINED:
@@ -139,6 +160,93 @@ class Derivation(unittest.TestCase):
         self.assertNotIn("hermetic_cc_toolchain", BL.supplied_modules(MANIFEST, "rust-bazel-9.3", d))
 
 
+class ManylinuxClaim(unittest.TestCase):
+    """The wheel check the Python overlay ships (wheel.bzl, `manylinux`). The fixture's wheels, built for
+    both Linux targets, are its positive cases under real Bazel."""
+
+    def setUp(self):
+        import importlib.util
+
+        path = ROOT / "src" / "dev_platform" / "bazel" / "py_overlay" / "manylinux_check.py"
+        spec = importlib.util.spec_from_file_location("manylinux_check", path)
+        self.mc = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.mc)
+
+    def wheel(self, tag, files):
+        import zipfile
+
+        w = tmpdir(self) / f"x-1.0-cp39-abi3-{tag}.whl"
+        with zipfile.ZipFile(w, "w") as z:
+            for name, data in files.items():
+                z.writestr(name, data)
+        return str(w)
+
+    def elf(self, machine, needed=(), versions=()):
+        """A minimal little-endian ELF64 shared object: one LOAD segment, a dynamic section with DT_NEEDED
+        entries and one version-needs record for libc."""
+        import struct
+
+        strings = b"\0"
+        offsets = {}
+        for text in ("libc.so.6", *needed, *versions):
+            offsets[text] = len(strings)
+            strings += text.encode() + b"\0"
+        base = 64 + 56 * 2
+        strtab = base
+        verneed = strtab + len(strings)
+        vn = b""
+        if versions:
+            vn = struct.pack("<HHIII", 1, len(versions), offsets["libc.so.6"], 16, 0)
+            for i, v in enumerate(versions):
+                vn += struct.pack("<IHHII", 0, 0, 2 + i, offsets[v], 16 if i + 1 < len(versions) else 0)
+        dyn_off = verneed + len(vn)
+        dyn = b"".join(struct.pack("<qQ", 1, offsets[n]) for n in needed)
+        dyn += struct.pack("<qQ", 5, strtab)
+        if versions:
+            dyn += struct.pack("<qQ", 0x6FFFFFFE, verneed) + struct.pack("<qQ", 0x6FFFFFFF, 1)
+        dyn += struct.pack("<qQ", 0, 0)
+        size = dyn_off + len(dyn)
+        head = b"\x7fELF" + bytes([2, 1, 1]) + bytes(9)
+        head += struct.pack("<HHIQQQIHHHHHH", 3, machine, 1, 0, 64, 0, 0, 64, 56, 2, 0, 0, 0)
+        load = struct.pack("<IIQQQQQQ", 1, 5, 0, 0, 0, size, size, 0x1000)
+        dynamic = struct.pack("<IIQQQQQQ", 2, 6, dyn_off, dyn_off, dyn_off, len(dyn), len(dyn), 8)
+        return head + load + dynamic + strings + vn + dyn
+
+    def test_a_claim_that_holds(self):
+        so = self.elf(183, needed=("libc.so.6", "libgcc_s.so.1"), versions=("GLIBC_2.17", "GLIBC_2.28"))
+        self.assertEqual(self.mc.elf_facts(so)[:2], (183, ["libc.so.6", "libgcc_s.so.1"]))
+        self.assertEqual(self.mc.check(self.wheel("manylinux_2_28_aarch64", {"x/_core.abi3.so": so})), [])
+
+    def test_a_newer_glibc_another_machine_or_library_is_refused(self):
+        new = self.elf(62, needed=("libc.so.6",), versions=("GLIBC_2.17", "GLIBC_2.34"))
+        got = self.mc.check(self.wheel("manylinux_2_28_x86_64", {"x/_core.abi3.so": new}))
+        self.assertEqual(got, ["x/_core.abi3.so: needs GLIBC_2.34 of libc.so.6, newer than glibc 2.28"])
+        arm = self.elf(183, needed=("libc.so.6",))
+        got = self.mc.check(self.wheel("manylinux_2_28_x86_64", {"x/_core.abi3.so": arm}))
+        self.assertEqual(got, ["x/_core.abi3.so: ELF machine 183, not x86_64"])
+        ssl = self.elf(62, needed=("libc.so.6", "libssl.so.3"))
+        got = self.mc.check(self.wheel("manylinux_2_28_x86_64", {"x/_core.abi3.so": ssl}))
+        self.assertEqual(got, ["x/_core.abi3.so: loads libssl.so.3, which a manylinux system need not have"])
+
+    def test_no_claim_nothing_to_check_and_a_claim_without_an_extension(self):
+        new = self.elf(62, needed=("libc.so.6",), versions=("GLIBC_2.39",))
+        self.assertEqual(self.mc.check(self.wheel("linux_x86_64", {"x/_core.abi3.so": new})), [])
+        self.assertEqual(self.mc.check(self.wheel("macosx_11_0_arm64", {"x/__init__.py": ""})), [])
+        self.assertTrue(self.mc.check(self.wheel("manylinux_2_28_x86_64", {"x/__init__.py": ""})))
+        self.assertTrue(
+            self.mc.check(self.wheel("manylinux_2_28_x86_64", {"x/bad.so": b"\x7fELF" + bytes(8)}))
+        )
+
+    def test_the_stamp_is_written_only_when_the_claim_holds(self):
+        d = tmpdir(self)
+        good = self.wheel("manylinux_2_28_x86_64", {"x/_core.so": self.elf(62, needed=("libc.so.6",))})
+        self.assertEqual(self.mc.main(["", good, str(d / "ok")]), 0)
+        self.assertTrue((d / "ok").is_file())
+        bad = self.wheel("manylinux_2_28_x86_64", {"x/_core.so": self.elf(183)})
+        self.assertEqual(self.mc.main(["", bad, str(d / "no")]), 1)
+        self.assertFalse((d / "no").exists())
+
+
 class Fixture(unittest.TestCase):
     """The committed polyglot project is what the real-Bazel job builds: its lock, authority and package
     manager scans hold without Bazel."""
@@ -156,8 +264,10 @@ class Fixture(unittest.TestCase):
         self.assertEqual(authority.check(FIXTURE)["findings"], [])
         self.assertTrue(nocargo.npm_owned(FIXTURE))
         files = nocargo.project_files(FIXTURE)
+        found = nocargo.scan(files, lambda f: (FIXTURE / f).read_text(errors="replace"), npm=True)
+        # the one finding is the fixture's negative control: a genrule that runs npm
         self.assertEqual(
-            nocargo.scan(files, lambda f: (FIXTURE / f).read_text(errors="replace"), npm=True), []
+            [(f["path"], f["text"]) for f in found], [("web/BUILD.bazel", "npm install left-pad > $@")]
         )
 
     def test_npm_commands_are_findings_only_where_the_platform_owns_npm(self):

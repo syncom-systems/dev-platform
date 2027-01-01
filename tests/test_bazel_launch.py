@@ -754,6 +754,19 @@ class LintEvidence(unittest.TestCase):
         self.assertTrue(any("no applicable Rust target was checked" in p for p in problems))
         self.assertTrue(bl.lint_problems(bl.lint_outcome([]), has_sources=lambda label: True))
 
+    def test_a_check_that_failed_did_check_its_target(self):
+        """Every target of a group failing is a failed lint run, not "nothing was checked"."""
+        out = bl.lint_outcome(
+            _bep(
+                _conf("//a:x", "rust_library"),
+                _aspect("//a:x", CLIPPY, success=False),
+                _aspect("//a:x", FMT, success=False),
+            )
+        )
+        self.assertEqual(out["targets"]["//a:x"]["clippy_checks"], "failed")
+        problems = bl.lint_problems(out, has_sources=lambda label: True)
+        self.assertFalse(any("no applicable" in p for p in problems), problems)
+
 
 class Audit(unittest.TestCase):
     AQ = json.dumps(

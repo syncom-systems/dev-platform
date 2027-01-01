@@ -17,13 +17,21 @@ for a target instead.
 # target triple -> the platform this release defines for it
 _PLATFORMS = @@PLATFORMS@@
 
-def _to_target_impl(_settings, attr):
-    return {"//command_line_option:platforms": [str(Label("//dev_platform:" + _PLATFORMS[attr.target]))]}
+# targets the release pins no CPython for: extension modules and wheels are built for them, and no Python
+# source is compiled to bytecode (which takes the target's runtime)
+_NO_PYTHON = @@NO_PYTHON@@
+_PRECOMPILE = "@@PY_PRECOMPILE@@"
+
+def _to_target_impl(settings, attr):
+    out = {"//command_line_option:platforms": [str(Label("//dev_platform:" + _PLATFORMS[attr.target]))]}
+    if _NO_PYTHON:
+        out[_PRECOMPILE] = "force_disabled" if attr.target in _NO_PYTHON else settings[_PRECOMPILE]
+    return out
 
 _to_target = transition(
     implementation = _to_target_impl,
-    inputs = [],
-    outputs = ["//command_line_option:platforms"],
+    inputs = [_PRECOMPILE] if _NO_PYTHON else [],
+    outputs = ["//command_line_option:platforms"] + ([_PRECOMPILE] if _NO_PYTHON else []),
 )
 
 def _for_target_impl(ctx):

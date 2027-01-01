@@ -57,6 +57,9 @@ TOOLCHAINS = "@@rules_rust++rust+rust_toolchains//:all"
 RULES_PYTHON = "rules_python"
 RULES_PYTHON_REPO = "@@rules_python+"
 PY_TOOLCHAINS = "@@rules_python++python+pythons_hub//:all"
+# rules_python compiles every py_library source to bytecode with the target's runtime; a target without one
+# (Linux aarch64) has this off, in its configuration and in dp_for_target
+PY_PRECOMPILE = f"{RULES_PYTHON_REPO}//python/config_settings:precompile"
 ZIG_MODULE = bazelconf.ZIG_MODULE
 ZIG_REPO = "@@rules_rust++zig+zig_sdk"
 RULES_JS = "aspect_rules_js"
@@ -419,7 +422,16 @@ def policy_files(manifest: dict, profile: str, release: str, selection: dict | N
     crossable = {t: bazelconf.TARGETS[t]["platform"] for t in bazelconf.zig_targets(prof)}
     if crossable:
         out[f"{POLICY_PKG}/cross.bzl"] = bazelconf._sub(
-            bazelconf._template("cross.bzl.tmpl"), PLATFORMS=json.dumps(crossable, indent=4, sort_keys=True)
+            bazelconf._template("cross.bzl.tmpl"),
+            PLATFORMS=json.dumps(crossable, indent=4, sort_keys=True),
+            NO_PYTHON=json.dumps(
+                sorted(
+                    t
+                    for t in crossable
+                    if bazelconf.TARGETS[t].get("no_python") and "python" in prof["tools"]
+                )
+            ),
+            PY_PRECOMPILE=PY_PRECOMPILE,
         )
     if bazelconf.node_runtimes(prof):
         # Node.js addons in Rust: the platforms a napi-rs loader names
@@ -590,6 +602,7 @@ def python_policy_files(
             ),
         ),
         f"{POLICY_PKG}/pytest_main.py": (tpl / "pytest_main.py").read_text(),
+        f"{POLICY_PKG}/manylinux_check.py": (tpl / "manylinux_check.py").read_text(),
         f"{POLICY_PKG}/ty_main.py": bazelconf._template("ty_main.py.tmpl"),
     }
     for name in (*bazelconf.PYTHON_POLICY, "coveragerc"):
@@ -1036,11 +1049,14 @@ def platform_rc(manifest: dict, profile: str, release: str, cache: Path, host: s
             text += f"build:{t['config']} --xcode_version={prof['bazel']['xcode']['build']}\n"
         if bazelconf.own_outputs(triple):
             text += f"build:{t['config']} --platform_suffix={t['platform']}\n"
-        if t.get("zig") and t.get("native") != host:
-            # zig links for a Linux target this host cannot link natively, whether the whole build is for it
-            # (--config) or one target of it (dp_for_target); the toolchain matches the target's constraints
-            # only, so the host's own tools keep its C toolchain
-            text += f"build --extra_toolchains={ZIG_REPO}//toolchain:{t['zig']}\n"
+        if t.get("zig"):
+            # zig links for the platform's Linux platforms, whether the whole build is for one (--config) or
+            # one target of it (dp_for_target), on every host: the libc-aware toolchain matches only a
+            # platform with zig's libc constraint, so a host build and the tools a cross build runs keep the
+            # host's C toolchain
+            text += f"build --extra_toolchains={ZIG_REPO}//libc_aware/toolchain:{t['zig']}\n"
+        if t.get("no_python") and "python" in prof["tools"]:
+            text += f"build:{t['config']} --{PY_PRECOMPILE}=force_disabled\n"
             text += f"build --extra_toolchains={RULES_RUST_REPO}//{POLICY_PKG}:linux_test_on_any_exec\n"
     path = Path(cache) / "bazel" / f"platform-{hashlib.sha256(text.encode()).hexdigest()[:16]}.bazelrc"
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -1505,7 +1521,8 @@ def lint_problems(
     problems = []
     rows = outcome["targets"]
     for group in expected:
-        if not any(r.get(group) == "checked" for r in rows.values()):
+        # a check that ran and found something did check its target: the failure is the build's, not this
+        if not any(r.get(group) in ("checked", "failed") for r in rows.values()):
             what = "Python" if group == PY_GROUP else "Rust"
             problems.append(
                 f"{group}: no applicable {what} target was checked (a lint run that checks nothing fails)"

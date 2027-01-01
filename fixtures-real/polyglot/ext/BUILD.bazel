@@ -12,6 +12,7 @@ dp_pyo3_module(
 
 py_library(
     name = "fm",
+    srcs = ["fmapi.py"],
     data = [":fastmath"],
     imports = ["."],
 )
@@ -25,10 +26,15 @@ dp_py_test(
     ],
 )
 
+# manylinux_2_28 on Linux is a checked claim: it holds for the platform's Linux targets (glibc 2.28 on every
+# host), so the wheel is built for those (tools/polyglot_fixture.py) and is not part of //... on a Linux host,
+# whose own glibc is newer
 dp_py_wheel(
     name = "wheel",
     abi3 = "3.9",
     distribution = "fastmath",
+    manylinux = "2_28",
+    tags = ["manual"],
     strip_path_prefixes = ["ext"],
     version = "1.0.0",
     deps = [":fm"],
