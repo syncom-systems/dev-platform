@@ -97,6 +97,41 @@
         "macos",
         "linux"
       ]
+    },
+    {
+      "id": "polyglot",
+      "hosts": [
+        "macos",
+        "linux"
+      ]
+    },
+    {
+      "id": "linux-targets",
+      "hosts": [
+        "macos",
+        "linux"
+      ]
+    },
+    {
+      "id": "images",
+      "hosts": [
+        "macos",
+        "linux"
+      ]
+    },
+    {
+      "id": "runtime-selection",
+      "hosts": [
+        "macos",
+        "linux"
+      ]
+    },
+    {
+      "id": "dependency-audit",
+      "hosts": [
+        "macos",
+        "linux"
+      ]
     }
   ],
   "consumers": {
@@ -123,6 +158,9 @@
     },
     "check": {
       "profile": "rust-bazel-9.3"
+    },
+    "polyglot": {
+      "profile": "rust-python-node-verify-bazel-9.3"
     }
   },
   "groups": {
@@ -154,6 +192,12 @@
         "verify"
       ],
       "jobs_macos": 2
+    },
+    "polyglot": {
+      "timeout_minutes": 180,
+      "consumers": [
+        "polyglot"
+      ]
     }
   },
   "every_cell": [
@@ -1867,6 +1911,242 @@
           "expect": {
             "exit": "nonzero",
             "output": "(?s)uv was invoked in this run.*Cargo was invoked in this run"
+          }
+        }
+      ]
+    },
+    {
+      "id": "polyglot-positives",
+      "group": "polyglot",
+      "consumer": "polyglot",
+      "hosts": [
+        "macos",
+        "linux"
+      ],
+      "criteria": [
+        "polyglot",
+        "cold-cache",
+        "verification-toolchains"
+      ],
+      "summary": "one build (ADR 0035): Rust, a PyO3 module on CPython 3.14, TypeScript and Vitest on Node.js 22, 24 and 26, a Rust Node.js addon loaded on 20 to 26, Kani, TLC and Apalache, Verus, Charon and Aeneas, Lean",
+      "steps": [
+        {
+          "name": "every test",
+          "do": "bazel",
+          "args": [
+            "test",
+            "--test_output=errors",
+            "//..."
+          ],
+          "expect": {
+            "exit": 0,
+            "verified": true,
+            "cargo_invocations": 0,
+            "tests_passed": 19
+          }
+        }
+      ]
+    },
+    {
+      "id": "polyglot-linux-targets",
+      "group": "polyglot",
+      "consumer": "polyglot",
+      "hosts": [
+        "macos",
+        "linux"
+      ],
+      "criteria": [
+        "linux-targets",
+        "native-c"
+      ],
+      "summary": "both Linux targets from either host (zig links the one the host cannot): a binary with ring's C, a PyO3 module, a Node.js addon; ELF machine checked",
+      "steps": [
+        {
+          "name": "x86_64",
+          "do": "bazel",
+          "args": [
+            "build",
+            "--config=dp-linux-x86_64",
+            "//rs:digest_tool",
+            "//ext:fastmath",
+            "//web:native"
+          ],
+          "expect": {
+            "exit": 0,
+            "verified": true,
+            "cargo_invocations": 0
+          }
+        },
+        {
+          "name": "x86_64 inspected",
+          "do": "inspect",
+          "kind": "elf",
+          "target": "//ext:fastmath",
+          "args": [
+            "--config=dp-linux-x86_64"
+          ],
+          "expect": {
+            "machine": "x86_64",
+            "page_size": 4096
+          }
+        },
+        {
+          "name": "aarch64",
+          "do": "bazel",
+          "args": [
+            "build",
+            "--config=dp-linux-aarch64",
+            "//rs:digest_tool",
+            "//ext:fastmath",
+            "//web:native"
+          ],
+          "expect": {
+            "exit": 0,
+            "verified": true,
+            "cargo_invocations": 0
+          }
+        },
+        {
+          "name": "aarch64 inspected",
+          "do": "inspect",
+          "kind": "elf",
+          "target": "//ext:fastmath",
+          "args": [
+            "--config=dp-linux-aarch64"
+          ],
+          "expect": {
+            "machine": "aarch64",
+            "page_size": 4096
+          }
+        }
+      ]
+    },
+    {
+      "id": "polyglot-images",
+      "group": "polyglot",
+      "consumer": "polyglot",
+      "hosts": [
+        "macos",
+        "linux"
+      ],
+      "criteria": [
+        "images"
+      ],
+      "summary": "OCI images for linux/amd64 and linux/arm64 on a base named by digest, their binaries built for the image's platform",
+      "steps": [
+        {
+          "name": "images",
+          "do": "bazel",
+          "args": [
+            "build",
+            "//image/..."
+          ],
+          "expect": {
+            "exit": 0,
+            "verified": true,
+            "cargo_invocations": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "runtime-selection",
+      "group": "polyglot",
+      "consumer": "polyglot",
+      "hosts": [
+        "macos",
+        "linux"
+      ],
+      "criteria": [
+        "runtime-selection"
+      ],
+      "summary": "a Node.js line the release does not pin is refused before Bazel starts",
+      "steps": [
+        {
+          "name": "the project selects Node.js 18",
+          "do": "edit",
+          "copy": [
+            "dependencies.toml.node18",
+            "dependencies.toml"
+          ]
+        },
+        {
+          "name": "refused",
+          "do": "bazel",
+          "args": [
+            "build",
+            "//rs:digest"
+          ],
+          "expect": {
+            "exit": "nonzero",
+            "output": "this profile pins Node\\.js"
+          }
+        },
+        {
+          "name": "the project restores its declarations",
+          "do": "edit",
+          "revert": [
+            "dependencies.toml"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dependency-audit",
+      "group": "polyglot",
+      "consumer": "polyglot",
+      "hosts": [
+        "macos",
+        "linux"
+      ],
+      "criteria": [
+        "dependency-audit"
+      ],
+      "summary": "`deps audit` reports a known-vulnerable pin in each ecosystem of a lock (crates.io, PyPI, npm) and exits nonzero",
+      "steps": [
+        {
+          "name": "known-vulnerable pins",
+          "do": "dp",
+          "args": [
+            "deps",
+            "audit",
+            "--project",
+            "{consumer}/known-vulnerable"
+          ],
+          "expect": {
+            "exit": "nonzero",
+            "output": "(?s)FINDING: PyPI requests 2\\.19\\.0.*FINDING: crates\\.io time 0\\.1\\.43.*FINDING: npm lodash 4\\.17\\.15"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pm-genrule-npm",
+      "group": "polyglot",
+      "consumer": "polyglot",
+      "hosts": [
+        "macos",
+        "linux"
+      ],
+      "criteria": [
+        "no-package-manager"
+      ],
+      "summary": "a genrule running `npm`: the run is not verified and the attempt is recorded (ADR 0035)",
+      "steps": [
+        {
+          "name": "genrule npm",
+          "do": "bazel",
+          "root": "pm-npm",
+          "args": [
+            "build",
+            "//web:npm_attempt"
+          ],
+          "expect": {
+            "verified": false,
+            "package_manager_invocations": {
+              "min": 1
+            },
+            "output": "npm was invoked in this run"
           }
         }
       ]

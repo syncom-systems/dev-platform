@@ -60,3 +60,12 @@ dp_node_test(
     entry_point = "native_test.cjs",
     node_versions = ["20", "22", "24", "26"],
 )
+
+# negative, built on its own (tools/polyglot_fixture.py): an action that runs npm meets the platform's stub;
+# the attempt is recorded and the run is not verified
+genrule(
+    name = "npm_attempt",
+    outs = ["npm_attempt.txt"],
+    cmd = "npm install left-pad > $@",
+    tags = ["manual"],
+)

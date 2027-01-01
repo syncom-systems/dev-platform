@@ -1,4 +1,4 @@
-"""`deps import` (ADR 0035 decision 10): a project's crate.spec tags, package.json and Python requirements
+"""`deps import` (ADR 0035 decision 9): a project's crate.spec tags, package.json and Python requirements
 become dependencies.toml without losing a feature set, and everything that has no equivalent is said."""
 
 import json

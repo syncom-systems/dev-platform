@@ -1,7 +1,7 @@
 # Bazel Rust and Python baseline
 
 The platform owns the toolchains and their configuration; Bazel is the only build and test orchestrator
-([ADR 0025](adr/0025-platform-owned-bazel-configuration.md), superseded by [ADR 0031](adr/0031-retire-materialization.md)). A project selects a pinned release and one of three
+([ADR 0025](adr/0025-platform-owned-bazel-configuration.md), superseded by [ADR 0031](adr/0031-retire-materialization.md)). A project selects a pinned release and one of these
 profiles and does not choose a compiler, runtime, formatter, linter, type checker or their policy.
 
 | Profile | Languages |
@@ -11,6 +11,7 @@ profiles and does not choose a compiler, runtime, formatter, linter, type checke
 | `rust-python-ty-bazel-9.3` | Rust and Python, type-checked with Ty |
 | `rust-aarch64-none-bazel-9.3` | Rust, also cross-compiling for `aarch64-unknown-none-softfloat` (bare-metal AArch64) |
 | `rust-python-ty-aarch64-none-bazel-9.3` | Rust and Python with Ty, also cross-compiling for `aarch64-unknown-none-softfloat` |
+| `rust-python-node-verify-bazel-9.3` | Rust, Python with Ty, Node.js and TypeScript, the verification tools, Linux targets and images ([ADR 0035](adr/0035-complete-polyglot-platform.md), [compatibility](compatibility.md)) |
 
 Ty is the platform's only Python type checker. It is a Bazel-managed, hash-locked tool of the Python profiles; it is
 not installed on the host and needs no host installation. Releases up to 0.15.0 also published Python profiles with a

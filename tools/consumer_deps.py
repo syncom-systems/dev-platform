@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Consumer-side dependency update (ADR 0035 decision 9): re-resolve a project's `dependencies.lock` with the
+"""Consumer-side dependency update (ADR 0035 decision 8): re-resolve a project's `dependencies.lock` with the
 project's pinned platform release, and say what moved and what the audit finds, for a pull request.
 
   python3 tools/consumer_deps.py --consumer-dir consumer --work "$RUNNER_TEMP/dp" --report report \\

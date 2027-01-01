@@ -39,9 +39,24 @@ Researched from GitHub documentation; the dependency-submission path was exercis
   Dependabot alerts and security updates are enabled on the repository, as is CodeQL default setup
   (actions, python, rust).
 
+## A consumer's own dependencies
+Everything above is about the platform as a dependency. What a project depends on (crates, Python distributions,
+npm packages) is in its `dependencies.lock`, and the platform reports on all of it
+([dependencies](dependencies.md#audit), [ADR 0035](adr/0035-complete-polyglot-platform.md) decision 7):
+
+| | Command | For |
+|---|---|---|
+| Vulnerabilities, yanked and deprecated releases, direct and transitive | `dev-platform deps audit [--record FILE]` | the project's gate: exit 1 on a finding |
+| Components, licenses, hashes, sources | `dev-platform deps inventory --licenses` | the project's license, duplicate and source policy |
+| GitHub dependency graph and Dependabot alerts | `dev-platform dependency-snapshot --lock dependencies.lock` | alerts between audits |
+| Updates | `deps-update.yml` (reusable workflow) | one pull request with what moved and what the audit still finds |
+
+A finding cannot be accepted, ignored or expired in the platform: it is reported for as long as the lock holds the
+affected version, whether or not the project believes the affected code is reached. The platform reports; the
+project's gate decides what blocks.
+
 ## Gaps
-Tool digests are mostly `version-only` today; consumers' transitive dependency resolution is out of
-scope here (it is an input digest to the app-release record).
+Tool digests are mostly `version-only` today.
 
 ## Advisory impact analysis (v0.2.0)
 `dev-platform.advisory/v1` entries match exact `versions` and/or `ranges` (`>=0.17.0,<0.17.2`; an unparsable

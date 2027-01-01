@@ -51,22 +51,27 @@ MCP-RE (2026-12-31, by the MCP-RE project) found that the platform could not car
    - **npm is a source of packages, not a tool.** `npm`, `npx`, `pnpm`, `yarn` and `corepack` never execute: they are
      stubbed on the launcher's `PATH` like Cargo and pip, recorded in the run record, and a run with an attempt is not
      verified. The static check reports them in a project's files.
-   - **Declarations** are `[npm.<directory>]` tables in `dependencies.toml`, one per package directory, with
-     `dependencies`, `dev-dependencies`, optional `peer` declarations and `overrides`.
-   - **Resolution** is the platform's, from the npm registry's metadata: semver ranges, optional dependencies by
-     `os`, `cpu` and `libc`, peer dependencies. The lock records each package's tarball URL and its sha512 integrity.
-     Git, file, link and URL dependencies are refused. A peer dependency is satisfied by the one version the
-     directory's graph holds; a graph that needs two versions of one peer is refused, not approximated.
+   - **Declarations** stay where the ecosystem's tools read them: each directory's `package.json`
+     (`dependencies`, `devDependencies`, `optionalDependencies`, flat `overrides`). `dependencies.toml` names the
+     directories the platform manages (`[npm] directories = [...]`), so a package that is published to npm keeps
+     one declaration of what it needs, and editors and type checkers see it.
+   - **Resolution** is the platform's, from the npm registry's metadata: node-semver ranges and dist-tags,
+     optional dependencies for every `os` and `cpu` (the lock serves every platform), peer dependencies. The lock
+     records each package's tarball URL and its sha512 integrity. Git, file, link, workspace and URL dependencies,
+     bundled dependencies and nested overrides are refused. A required peer is resolved into the graph; an
+     optional peer is linked only to a version the graph already holds. Each directory is its own graph.
    - **Install scripts do not run by default.** A package with a lifecycle script is named in the lock. It runs, as
-     a sandboxed Bazel action without network, only when `dependencies.toml` lists it under `built`.
+     a sandboxed Bazel action without network, only when `dependencies.toml` lists it under `[npm] built`.
    - **In Bazel** a platform extension in the derived tree reads only the lock, and hands rules_js the graph in the
      form it already consumes. rules_js fetches by integrity and links `node_modules`.
 5. **Linux targets from either host.** `x86_64-unknown-linux-gnu` and `aarch64-unknown-linux-gnu` are approved targets
    (glibc 2.28). Their C toolchain is zig, through a verified `hermetic_cc_toolchain` tree with its pinned zig. It is
    registered for a Linux target built on another platform only, so a native build keeps the host's C toolchain.
-6. **Images.** A verified `rules_oci` tree is delivered the same way. A base image is declared in
-   `dependencies.toml` by repository and digest, and fetched by that digest through the platform's extension.
-   Pushing is a `bazel run` target the project defines; the platform supplies no credentials.
+6. **Images.** A verified `rules_oci` tree is delivered the same way. A base image is declared with rules_oci's
+   own `oci.pull`, by digest: the derived tree refuses a pull that names a tag or no digest, and refuses a
+   project's `oci.toolchains` (the image tools are the ones rules_oci pins). A binary for an image is built for
+   the image's platform with `dp_for_target`. Pushing is a `bazel run` target the project defines; the platform
+   supplies no credentials.
 7. **Dependency security covers every ecosystem of the lock.** `dev-platform deps audit` reads `dependencies.lock`
    and asks OSV for every crate, Python distribution and npm package in it, and the registries for yanked and
    deprecated releases.
@@ -101,7 +106,8 @@ MCP-RE (2026-12-31, by the MCP-RE project) found that the platform could not car
 - Every project's `MODULE.bazel.lock` changes with the release that adds a module to a derived tree. The platform
   writes it (`dev-platform bazel lock`), as before.
 - The npm resolver is platform code, qualified like the crate and Python resolvers. It is smaller than npm's: no
-  hoisting (packages are linked the way pnpm links them) and one version of a peer per directory.
+  hoisting (packages are linked the way pnpm links them), no workspaces, and a peer is linked to the version its
+  directory's graph holds.
 - An install script that downloads (an ffmpeg or browser installer) cannot run. A tree that needs one is not a
   build input; MCP-RE's demo video tree is of that kind, and it moves out of the repository or stays outside the
   platform-managed build with no lock of its own in it.

@@ -1,4 +1,4 @@
-"""`deps audit`, `deps inventory` and the lock's dependency submission (ADR 0035 decision 8), against invented
+"""`deps audit`, `deps inventory` and the lock's dependency submission (ADR 0035 decision 7), against invented
 advisory and index answers. A finding has no off switch: the tests pin that there is none."""
 
 import json
@@ -129,7 +129,7 @@ class Audit(unittest.TestCase):
         self.assertIn("[high]", text)
 
     def test_there_is_no_way_to_accept_a_finding(self):
-        """ADR 0035 decision 8: no ignore list, no expiry, no reachability verdict. The audit takes a lock and
+        """ADR 0035 decision 7: no ignore list, no expiry, no reachability verdict. The audit takes a lock and
         nothing else, and the record says so."""
         import inspect
 
@@ -149,6 +149,22 @@ class Audit(unittest.TestCase):
         self.assertEqual([f["id"] for f in rec["findings"]], ["RUSTSEC-2027-0003"])
         self.assertIn("RUSTSEC-2027-0002", [n["id"] for n in rec["notices"]])
         self.assertNotIn("RUSTSEC-2027-0004", [r["id"] for r in rec["findings"] + rec["notices"]])
+
+    def test_one_vulnerability_under_several_ids_is_one_finding(self):
+        ghsa = vuln(
+            "GHSA-wcg3", "crates.io", "old", fixed="0.2.23", database_specific={"severity": "MODERATE"}
+        )
+        ghsa["aliases"] = ["CVE-2020-26235", "RUSTSEC-2020-0071"]
+        rustsec = vuln("RUSTSEC-2020-0071", "crates.io", "old", fixed="0.2.0")
+        rustsec["aliases"] = ["CVE-2020-26235", "GHSA-wcg3"]
+        other = vuln("RUSTSEC-2027-0009", "crates.io", "old")
+        other["aliases"] = []
+        rec = A.audit(LOCK, fetch=Sources({("crates.io", "old"): [rustsec, ghsa, other]}))
+        self.assertEqual([f["id"] for f in rec["findings"]], ["GHSA-wcg3", "RUSTSEC-2027-0009"])
+        merged = rec["findings"][0]
+        self.assertEqual(merged["aliases"], ["CVE-2020-26235", "RUSTSEC-2020-0071"])
+        self.assertEqual(merged["fixed"], ["0.2.0", "0.2.23"])
+        self.assertEqual(merged["severity"], "moderate")
 
     def test_yanked_releases_are_findings(self):
         rec = A.audit(LOCK, fetch=Sources(yanked_crates=("old",), yanked_wheels=("idna",)))

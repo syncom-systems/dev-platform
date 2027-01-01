@@ -1,4 +1,4 @@
-# Reusable dependency update for a consumer (ADR 0035 decision 9; docs/dependencies.md). A consumer calls it on a
+# Reusable dependency update for a consumer (ADR 0035 decision 8; docs/dependencies.md). A consumer calls it on a
 # schedule or by hand: it re-resolves the consumer's dependencies.lock (crates, Python distributions and npm
 # packages alike) with the consumer's pinned platform release, brings MODULE.bazel.lock along, audits the result
 # and opens or updates ONE pull request that says what moved and what the audit still finds. The consumer's own

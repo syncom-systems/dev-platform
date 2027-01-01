@@ -1836,7 +1836,8 @@ def execute(
         when = "in this run" if inv["this_run"] else "by an earlier run with this output root"
         problems.append(
             f"{os.path.basename(inv['tool'] or 'a package manager')} was invoked {when} "
-            f"({' '.join(inv['args'])}); pip, uv and uvx never execute (ADR 0029)"
+            f"({' '.join(inv['args'])}); package managers (pip, uv, npm, pnpm, yarn) never execute "
+            "(ADR 0029, ADR 0035)"
         )
     record["cargo_invocations"] = cargo_invocations(tripwire, tripwire_before)
     for inv in record["cargo_invocations"]:
@@ -1849,8 +1850,9 @@ def execute(
         not inv["this_run"] for inv in (*record["cargo_invocations"], *record["package_manager_invocations"])
     ):
         problems.append(
-            "results of actions that ran Cargo, pip or uv stay in Bazel's caches: remove the output base "
-            f"(bazel clean --expunge) and the ledger {tripwire.log} before a run can be verified again"
+            "results of actions that ran Cargo or a package manager stay in Bazel's caches: remove the "
+            f"output base (bazel clean --expunge) and the ledger {tripwire.log} before a run can be "
+            "verified again"
         )
     record["problems"] = problems
     record["verified"] = code == 0 and not problems

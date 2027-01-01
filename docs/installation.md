@@ -240,8 +240,10 @@ against another process swapping a path in between.
 **Unavailable until the external CI, Bazel and hook architecture exists** (none of them can be installed into a repository):
 - `toolchain materialize` (retired in 0.20.0, ADR 0031): Bazel profiles are delivered by the launcher, which writes
   nothing into a project;
-- the central CI path: `dev-platform workflow` previews a caller workflow, and `consumer-pilot.yml` / `tools/consumer_run.py`
-  still read `dev-platform.release-pins.json`; no workflow is installed;
+- installing a workflow: `dev-platform workflow` previews a caller of `consumer-pilot.yml`, and the project commits
+  it. The consumer CI path itself is available: `consumer-pilot.yml`, `deps-update.yml` and `tools/consumer_run.py`
+  take the release identity from `[platform]` of `dev-platform.toml`, the one pin file `install` and
+  `update --write` write ([ADR 0035](adr/0035-complete-polyglot-platform.md) decision 11);
 - hooks of any kind, and runner configuration in a repository;
 - the implicit vendored infra profile (`.dev-platform/infra-profile.json`); `--infra-profile FILE` still takes one explicitly.
 

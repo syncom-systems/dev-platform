@@ -1,0 +1,36 @@
+module(name = "polyglot_fixture", version = "0.1.0")
+
+# The platform supplies these modules, verified, from outside this repository (ADR 0028, ADR 0035): the
+# declared versions are the ones the pinned release carries.
+bazel_dep(name = "rules_rust", version = "0.74.0")
+bazel_dep(name = "rules_python", version = "2.4.5")
+bazel_dep(name = "aspect_rules_js", version = "3.6.1")
+bazel_dep(name = "rules_oci", version = "2.3.5")
+
+# a ruleset the platform does not supply: an ordinary registry module, pinned by MODULE.bazel.lock
+bazel_dep(name = "tar.bzl", version = "0.10.4")
+
+crates = use_extension("@rules_rust//dev_platform:crates.bzl", "crates")
+crates.from_lock(lock = "//:dependencies.lock")
+use_repo(crates, "crates")
+
+pypi = use_extension("@rules_python//dev_platform:pypi.bzl", "pypi")
+pypi.from_lock(lock = "//:dependencies.lock")
+use_repo(pypi, "pypi")
+
+npm = use_extension("@aspect_rules_js//dev_platform:npm.bzl", "npm")
+npm.from_lock(lock = "//:dependencies.lock")
+use_repo(npm, "npm")
+
+# a base image is named by digest (the platform's rules_oci refuses a tag)
+oci = use_extension("@rules_oci//oci:extensions.bzl", "oci")
+oci.pull(
+    name = "distroless_cc",
+    digest = "sha256:e5d81ddde149641e2a9ba55be4545bc125c67de07508b03ba4c22e6eb0ded5aa",
+    image = "gcr.io/distroless/cc-debian12",
+    platforms = [
+        "linux/amd64",
+        "linux/arm64/v8",
+    ],
+)
+use_repo(oci, "distroless_cc", "distroless_cc_linux_amd64", "distroless_cc_linux_arm64_v8")

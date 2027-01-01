@@ -1207,7 +1207,7 @@ def cmd_dependency_snapshot(args) -> int:
         manifest_file=str(args.manifest),
     )
     if args.lock:
-        # a project's dependencies.lock instead of the platform's own tools (ADR 0035 decision 8): the
+        # a project's dependencies.lock instead of the platform's own tools (ADR 0035 decision 7): the
         # repository's dependency graph, and so Dependabot alerts, sees the crates, distributions and npm
         # packages the lock holds
         from dev_platform import depaudit
@@ -1736,12 +1736,12 @@ def cmd_deps(args) -> int:
     from dev_platform import bazel_launch, bazelconf, deps, locations
 
     project = args.project.resolve()
+    if args.action in ("audit", "inventory"):
+        return _deps_report(args, project)  # about the lock alone: no profile, no toolchain
     manifest = running_manifest(args.manifest)
     profile = args.profile or bazel_launch.project_profile(project)
     if not profile or profile not in manifest["profiles"]:
         raise ConfigError([f"no usable profile ({profile!r}): pass --profile or set [platform].profile"])
-    if args.action in ("audit", "inventory"):
-        return _deps_report(args, project)
     if args.action == "import":
         return _deps_import(args, project, manifest, profile)
     rust, targets, hosts = deps_context(manifest, profile)

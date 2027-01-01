@@ -1,4 +1,4 @@
-"""Known vulnerabilities and withdrawn releases in a project's `dependencies.lock` (ADR 0035 decision 8).
+"""Known vulnerabilities and withdrawn releases in a project's `dependencies.lock` (ADR 0035 decision 7).
 
 `dev-platform deps audit` reads every crate, Python distribution and npm package the lock records, in every
 directory and for every platform, and asks:
@@ -271,6 +271,7 @@ def audit(lock: dict, *, fetch: Fetch = _fetch, when: str | None = None) -> dict
                 row = _withdrawn(c, "deprecated", p["deprecated"][:300])
                 if row not in notices:
                     notices.append(row)
+    findings, notices = _merge_aliases(findings), _merge_aliases(notices)
     counts = {e: sum(1 for c in comps if c["ecosystem"] == e) for e in ECOSYSTEMS}
     return {
         "schema": SCHEMA,
@@ -286,6 +287,39 @@ def audit(lock: dict, *, fetch: Fetch = _fetch, when: str | None = None) -> dict
         "policy": "a finding stays until the lock no longer holds the version: no ignore list, no expiry, "
         "no reachability verdict (ADR 0035)",
     }
+
+
+def _merge_aliases(rows: list[dict]) -> list[dict]:
+    """One row per vulnerability of a component: databases publish the same one under their own ids (a GHSA,
+    a RUSTSEC or PYSEC id, a CVE), each naming the others as aliases. Rows whose ids and aliases meet are one
+    row, under the first id in order, with every other id as an alias and every fixed version."""
+    out: list[dict] = []
+    for row in rows:
+        names = {row["id"], *row["aliases"]} - {None}
+        same = [
+            o
+            for o in out
+            if names
+            and (o["ecosystem"], o["name"], o["version"], o["kind"])
+            == (row["ecosystem"], row["name"], row["version"], row["kind"])
+            and names & {o["id"], *o["aliases"]}
+        ]
+        if not same:
+            out.append(dict(row))
+            continue
+        keep = same[0]
+        for other in [*same[1:], row]:
+            ids = {keep["id"], *keep["aliases"], other["id"], *other["aliases"]} - {None}
+            first = min(keep["id"], other["id"])
+            if other["id"] == first and other is not keep:
+                keep.update({k: other[k] for k in ("summary", "url") if other.get(k)})
+            keep["id"] = first
+            keep["aliases"] = sorted(ids - {first})
+            keep["fixed"] = sorted({*keep["fixed"], *other["fixed"]})
+            keep["severity"] = keep["severity"] or other["severity"]
+            if other is not row:
+                out.remove(other)
+    return out
 
 
 def _withdrawn(c: dict, kind: str, summary: str) -> dict:
