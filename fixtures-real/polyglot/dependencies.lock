@@ -1,0 +1,2388 @@
+{
+ "crates": [
+  {
+   "build_script": null,
+   "dependencies": [
+    {
+     "id": "find-msvc-tools 0.1.18",
+     "kind": "normal",
+     "name": "find-msvc-tools",
+     "optional": false,
+     "req": "^0.1.18",
+     "target": null
+    },
+    {
+     "id": "shlex 2.0.1",
+     "kind": "normal",
+     "name": "shlex",
+     "optional": false,
+     "req": "^2.0.1",
+     "target": null
+    }
+   ],
+   "edition": "2021",
+   "id": "cc 1.16.0",
+   "lib_name": "cc",
+   "lib_path": "src/lib.rs",
+   "links": null,
+   "name": "cc",
+   "proc_macro": false,
+   "sha256": "7739e4728d64ba8d226aaa7b43327ae0f9c96845bd55e846e2611132900b3be4",
+   "source": "https://static.crates.io/crates/cc/cc-1.16.0.crate",
+   "version": "1.16.0"
+  },
+  {
+   "build_script": null,
+   "dependencies": [],
+   "edition": "2018",
+   "id": "cfg-if 1.0.5",
+   "lib_name": "cfg_if",
+   "lib_path": "src/lib.rs",
+   "links": null,
+   "name": "cfg-if",
+   "proc_macro": false,
+   "sha256": "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600",
+   "source": "https://static.crates.io/crates/cfg-if/cfg-if-1.0.5.crate",
+   "version": "1.0.5"
+  },
+  {
+   "build_script": null,
+   "dependencies": [],
+   "edition": "2021",
+   "id": "find-msvc-tools 0.1.18",
+   "lib_name": "find_msvc_tools",
+   "lib_path": "src/lib.rs",
+   "links": null,
+   "name": "find-msvc-tools",
+   "proc_macro": false,
+   "sha256": "4bdf85a5bc8b49a7a104626cda0d7687a65acf630529b5486b88f92a0d1160c1",
+   "source": "https://static.crates.io/crates/find-msvc-tools/find-msvc-tools-0.1.18.crate",
+   "version": "0.1.18"
+  },
+  {
+   "build_script": null,
+   "dependencies": [
+    {
+     "id": "cfg-if 1.0.5",
+     "kind": "normal",
+     "name": "cfg-if",
+     "optional": false,
+     "req": "^1",
+     "target": null
+    },
+    {
+     "id": "libc 0.2.192",
+     "kind": "normal",
+     "name": "libc",
+     "optional": false,
+     "req": "^0.2.154",
+     "target": "cfg(unix)"
+    }
+   ],
+   "edition": "2018",
+   "id": "getrandom 0.2.17",
+   "lib_name": "getrandom",
+   "lib_path": "src/lib.rs",
+   "links": null,
+   "name": "getrandom",
+   "proc_macro": false,
+   "sha256": "ff2abc00be7fca6ebc474524697ae276ad847ad0a6b3faa4bcb027e9a4614ad0",
+   "source": "https://static.crates.io/crates/getrandom/getrandom-0.2.17.crate",
+   "version": "0.2.17"
+  },
+  {
+   "build_script": null,
+   "dependencies": [],
+   "edition": "2021",
+   "id": "heck 0.5.0",
+   "lib_name": "heck",
+   "lib_path": "src/lib.rs",
+   "links": null,
+   "name": "heck",
+   "proc_macro": false,
+   "sha256": "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea",
+   "source": "https://static.crates.io/crates/heck/heck-0.5.0.crate",
+   "version": "0.5.0"
+  },
+  {
+   "build_script": null,
+   "dependencies": [],
+   "edition": "2021",
+   "id": "itoa 1.0.19",
+   "lib_name": "itoa",
+   "lib_path": "src/lib.rs",
+   "links": null,
+   "name": "itoa",
+   "proc_macro": false,
+   "sha256": "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4",
+   "source": "https://static.crates.io/crates/itoa/itoa-1.0.19.crate",
+   "version": "1.0.19"
+  },
+  {
+   "build_script": "build.rs",
+   "dependencies": [],
+   "edition": "2021",
+   "id": "libc 0.2.192",
+   "lib_name": "libc",
+   "lib_path": "src/lib.rs",
+   "links": null,
+   "name": "libc",
+   "proc_macro": false,
+   "sha256": "8cccbe505377e09edd634cc071be482879f2a2c6e8503a71693da34dba924308",
+   "source": "https://static.crates.io/crates/libc/libc-0.2.192.crate",
+   "version": "0.2.192"
+  },
+  {
+   "build_script": null,
+   "dependencies": [],
+   "edition": "2021",
+   "id": "memchr 2.8.4",
+   "lib_name": "memchr",
+   "lib_path": "src/lib.rs",
+   "links": null,
+   "name": "memchr",
+   "proc_macro": false,
+   "sha256": "4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36",
+   "source": "https://static.crates.io/crates/memchr/memchr-2.8.4.crate",
+   "version": "2.8.4"
+  },
+  {
+   "build_script": null,
+   "dependencies": [],
+   "edition": "2021",
+   "id": "once_cell 1.21.4",
+   "lib_name": "once_cell",
+   "lib_path": "src/lib.rs",
+   "links": null,
+   "name": "once_cell",
+   "proc_macro": false,
+   "sha256": "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50",
+   "source": "https://static.crates.io/crates/once_cell/once_cell-1.21.4.crate",
+   "version": "1.21.4"
+  },
+  {
+   "build_script": "build.rs",
+   "dependencies": [
+    {
+     "id": "unicode-ident 1.0.27",
+     "kind": "normal",
+     "name": "unicode-ident",
+     "optional": false,
+     "req": "^1.0",
+     "target": null
+    }
+   ],
+   "edition": "2021",
+   "id": "proc-macro2 1.0.113",
+   "lib_name": "proc_macro2",
+   "lib_path": "src/lib.rs",
+   "links": null,
+   "name": "proc-macro2",
+   "proc_macro": false,
+   "sha256": "00f528c9ee4b908f08eb962dc889d0131b4f10de6eecd9e83c18fbaee1bef229",
+   "source": "https://static.crates.io/crates/proc-macro2/proc-macro2-1.0.113.crate",
+   "version": "1.0.113"
+  },
+  {
+   "build_script": "build.rs",
+   "dependencies": [
+    {
+     "id": "libc 0.2.192",
+     "kind": "normal",
+     "name": "libc",
+     "optional": false,
+     "req": "^0.2.62",
+     "target": null
+    },
+    {
+     "id": "once_cell 1.21.4",
+     "kind": "normal",
+     "name": "once_cell",
+     "optional": false,
+     "req": "^1.21",
+     "target": null
+    },
+    {
+     "id": "pyo3-build-config 0.30.1",
+     "kind": "build",
+     "name": "pyo3-build-config",
+     "optional": false,
+     "req": "=0.30.1",
+     "target": null
+    },
+    {
+     "id": "pyo3-ffi 0.30.1",
+     "kind": "normal",
+     "name": "pyo3-ffi",
+     "optional": false,
+     "req": "=0.30.1",
+     "target": null
+    },
+    {
+     "id": "pyo3-macros 0.30.1",
+     "kind": "normal",
+     "name": "pyo3-macros",
+     "optional": true,
+     "req": "=0.30.1",
+     "target": null
+    }
+   ],
+   "edition": "2024",
+   "id": "pyo3 0.30.1",
+   "lib_name": "pyo3",
+   "lib_path": "src/lib.rs",
+   "links": "pyo3-python",
+   "name": "pyo3",
+   "proc_macro": false,
+   "sha256": "229ca13b8a15bb0d1487b81ab975bfcd97513416499a8312011b6036e42e0de4",
+   "source": "https://static.crates.io/crates/pyo3/pyo3-0.30.1.crate",
+   "version": "0.30.1"
+  },
+  {
+   "build_script": null,
+   "dependencies": [
+    {
+     "id": "target-lexicon 0.13.6",
+     "kind": "normal",
+     "name": "target-lexicon",
+     "optional": false,
+     "req": "^0.13.3",
+     "target": null
+    }
+   ],
+   "edition": "2024",
+   "id": "pyo3-build-config 0.30.1",
+   "lib_name": "pyo3_build_config",
+   "lib_path": "src/lib.rs",
+   "links": null,
+   "name": "pyo3-build-config",
+   "proc_macro": false,
+   "sha256": "70130e2b6dd1ee589a8788026a429561ca5c40fa7a2fa7914c2282eddae24700",
+   "source": "https://static.crates.io/crates/pyo3-build-config/pyo3-build-config-0.30.1.crate",
+   "version": "0.30.1"
+  },
+  {
+   "build_script": "build.rs",
+   "dependencies": [
+    {
+     "id": "libc 0.2.192",
+     "kind": "normal",
+     "name": "libc",
+     "optional": false,
+     "req": "^0.2.62",
+     "target": null
+    },
+    {
+     "id": "pyo3-build-config 0.30.1",
+     "kind": "build",
+     "name": "pyo3-build-config",
+     "optional": false,
+     "req": "=0.30.1",
+     "target": null
+    }
+   ],
+   "edition": "2024",
+   "id": "pyo3-ffi 0.30.1",
+   "lib_name": "pyo3_ffi",
+   "lib_path": "src/lib.rs",
+   "links": "python",
+   "name": "pyo3-ffi",
+   "proc_macro": false,
+   "sha256": "5e7ff73c555c286d212d4ce7e5fbda845a973c4f61bd5f160f5f2c3c2a04d1c4",
+   "source": "https://static.crates.io/crates/pyo3-ffi/pyo3-ffi-0.30.1.crate",
+   "version": "0.30.1"
+  },
+  {
+   "build_script": null,
+   "dependencies": [
+    {
+     "id": "proc-macro2 1.0.113",
+     "kind": "normal",
+     "name": "proc-macro2",
+     "optional": false,
+     "req": "^1.0.60",
+     "target": null
+    },
+    {
+     "id": "pyo3-macros-backend 0.30.1",
+     "kind": "normal",
+     "name": "pyo3-macros-backend",
+     "optional": false,
+     "req": "=0.30.1",
+     "target": null
+    },
+    {
+     "id": "quote 1.0.47",
+     "kind": "normal",
+     "name": "quote",
+     "optional": false,
+     "req": "^1",
+     "target": null
+    },
+    {
+     "id": "syn 3.0.15",
+     "kind": "normal",
+     "name": "syn",
+     "optional": false,
+     "req": "^3",
+     "target": null
+    }
+   ],
+   "edition": "2024",
+   "id": "pyo3-macros 0.30.1",
+   "lib_name": "pyo3_macros",
+   "lib_path": "src/lib.rs",
+   "links": null,
+   "name": "pyo3-macros",
+   "proc_macro": true,
+   "sha256": "c46d2e5862c7bb8207e3b639f713dda3c499933444784154c11d013c5a691b60",
+   "source": "https://static.crates.io/crates/pyo3-macros/pyo3-macros-0.30.1.crate",
+   "version": "0.30.1"
+  },
+  {
+   "build_script": "build.rs",
+   "dependencies": [
+    {
+     "id": "heck 0.5.0",
+     "kind": "normal",
+     "name": "heck",
+     "optional": false,
+     "req": "^0.5",
+     "target": null
+    },
+    {
+     "id": "proc-macro2 1.0.113",
+     "kind": "normal",
+     "name": "proc-macro2",
+     "optional": false,
+     "req": "^1.0.60",
+     "target": null
+    },
+    {
+     "id": "quote 1.0.47",
+     "kind": "normal",
+     "name": "quote",
+     "optional": false,
+     "req": "^1.0.37",
+     "target": null
+    },
+    {
+     "id": "syn 3.0.15",
+     "kind": "normal",
+     "name": "syn",
+     "optional": false,
+     "req": "^3",
+     "target": null
+    }
+   ],
+   "edition": "2024",
+   "id": "pyo3-macros-backend 0.30.1",
+   "lib_name": "pyo3_macros_backend",
+   "lib_path": "src/lib.rs",
+   "links": null,
+   "name": "pyo3-macros-backend",
+   "proc_macro": false,
+   "sha256": "38b89f066f2ae72a2aef52d1537ca2fcd104440ebfadee06e97aa90738a25b9b",
+   "source": "https://static.crates.io/crates/pyo3-macros-backend/pyo3-macros-backend-0.30.1.crate",
+   "version": "0.30.1"
+  },
+  {
+   "build_script": "build.rs",
+   "dependencies": [
+    {
+     "id": "proc-macro2 1.0.113",
+     "kind": "normal",
+     "name": "proc-macro2",
+     "optional": false,
+     "req": "^1.0.80",
+     "target": null
+    }
+   ],
+   "edition": "2021",
+   "id": "quote 1.0.47",
+   "lib_name": "quote",
+   "lib_path": "src/lib.rs",
+   "links": null,
+   "name": "quote",
+   "proc_macro": false,
+   "sha256": "1fbf4db142a473a8d80c26bbf18454ed458bf8d26c8219c331daecfdbd079001",
+   "source": "https://static.crates.io/crates/quote/quote-1.0.47.crate",
+   "version": "1.0.47"
+  },
+  {
+   "build_script": "build.rs",
+   "dependencies": [
+    {
+     "id": "cc 1.16.0",
+     "kind": "build",
+     "name": "cc",
+     "optional": false,
+     "req": "^1.2.8",
+     "target": null
+    },
+    {
+     "id": "cfg-if 1.0.5",
+     "kind": "normal",
+     "name": "cfg-if",
+     "optional": false,
+     "req": "^1.0.0",
+     "target": null
+    },
+    {
+     "id": "getrandom 0.2.17",
+     "kind": "normal",
+     "name": "getrandom",
+     "optional": false,
+     "req": "^0.2.10",
+     "target": null
+    },
+    {
+     "id": "libc 0.2.192",
+     "kind": "normal",
+     "name": "libc",
+     "optional": false,
+     "req": "^0.2.155",
+     "target": "cfg(all(all(target_arch = \"aarch64\", target_endian = \"little\"), target_vendor = \"apple\", any(target_os = \"ios\", target_os = \"macos\", target_os = \"tvos\", target_os = \"visionos\", target_os = \"watchos\")))"
+    },
+    {
+     "id": "libc 0.2.192",
+     "kind": "normal",
+     "name": "libc",
+     "optional": false,
+     "req": "^0.2.148",
+     "target": "cfg(all(any(all(target_arch = \"aarch64\", target_endian = \"little\"), all(target_arch = \"arm\", target_endian = \"little\")), any(target_os = \"android\", target_os = \"linux\")))"
+    },
+    {
+     "id": "untrusted 0.9.0",
+     "kind": "normal",
+     "name": "untrusted",
+     "optional": false,
+     "req": "^0.9",
+     "target": null
+    }
+   ],
+   "edition": "2021",
+   "id": "ring 0.17.14",
+   "lib_name": "ring",
+   "lib_path": "src/lib.rs",
+   "links": "ring_core_0_17_14_",
+   "name": "ring",
+   "proc_macro": false,
+   "sha256": "a4689e6c2294d81e88dc6261c768b63bc4fcdb852be6d1352498b114f61383b7",
+   "source": "https://static.crates.io/crates/ring/ring-0.17.14.crate",
+   "version": "0.17.14"
+  },
+  {
+   "build_script": "build.rs",
+   "dependencies": [
+    {
+     "id": "serde_core 1.0.230",
+     "kind": "normal",
+     "name": "serde_core",
+     "optional": false,
+     "req": "=1.0.230",
+     "target": null
+    },
+    {
+     "id": "serde_derive 1.0.230",
+     "kind": "normal",
+     "name": "serde_derive",
+     "optional": true,
+     "req": "^1",
+     "target": null
+    }
+   ],
+   "edition": "2021",
+   "id": "serde 1.0.230",
+   "lib_name": "serde",
+   "lib_path": "src/lib.rs",
+   "links": null,
+   "name": "serde",
+   "proc_macro": false,
+   "sha256": "8437a8b4601ee770ce0c773480d21c760ee62f8fd64acfa662c4ab70a984f7a9",
+   "source": "https://static.crates.io/crates/serde/serde-1.0.230.crate",
+   "version": "1.0.230"
+  },
+  {
+   "build_script": "build.rs",
+   "dependencies": [],
+   "edition": "2021",
+   "id": "serde_core 1.0.230",
+   "lib_name": "serde_core",
+   "lib_path": "src/lib.rs",
+   "links": null,
+   "name": "serde_core",
+   "proc_macro": false,
+   "sha256": "10d1b8f4d9b0d838d1d99669695e4f1624eee663c864b8082bf19e9ee97d9d28",
+   "source": "https://static.crates.io/crates/serde_core/serde_core-1.0.230.crate",
+   "version": "1.0.230"
+  },
+  {
+   "build_script": null,
+   "dependencies": [
+    {
+     "id": "proc-macro2 1.0.113",
+     "kind": "normal",
+     "name": "proc-macro2",
+     "optional": false,
+     "req": "^1.0.74",
+     "target": null
+    },
+    {
+     "id": "quote 1.0.47",
+     "kind": "normal",
+     "name": "quote",
+     "optional": false,
+     "req": "^1.0.35",
+     "target": null
+    },
+    {
+     "id": "syn 3.0.15",
+     "kind": "normal",
+     "name": "syn",
+     "optional": false,
+     "req": "^3",
+     "target": null
+    }
+   ],
+   "edition": "2021",
+   "id": "serde_derive 1.0.230",
+   "lib_name": "serde_derive",
+   "lib_path": "src/lib.rs",
+   "links": null,
+   "name": "serde_derive",
+   "proc_macro": true,
+   "sha256": "b0ae7ca74a3d1f19b1f0505dd53c9be96d8f4b54175516764124da7422cfb85e",
+   "source": "https://static.crates.io/crates/serde_derive/serde_derive-1.0.230.crate",
+   "version": "1.0.230"
+  },
+  {
+   "build_script": "build.rs",
+   "dependencies": [
+    {
+     "id": "itoa 1.0.19",
+     "kind": "normal",
+     "name": "itoa",
+     "optional": false,
+     "req": "^1.0",
+     "target": null
+    },
+    {
+     "id": "memchr 2.8.4",
+     "kind": "normal",
+     "name": "memchr",
+     "optional": false,
+     "req": "^2",
+     "target": null
+    },
+    {
+     "id": "serde_core 1.0.230",
+     "kind": "normal",
+     "name": "serde_core",
+     "optional": false,
+     "req": "^1.0.220",
+     "target": null
+    },
+    {
+     "id": "zmij 1.0.23",
+     "kind": "normal",
+     "name": "zmij",
+     "optional": false,
+     "req": "^1.0",
+     "target": null
+    }
+   ],
+   "edition": "2021",
+   "id": "serde_json 1.0.158",
+   "lib_name": "serde_json",
+   "lib_path": "src/lib.rs",
+   "links": null,
+   "name": "serde_json",
+   "proc_macro": false,
+   "sha256": "32677bed4724cf5acfc0a6e253be59bdf934239bd35e0e5f7c67966db69bf39a",
+   "source": "https://static.crates.io/crates/serde_json/serde_json-1.0.158.crate",
+   "version": "1.0.158"
+  },
+  {
+   "build_script": null,
+   "dependencies": [],
+   "edition": "2018",
+   "id": "shlex 2.0.1",
+   "lib_name": "shlex",
+   "lib_path": "src/lib.rs",
+   "links": null,
+   "name": "shlex",
+   "proc_macro": false,
+   "sha256": "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba",
+   "source": "https://static.crates.io/crates/shlex/shlex-2.0.1.crate",
+   "version": "2.0.1"
+  },
+  {
+   "build_script": null,
+   "dependencies": [
+    {
+     "id": "proc-macro2 1.0.113",
+     "kind": "normal",
+     "name": "proc-macro2",
+     "optional": false,
+     "req": "^1.0.91",
+     "target": null
+    },
+    {
+     "id": "quote 1.0.47",
+     "kind": "normal",
+     "name": "quote",
+     "optional": true,
+     "req": "^1.0.35",
+     "target": null
+    },
+    {
+     "id": "unicode-ident 1.0.27",
+     "kind": "normal",
+     "name": "unicode-ident",
+     "optional": false,
+     "req": "^1",
+     "target": null
+    }
+   ],
+   "edition": "2021",
+   "id": "syn 3.0.15",
+   "lib_name": "syn",
+   "lib_path": "src/lib.rs",
+   "links": null,
+   "name": "syn",
+   "proc_macro": false,
+   "sha256": "6748d478e5cb88a3b8c8c10c8fc0923473780cb4dd5daab8a4218d868aa75347",
+   "source": "https://static.crates.io/crates/syn/syn-3.0.15.crate",
+   "version": "3.0.15"
+  },
+  {
+   "build_script": "build.rs",
+   "dependencies": [],
+   "edition": "2018",
+   "id": "target-lexicon 0.13.6",
+   "lib_name": "target_lexicon",
+   "lib_path": "src/lib.rs",
+   "links": null,
+   "name": "target-lexicon",
+   "proc_macro": false,
+   "sha256": "8c447be3a2abfa84b2d91680c56600bd6b2873866de27b36ec911be705e291da",
+   "source": "https://static.crates.io/crates/target-lexicon/target-lexicon-0.13.6.crate",
+   "version": "0.13.6"
+  },
+  {
+   "build_script": null,
+   "dependencies": [],
+   "edition": "2021",
+   "id": "unicode-ident 1.0.27",
+   "lib_name": "unicode_ident",
+   "lib_path": "src/lib.rs",
+   "links": null,
+   "name": "unicode-ident",
+   "proc_macro": false,
+   "sha256": "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563",
+   "source": "https://static.crates.io/crates/unicode-ident/unicode-ident-1.0.27.crate",
+   "version": "1.0.27"
+  },
+  {
+   "build_script": null,
+   "dependencies": [],
+   "edition": "2018",
+   "id": "untrusted 0.9.0",
+   "lib_name": "untrusted",
+   "lib_path": "src/lib.rs",
+   "links": null,
+   "name": "untrusted",
+   "proc_macro": false,
+   "sha256": "8ecb6da28b8a351d773b68d5825ac39017e680750f980f3a1a85cd8dd28a47c1",
+   "source": "https://static.crates.io/crates/untrusted/untrusted-0.9.0.crate",
+   "version": "0.9.0"
+  },
+  {
+   "build_script": "build.rs",
+   "dependencies": [],
+   "edition": "2021",
+   "id": "zmij 1.0.23",
+   "lib_name": "zmij",
+   "lib_path": "src/lib.rs",
+   "links": null,
+   "name": "zmij",
+   "proc_macro": false,
+   "sha256": "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b",
+   "source": "https://static.crates.io/crates/zmij/zmij-1.0.23.crate",
+   "version": "1.0.23"
+  }
+ ],
+ "declarations_sha256": "5c77a3308180c85c8447a8244ea555296ab9ca28c9ee956b6330cd83010add20",
+ "index": "https://index.crates.io/",
+ "platforms": {
+  "aarch64-apple-darwin": {
+   "host": {
+    "cc 1.16.0": {
+     "deps": [
+      [
+       "find-msvc-tools",
+       "find-msvc-tools 0.1.18",
+       "normal"
+      ],
+      [
+       "shlex",
+       "shlex 2.0.1",
+       "normal"
+      ]
+     ],
+     "features": []
+    },
+    "find-msvc-tools 0.1.18": {
+     "deps": [],
+     "features": []
+    },
+    "heck 0.5.0": {
+     "deps": [],
+     "features": []
+    },
+    "proc-macro2 1.0.113": {
+     "deps": [
+      [
+       "unicode-ident",
+       "unicode-ident 1.0.27",
+       "normal"
+      ]
+     ],
+     "features": [
+      "proc-macro"
+     ]
+    },
+    "pyo3-build-config 0.30.1": {
+     "deps": [
+      [
+       "target-lexicon",
+       "target-lexicon 0.13.6",
+       "normal"
+      ]
+     ],
+     "features": [
+      "default"
+     ]
+    },
+    "pyo3-macros 0.30.1": {
+     "deps": [
+      [
+       "proc-macro2",
+       "proc-macro2 1.0.113",
+       "normal"
+      ],
+      [
+       "pyo3-macros-backend",
+       "pyo3-macros-backend 0.30.1",
+       "normal"
+      ],
+      [
+       "quote",
+       "quote 1.0.47",
+       "normal"
+      ],
+      [
+       "syn",
+       "syn 3.0.15",
+       "normal"
+      ]
+     ],
+     "features": []
+    },
+    "pyo3-macros-backend 0.30.1": {
+     "deps": [
+      [
+       "heck",
+       "heck 0.5.0",
+       "normal"
+      ],
+      [
+       "proc-macro2",
+       "proc-macro2 1.0.113",
+       "normal"
+      ],
+      [
+       "quote",
+       "quote 1.0.47",
+       "normal"
+      ],
+      [
+       "syn",
+       "syn 3.0.15",
+       "normal"
+      ]
+     ],
+     "features": []
+    },
+    "quote 1.0.47": {
+     "deps": [
+      [
+       "proc-macro2",
+       "proc-macro2 1.0.113",
+       "normal"
+      ]
+     ],
+     "features": [
+      "default",
+      "proc-macro"
+     ]
+    },
+    "serde_derive 1.0.230": {
+     "deps": [
+      [
+       "proc-macro2",
+       "proc-macro2 1.0.113",
+       "normal"
+      ],
+      [
+       "quote",
+       "quote 1.0.47",
+       "normal"
+      ],
+      [
+       "syn",
+       "syn 3.0.15",
+       "normal"
+      ]
+     ],
+     "features": [
+      "default"
+     ]
+    },
+    "shlex 2.0.1": {
+     "deps": [],
+     "features": [
+      "default",
+      "std"
+     ]
+    },
+    "syn 3.0.15": {
+     "deps": [
+      [
+       "proc-macro2",
+       "proc-macro2 1.0.113",
+       "normal"
+      ],
+      [
+       "quote",
+       "quote 1.0.47",
+       "normal"
+      ],
+      [
+       "unicode-ident",
+       "unicode-ident 1.0.27",
+       "normal"
+      ]
+     ],
+     "features": [
+      "clone-impls",
+      "default",
+      "derive",
+      "extra-traits",
+      "full",
+      "parsing",
+      "printing",
+      "proc-macro",
+      "visit-mut"
+     ]
+    },
+    "target-lexicon 0.13.6": {
+     "deps": [],
+     "features": [
+      "default"
+     ]
+    },
+    "unicode-ident 1.0.27": {
+     "deps": [],
+     "features": []
+    }
+   },
+   "host_triple": "aarch64-apple-darwin",
+   "target": {
+    "cfg-if 1.0.5": {
+     "deps": [],
+     "features": []
+    },
+    "getrandom 0.2.17": {
+     "deps": [
+      [
+       "cfg-if",
+       "cfg-if 1.0.5",
+       "normal"
+      ],
+      [
+       "libc",
+       "libc 0.2.192",
+       "normal"
+      ]
+     ],
+     "features": []
+    },
+    "itoa 1.0.19": {
+     "deps": [],
+     "features": []
+    },
+    "libc 0.2.192": {
+     "deps": [],
+     "features": [
+      "default",
+      "std"
+     ]
+    },
+    "memchr 2.8.4": {
+     "deps": [],
+     "features": [
+      "alloc",
+      "std"
+     ]
+    },
+    "once_cell 1.21.4": {
+     "deps": [],
+     "features": [
+      "alloc",
+      "default",
+      "race",
+      "std"
+     ]
+    },
+    "pyo3 0.30.1": {
+     "deps": [
+      [
+       "libc",
+       "libc 0.2.192",
+       "normal"
+      ],
+      [
+       "once_cell",
+       "once_cell 1.21.4",
+       "normal"
+      ],
+      [
+       "pyo3-build-config",
+       "pyo3-build-config 0.30.1",
+       "build"
+      ],
+      [
+       "pyo3-ffi",
+       "pyo3-ffi 0.30.1",
+       "normal"
+      ],
+      [
+       "pyo3-macros",
+       "pyo3-macros 0.30.1",
+       "normal"
+      ]
+     ],
+     "features": [
+      "abi3",
+      "abi3-py310",
+      "abi3-py311",
+      "abi3-py312",
+      "abi3-py313",
+      "abi3-py314",
+      "abi3-py315",
+      "abi3-py39",
+      "default",
+      "macros",
+      "pyo3-macros"
+     ]
+    },
+    "pyo3-ffi 0.30.1": {
+     "deps": [
+      [
+       "libc",
+       "libc 0.2.192",
+       "normal"
+      ],
+      [
+       "pyo3-build-config",
+       "pyo3-build-config 0.30.1",
+       "build"
+      ]
+     ],
+     "features": [
+      "abi3",
+      "abi3-py310",
+      "abi3-py311",
+      "abi3-py312",
+      "abi3-py313",
+      "abi3-py314",
+      "abi3-py315",
+      "abi3-py39",
+      "default"
+     ]
+    },
+    "ring 0.17.14": {
+     "deps": [
+      [
+       "cc",
+       "cc 1.16.0",
+       "build"
+      ],
+      [
+       "cfg-if",
+       "cfg-if 1.0.5",
+       "normal"
+      ],
+      [
+       "getrandom",
+       "getrandom 0.2.17",
+       "normal"
+      ],
+      [
+       "libc",
+       "libc 0.2.192",
+       "normal"
+      ],
+      [
+       "untrusted",
+       "untrusted 0.9.0",
+       "normal"
+      ]
+     ],
+     "features": [
+      "alloc",
+      "default",
+      "dev_urandom_fallback"
+     ]
+    },
+    "serde 1.0.230": {
+     "deps": [
+      [
+       "serde_core",
+       "serde_core 1.0.230",
+       "normal"
+      ],
+      [
+       "serde_derive",
+       "serde_derive 1.0.230",
+       "normal"
+      ]
+     ],
+     "features": [
+      "default",
+      "derive",
+      "serde_derive",
+      "std"
+     ]
+    },
+    "serde_core 1.0.230": {
+     "deps": [],
+     "features": [
+      "result",
+      "std"
+     ]
+    },
+    "serde_json 1.0.158": {
+     "deps": [
+      [
+       "itoa",
+       "itoa 1.0.19",
+       "normal"
+      ],
+      [
+       "memchr",
+       "memchr 2.8.4",
+       "normal"
+      ],
+      [
+       "serde_core",
+       "serde_core 1.0.230",
+       "normal"
+      ],
+      [
+       "zmij",
+       "zmij 1.0.23",
+       "normal"
+      ]
+     ],
+     "features": [
+      "default",
+      "std"
+     ]
+    },
+    "untrusted 0.9.0": {
+     "deps": [],
+     "features": []
+    },
+    "zmij 1.0.23": {
+     "deps": [],
+     "features": []
+    }
+   },
+   "target_triple": "aarch64-apple-darwin"
+  },
+  "aarch64-unknown-linux-gnu on aarch64-apple-darwin": {
+   "host": {
+    "cc 1.16.0": {
+     "deps": [
+      [
+       "find-msvc-tools",
+       "find-msvc-tools 0.1.18",
+       "normal"
+      ],
+      [
+       "shlex",
+       "shlex 2.0.1",
+       "normal"
+      ]
+     ],
+     "features": []
+    },
+    "find-msvc-tools 0.1.18": {
+     "deps": [],
+     "features": []
+    },
+    "heck 0.5.0": {
+     "deps": [],
+     "features": []
+    },
+    "proc-macro2 1.0.113": {
+     "deps": [
+      [
+       "unicode-ident",
+       "unicode-ident 1.0.27",
+       "normal"
+      ]
+     ],
+     "features": [
+      "proc-macro"
+     ]
+    },
+    "pyo3-build-config 0.30.1": {
+     "deps": [
+      [
+       "target-lexicon",
+       "target-lexicon 0.13.6",
+       "normal"
+      ]
+     ],
+     "features": [
+      "default"
+     ]
+    },
+    "pyo3-macros 0.30.1": {
+     "deps": [
+      [
+       "proc-macro2",
+       "proc-macro2 1.0.113",
+       "normal"
+      ],
+      [
+       "pyo3-macros-backend",
+       "pyo3-macros-backend 0.30.1",
+       "normal"
+      ],
+      [
+       "quote",
+       "quote 1.0.47",
+       "normal"
+      ],
+      [
+       "syn",
+       "syn 3.0.15",
+       "normal"
+      ]
+     ],
+     "features": []
+    },
+    "pyo3-macros-backend 0.30.1": {
+     "deps": [
+      [
+       "heck",
+       "heck 0.5.0",
+       "normal"
+      ],
+      [
+       "proc-macro2",
+       "proc-macro2 1.0.113",
+       "normal"
+      ],
+      [
+       "quote",
+       "quote 1.0.47",
+       "normal"
+      ],
+      [
+       "syn",
+       "syn 3.0.15",
+       "normal"
+      ]
+     ],
+     "features": []
+    },
+    "quote 1.0.47": {
+     "deps": [
+      [
+       "proc-macro2",
+       "proc-macro2 1.0.113",
+       "normal"
+      ]
+     ],
+     "features": [
+      "default",
+      "proc-macro"
+     ]
+    },
+    "serde_derive 1.0.230": {
+     "deps": [
+      [
+       "proc-macro2",
+       "proc-macro2 1.0.113",
+       "normal"
+      ],
+      [
+       "quote",
+       "quote 1.0.47",
+       "normal"
+      ],
+      [
+       "syn",
+       "syn 3.0.15",
+       "normal"
+      ]
+     ],
+     "features": [
+      "default"
+     ]
+    },
+    "shlex 2.0.1": {
+     "deps": [],
+     "features": [
+      "default",
+      "std"
+     ]
+    },
+    "syn 3.0.15": {
+     "deps": [
+      [
+       "proc-macro2",
+       "proc-macro2 1.0.113",
+       "normal"
+      ],
+      [
+       "quote",
+       "quote 1.0.47",
+       "normal"
+      ],
+      [
+       "unicode-ident",
+       "unicode-ident 1.0.27",
+       "normal"
+      ]
+     ],
+     "features": [
+      "clone-impls",
+      "default",
+      "derive",
+      "extra-traits",
+      "full",
+      "parsing",
+      "printing",
+      "proc-macro",
+      "visit-mut"
+     ]
+    },
+    "target-lexicon 0.13.6": {
+     "deps": [],
+     "features": [
+      "default"
+     ]
+    },
+    "unicode-ident 1.0.27": {
+     "deps": [],
+     "features": []
+    }
+   },
+   "host_triple": "aarch64-apple-darwin",
+   "target": {
+    "cfg-if 1.0.5": {
+     "deps": [],
+     "features": []
+    },
+    "getrandom 0.2.17": {
+     "deps": [
+      [
+       "cfg-if",
+       "cfg-if 1.0.5",
+       "normal"
+      ],
+      [
+       "libc",
+       "libc 0.2.192",
+       "normal"
+      ]
+     ],
+     "features": []
+    },
+    "itoa 1.0.19": {
+     "deps": [],
+     "features": []
+    },
+    "libc 0.2.192": {
+     "deps": [],
+     "features": [
+      "default",
+      "std"
+     ]
+    },
+    "memchr 2.8.4": {
+     "deps": [],
+     "features": [
+      "alloc",
+      "std"
+     ]
+    },
+    "once_cell 1.21.4": {
+     "deps": [],
+     "features": [
+      "alloc",
+      "default",
+      "race",
+      "std"
+     ]
+    },
+    "pyo3 0.30.1": {
+     "deps": [
+      [
+       "libc",
+       "libc 0.2.192",
+       "normal"
+      ],
+      [
+       "once_cell",
+       "once_cell 1.21.4",
+       "normal"
+      ],
+      [
+       "pyo3-build-config",
+       "pyo3-build-config 0.30.1",
+       "build"
+      ],
+      [
+       "pyo3-ffi",
+       "pyo3-ffi 0.30.1",
+       "normal"
+      ],
+      [
+       "pyo3-macros",
+       "pyo3-macros 0.30.1",
+       "normal"
+      ]
+     ],
+     "features": [
+      "abi3",
+      "abi3-py310",
+      "abi3-py311",
+      "abi3-py312",
+      "abi3-py313",
+      "abi3-py314",
+      "abi3-py315",
+      "abi3-py39",
+      "default",
+      "macros",
+      "pyo3-macros"
+     ]
+    },
+    "pyo3-ffi 0.30.1": {
+     "deps": [
+      [
+       "libc",
+       "libc 0.2.192",
+       "normal"
+      ],
+      [
+       "pyo3-build-config",
+       "pyo3-build-config 0.30.1",
+       "build"
+      ]
+     ],
+     "features": [
+      "abi3",
+      "abi3-py310",
+      "abi3-py311",
+      "abi3-py312",
+      "abi3-py313",
+      "abi3-py314",
+      "abi3-py315",
+      "abi3-py39",
+      "default"
+     ]
+    },
+    "ring 0.17.14": {
+     "deps": [
+      [
+       "cc",
+       "cc 1.16.0",
+       "build"
+      ],
+      [
+       "cfg-if",
+       "cfg-if 1.0.5",
+       "normal"
+      ],
+      [
+       "getrandom",
+       "getrandom 0.2.17",
+       "normal"
+      ],
+      [
+       "libc",
+       "libc 0.2.192",
+       "normal"
+      ],
+      [
+       "untrusted",
+       "untrusted 0.9.0",
+       "normal"
+      ]
+     ],
+     "features": [
+      "alloc",
+      "default",
+      "dev_urandom_fallback"
+     ]
+    },
+    "serde 1.0.230": {
+     "deps": [
+      [
+       "serde_core",
+       "serde_core 1.0.230",
+       "normal"
+      ],
+      [
+       "serde_derive",
+       "serde_derive 1.0.230",
+       "normal"
+      ]
+     ],
+     "features": [
+      "default",
+      "derive",
+      "serde_derive",
+      "std"
+     ]
+    },
+    "serde_core 1.0.230": {
+     "deps": [],
+     "features": [
+      "result",
+      "std"
+     ]
+    },
+    "serde_json 1.0.158": {
+     "deps": [
+      [
+       "itoa",
+       "itoa 1.0.19",
+       "normal"
+      ],
+      [
+       "memchr",
+       "memchr 2.8.4",
+       "normal"
+      ],
+      [
+       "serde_core",
+       "serde_core 1.0.230",
+       "normal"
+      ],
+      [
+       "zmij",
+       "zmij 1.0.23",
+       "normal"
+      ]
+     ],
+     "features": [
+      "default",
+      "std"
+     ]
+    },
+    "untrusted 0.9.0": {
+     "deps": [],
+     "features": []
+    },
+    "zmij 1.0.23": {
+     "deps": [],
+     "features": []
+    }
+   },
+   "target_triple": "aarch64-unknown-linux-gnu"
+  },
+  "aarch64-unknown-linux-gnu on x86_64-unknown-linux-gnu": {
+   "host": {
+    "cc 1.16.0": {
+     "deps": [
+      [
+       "find-msvc-tools",
+       "find-msvc-tools 0.1.18",
+       "normal"
+      ],
+      [
+       "shlex",
+       "shlex 2.0.1",
+       "normal"
+      ]
+     ],
+     "features": []
+    },
+    "find-msvc-tools 0.1.18": {
+     "deps": [],
+     "features": []
+    },
+    "heck 0.5.0": {
+     "deps": [],
+     "features": []
+    },
+    "proc-macro2 1.0.113": {
+     "deps": [
+      [
+       "unicode-ident",
+       "unicode-ident 1.0.27",
+       "normal"
+      ]
+     ],
+     "features": [
+      "proc-macro"
+     ]
+    },
+    "pyo3-build-config 0.30.1": {
+     "deps": [
+      [
+       "target-lexicon",
+       "target-lexicon 0.13.6",
+       "normal"
+      ]
+     ],
+     "features": [
+      "default"
+     ]
+    },
+    "pyo3-macros 0.30.1": {
+     "deps": [
+      [
+       "proc-macro2",
+       "proc-macro2 1.0.113",
+       "normal"
+      ],
+      [
+       "pyo3-macros-backend",
+       "pyo3-macros-backend 0.30.1",
+       "normal"
+      ],
+      [
+       "quote",
+       "quote 1.0.47",
+       "normal"
+      ],
+      [
+       "syn",
+       "syn 3.0.15",
+       "normal"
+      ]
+     ],
+     "features": []
+    },
+    "pyo3-macros-backend 0.30.1": {
+     "deps": [
+      [
+       "heck",
+       "heck 0.5.0",
+       "normal"
+      ],
+      [
+       "proc-macro2",
+       "proc-macro2 1.0.113",
+       "normal"
+      ],
+      [
+       "quote",
+       "quote 1.0.47",
+       "normal"
+      ],
+      [
+       "syn",
+       "syn 3.0.15",
+       "normal"
+      ]
+     ],
+     "features": []
+    },
+    "quote 1.0.47": {
+     "deps": [
+      [
+       "proc-macro2",
+       "proc-macro2 1.0.113",
+       "normal"
+      ]
+     ],
+     "features": [
+      "default",
+      "proc-macro"
+     ]
+    },
+    "serde_derive 1.0.230": {
+     "deps": [
+      [
+       "proc-macro2",
+       "proc-macro2 1.0.113",
+       "normal"
+      ],
+      [
+       "quote",
+       "quote 1.0.47",
+       "normal"
+      ],
+      [
+       "syn",
+       "syn 3.0.15",
+       "normal"
+      ]
+     ],
+     "features": [
+      "default"
+     ]
+    },
+    "shlex 2.0.1": {
+     "deps": [],
+     "features": [
+      "default",
+      "std"
+     ]
+    },
+    "syn 3.0.15": {
+     "deps": [
+      [
+       "proc-macro2",
+       "proc-macro2 1.0.113",
+       "normal"
+      ],
+      [
+       "quote",
+       "quote 1.0.47",
+       "normal"
+      ],
+      [
+       "unicode-ident",
+       "unicode-ident 1.0.27",
+       "normal"
+      ]
+     ],
+     "features": [
+      "clone-impls",
+      "default",
+      "derive",
+      "extra-traits",
+      "full",
+      "parsing",
+      "printing",
+      "proc-macro",
+      "visit-mut"
+     ]
+    },
+    "target-lexicon 0.13.6": {
+     "deps": [],
+     "features": [
+      "default"
+     ]
+    },
+    "unicode-ident 1.0.27": {
+     "deps": [],
+     "features": []
+    }
+   },
+   "host_triple": "x86_64-unknown-linux-gnu",
+   "target": {
+    "cfg-if 1.0.5": {
+     "deps": [],
+     "features": []
+    },
+    "getrandom 0.2.17": {
+     "deps": [
+      [
+       "cfg-if",
+       "cfg-if 1.0.5",
+       "normal"
+      ],
+      [
+       "libc",
+       "libc 0.2.192",
+       "normal"
+      ]
+     ],
+     "features": []
+    },
+    "itoa 1.0.19": {
+     "deps": [],
+     "features": []
+    },
+    "libc 0.2.192": {
+     "deps": [],
+     "features": [
+      "default",
+      "std"
+     ]
+    },
+    "memchr 2.8.4": {
+     "deps": [],
+     "features": [
+      "alloc",
+      "std"
+     ]
+    },
+    "once_cell 1.21.4": {
+     "deps": [],
+     "features": [
+      "alloc",
+      "default",
+      "race",
+      "std"
+     ]
+    },
+    "pyo3 0.30.1": {
+     "deps": [
+      [
+       "libc",
+       "libc 0.2.192",
+       "normal"
+      ],
+      [
+       "once_cell",
+       "once_cell 1.21.4",
+       "normal"
+      ],
+      [
+       "pyo3-build-config",
+       "pyo3-build-config 0.30.1",
+       "build"
+      ],
+      [
+       "pyo3-ffi",
+       "pyo3-ffi 0.30.1",
+       "normal"
+      ],
+      [
+       "pyo3-macros",
+       "pyo3-macros 0.30.1",
+       "normal"
+      ]
+     ],
+     "features": [
+      "abi3",
+      "abi3-py310",
+      "abi3-py311",
+      "abi3-py312",
+      "abi3-py313",
+      "abi3-py314",
+      "abi3-py315",
+      "abi3-py39",
+      "default",
+      "macros",
+      "pyo3-macros"
+     ]
+    },
+    "pyo3-ffi 0.30.1": {
+     "deps": [
+      [
+       "libc",
+       "libc 0.2.192",
+       "normal"
+      ],
+      [
+       "pyo3-build-config",
+       "pyo3-build-config 0.30.1",
+       "build"
+      ]
+     ],
+     "features": [
+      "abi3",
+      "abi3-py310",
+      "abi3-py311",
+      "abi3-py312",
+      "abi3-py313",
+      "abi3-py314",
+      "abi3-py315",
+      "abi3-py39",
+      "default"
+     ]
+    },
+    "ring 0.17.14": {
+     "deps": [
+      [
+       "cc",
+       "cc 1.16.0",
+       "build"
+      ],
+      [
+       "cfg-if",
+       "cfg-if 1.0.5",
+       "normal"
+      ],
+      [
+       "getrandom",
+       "getrandom 0.2.17",
+       "normal"
+      ],
+      [
+       "libc",
+       "libc 0.2.192",
+       "normal"
+      ],
+      [
+       "untrusted",
+       "untrusted 0.9.0",
+       "normal"
+      ]
+     ],
+     "features": [
+      "alloc",
+      "default",
+      "dev_urandom_fallback"
+     ]
+    },
+    "serde 1.0.230": {
+     "deps": [
+      [
+       "serde_core",
+       "serde_core 1.0.230",
+       "normal"
+      ],
+      [
+       "serde_derive",
+       "serde_derive 1.0.230",
+       "normal"
+      ]
+     ],
+     "features": [
+      "default",
+      "derive",
+      "serde_derive",
+      "std"
+     ]
+    },
+    "serde_core 1.0.230": {
+     "deps": [],
+     "features": [
+      "result",
+      "std"
+     ]
+    },
+    "serde_json 1.0.158": {
+     "deps": [
+      [
+       "itoa",
+       "itoa 1.0.19",
+       "normal"
+      ],
+      [
+       "memchr",
+       "memchr 2.8.4",
+       "normal"
+      ],
+      [
+       "serde_core",
+       "serde_core 1.0.230",
+       "normal"
+      ],
+      [
+       "zmij",
+       "zmij 1.0.23",
+       "normal"
+      ]
+     ],
+     "features": [
+      "default",
+      "std"
+     ]
+    },
+    "untrusted 0.9.0": {
+     "deps": [],
+     "features": []
+    },
+    "zmij 1.0.23": {
+     "deps": [],
+     "features": []
+    }
+   },
+   "target_triple": "aarch64-unknown-linux-gnu"
+  },
+  "x86_64-unknown-linux-gnu": {
+   "host": {
+    "cc 1.16.0": {
+     "deps": [
+      [
+       "find-msvc-tools",
+       "find-msvc-tools 0.1.18",
+       "normal"
+      ],
+      [
+       "shlex",
+       "shlex 2.0.1",
+       "normal"
+      ]
+     ],
+     "features": []
+    },
+    "find-msvc-tools 0.1.18": {
+     "deps": [],
+     "features": []
+    },
+    "heck 0.5.0": {
+     "deps": [],
+     "features": []
+    },
+    "proc-macro2 1.0.113": {
+     "deps": [
+      [
+       "unicode-ident",
+       "unicode-ident 1.0.27",
+       "normal"
+      ]
+     ],
+     "features": [
+      "proc-macro"
+     ]
+    },
+    "pyo3-build-config 0.30.1": {
+     "deps": [
+      [
+       "target-lexicon",
+       "target-lexicon 0.13.6",
+       "normal"
+      ]
+     ],
+     "features": [
+      "default"
+     ]
+    },
+    "pyo3-macros 0.30.1": {
+     "deps": [
+      [
+       "proc-macro2",
+       "proc-macro2 1.0.113",
+       "normal"
+      ],
+      [
+       "pyo3-macros-backend",
+       "pyo3-macros-backend 0.30.1",
+       "normal"
+      ],
+      [
+       "quote",
+       "quote 1.0.47",
+       "normal"
+      ],
+      [
+       "syn",
+       "syn 3.0.15",
+       "normal"
+      ]
+     ],
+     "features": []
+    },
+    "pyo3-macros-backend 0.30.1": {
+     "deps": [
+      [
+       "heck",
+       "heck 0.5.0",
+       "normal"
+      ],
+      [
+       "proc-macro2",
+       "proc-macro2 1.0.113",
+       "normal"
+      ],
+      [
+       "quote",
+       "quote 1.0.47",
+       "normal"
+      ],
+      [
+       "syn",
+       "syn 3.0.15",
+       "normal"
+      ]
+     ],
+     "features": []
+    },
+    "quote 1.0.47": {
+     "deps": [
+      [
+       "proc-macro2",
+       "proc-macro2 1.0.113",
+       "normal"
+      ]
+     ],
+     "features": [
+      "default",
+      "proc-macro"
+     ]
+    },
+    "serde_derive 1.0.230": {
+     "deps": [
+      [
+       "proc-macro2",
+       "proc-macro2 1.0.113",
+       "normal"
+      ],
+      [
+       "quote",
+       "quote 1.0.47",
+       "normal"
+      ],
+      [
+       "syn",
+       "syn 3.0.15",
+       "normal"
+      ]
+     ],
+     "features": [
+      "default"
+     ]
+    },
+    "shlex 2.0.1": {
+     "deps": [],
+     "features": [
+      "default",
+      "std"
+     ]
+    },
+    "syn 3.0.15": {
+     "deps": [
+      [
+       "proc-macro2",
+       "proc-macro2 1.0.113",
+       "normal"
+      ],
+      [
+       "quote",
+       "quote 1.0.47",
+       "normal"
+      ],
+      [
+       "unicode-ident",
+       "unicode-ident 1.0.27",
+       "normal"
+      ]
+     ],
+     "features": [
+      "clone-impls",
+      "default",
+      "derive",
+      "extra-traits",
+      "full",
+      "parsing",
+      "printing",
+      "proc-macro",
+      "visit-mut"
+     ]
+    },
+    "target-lexicon 0.13.6": {
+     "deps": [],
+     "features": [
+      "default"
+     ]
+    },
+    "unicode-ident 1.0.27": {
+     "deps": [],
+     "features": []
+    }
+   },
+   "host_triple": "x86_64-unknown-linux-gnu",
+   "target": {
+    "cfg-if 1.0.5": {
+     "deps": [],
+     "features": []
+    },
+    "getrandom 0.2.17": {
+     "deps": [
+      [
+       "cfg-if",
+       "cfg-if 1.0.5",
+       "normal"
+      ],
+      [
+       "libc",
+       "libc 0.2.192",
+       "normal"
+      ]
+     ],
+     "features": []
+    },
+    "itoa 1.0.19": {
+     "deps": [],
+     "features": []
+    },
+    "libc 0.2.192": {
+     "deps": [],
+     "features": [
+      "default",
+      "std"
+     ]
+    },
+    "memchr 2.8.4": {
+     "deps": [],
+     "features": [
+      "alloc",
+      "std"
+     ]
+    },
+    "once_cell 1.21.4": {
+     "deps": [],
+     "features": [
+      "alloc",
+      "default",
+      "race",
+      "std"
+     ]
+    },
+    "pyo3 0.30.1": {
+     "deps": [
+      [
+       "libc",
+       "libc 0.2.192",
+       "normal"
+      ],
+      [
+       "once_cell",
+       "once_cell 1.21.4",
+       "normal"
+      ],
+      [
+       "pyo3-build-config",
+       "pyo3-build-config 0.30.1",
+       "build"
+      ],
+      [
+       "pyo3-ffi",
+       "pyo3-ffi 0.30.1",
+       "normal"
+      ],
+      [
+       "pyo3-macros",
+       "pyo3-macros 0.30.1",
+       "normal"
+      ]
+     ],
+     "features": [
+      "abi3",
+      "abi3-py310",
+      "abi3-py311",
+      "abi3-py312",
+      "abi3-py313",
+      "abi3-py314",
+      "abi3-py315",
+      "abi3-py39",
+      "default",
+      "macros",
+      "pyo3-macros"
+     ]
+    },
+    "pyo3-ffi 0.30.1": {
+     "deps": [
+      [
+       "libc",
+       "libc 0.2.192",
+       "normal"
+      ],
+      [
+       "pyo3-build-config",
+       "pyo3-build-config 0.30.1",
+       "build"
+      ]
+     ],
+     "features": [
+      "abi3",
+      "abi3-py310",
+      "abi3-py311",
+      "abi3-py312",
+      "abi3-py313",
+      "abi3-py314",
+      "abi3-py315",
+      "abi3-py39",
+      "default"
+     ]
+    },
+    "ring 0.17.14": {
+     "deps": [
+      [
+       "cc",
+       "cc 1.16.0",
+       "build"
+      ],
+      [
+       "cfg-if",
+       "cfg-if 1.0.5",
+       "normal"
+      ],
+      [
+       "getrandom",
+       "getrandom 0.2.17",
+       "normal"
+      ],
+      [
+       "untrusted",
+       "untrusted 0.9.0",
+       "normal"
+      ]
+     ],
+     "features": [
+      "alloc",
+      "default",
+      "dev_urandom_fallback"
+     ]
+    },
+    "serde 1.0.230": {
+     "deps": [
+      [
+       "serde_core",
+       "serde_core 1.0.230",
+       "normal"
+      ],
+      [
+       "serde_derive",
+       "serde_derive 1.0.230",
+       "normal"
+      ]
+     ],
+     "features": [
+      "default",
+      "derive",
+      "serde_derive",
+      "std"
+     ]
+    },
+    "serde_core 1.0.230": {
+     "deps": [],
+     "features": [
+      "result",
+      "std"
+     ]
+    },
+    "serde_json 1.0.158": {
+     "deps": [
+      [
+       "itoa",
+       "itoa 1.0.19",
+       "normal"
+      ],
+      [
+       "memchr",
+       "memchr 2.8.4",
+       "normal"
+      ],
+      [
+       "serde_core",
+       "serde_core 1.0.230",
+       "normal"
+      ],
+      [
+       "zmij",
+       "zmij 1.0.23",
+       "normal"
+      ]
+     ],
+     "features": [
+      "default",
+      "std"
+     ]
+    },
+    "untrusted 0.9.0": {
+     "deps": [],
+     "features": []
+    },
+    "zmij 1.0.23": {
+     "deps": [],
+     "features": []
+    }
+   },
+   "target_triple": "x86_64-unknown-linux-gnu"
+  }
+ },
+ "python": {
+  "distributions": [
+   {
+    "dependencies": {},
+    "id": "idna 3.22",
+    "name": "idna",
+    "version": "3.22",
+    "wheels": {
+     "darwin-arm64": {
+      "filename": "idna-3.22-py3-none-any.whl",
+      "sha256": "31a31af1332d71003834bba75d6ace36b5c68932a27e803d745d3fb0e78988e4",
+      "url": "https://files.pythonhosted.org/packages/30/a7/caf58945e4b58d65a2e1600a58874c054186ed409c4ea39de423a0862dcb/idna-3.22-py3-none-any.whl"
+     },
+     "linux-x86_64": {
+      "filename": "idna-3.22-py3-none-any.whl",
+      "sha256": "31a31af1332d71003834bba75d6ace36b5c68932a27e803d745d3fb0e78988e4",
+      "url": "https://files.pythonhosted.org/packages/30/a7/caf58945e4b58d65a2e1600a58874c054186ed409c4ea39de423a0862dcb/idna-3.22-py3-none-any.whl"
+     }
+    }
+   }
+  ],
+  "environments": [
+   "darwin-arm64",
+   "linux-x86_64"
+  ],
+  "index": "https://pypi.org/simple/",
+  "python_version": "3.14.9",
+  "roots": [
+   {
+    "extras": [],
+    "id": "idna 3.22",
+    "marker": null,
+    "name": "idna",
+    "version": ">=3.7"
+   }
+  ]
+ },
+ "roots": [
+  {
+   "default_features": true,
+   "features": [
+    "abi3-py39"
+   ],
+   "id": "pyo3 0.30.1",
+   "kind": "normal",
+   "name": "pyo3",
+   "package": "pyo3",
+   "target": null,
+   "version": "0.30"
+  },
+  {
+   "default_features": true,
+   "features": [],
+   "id": "ring 0.17.14",
+   "kind": "normal",
+   "name": "ring",
+   "package": "ring",
+   "target": null,
+   "version": "0.17"
+  },
+  {
+   "default_features": true,
+   "features": [
+    "derive"
+   ],
+   "id": "serde 1.0.230",
+   "kind": "normal",
+   "name": "serde",
+   "package": "serde",
+   "target": null,
+   "version": "1.0"
+  },
+  {
+   "default_features": true,
+   "features": [],
+   "id": "serde_json 1.0.158",
+   "kind": "normal",
+   "name": "serde_json",
+   "package": "serde_json",
+   "target": null,
+   "version": "1"
+  }
+ ],
+ "rust_version": "1.99.1",
+ "schema": "dev-platform.dependencies-lock/v1"
+}

@@ -20,6 +20,8 @@ dependencies.toml:
 
     [platforms]
     targets = ["aarch64-apple-ios"]                     # beyond the profile's hosts and targets
+    python = "3.14"                                     # one of the profile's CPythons (ADR 0035)
+    node = "22"                                         # one of the profile's Node.js lines
 """
 
 from __future__ import annotations
@@ -87,11 +89,16 @@ class Declarations:
     crates: tuple[Declared, ...]
     extra_targets: tuple[str, ...]
     python: tuple = ()  # pydeps.DeclaredDist
+    python_version: str | None = None  # [platforms].python: the CPython line the project builds on
+    node_version: str | None = None  # [platforms].node: the Node.js line the project builds on
 
     def digest(self) -> str:
         body = {"crates": [c.canonical() for c in self.crates], "targets": sorted(self.extra_targets)}
         if self.python:
             body["python"] = [d.canonical() for d in self.python]
+        # a lock is resolved for one CPython: another selection is another lock
+        if self.python_version:
+            body["python_version"] = self.python_version
         return hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()
 
 
@@ -160,8 +167,18 @@ def parse_declarations(text: str, where: str = DECLARATIONS) -> Declarations:
             continue
         crates.append(Declared(name, package, req, tuple(feats), df, kind, target))
     plat = data.get("platforms") or {}
-    if set(plat) - {"targets"}:
-        errs.append(f"{where}: platforms: only `targets` is allowed")
+    if set(plat) - {"targets", "python", "node"}:
+        errs.append(f"{where}: platforms: only `targets`, `python` and `node` are allowed")
+    selected = {}
+    for key, pattern in (("python", r"3\.\d+"), ("node", r"\d+")):
+        value = plat.get(key)
+        if value is not None and not (isinstance(value, str) and re.fullmatch(pattern, value)):
+            errs.append(
+                f"{where}: platforms.{key} must be a version line the profile pins, such as "
+                + ('"3.14"' if key == "python" else '"22"')
+            )
+            value = None
+        selected[key] = value
     extra = plat.get("targets", [])
     if not (isinstance(extra, list) and all(isinstance(t, str) for t in extra)):
         errs.append(f"{where}: platforms.targets must be a list of target triples")
@@ -171,7 +188,9 @@ def parse_declarations(text: str, where: str = DECLARATIONS) -> Declarations:
             errs.append(f"{where}: platforms.targets: {t} is not an approved target triple")
     if errs:
         raise ConfigError(errs)
-    return Declarations(tuple(crates), tuple(sorted(set(extra))), tuple(python))
+    return Declarations(
+        tuple(crates), tuple(sorted(set(extra))), tuple(python), selected["python"], selected["node"]
+    )
 
 
 # ------------------------------------------------------------------------------------------------------ index

@@ -1705,7 +1705,7 @@ def deps_context(manifest: dict, profile: str) -> tuple[str | None, list[str], l
 
 def cmd_deps(args) -> int:
     """`deps lock|update` resolve without Cargo and write only with --write; `deps verify` checks offline."""
-    from dev_platform import bazel_launch, deps, locations
+    from dev_platform import bazel_launch, bazelconf, deps, locations
 
     project = args.project.resolve()
     manifest = running_manifest(args.manifest)
@@ -1713,8 +1713,10 @@ def cmd_deps(args) -> int:
     if not profile or profile not in manifest["profiles"]:
         raise ConfigError([f"no usable profile ({profile!r}): pass --profile or set [platform].profile"])
     rust, targets, hosts = deps_context(manifest, profile)
-    python = (manifest["profiles"][profile]["tools"].get("python") or {}).get("version")
     decl = deps.read_declarations(project)
+    python = (bazelconf.select_python(manifest["profiles"][profile], decl.python_version) or {}).get(
+        "version"
+    )
     if decl.crates and rust is None:
         raise ConfigError([f"profile {profile!r} has no Rust toolchain: crates cannot be declared"])
     previous = deps.read_lock(project)

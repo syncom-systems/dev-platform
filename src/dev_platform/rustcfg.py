@@ -44,6 +44,9 @@ TARGETS: dict[str, tuple[set[str], dict[str, set[str]]]] = {
     "x86_64-unknown-linux-gnu": _cfg(
         "x86_64", "linux", "unix", "gnu", "unknown", "64", features=("fxsr", "sse", "sse2")
     ),
+    "aarch64-unknown-linux-gnu": _cfg(
+        "aarch64", "linux", "unix", "gnu", "unknown", "64", atomics=(*_ATOMIC64, "128"), features=("neon",)
+    ),
     "aarch64-unknown-none-softfloat": _cfg(
         "aarch64",
         "none",

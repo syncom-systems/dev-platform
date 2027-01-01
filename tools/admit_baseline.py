@@ -43,7 +43,19 @@ VERSIONS = {
     "rules_python": "2.4.5",
     "ruff": "0.17.2",
     "edition": "2024",
+    # ADR 0035: the modules of the Linux targets, Node.js and images
+    "hermetic_cc_toolchain": "4.3.0",
+    "zig": "0.15.2",  # the zig hermetic_cc_toolchain 4.3.0 pins (toolchain/private/zig_sdk.bzl)
+    "aspect_rules_js": "3.6.1",
+    "rules_nodejs": "6.7.7",
+    "rules_oci": "2.3.5",
 }
+# Further CPython lines a profile pins beside its default (ADR 0035 decision 3): line -> (version, build)
+PYTHON_LINES = {"3.14": ("3.14.9", "20261021")}
+# Node.js lines (ADR 0035 decision 3), from nodejs.org's SHASUMS256.txt of each release, and the default line
+NODE = {"20": "20.20.2", "22": "22.24.0", "24": "24.24.0", "26": "26.15.1"}
+NODE_DEFAULT = "24"
+NODE_ARCHIVES = {"darwin-arm64": "darwin-arm64.tar.gz", "linux-x86_64": "linux-x64.tar.xz"}
 PLATFORMS = {
     "darwin-arm64": {"triple": "aarch64-apple-darwin", "bazel": "darwin-arm64", "bazelisk": "darwin-arm64"},
     "linux-x86_64": {
@@ -74,7 +86,11 @@ PROFILES = {
     "rust-python-ty-aarch64-none-bazel-9.3": (("rust", "python"), "rust-python-ty-bazel-9.3"),
     "rust-python-ty-mobile-bazel-9.3": (("rust", "python"), "rust-python-ty-bazel-9.3"),
     "rust-aarch64-none-verify-bazel-9.3": (("rust",), "rust-bazel-9.3"),
+    # ADR 0035 decision 2: everything a polyglot project builds with, in one profile
+    "rust-python-node-verify-bazel-9.3": (("rust", "python", "node", "oci"), "rust-python-ty-bazel-9.3"),
 }
+# Profiles that pin further CPython lines
+PYTHON_LINE_PROFILES = {"rust-python-node-verify-bazel-9.3"}
 # Additional Rust target triples a profile cross-compiles for (the host-installed toolchain is unchanged: the
 # target's rust-std is pinned for Bazel only).
 TARGETS = {
@@ -87,7 +103,10 @@ TARGETS = {
         "aarch64-linux-android",
         "x86_64-linux-android",
     ],
+    "rust-python-node-verify-bazel-9.3": ["aarch64-unknown-linux-gnu", "x86_64-unknown-linux-gnu"],
 }
+# Targets whose C toolchain is zig (bazelconf.TARGETS)
+ZIG_TARGETS = {"aarch64-unknown-linux-gnu", "x86_64-unknown-linux-gnu"}
 # The Android NDK of profiles with Android targets (ADR 0029 decision 7). Google's repository index publishes each
 # archive's url and SHA-1; the SHA-256 Bazel verifies was measured once by downloading the archive and checking it
 # against that SHA-1 (admission re-checks the url and SHA-1 against the index every time).
@@ -104,7 +123,7 @@ NDK = {
 # the tool that needs it, and its purpose is stated.
 KANI = {"version": "0.68.0", "nightly": "2026-08-21"}
 KANI_TRIPLES = {"darwin-arm64": "aarch64-apple-darwin", "linux-x86_64": "x86_64-unknown-linux-gnu"}
-VERIFY_PROFILES = {"rust-aarch64-none-verify-bazel-9.3"}
+VERIFY_PROFILES = {"rust-aarch64-none-verify-bazel-9.3", "rust-python-node-verify-bazel-9.3"}
 # TLA+: TLC (tla2tools; v1.7.4 publishes no digest, so admission measures the jar), Apalache (GitHub's asset
 # digest) and the JDK that runs both (Adoptium's published checksums for the exact release)
 TLA = {"version": "1.7.4", "apalache": "0.62.3", "jdk": "jdk-21.0.13.1+2"}
@@ -429,6 +448,22 @@ def python_sources(version: str, build: str) -> dict[str, dict]:
     return out
 
 
+def node_sources(version: str) -> dict[str, dict]:
+    """Per platform key: the Node.js archive and its sha256 from the release's SHASUMS256.txt."""
+    base = f"https://nodejs.org/dist/v{version}"
+    sums = {}
+    for line in get(f"{base}/SHASUMS256.txt").decode().splitlines():
+        h, _, name = line.partition("  ")
+        sums[name.strip()] = h
+    out = {}
+    for key, suffix in NODE_ARCHIVES.items():
+        name = f"node-v{version}-{suffix}"
+        if name not in sums:
+            raise SystemExit(f"node {version}: {name} is not published")
+        out[key] = {"url": f"{base}/{name}", "sha256": sums[name], "strip_prefix": name.split(".tar.")[0]}
+    return out
+
+
 def ruff_sources_and_binary(version: str) -> tuple[dict[str, dict], dict[str, str]]:
     """Archive pins from the release's checksum files; the executable's own sha256 (its closure) from the archive."""
     base = f"https://github.com/astral-sh/ruff/releases/download/{version}"
@@ -488,7 +523,17 @@ def build(prior: dict, measures: dict) -> dict:
     py = python_sources(v["python"], v["python_build"])
     ruff_src, ruff_bin = ruff_sources_and_binary(v["ruff"])
     bz, bl = bazel_pins(v["bazel"], v["bazelisk"])
-    mods = {n: module_pin(n, v[n]) for n in ("rules_rust", "rules_python")}
+    mods = {
+        n: module_pin(n, v[n])
+        for n in (
+            "rules_rust",
+            "rules_python",
+            "hermetic_cc_toolchain",
+            "aspect_rules_js",
+            "rules_nodejs",
+            "rules_oci",
+        )
+    }
     old = prior.get("profiles", {})
 
     def prev(profile: str, tool: str) -> dict:
@@ -522,6 +567,15 @@ def build(prior: dict, measures: dict) -> dict:
                     "bazel_managed": True,
                     "purl": f"pkg:generic/rust-std@{rv}?target={triple}",
                     "source": target_std(rv, triple),
+                }
+            if ZIG_TARGETS & set(TARGETS.get(profile, ())):
+                t["zig-cc"] = {
+                    "version": v["zig"],
+                    "bazel_managed": True,
+                    "purpose": "the C toolchain that links the Linux targets on a host that cannot link them "
+                    "natively; its zig archives are pinned by sha256 in the hermetic_cc_toolchain source",
+                    "integrity": [mods["hermetic_cc_toolchain"]],
+                    "purl": f"pkg:generic/zig@{v['zig']}",
                 }
             if profile in NDK_PROFILES:
                 version = NDK["package"].split(";")[1]
@@ -654,6 +708,35 @@ def build(prior: dict, measures: dict) -> dict:
                     "bazel_managed": True,
                     "purl": f"pkg:pypi/{name}@{locked[name]}",
                 }
+            if profile in PYTHON_LINE_PROFILES:
+                for line, (version, pbuild) in sorted(PYTHON_LINES.items()):
+                    t[f"python-{line}"] = {
+                        "version": version,
+                        "bazel_managed": True,
+                        "purl": f"pkg:generic/cpython@{version}",
+                        "source": python_sources(version, pbuild),
+                    }
+        if "node" in langs:
+            t["rules-js"] = {
+                "version": v["aspect_rules_js"],
+                "bazel_managed": True,
+                "integrity": [mods["aspect_rules_js"], mods["rules_nodejs"]],
+                "purl": f"pkg:github/aspect-build/rules_js@v{v['aspect_rules_js']}",
+            }
+            for line, version in sorted(NODE.items()):
+                t[f"node-{line}"] = {
+                    "version": version,
+                    "bazel_managed": True,
+                    "purl": f"pkg:generic/node@{version}",
+                    "source": node_sources(version),
+                }
+        if "oci" in langs:
+            t["rules-oci"] = {
+                "version": v["rules_oci"],
+                "bazel_managed": True,
+                "integrity": [mods["rules_oci"]],
+                "purl": f"pkg:github/bazel-contrib/rules_oci@v{v['rules_oci']}",
+            }
         return dict(sorted(t.items()))
 
     profiles = {}
@@ -665,6 +748,8 @@ def build(prior: dict, measures: dict) -> dict:
             bazel["xcode"] = XCODE[name]
         if name in NDK_PROFILES:
             bazel["android_api"] = NDK["api"]
+        if "node" in langs:
+            bazel["node"] = NODE_DEFAULT
         profiles[name] = {"tools": tools_for(name, langs), "bazel": bazel}
     return profiles
 

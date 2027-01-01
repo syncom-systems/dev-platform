@@ -1,0 +1,14 @@
+module(name = "polyglot_fixture", version = "0.1.0")
+
+# The platform supplies these modules, verified, from outside this repository (ADR 0028, ADR 0035): the
+# declared versions are the ones the pinned release carries.
+bazel_dep(name = "rules_rust", version = "0.74.0")
+bazel_dep(name = "rules_python", version = "2.4.5")
+
+crates = use_extension("@rules_rust//dev_platform:crates.bzl", "crates")
+crates.from_lock(lock = "//:dependencies.lock")
+use_repo(crates, "crates")
+
+pypi = use_extension("@rules_python//dev_platform:pypi.bzl", "pypi")
+pypi.from_lock(lock = "//:dependencies.lock")
+use_repo(pypi, "pypi")

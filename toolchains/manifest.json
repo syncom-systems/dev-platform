@@ -3043,6 +3043,1128 @@
           "aarch64-unknown-none-softfloat"
         ]
       }
+    },
+    "rust-python-node-verify-bazel-9.3": {
+      "tools": {
+        "aeneas": {
+          "version": "nightly-2026.12.25-e70d34e",
+          "bazel_managed": true,
+          "purl": "pkg:github/AeneasVerif/aeneas@nightly-2026.12.25-e70d34e",
+          "source": {
+            "darwin-arm64": {
+              "url": "https://github.com/AeneasVerif/aeneas/releases/download/nightly-2026.12.25-e70d34e/aeneas-macos-aarch64.tar.gz",
+              "sha256": "ff66c7d239dcc0f224def3f9267b0dc4615e5a9de505a9350c931e7f30bca79c",
+              "strip_prefix": ""
+            },
+            "linux-x86_64": {
+              "url": "https://github.com/AeneasVerif/aeneas/releases/download/nightly-2026.12.25-e70d34e/aeneas-linux-x86_64.tar.gz",
+              "sha256": "502229a28cd1fe4fc271c33c68d1ef92234e277473235d4925d3a2143160bb6a",
+              "strip_prefix": ""
+            }
+          }
+        },
+        "apalache": {
+          "version": "0.62.3",
+          "bazel_managed": true,
+          "purl": "pkg:github/apalache-mc/apalache@v0.62.3",
+          "source": {
+            "darwin-arm64": {
+              "url": "https://github.com/apalache-mc/apalache/releases/download/v0.62.3/apalache-0.62.3.tgz",
+              "sha256": "14482cc91a3184cf5612d304a245c25126c01cf7ef0a8fe9d56bcf174167850e",
+              "strip_prefix": "apalache-0.62.3"
+            },
+            "linux-x86_64": {
+              "url": "https://github.com/apalache-mc/apalache/releases/download/v0.62.3/apalache-0.62.3.tgz",
+              "sha256": "14482cc91a3184cf5612d304a245c25126c01cf7ef0a8fe9d56bcf174167850e",
+              "strip_prefix": "apalache-0.62.3"
+            }
+          }
+        },
+        "bazel": {
+          "version": "9.3.1",
+          "bazel_managed": true,
+          "launcher": "bazelisk",
+          "binary_sha256": {
+            "darwin-arm64": "19c4958626e0e3a564a61c2e85eeaab97b550a30632b82341191aa61ed0ccc1b",
+            "linux-x86_64": "7f775b54bbec487efaf0f49ccda1d2ed02cd34f582edfdd6aeeec76e39ef585c"
+          },
+          "purl": "pkg:github/bazelbuild/bazel@9.3.1"
+        },
+        "bazelisk": {
+          "version": "1.30.0",
+          "executable": "bazel",
+          "purl": "pkg:github/bazelbuild/bazelisk@v1.30.0",
+          "closure": {
+            "kind": "file",
+            "sha256": {
+              "darwin-arm64": "555d2ff912ccd336d0060bdb5251ef2f62629c6f8fbadb59005a45d5625793ec",
+              "linux-x86_64": "a248ae2b2b62b5baebb748f6fba7203bff1a27e5d01b55399a8406744cb539e8"
+            },
+            "system_libs": [
+              "/usr/lib/",
+              "/System/Library/",
+              "ld-linux-x86-64.so.2",
+              "libc.so.6",
+              "libdl.so.2",
+              "libm.so.6",
+              "libpthread.so.0",
+              "librt.so.1",
+              "libutil.so.1",
+              "libgcc_s.so.1"
+            ]
+          },
+          "source": {
+            "darwin-arm64": {
+              "url": "https://github.com/bazelbuild/bazelisk/releases/download/v1.30.0/bazelisk-darwin-arm64",
+              "sha256": "555d2ff912ccd336d0060bdb5251ef2f62629c6f8fbadb59005a45d5625793ec",
+              "type": "binary",
+              "as": "bazel"
+            },
+            "linux-x86_64": {
+              "url": "https://github.com/bazelbuild/bazelisk/releases/download/v1.30.0/bazelisk-linux-amd64",
+              "sha256": "a248ae2b2b62b5baebb748f6fba7203bff1a27e5d01b55399a8406744cb539e8",
+              "type": "binary",
+              "as": "bazel"
+            }
+          }
+        },
+        "charon": {
+          "version": "nightly-2026.12.16",
+          "bazel_managed": true,
+          "purl": "pkg:github/AeneasVerif/charon@nightly-2026.12.16",
+          "source": {
+            "darwin-arm64": {
+              "url": "https://github.com/AeneasVerif/charon/releases/download/nightly-2026.12.16/charon-macos-aarch64.tar.gz",
+              "sha256": "9f478cf26bf9d0c30accc354563135a60142fe570b232a6e0e84c94ab208a59a",
+              "strip_prefix": ""
+            },
+            "linux-x86_64": {
+              "url": "https://github.com/AeneasVerif/charon/releases/download/nightly-2026.12.16/charon-linux-x86_64.tar.gz",
+              "sha256": "7e6693221397fb00bfa61dd5759e4c299acd62f636442a21ee9b9ca530d4bd3e",
+              "strip_prefix": ""
+            }
+          }
+        },
+        "coverage": {
+          "version": "7.17.0",
+          "bazel_managed": true,
+          "purl": "pkg:pypi/coverage@7.17.0"
+        },
+        "jdk": {
+          "version": "21.0.13.1+2",
+          "bazel_managed": true,
+          "purpose": "the Java runtime of TLC and Apalache; used only by them",
+          "purl": "pkg:generic/temurin@21.0.13.1+2",
+          "source": {
+            "darwin-arm64": {
+              "url": "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-jdk_aarch64_mac_hotspot_21.0.13.1_2.tar.gz",
+              "sha256": "48067f2b7c958ed104a9d8a5749be7d25220b0a356b4d2d1bcfaab3e16ad0b14",
+              "strip_prefix": "jdk-21.0.13.1+2/Contents/Home"
+            },
+            "linux-x86_64": {
+              "url": "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-jdk_x64_linux_hotspot_21.0.13.1_2.tar.gz",
+              "sha256": "bb8a93f9ae6e7a693b2b721e85dbeff26ae1a77447985a8d7afcdd9c7cf6222e",
+              "strip_prefix": "jdk-21.0.13.1+2"
+            }
+          }
+        },
+        "kani": {
+          "version": "0.68.0",
+          "bazel_managed": true,
+          "purl": "pkg:github/model-checking/kani@kani-0.68.0",
+          "source": {
+            "darwin-arm64": {
+              "url": "https://github.com/model-checking/kani/releases/download/kani-0.68.0/kani-0.68.0-aarch64-apple-darwin.tar.gz",
+              "sha256": "a5d39a5d5e748253a553aa62f295c6c397287927a28e5e32691d7ff2eda0c398",
+              "strip_prefix": "kani-0.68.0"
+            },
+            "linux-x86_64": {
+              "url": "https://github.com/model-checking/kani/releases/download/kani-0.68.0/kani-0.68.0-x86_64-unknown-linux-gnu.tar.gz",
+              "sha256": "32e2b484d73ede0bbf64a2cf0879c4259422497d8aec4ee67d448de9ae7843d3",
+              "strip_prefix": "kani-0.68.0"
+            }
+          }
+        },
+        "lean": {
+          "version": "4.37.1",
+          "bazel_managed": true,
+          "purl": "pkg:github/leanprover/lean4@v4.37.1",
+          "source": {
+            "darwin-arm64": {
+              "url": "https://github.com/leanprover/lean4/releases/download/v4.37.1/lean-4.37.1-darwin_aarch64.tar.zst",
+              "sha256": "0df6123af7fc756bd9f5688afebf700f1bf6412d997e581b27e341afb45c8a75",
+              "strip_prefix": "lean-4.37.1-darwin_aarch64"
+            },
+            "linux-x86_64": {
+              "url": "https://github.com/leanprover/lean4/releases/download/v4.37.1/lean-4.37.1-linux.tar.zst",
+              "sha256": "dd354d8f12414de3ca9c53290c70c38f4272bd6d6c9b659da24fd3438873bea1",
+              "strip_prefix": "lean-4.37.1-linux"
+            }
+          }
+        },
+        "leanpkg-aeneas": {
+          "version": "5a1b6eb7abc8",
+          "revision": "5a1b6eb7abc81e3ec82724c23a4b027d5b7c0a91",
+          "bazel_managed": true,
+          "lean": "4.37.1",
+          "lean_package": "aeneas",
+          "lean_libs": [
+            "Aeneas",
+            "AeneasMeta"
+          ],
+          "lean_deps": [
+            "leanpkg-mathlib",
+            "leanpkg-batteries"
+          ],
+          "lean_options": [],
+          "purl": "pkg:github/AeneasVerif/aeneas@5a1b6eb7abc81e3ec82724c23a4b027d5b7c0a91",
+          "source": {
+            "darwin-arm64": {
+              "url": "https://codeload.github.com/AeneasVerif/aeneas/tar.gz/5a1b6eb7abc81e3ec82724c23a4b027d5b7c0a91",
+              "sha256": "7cacd04d9a02e4cefacb074e24e327dbda921d7a83f7665f371d16b4cb204721",
+              "strip_prefix": "aeneas-5a1b6eb7abc81e3ec82724c23a4b027d5b7c0a91/backends/lean",
+              "retain": {
+                "license": "Apache-2.0",
+                "license_file": "LICENSE.md",
+                "release": "0.25.0"
+              }
+            },
+            "linux-x86_64": {
+              "url": "https://codeload.github.com/AeneasVerif/aeneas/tar.gz/5a1b6eb7abc81e3ec82724c23a4b027d5b7c0a91",
+              "sha256": "7cacd04d9a02e4cefacb074e24e327dbda921d7a83f7665f371d16b4cb204721",
+              "strip_prefix": "aeneas-5a1b6eb7abc81e3ec82724c23a4b027d5b7c0a91/backends/lean",
+              "retain": {
+                "license": "Apache-2.0",
+                "license_file": "LICENSE.md",
+                "release": "0.25.0"
+              }
+            }
+          },
+          "aeneas": "nightly-2026.12.25-e70d34e",
+          "aeneas_difference": "The library is of the next commit, 5a1b6eb7 (Update to Lean v4.37.1). Outside the Lean files that commit adds one name to the names Aeneas escapes, assertInstancesCommuteLiftImpl: a Rust item of that name gives a model that Lean refuses."
+        },
+        "leanpkg-aesop": {
+          "version": "ca855b22e68c",
+          "revision": "ca855b22e68cfea2e5c1c10cc7df40ed293e1cc2",
+          "bazel_managed": true,
+          "lean": "4.37.1",
+          "lean_package": "aesop",
+          "lean_libs": [
+            "Aesop"
+          ],
+          "lean_deps": [
+            "leanpkg-batteries"
+          ],
+          "lean_options": [],
+          "purl": "pkg:github/leanprover-community/aesop@ca855b22e68cfea2e5c1c10cc7df40ed293e1cc2",
+          "source": {
+            "darwin-arm64": {
+              "url": "https://codeload.github.com/leanprover-community/aesop/tar.gz/ca855b22e68cfea2e5c1c10cc7df40ed293e1cc2",
+              "sha256": "1b45e193bc9fe6187d0d1e6a109e0e08fac24e4c5267502909a17ce28616c4f9",
+              "strip_prefix": "aesop-ca855b22e68cfea2e5c1c10cc7df40ed293e1cc2",
+              "retain": {
+                "license": "Apache-2.0",
+                "license_file": "LICENSE",
+                "release": "0.25.0"
+              }
+            },
+            "linux-x86_64": {
+              "url": "https://codeload.github.com/leanprover-community/aesop/tar.gz/ca855b22e68cfea2e5c1c10cc7df40ed293e1cc2",
+              "sha256": "1b45e193bc9fe6187d0d1e6a109e0e08fac24e4c5267502909a17ce28616c4f9",
+              "strip_prefix": "aesop-ca855b22e68cfea2e5c1c10cc7df40ed293e1cc2",
+              "retain": {
+                "license": "Apache-2.0",
+                "license_file": "LICENSE",
+                "release": "0.25.0"
+              }
+            }
+          }
+        },
+        "leanpkg-batteries": {
+          "version": "18769424d1fb",
+          "revision": "18769424d1fbdc9c879be31a1c59d2f3aa5622b1",
+          "bazel_managed": true,
+          "lean": "4.37.1",
+          "lean_package": "batteries",
+          "lean_libs": [
+            "Batteries"
+          ],
+          "lean_deps": [],
+          "lean_options": [],
+          "purl": "pkg:github/leanprover-community/batteries@18769424d1fbdc9c879be31a1c59d2f3aa5622b1",
+          "source": {
+            "darwin-arm64": {
+              "url": "https://codeload.github.com/leanprover-community/batteries/tar.gz/18769424d1fbdc9c879be31a1c59d2f3aa5622b1",
+              "sha256": "86e01592294b3700f6c35155ad08c8ac79f52f4c93c46cb5d34326862c6d6a7b",
+              "strip_prefix": "batteries-18769424d1fbdc9c879be31a1c59d2f3aa5622b1",
+              "retain": {
+                "license": "Apache-2.0",
+                "license_file": "LICENSE",
+                "release": "0.25.0"
+              }
+            },
+            "linux-x86_64": {
+              "url": "https://codeload.github.com/leanprover-community/batteries/tar.gz/18769424d1fbdc9c879be31a1c59d2f3aa5622b1",
+              "sha256": "86e01592294b3700f6c35155ad08c8ac79f52f4c93c46cb5d34326862c6d6a7b",
+              "strip_prefix": "batteries-18769424d1fbdc9c879be31a1c59d2f3aa5622b1",
+              "retain": {
+                "license": "Apache-2.0",
+                "license_file": "LICENSE",
+                "release": "0.25.0"
+              }
+            }
+          }
+        },
+        "leanpkg-importgraph": {
+          "version": "f0ec96a5dd1e",
+          "revision": "f0ec96a5dd1e6b3bc30b24b8d4a8654f44400fb4",
+          "bazel_managed": true,
+          "lean": "4.37.1",
+          "lean_package": "importGraph",
+          "lean_libs": [
+            "ImportGraph",
+            "ImportGraphLake"
+          ],
+          "lean_deps": [],
+          "lean_options": [],
+          "purl": "pkg:github/leanprover-community/import-graph@f0ec96a5dd1e6b3bc30b24b8d4a8654f44400fb4",
+          "source": {
+            "darwin-arm64": {
+              "url": "https://codeload.github.com/leanprover-community/import-graph/tar.gz/f0ec96a5dd1e6b3bc30b24b8d4a8654f44400fb4",
+              "sha256": "d7e7556d08911778480d7ce8d142c83ffdcc21d28576a73da14a1530975731be",
+              "strip_prefix": "import-graph-f0ec96a5dd1e6b3bc30b24b8d4a8654f44400fb4",
+              "retain": {
+                "license": "Apache-2.0",
+                "license_file": "LICENSE",
+                "release": "0.25.0"
+              }
+            },
+            "linux-x86_64": {
+              "url": "https://codeload.github.com/leanprover-community/import-graph/tar.gz/f0ec96a5dd1e6b3bc30b24b8d4a8654f44400fb4",
+              "sha256": "d7e7556d08911778480d7ce8d142c83ffdcc21d28576a73da14a1530975731be",
+              "strip_prefix": "import-graph-f0ec96a5dd1e6b3bc30b24b8d4a8654f44400fb4",
+              "retain": {
+                "license": "Apache-2.0",
+                "license_file": "LICENSE",
+                "release": "0.25.0"
+              }
+            }
+          }
+        },
+        "leanpkg-leansearchclient": {
+          "version": "bb1df0f7eae8",
+          "revision": "bb1df0f7eae8bd95584b37b5f6bd33c6440d2e3c",
+          "bazel_managed": true,
+          "lean": "4.37.1",
+          "lean_package": "LeanSearchClient",
+          "lean_libs": [
+            "LeanSearchClient"
+          ],
+          "lean_deps": [],
+          "lean_options": [],
+          "purl": "pkg:github/leanprover-community/LeanSearchClient@bb1df0f7eae8bd95584b37b5f6bd33c6440d2e3c",
+          "source": {
+            "darwin-arm64": {
+              "url": "https://codeload.github.com/leanprover-community/LeanSearchClient/tar.gz/bb1df0f7eae8bd95584b37b5f6bd33c6440d2e3c",
+              "sha256": "bf8b884639e4da7e26824e27f74bfefa0192c9ca21a8ff8e26997af0cc4d391b",
+              "strip_prefix": "LeanSearchClient-bb1df0f7eae8bd95584b37b5f6bd33c6440d2e3c",
+              "retain": {
+                "license": "Apache-2.0",
+                "license_file": "LICENSE",
+                "release": "0.25.0"
+              }
+            },
+            "linux-x86_64": {
+              "url": "https://codeload.github.com/leanprover-community/LeanSearchClient/tar.gz/bb1df0f7eae8bd95584b37b5f6bd33c6440d2e3c",
+              "sha256": "bf8b884639e4da7e26824e27f74bfefa0192c9ca21a8ff8e26997af0cc4d391b",
+              "strip_prefix": "LeanSearchClient-bb1df0f7eae8bd95584b37b5f6bd33c6440d2e3c",
+              "retain": {
+                "license": "Apache-2.0",
+                "license_file": "LICENSE",
+                "release": "0.25.0"
+              }
+            }
+          }
+        },
+        "leanpkg-mathlib": {
+          "version": "v4.37.1",
+          "revision": "58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+          "bazel_managed": true,
+          "lean": "4.37.1",
+          "lean_package": "mathlib",
+          "lean_libs": [
+            "Mathlib"
+          ],
+          "lean_deps": [
+            "leanpkg-batteries",
+            "leanpkg-qq",
+            "leanpkg-aesop",
+            "leanpkg-plausible",
+            "leanpkg-proofwidgets",
+            "leanpkg-leansearchclient",
+            "leanpkg-importgraph"
+          ],
+          "lean_options": [
+            "autoImplicit=false",
+            "maxSynthPendingDepth=3",
+            "pp.unicode.fun=true"
+          ],
+          "purl": "pkg:github/leanprover-community/mathlib4@58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+          "source": {
+            "darwin-arm64": {
+              "url": "https://codeload.github.com/leanprover-community/mathlib4/tar.gz/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+              "sha256": "6934b4a6f870518678bfad3f3e31ad2c503ae27046b30e0ef27716bac869b3aa",
+              "strip_prefix": "mathlib4-58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+              "retain": {
+                "license": "Apache-2.0",
+                "license_file": "LICENSE",
+                "release": "0.25.0"
+              }
+            },
+            "linux-x86_64": {
+              "url": "https://codeload.github.com/leanprover-community/mathlib4/tar.gz/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+              "sha256": "6934b4a6f870518678bfad3f3e31ad2c503ae27046b30e0ef27716bac869b3aa",
+              "strip_prefix": "mathlib4-58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+              "retain": {
+                "license": "Apache-2.0",
+                "license_file": "LICENSE",
+                "release": "0.25.0"
+              }
+            }
+          }
+        },
+        "leanpkg-plausible": {
+          "version": "a8bf4891aaf6",
+          "revision": "a8bf4891aaf66ddc65658bd750547a9bf92d24e9",
+          "bazel_managed": true,
+          "lean": "4.37.1",
+          "lean_package": "plausible",
+          "lean_libs": [
+            "Plausible"
+          ],
+          "lean_deps": [],
+          "lean_options": [],
+          "purl": "pkg:github/leanprover-community/plausible@a8bf4891aaf66ddc65658bd750547a9bf92d24e9",
+          "source": {
+            "darwin-arm64": {
+              "url": "https://codeload.github.com/leanprover-community/plausible/tar.gz/a8bf4891aaf66ddc65658bd750547a9bf92d24e9",
+              "sha256": "480b62979b1c22db75e4fe603cdc41e62d8ca648a8f0a52d1463e6bfcaba515c",
+              "strip_prefix": "plausible-a8bf4891aaf66ddc65658bd750547a9bf92d24e9",
+              "retain": {
+                "license": "Apache-2.0",
+                "license_file": "LICENSE",
+                "release": "0.25.0"
+              }
+            },
+            "linux-x86_64": {
+              "url": "https://codeload.github.com/leanprover-community/plausible/tar.gz/a8bf4891aaf66ddc65658bd750547a9bf92d24e9",
+              "sha256": "480b62979b1c22db75e4fe603cdc41e62d8ca648a8f0a52d1463e6bfcaba515c",
+              "strip_prefix": "plausible-a8bf4891aaf66ddc65658bd750547a9bf92d24e9",
+              "retain": {
+                "license": "Apache-2.0",
+                "license_file": "LICENSE",
+                "release": "0.25.0"
+              }
+            }
+          }
+        },
+        "leanpkg-proofwidgets": {
+          "version": "v0.0.123",
+          "revision": "b73b2425e20b658d63cd5ae2ed30be6348834470",
+          "bazel_managed": true,
+          "lean": "4.37.1",
+          "lean_package": "proofwidgets",
+          "lean_libs": [
+            "ProofWidgets"
+          ],
+          "lean_deps": [],
+          "lean_options": [],
+          "purl": "pkg:github/leanprover-community/ProofWidgets4@b73b2425e20b658d63cd5ae2ed30be6348834470",
+          "source": {
+            "darwin-arm64": {
+              "url": "https://codeload.github.com/leanprover-community/ProofWidgets4/tar.gz/b73b2425e20b658d63cd5ae2ed30be6348834470",
+              "sha256": "cf0054d56581cc4c800e21b1b3835566d3d3ca371404eaf73d378882838f7ecc",
+              "strip_prefix": "ProofWidgets4-b73b2425e20b658d63cd5ae2ed30be6348834470",
+              "retain": {
+                "license": "Apache-2.0",
+                "license_file": "LICENSE",
+                "release": "0.25.0"
+              }
+            },
+            "linux-x86_64": {
+              "url": "https://codeload.github.com/leanprover-community/ProofWidgets4/tar.gz/b73b2425e20b658d63cd5ae2ed30be6348834470",
+              "sha256": "cf0054d56581cc4c800e21b1b3835566d3d3ca371404eaf73d378882838f7ecc",
+              "strip_prefix": "ProofWidgets4-b73b2425e20b658d63cd5ae2ed30be6348834470",
+              "retain": {
+                "license": "Apache-2.0",
+                "license_file": "LICENSE",
+                "release": "0.25.0"
+              }
+            }
+          }
+        },
+        "leanpkg-qq": {
+          "version": "18f91fdfbd84",
+          "revision": "18f91fdfbd847b5caa9f53cab0431d61a070bb7e",
+          "bazel_managed": true,
+          "lean": "4.37.1",
+          "lean_package": "Qq",
+          "lean_libs": [
+            "Qq"
+          ],
+          "lean_deps": [],
+          "lean_options": [],
+          "purl": "pkg:github/leanprover-community/quote4@18f91fdfbd847b5caa9f53cab0431d61a070bb7e",
+          "source": {
+            "darwin-arm64": {
+              "url": "https://codeload.github.com/leanprover-community/quote4/tar.gz/18f91fdfbd847b5caa9f53cab0431d61a070bb7e",
+              "sha256": "dfd9bb253e718ac420b03f4b0eccc8dea2ac2b2b6406c78c7766ec1399363501",
+              "strip_prefix": "quote4-18f91fdfbd847b5caa9f53cab0431d61a070bb7e",
+              "retain": {
+                "license": "Apache-2.0",
+                "license_file": "LICENSE",
+                "release": "0.25.0"
+              }
+            },
+            "linux-x86_64": {
+              "url": "https://codeload.github.com/leanprover-community/quote4/tar.gz/18f91fdfbd847b5caa9f53cab0431d61a070bb7e",
+              "sha256": "dfd9bb253e718ac420b03f4b0eccc8dea2ac2b2b6406c78c7766ec1399363501",
+              "strip_prefix": "quote4-18f91fdfbd847b5caa9f53cab0431d61a070bb7e",
+              "retain": {
+                "license": "Apache-2.0",
+                "license_file": "LICENSE",
+                "release": "0.25.0"
+              }
+            }
+          }
+        },
+        "node-20": {
+          "version": "20.20.2",
+          "bazel_managed": true,
+          "purl": "pkg:generic/node@20.20.2",
+          "source": {
+            "darwin-arm64": {
+              "url": "https://nodejs.org/dist/v20.20.2/node-v20.20.2-darwin-arm64.tar.gz",
+              "sha256": "466e05f3477c20dfb723054dfebffe55bc74660ee77f612166fca121dacb65b6",
+              "strip_prefix": "node-v20.20.2-darwin-arm64"
+            },
+            "linux-x86_64": {
+              "url": "https://nodejs.org/dist/v20.20.2/node-v20.20.2-linux-x64.tar.xz",
+              "sha256": "df770b2a6f130ed8627c9782c988fda9669fa23898329a61a871e32f965e007d",
+              "strip_prefix": "node-v20.20.2-linux-x64"
+            }
+          }
+        },
+        "node-22": {
+          "version": "22.24.0",
+          "bazel_managed": true,
+          "purl": "pkg:generic/node@22.24.0",
+          "source": {
+            "darwin-arm64": {
+              "url": "https://nodejs.org/dist/v22.24.0/node-v22.24.0-darwin-arm64.tar.gz",
+              "sha256": "3c50870c74752340f1413be9b5005f1b1d71dbbe8e1a890a9425568614a75b5b",
+              "strip_prefix": "node-v22.24.0-darwin-arm64"
+            },
+            "linux-x86_64": {
+              "url": "https://nodejs.org/dist/v22.24.0/node-v22.24.0-linux-x64.tar.xz",
+              "sha256": "d97f6cf3dcda8aac8401ffc168b0e6b6debb387a10816752e40e4bc88de33fa2",
+              "strip_prefix": "node-v22.24.0-linux-x64"
+            }
+          }
+        },
+        "node-24": {
+          "version": "24.24.0",
+          "bazel_managed": true,
+          "purl": "pkg:generic/node@24.24.0",
+          "source": {
+            "darwin-arm64": {
+              "url": "https://nodejs.org/dist/v24.24.0/node-v24.24.0-darwin-arm64.tar.gz",
+              "sha256": "a729e07b7a04780eaf657544ab0a6d6c25a64a06f835cbc4caf50d9fe4126e14",
+              "strip_prefix": "node-v24.24.0-darwin-arm64"
+            },
+            "linux-x86_64": {
+              "url": "https://nodejs.org/dist/v24.24.0/node-v24.24.0-linux-x64.tar.xz",
+              "sha256": "e18f625c59096773a08eabc889e41a9b44a265478ca3ad36441b66f8216dde17",
+              "strip_prefix": "node-v24.24.0-linux-x64"
+            }
+          }
+        },
+        "node-26": {
+          "version": "26.15.1",
+          "bazel_managed": true,
+          "purl": "pkg:generic/node@26.15.1",
+          "source": {
+            "darwin-arm64": {
+              "url": "https://nodejs.org/dist/v26.15.1/node-v26.15.1-darwin-arm64.tar.gz",
+              "sha256": "61736b6519adcc3142aba5a7cffe0763cd750f96b58a27ea4c95f109d9fe6515",
+              "strip_prefix": "node-v26.15.1-darwin-arm64"
+            },
+            "linux-x86_64": {
+              "url": "https://nodejs.org/dist/v26.15.1/node-v26.15.1-linux-x64.tar.xz",
+              "sha256": "382e7f8a496c242fcfa2063d23d7904cb5b0629a6cb059e26548f047511e41ae",
+              "strip_prefix": "node-v26.15.1-linux-x64"
+            }
+          }
+        },
+        "pytest": {
+          "version": "9.1.1",
+          "bazel_managed": true,
+          "purl": "pkg:pypi/pytest@9.1.1"
+        },
+        "pytest-cov": {
+          "version": "7.1.0",
+          "bazel_managed": true,
+          "purl": "pkg:pypi/pytest-cov@7.1.0"
+        },
+        "python": {
+          "version": "3.15.1",
+          "executable": "{python}",
+          "probe": {
+            "argv": [
+              "{python}",
+              "--version"
+            ],
+            "pattern": "Python (\\S+)"
+          },
+          "purl": "pkg:generic/cpython@3.15.1",
+          "closure": {
+            "kind": "prefix",
+            "prefix_up": 2,
+            "sha256": {
+              "darwin-arm64": "0f8c9588f754eba0d2693b776736934c923d5a109173d824d2aa70e9a6096b8c",
+              "linux-x86_64": "712d34fb790626bf3ad37253800aa61678dac998d8d92f135fdc426ec252633f"
+            },
+            "system_libs": [
+              "/usr/lib/",
+              "/System/Library/",
+              "ld-linux-x86-64.so.2",
+              "libc.so.6",
+              "libdl.so.2",
+              "libm.so.6",
+              "libpthread.so.0",
+              "librt.so.1",
+              "libutil.so.1",
+              "libgcc_s.so.1"
+            ]
+          },
+          "source": {
+            "darwin-arm64": {
+              "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261021/cpython-3.15.1%2B20261021-aarch64-apple-darwin-install_only_stripped.tar.gz",
+              "sha256": "1a4eb4d5aa82400de6eeb94e6fc6d870f5fabc97eb1d801f7eeba8072117b11c",
+              "strip": "python"
+            },
+            "linux-x86_64": {
+              "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261021/cpython-3.15.1%2B20261021-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz",
+              "sha256": "01d901e09ca673c99a6c9bd9ec2cfbd58dbe8813d07514c36cb73cfd20b18bd8",
+              "strip": "python"
+            }
+          }
+        },
+        "python-3.14": {
+          "version": "3.14.9",
+          "bazel_managed": true,
+          "purl": "pkg:generic/cpython@3.14.9",
+          "source": {
+            "darwin-arm64": {
+              "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261021/cpython-3.14.9%2B20261021-aarch64-apple-darwin-install_only_stripped.tar.gz",
+              "sha256": "9f8c3480b8f0db553c270db548e8a21ae8e39df412e5661d66e8050c5c6ed2a8",
+              "strip": "python"
+            },
+            "linux-x86_64": {
+              "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261021/cpython-3.14.9%2B20261021-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz",
+              "sha256": "561e91c1cadf30e84aec94d1917384ae3267e5f3e6e135e51fd1578bb19f4064",
+              "strip": "python"
+            }
+          }
+        },
+        "python-runtime": {
+          "version": "3.15.1",
+          "bazel_managed": true,
+          "integrity": [
+            {
+              "kind": "bazel_module",
+              "name": "rules_python",
+              "version": "2.4.5",
+              "source_json_sha256": "04cc90b07e4f0abba225743fa138e12a3dee6f04a92ec3741112e83fbf100dc1"
+            }
+          ],
+          "purl": "pkg:generic/cpython@3.15.1"
+        },
+        "ruff": {
+          "version": "0.17.2",
+          "executable": "ruff",
+          "probe": {
+            "argv": [
+              "ruff",
+              "--version"
+            ],
+            "pattern": "ruff (\\S+)"
+          },
+          "purl": "pkg:pypi/ruff@0.17.2",
+          "closure": {
+            "kind": "file",
+            "sha256": {
+              "darwin-arm64": "2ffdab6c43a5790dad20b09c47fb49fd7f77aea2ef924debd216d941c315c38e",
+              "linux-x86_64": "396f38351ef19df216c0aa7a230305e2aca19fd537d3eaaf5e4dd5fba33de82c"
+            },
+            "system_libs": [
+              "/usr/lib/",
+              "/System/Library/",
+              "ld-linux-x86-64.so.2",
+              "libc.so.6",
+              "libdl.so.2",
+              "libm.so.6",
+              "libpthread.so.0",
+              "librt.so.1",
+              "libutil.so.1",
+              "libgcc_s.so.1"
+            ]
+          },
+          "source": {
+            "darwin-arm64": {
+              "url": "https://github.com/astral-sh/ruff/releases/download/0.17.2/ruff-aarch64-apple-darwin.tar.gz",
+              "sha256": "94fbca85f19e8b6bb068adb7cbc9a74e3e6c01004cc67c6b00246a094ad4ccd9",
+              "strip": "ruff-aarch64-apple-darwin",
+              "into": "bin"
+            },
+            "linux-x86_64": {
+              "url": "https://github.com/astral-sh/ruff/releases/download/0.17.2/ruff-x86_64-unknown-linux-gnu.tar.gz",
+              "sha256": "7b2e6a6e132ecf7b5fe726163b186d5d209befe93bb25f83767b2d97fbdf14e5",
+              "strip": "ruff-x86_64-unknown-linux-gnu",
+              "into": "bin"
+            }
+          }
+        },
+        "rules-js": {
+          "version": "3.6.1",
+          "bazel_managed": true,
+          "integrity": [
+            {
+              "kind": "bazel_module",
+              "name": "aspect_rules_js",
+              "version": "3.6.1",
+              "source_json_sha256": "e09386aa64b6b3223c0fa80563c0b1d636327b5d634d8abd33be120f1a0a6b67"
+            },
+            {
+              "kind": "bazel_module",
+              "name": "rules_nodejs",
+              "version": "6.7.7",
+              "source_json_sha256": "60081c2448d70db3c5c0e75f55c0a55a22b2144646c21977c46c4986dacacdb6"
+            }
+          ],
+          "purl": "pkg:github/aspect-build/rules_js@v3.6.1"
+        },
+        "rules-oci": {
+          "version": "2.3.5",
+          "bazel_managed": true,
+          "integrity": [
+            {
+              "kind": "bazel_module",
+              "name": "rules_oci",
+              "version": "2.3.5",
+              "source_json_sha256": "24e6bc9d7b335b8f3edf3410396424a675e7f9ef269ed90b72d0eef1fe5cfed1"
+            }
+          ],
+          "purl": "pkg:github/bazel-contrib/rules_oci@v2.3.5"
+        },
+        "rust-dev": {
+          "version": "1.99.1",
+          "executable": "rustc",
+          "purl": "pkg:generic/rust@1.99.1",
+          "closure": {
+            "kind": "prefix",
+            "prefix_up": 2,
+            "sha256": {
+              "darwin-arm64": "0e2fa1a7fd712c299b6e48e5385fb2b934f6999f942a340b6f3323bee11fcd1e",
+              "linux-x86_64": "e0de7a75f36a630eb23471813318c60e2c8b3adc78af2c9ccdd9942cf2f99093"
+            },
+            "system_libs": [
+              "/usr/lib/",
+              "/System/Library/",
+              "ld-linux-x86-64.so.2",
+              "libc.so.6",
+              "libdl.so.2",
+              "libm.so.6",
+              "libpthread.so.0",
+              "librt.so.1",
+              "libutil.so.1",
+              "libgcc_s.so.1",
+              "libz.so.1"
+            ]
+          },
+          "source": {
+            "darwin-arm64": {
+              "type": "rust-components",
+              "components": [
+                {
+                  "archive": "rustc-1.99.1-aarch64-apple-darwin.tar.xz",
+                  "url": "https://static.rust-lang.org/dist/2026-10-15/rustc-1.99.1-aarch64-apple-darwin.tar.xz",
+                  "sha256": "23948a0a9c162fd2952defb3fb0462c44e8fcfd1a4ab8a274a1e1bdb2cf810a3",
+                  "install": [
+                    "rustc"
+                  ]
+                },
+                {
+                  "archive": "rust-std-1.99.1-aarch64-apple-darwin.tar.xz",
+                  "url": "https://static.rust-lang.org/dist/2026-10-15/rust-std-1.99.1-aarch64-apple-darwin.tar.xz",
+                  "sha256": "fe79d6ab5a0321de26463999d8c112b8ad3eafbcbcf822d66a2300b45dde1031",
+                  "install": [
+                    "rust-std-aarch64-apple-darwin"
+                  ]
+                },
+                {
+                  "archive": "clippy-1.99.1-aarch64-apple-darwin.tar.xz",
+                  "url": "https://static.rust-lang.org/dist/2026-10-15/clippy-1.99.1-aarch64-apple-darwin.tar.xz",
+                  "sha256": "c463f31831196702fc544900a0dc4c1837905327507fbec751fe46e59ca098bf",
+                  "install": [
+                    "clippy-preview"
+                  ],
+                  "omit": [
+                    "bin/cargo-clippy"
+                  ]
+                },
+                {
+                  "archive": "rustfmt-1.99.1-aarch64-apple-darwin.tar.xz",
+                  "url": "https://static.rust-lang.org/dist/2026-10-15/rustfmt-1.99.1-aarch64-apple-darwin.tar.xz",
+                  "sha256": "8b80dda570f140ee9ced8799294e812bba847a025f185bae4cba85a2ba235570",
+                  "install": [
+                    "rustfmt-preview"
+                  ],
+                  "omit": [
+                    "bin/cargo-fmt"
+                  ]
+                },
+                {
+                  "archive": "rust-analyzer-1.99.1-aarch64-apple-darwin.tar.xz",
+                  "url": "https://static.rust-lang.org/dist/2026-10-15/rust-analyzer-1.99.1-aarch64-apple-darwin.tar.xz",
+                  "sha256": "c1ee8a54e685e13414e53fc46029d46db12613bc45c081f1a49020f1674ad6b4",
+                  "install": [
+                    "rust-analyzer-preview"
+                  ]
+                },
+                {
+                  "archive": "rust-src-1.99.1.tar.xz",
+                  "url": "https://static.rust-lang.org/dist/2026-10-15/rust-src-1.99.1.tar.xz",
+                  "sha256": "e485a88c45db546b73571df7bebfcb4454ba4fb552c492e25fc5b00eeb5bf22d",
+                  "install": [
+                    "rust-src"
+                  ]
+                },
+                {
+                  "archive": "llvm-tools-1.99.1-aarch64-apple-darwin.tar.xz",
+                  "url": "https://static.rust-lang.org/dist/2026-10-15/llvm-tools-1.99.1-aarch64-apple-darwin.tar.xz",
+                  "sha256": "b348db9d79666aee4b5e2ff4269029fffd16815cbd47f47018cd0b06e4f815f5",
+                  "bazel_only": true
+                }
+              ]
+            },
+            "linux-x86_64": {
+              "type": "rust-components",
+              "components": [
+                {
+                  "archive": "rustc-1.99.1-x86_64-unknown-linux-gnu.tar.xz",
+                  "url": "https://static.rust-lang.org/dist/2026-10-15/rustc-1.99.1-x86_64-unknown-linux-gnu.tar.xz",
+                  "sha256": "2ff05ff9c08a90861e7f6e4065b40a8b87463b4576186fd613871c3e37f2091f",
+                  "install": [
+                    "rustc"
+                  ]
+                },
+                {
+                  "archive": "rust-std-1.99.1-x86_64-unknown-linux-gnu.tar.xz",
+                  "url": "https://static.rust-lang.org/dist/2026-10-15/rust-std-1.99.1-x86_64-unknown-linux-gnu.tar.xz",
+                  "sha256": "109b074225bf5b9ea3820890876bfdf4ed161adbfaf94b2b4b5984c85ee5d958",
+                  "install": [
+                    "rust-std-x86_64-unknown-linux-gnu"
+                  ]
+                },
+                {
+                  "archive": "clippy-1.99.1-x86_64-unknown-linux-gnu.tar.xz",
+                  "url": "https://static.rust-lang.org/dist/2026-10-15/clippy-1.99.1-x86_64-unknown-linux-gnu.tar.xz",
+                  "sha256": "458339712a058e52cc4522ff9ef8b59cd1ea1340312216cd94194c464a3f6dc5",
+                  "install": [
+                    "clippy-preview"
+                  ],
+                  "omit": [
+                    "bin/cargo-clippy"
+                  ]
+                },
+                {
+                  "archive": "rustfmt-1.99.1-x86_64-unknown-linux-gnu.tar.xz",
+                  "url": "https://static.rust-lang.org/dist/2026-10-15/rustfmt-1.99.1-x86_64-unknown-linux-gnu.tar.xz",
+                  "sha256": "e3b36c4c7ec3486c059d8067ff48787676612007123aad7a4e8ec12c48ee9ba2",
+                  "install": [
+                    "rustfmt-preview"
+                  ],
+                  "omit": [
+                    "bin/cargo-fmt"
+                  ]
+                },
+                {
+                  "archive": "rust-analyzer-1.99.1-x86_64-unknown-linux-gnu.tar.xz",
+                  "url": "https://static.rust-lang.org/dist/2026-10-15/rust-analyzer-1.99.1-x86_64-unknown-linux-gnu.tar.xz",
+                  "sha256": "5f2613d62003fc8cbe788d4ae409359c91c241ba248adbefe032df8bb77357bf",
+                  "install": [
+                    "rust-analyzer-preview"
+                  ]
+                },
+                {
+                  "archive": "rust-src-1.99.1.tar.xz",
+                  "url": "https://static.rust-lang.org/dist/2026-10-15/rust-src-1.99.1.tar.xz",
+                  "sha256": "e485a88c45db546b73571df7bebfcb4454ba4fb552c492e25fc5b00eeb5bf22d",
+                  "install": [
+                    "rust-src"
+                  ]
+                },
+                {
+                  "archive": "llvm-tools-1.99.1-x86_64-unknown-linux-gnu.tar.xz",
+                  "url": "https://static.rust-lang.org/dist/2026-10-15/llvm-tools-1.99.1-x86_64-unknown-linux-gnu.tar.xz",
+                  "sha256": "8429c5117debfb45c22cf2f97712ef00e0e94976c96cf92f661974a458ca7e84",
+                  "bazel_only": true
+                }
+              ]
+            }
+          }
+        },
+        "rust-nightly-charon": {
+          "version": "nightly-2026-11-25",
+          "bazel_managed": true,
+          "purpose": "Charon nightly-2026.12.16's driver links this nightly's rustc_driver; used only by Charon",
+          "purl": "pkg:generic/rust@nightly-2026-11-25",
+          "source": {
+            "darwin-arm64": {
+              "type": "rust-components",
+              "components": [
+                {
+                  "archive": "rustc-nightly-aarch64-apple-darwin.tar.xz",
+                  "url": "https://static.rust-lang.org/dist/2026-11-25/rustc-nightly-aarch64-apple-darwin.tar.xz",
+                  "sha256": "2b3ca4cbaba101acd7b27de3a928153463a0c51947623073e4466f0da6270276",
+                  "install": [
+                    "rustc"
+                  ],
+                  "bazel_only": true
+                },
+                {
+                  "archive": "rust-std-nightly-aarch64-apple-darwin.tar.xz",
+                  "url": "https://static.rust-lang.org/dist/2026-11-25/rust-std-nightly-aarch64-apple-darwin.tar.xz",
+                  "sha256": "49d9452eeb0808ef74763daabd70294e1053af9a45ee88bb6ea9a53620f8a872",
+                  "install": [
+                    "rust-std-aarch64-apple-darwin"
+                  ],
+                  "bazel_only": true
+                }
+              ]
+            },
+            "linux-x86_64": {
+              "type": "rust-components",
+              "components": [
+                {
+                  "archive": "rustc-nightly-x86_64-unknown-linux-gnu.tar.xz",
+                  "url": "https://static.rust-lang.org/dist/2026-11-25/rustc-nightly-x86_64-unknown-linux-gnu.tar.xz",
+                  "sha256": "71ed6c30175f78e78e1a4003b5db7a32e63b9058a68edb0df11daec45b032351",
+                  "install": [
+                    "rustc"
+                  ],
+                  "bazel_only": true
+                },
+                {
+                  "archive": "rust-std-nightly-x86_64-unknown-linux-gnu.tar.xz",
+                  "url": "https://static.rust-lang.org/dist/2026-11-25/rust-std-nightly-x86_64-unknown-linux-gnu.tar.xz",
+                  "sha256": "63ee6f6e50903e58f777689515cca1103293b946f43daedd6a8ed548c16e1adf",
+                  "install": [
+                    "rust-std-x86_64-unknown-linux-gnu"
+                  ],
+                  "bazel_only": true
+                }
+              ]
+            }
+          }
+        },
+        "rust-nightly-kani": {
+          "version": "nightly-2026-08-21",
+          "bazel_managed": true,
+          "purpose": "the compiler of Kani 0.68.0 links this nightly's rustc_driver; used only by Kani",
+          "purl": "pkg:generic/rust@nightly-2026-08-21",
+          "source": {
+            "darwin-arm64": {
+              "type": "rust-components",
+              "components": [
+                {
+                  "archive": "rustc-nightly-aarch64-apple-darwin.tar.xz",
+                  "url": "https://static.rust-lang.org/dist/2026-08-21/rustc-nightly-aarch64-apple-darwin.tar.xz",
+                  "sha256": "d9096c50eb2d844cc302398aa654e9d55a7a047d18e4e9d156a5276c3ff35fad",
+                  "install": [
+                    "rustc"
+                  ],
+                  "bazel_only": true
+                },
+                {
+                  "archive": "rust-std-nightly-aarch64-apple-darwin.tar.xz",
+                  "url": "https://static.rust-lang.org/dist/2026-08-21/rust-std-nightly-aarch64-apple-darwin.tar.xz",
+                  "sha256": "737516996e2d61c6fa28230cbd1537b2eb53ea5856228623ff45435f27a41fa7",
+                  "install": [
+                    "rust-std-aarch64-apple-darwin"
+                  ],
+                  "bazel_only": true
+                }
+              ]
+            },
+            "linux-x86_64": {
+              "type": "rust-components",
+              "components": [
+                {
+                  "archive": "rustc-nightly-x86_64-unknown-linux-gnu.tar.xz",
+                  "url": "https://static.rust-lang.org/dist/2026-08-21/rustc-nightly-x86_64-unknown-linux-gnu.tar.xz",
+                  "sha256": "e531815fa551362b5a485e0d286b6c96555312d49359c0b8fe9e8f34c45594b4",
+                  "install": [
+                    "rustc"
+                  ],
+                  "bazel_only": true
+                },
+                {
+                  "archive": "rust-std-nightly-x86_64-unknown-linux-gnu.tar.xz",
+                  "url": "https://static.rust-lang.org/dist/2026-08-21/rust-std-nightly-x86_64-unknown-linux-gnu.tar.xz",
+                  "sha256": "52cd12570c6f967c3d04173e061fdab1cd44ab9613f53df8e04f7ce3b52ea3a3",
+                  "install": [
+                    "rust-std-x86_64-unknown-linux-gnu"
+                  ],
+                  "bazel_only": true
+                }
+              ]
+            }
+          }
+        },
+        "rust-std-aarch64-unknown-linux-gnu": {
+          "version": "1.99.1",
+          "bazel_managed": true,
+          "purl": "pkg:generic/rust-std@1.99.1?target=aarch64-unknown-linux-gnu",
+          "source": {
+            "darwin-arm64": {
+              "type": "rust-components",
+              "components": [
+                {
+                  "archive": "rust-std-1.99.1-aarch64-unknown-linux-gnu.tar.xz",
+                  "url": "https://static.rust-lang.org/dist/2026-10-15/rust-std-1.99.1-aarch64-unknown-linux-gnu.tar.xz",
+                  "sha256": "e25668477083d6a9ddb87b9beb9c00742225f38233ccb4bfba3afa7a07427f52",
+                  "bazel_only": true
+                }
+              ]
+            },
+            "linux-x86_64": {
+              "type": "rust-components",
+              "components": [
+                {
+                  "archive": "rust-std-1.99.1-aarch64-unknown-linux-gnu.tar.xz",
+                  "url": "https://static.rust-lang.org/dist/2026-10-15/rust-std-1.99.1-aarch64-unknown-linux-gnu.tar.xz",
+                  "sha256": "e25668477083d6a9ddb87b9beb9c00742225f38233ccb4bfba3afa7a07427f52",
+                  "bazel_only": true
+                }
+              ]
+            }
+          }
+        },
+        "rust-std-x86_64-unknown-linux-gnu": {
+          "version": "1.99.1",
+          "bazel_managed": true,
+          "purl": "pkg:generic/rust-std@1.99.1?target=x86_64-unknown-linux-gnu",
+          "source": {
+            "darwin-arm64": {
+              "type": "rust-components",
+              "components": [
+                {
+                  "archive": "rust-std-1.99.1-x86_64-unknown-linux-gnu.tar.xz",
+                  "url": "https://static.rust-lang.org/dist/2026-10-15/rust-std-1.99.1-x86_64-unknown-linux-gnu.tar.xz",
+                  "sha256": "109b074225bf5b9ea3820890876bfdf4ed161adbfaf94b2b4b5984c85ee5d958",
+                  "bazel_only": true
+                }
+              ]
+            },
+            "linux-x86_64": {
+              "type": "rust-components",
+              "components": [
+                {
+                  "archive": "rust-std-1.99.1-x86_64-unknown-linux-gnu.tar.xz",
+                  "url": "https://static.rust-lang.org/dist/2026-10-15/rust-std-1.99.1-x86_64-unknown-linux-gnu.tar.xz",
+                  "sha256": "109b074225bf5b9ea3820890876bfdf4ed161adbfaf94b2b4b5984c85ee5d958",
+                  "bazel_only": true
+                }
+              ]
+            }
+          }
+        },
+        "rust-toolchain": {
+          "version": "1.99.1",
+          "bazel_managed": true,
+          "integrity": [
+            {
+              "kind": "bazel_module",
+              "name": "rules_rust",
+              "version": "0.74.0",
+              "source_json_sha256": "04eac31b4536eb23dd8e8e8ca7e079d3c1c4ac99934d38aa54bbae36917c7507"
+            }
+          ],
+          "purl": "pkg:generic/rust@1.99.1"
+        },
+        "tla2tools": {
+          "version": "1.7.4",
+          "bazel_managed": true,
+          "purl": "pkg:github/tlaplus/tlaplus@v1.7.4",
+          "source": {
+            "darwin-arm64": {
+              "url": "https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar",
+              "sha256": "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88"
+            },
+            "linux-x86_64": {
+              "url": "https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar",
+              "sha256": "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88"
+            }
+          }
+        },
+        "ty": {
+          "version": "0.0.91",
+          "bazel_managed": true,
+          "purl": "pkg:pypi/ty@0.0.91"
+        },
+        "verus": {
+          "version": "0.2026.10.18.7d82994",
+          "rustc": "1.99.1",
+          "bazel_managed": true,
+          "purl": "pkg:github/verus-lang/verus@release/0.2026.10.18.7d82994",
+          "source": {
+            "darwin-arm64": {
+              "url": "https://github.com/verus-lang/verus/releases/download/release/0.2026.10.18.7d82994/verus-0.2026.10.18.7d82994-arm64-macos.zip",
+              "sha256": "3fc56c58277b5f0999368f7b3a2b07ba4eb9ec2965454ce7a9f2769c0464d32b",
+              "strip_prefix": "verus-arm64-macos"
+            },
+            "linux-x86_64": {
+              "url": "https://github.com/verus-lang/verus/releases/download/release/0.2026.10.18.7d82994/verus-0.2026.10.18.7d82994-x86-linux.zip",
+              "sha256": "e9af03732d4bdd32b93a8fcf471706739c24c1473fa5086618d96c47237845dd",
+              "strip_prefix": "verus-x86-linux"
+            }
+          }
+        },
+        "zig-cc": {
+          "version": "0.15.2",
+          "bazel_managed": true,
+          "purpose": "the C toolchain that links the Linux targets on a host that cannot link them natively; its zig archives are pinned by sha256 in the hermetic_cc_toolchain source",
+          "integrity": [
+            {
+              "kind": "bazel_module",
+              "name": "hermetic_cc_toolchain",
+              "version": "4.3.0",
+              "source_json_sha256": "ce6a4b5621b88b8707e362419d9972cc9669d5c24cec2a7610483a94be8fa4ae"
+            }
+          ],
+          "purl": "pkg:generic/zig@0.15.2"
+        }
+      },
+      "bazel": {
+        "edition": "2024",
+        "extra_target_triples": [
+          "aarch64-unknown-linux-gnu",
+          "x86_64-unknown-linux-gnu"
+        ],
+        "node": "24"
+      }
     }
   }
 }
