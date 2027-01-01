@@ -1,5 +1,6 @@
-load("@aspect_rules_js//dev_platform:defs.bzl", "dp_ts_project", "dp_vitest_test")
+load("@aspect_rules_js//dev_platform:defs.bzl", "dp_node_test", "dp_ts_project", "dp_vitest_test")
 load("@npm//:defs.bzl", "npm_link_all_packages")
+load("@rules_rust//dev_platform:napi.bzl", "dp_napi_addon")
 
 # :node_modules/<package> for every package web/package.json declares, from dependencies.lock
 npm_link_all_packages()
@@ -36,4 +37,25 @@ dp_vitest_test(
     config = "vitest.config.mts",
     node_versions = ["20", "22", "24", "26"],
     deps = [":node_modules/semver"],
+)
+
+# a Node.js addon in Rust (napi-rs), without @napi-rs/cli: polyglot-native.<platform>.node
+dp_napi_addon(
+    name = "native",
+    srcs = ["native/lib.rs"],
+    binary_name = "polyglot-native",
+    crate_root = "native/lib.rs",
+    proc_macro_deps = ["@crates//:napi-derive"],
+    deps = [
+        "//rs:digest",
+        "@crates//:napi",
+    ],
+)
+
+# the addon loads into every pinned Node.js line (N-API is stable across them)
+dp_node_test(
+    name = "native_test",
+    data = [":native"],
+    entry_point = "native_test.cjs",
+    node_versions = ["20", "22", "24", "26"],
 )

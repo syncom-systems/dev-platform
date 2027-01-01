@@ -1,5 +1,6 @@
 #!/bin/sh
-# dev-platform (ADR 0029): Cargo, rustup, pip, pipx, uv and uvx never execute. This file stands where one of them
+# dev-platform (ADR 0029, ADR 0035): Cargo, rustup, pip, pipx, uv, uvx, npm, npx, pnpm, yarn and corepack never
+# execute. This file stands where one of them
 # would be found: in the platform's rules_rust toolchain (rust_toolchain.cargo, CARGO for build scripts,
 # $(CARGO)) and first on the PATH the launcher gives Bazel. It records the attempt, named after the tool it
 # stands for, for the run record and fails.

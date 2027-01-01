@@ -2,6 +2,20 @@
  "crates": [
   {
    "build_script": null,
+   "dependencies": [],
+   "edition": "2021",
+   "id": "bitflags 2.13.4",
+   "lib_name": "bitflags",
+   "lib_path": "src/lib.rs",
+   "links": null,
+   "name": "bitflags",
+   "proc_macro": false,
+   "sha256": "c2d47281998f4d2ec3a63acf067df95af90e24463102b0e318f2bc3a979722cf",
+   "source": "https://static.crates.io/crates/bitflags/bitflags-2.13.4.crate",
+   "version": "2.13.4"
+  },
+  {
+   "build_script": null,
    "dependencies": [
     {
      "id": "find-msvc-tools 0.1.18",
@@ -47,6 +61,43 @@
   },
   {
    "build_script": null,
+   "dependencies": [
+    {
+     "id": "unicode-segmentation 1.14.0",
+     "kind": "normal",
+     "name": "unicode-segmentation",
+     "optional": false,
+     "req": "^1.9.0",
+     "target": null
+    }
+   ],
+   "edition": "2021",
+   "id": "convert_case 0.12.0",
+   "lib_name": "convert_case",
+   "lib_path": "src/lib.rs",
+   "links": null,
+   "name": "convert_case",
+   "proc_macro": false,
+   "sha256": "1af709f1f33454bf52eadfc8c78b3b9ef9cb26fb54d16dc9cd9a7299f899fd1b",
+   "source": "https://static.crates.io/crates/convert_case/convert_case-0.12.0.crate",
+   "version": "0.12.0"
+  },
+  {
+   "build_script": null,
+   "dependencies": [],
+   "edition": "2021",
+   "id": "ctor 1.0.15",
+   "lib_name": "ctor",
+   "lib_path": "src/lib.rs",
+   "links": null,
+   "name": "ctor",
+   "proc_macro": false,
+   "sha256": "634fddd2efdd9320b175eef51a91fa8c787e76f8f848024daf372cf4fd286392",
+   "source": "https://static.crates.io/crates/ctor/ctor-1.0.15.crate",
+   "version": "1.0.15"
+  },
+  {
+   "build_script": null,
    "dependencies": [],
    "edition": "2021",
    "id": "find-msvc-tools 0.1.18",
@@ -58,6 +109,329 @@
    "sha256": "4bdf85a5bc8b49a7a104626cda0d7687a65acf630529b5486b88f92a0d1160c1",
    "source": "https://static.crates.io/crates/find-msvc-tools/find-msvc-tools-0.1.18.crate",
    "version": "0.1.18"
+  },
+  {
+   "build_script": null,
+   "dependencies": [
+    {
+     "id": "futures-channel 0.3.34",
+     "kind": "normal",
+     "name": "futures-channel",
+     "optional": false,
+     "req": "^0.3.34",
+     "target": null
+    },
+    {
+     "id": "futures-core 0.3.34",
+     "kind": "normal",
+     "name": "futures-core",
+     "optional": false,
+     "req": "^0.3.34",
+     "target": null
+    },
+    {
+     "id": "futures-executor 0.3.34",
+     "kind": "normal",
+     "name": "futures-executor",
+     "optional": true,
+     "req": "^0.3.34",
+     "target": null
+    },
+    {
+     "id": "futures-io 0.3.34",
+     "kind": "normal",
+     "name": "futures-io",
+     "optional": false,
+     "req": "^0.3.34",
+     "target": null
+    },
+    {
+     "id": "futures-sink 0.3.34",
+     "kind": "normal",
+     "name": "futures-sink",
+     "optional": false,
+     "req": "^0.3.34",
+     "target": null
+    },
+    {
+     "id": "futures-task 0.3.34",
+     "kind": "normal",
+     "name": "futures-task",
+     "optional": false,
+     "req": "^0.3.34",
+     "target": null
+    },
+    {
+     "id": "futures-util 0.3.34",
+     "kind": "normal",
+     "name": "futures-util",
+     "optional": false,
+     "req": "^0.3.34",
+     "target": null
+    }
+   ],
+   "edition": "2018",
+   "id": "futures 0.3.34",
+   "lib_name": "futures",
+   "lib_path": "src/lib.rs",
+   "links": null,
+   "name": "futures",
+   "proc_macro": false,
+   "sha256": "9a31d2a3fbaaeb2af2368bbdd904aa8e812d3c04a1ee10d3171f52d556e5d0a3",
+   "source": "https://static.crates.io/crates/futures/futures-0.3.34.crate",
+   "version": "0.3.34"
+  },
+  {
+   "build_script": null,
+   "dependencies": [
+    {
+     "id": "futures-core 0.3.34",
+     "kind": "normal",
+     "name": "futures-core",
+     "optional": false,
+     "req": "^0.3.34",
+     "target": null
+    },
+    {
+     "id": "futures-sink 0.3.34",
+     "kind": "normal",
+     "name": "futures-sink",
+     "optional": true,
+     "req": "^0.3.34",
+     "target": null
+    }
+   ],
+   "edition": "2018",
+   "id": "futures-channel 0.3.34",
+   "lib_name": "futures_channel",
+   "lib_path": "src/lib.rs",
+   "links": null,
+   "name": "futures-channel",
+   "proc_macro": false,
+   "sha256": "b1f9e3d69d39e4862ffed03ed071a76f9a13ba1d9109d355b0f0aa6b15e393c4",
+   "source": "https://static.crates.io/crates/futures-channel/futures-channel-0.3.34.crate",
+   "version": "0.3.34"
+  },
+  {
+   "build_script": null,
+   "dependencies": [],
+   "edition": "2018",
+   "id": "futures-core 0.3.34",
+   "lib_name": "futures_core",
+   "lib_path": "src/lib.rs",
+   "links": null,
+   "name": "futures-core",
+   "proc_macro": false,
+   "sha256": "92d699e522242e69e3003b94ecc1f960f3a5e015aa7c5d7486e65ad01dd94f5e",
+   "source": "https://static.crates.io/crates/futures-core/futures-core-0.3.34.crate",
+   "version": "0.3.34"
+  },
+  {
+   "build_script": null,
+   "dependencies": [
+    {
+     "id": "futures-core 0.3.34",
+     "kind": "normal",
+     "name": "futures-core",
+     "optional": false,
+     "req": "^0.3.34",
+     "target": null
+    },
+    {
+     "id": "futures-task 0.3.34",
+     "kind": "normal",
+     "name": "futures-task",
+     "optional": false,
+     "req": "^0.3.34",
+     "target": null
+    },
+    {
+     "id": "futures-util 0.3.34",
+     "kind": "normal",
+     "name": "futures-util",
+     "optional": false,
+     "req": "^0.3.34",
+     "target": null
+    }
+   ],
+   "edition": "2018",
+   "id": "futures-executor 0.3.34",
+   "lib_name": "futures_executor",
+   "lib_path": "src/lib.rs",
+   "links": null,
+   "name": "futures-executor",
+   "proc_macro": false,
+   "sha256": "031b47cf1a3c6cc8bc2fc76cd437f521619387907d469316e7c0bc278f1f5432",
+   "source": "https://static.crates.io/crates/futures-executor/futures-executor-0.3.34.crate",
+   "version": "0.3.34"
+  },
+  {
+   "build_script": null,
+   "dependencies": [],
+   "edition": "2018",
+   "id": "futures-io 0.3.34",
+   "lib_name": "futures_io",
+   "lib_path": "src/lib.rs",
+   "links": null,
+   "name": "futures-io",
+   "proc_macro": false,
+   "sha256": "53c0fa8157de1303bfffdaa1cc2a673bfffb60102f76b0ef4441659124373fed",
+   "source": "https://static.crates.io/crates/futures-io/futures-io-0.3.34.crate",
+   "version": "0.3.34"
+  },
+  {
+   "build_script": null,
+   "dependencies": [
+    {
+     "id": "proc-macro2 1.0.113",
+     "kind": "normal",
+     "name": "proc-macro2",
+     "optional": false,
+     "req": "^1.0.60",
+     "target": null
+    },
+    {
+     "id": "quote 1.0.47",
+     "kind": "normal",
+     "name": "quote",
+     "optional": false,
+     "req": "^1.0",
+     "target": null
+    },
+    {
+     "id": "syn 3.0.15",
+     "kind": "normal",
+     "name": "syn",
+     "optional": false,
+     "req": "^3.0",
+     "target": null
+    }
+   ],
+   "edition": "2018",
+   "id": "futures-macro 0.3.34",
+   "lib_name": "futures_macro",
+   "lib_path": "src/lib.rs",
+   "links": null,
+   "name": "futures-macro",
+   "proc_macro": true,
+   "sha256": "9fb9654ba8355388abeb8dcb4fc62f511300867002afc858860463bdd9fe0c44",
+   "source": "https://static.crates.io/crates/futures-macro/futures-macro-0.3.34.crate",
+   "version": "0.3.34"
+  },
+  {
+   "build_script": null,
+   "dependencies": [],
+   "edition": "2018",
+   "id": "futures-sink 0.3.34",
+   "lib_name": "futures_sink",
+   "lib_path": "src/lib.rs",
+   "links": null,
+   "name": "futures-sink",
+   "proc_macro": false,
+   "sha256": "1944426bf7d03f1d14f708785e4b33efd750b36d48a157b836b3efc15ede8e1d",
+   "source": "https://static.crates.io/crates/futures-sink/futures-sink-0.3.34.crate",
+   "version": "0.3.34"
+  },
+  {
+   "build_script": null,
+   "dependencies": [],
+   "edition": "2018",
+   "id": "futures-task 0.3.34",
+   "lib_name": "futures_task",
+   "lib_path": "src/lib.rs",
+   "links": null,
+   "name": "futures-task",
+   "proc_macro": false,
+   "sha256": "cd417de3d1d015fc3bfd2b1ea46dfc7bab72ef86f1cc7cc9c78e728b34a6d1fd",
+   "source": "https://static.crates.io/crates/futures-task/futures-task-0.3.34.crate",
+   "version": "0.3.34"
+  },
+  {
+   "build_script": null,
+   "dependencies": [
+    {
+     "id": "futures-channel 0.3.34",
+     "kind": "normal",
+     "name": "futures-channel",
+     "optional": true,
+     "req": "^0.3.34",
+     "target": null
+    },
+    {
+     "id": "futures-core 0.3.34",
+     "kind": "normal",
+     "name": "futures-core",
+     "optional": false,
+     "req": "^0.3.34",
+     "target": null
+    },
+    {
+     "id": "futures-io 0.3.34",
+     "kind": "normal",
+     "name": "futures-io",
+     "optional": true,
+     "req": "^0.3.34",
+     "target": null
+    },
+    {
+     "id": "futures-macro 0.3.34",
+     "kind": "normal",
+     "name": "futures-macro",
+     "optional": true,
+     "req": "=0.3.34",
+     "target": null
+    },
+    {
+     "id": "futures-sink 0.3.34",
+     "kind": "normal",
+     "name": "futures-sink",
+     "optional": true,
+     "req": "^0.3.34",
+     "target": null
+    },
+    {
+     "id": "futures-task 0.3.34",
+     "kind": "normal",
+     "name": "futures-task",
+     "optional": false,
+     "req": "^0.3.34",
+     "target": null
+    },
+    {
+     "id": "memchr 2.8.4",
+     "kind": "normal",
+     "name": "memchr",
+     "optional": true,
+     "req": "^2.2",
+     "target": null
+    },
+    {
+     "id": "pin-project-lite 0.2.19",
+     "kind": "normal",
+     "name": "pin-project-lite",
+     "optional": false,
+     "req": "^0.2.6",
+     "target": null
+    },
+    {
+     "id": "slab 0.4.12",
+     "kind": "normal",
+     "name": "slab",
+     "optional": true,
+     "req": "^0.4.7",
+     "target": null
+    }
+   ],
+   "edition": "2018",
+   "id": "futures-util 0.3.34",
+   "lib_name": "futures_util",
+   "lib_path": "src/lib.rs",
+   "links": null,
+   "name": "futures-util",
+   "proc_macro": false,
+   "sha256": "0d50a92467f8ba5dd6e3ee5d4bd04d73ab2e4e1c44474a0674821dfce14b79bc",
+   "source": "https://static.crates.io/crates/futures-util/futures-util-0.3.34.crate",
+   "version": "0.3.34"
   },
   {
    "build_script": null,
@@ -134,6 +508,29 @@
   },
   {
    "build_script": null,
+   "dependencies": [
+    {
+     "id": "cfg-if 1.0.5",
+     "kind": "normal",
+     "name": "cfg-if",
+     "optional": false,
+     "req": "^1",
+     "target": "cfg(any(unix, target_os = \"motor\"))"
+    }
+   ],
+   "edition": "2021",
+   "id": "libloading 0.9.1",
+   "lib_name": "libloading",
+   "lib_path": "src/lib.rs",
+   "links": null,
+   "name": "libloading",
+   "proc_macro": false,
+   "sha256": "a1832accd5a4ca2795ace4d05d15c4039be15b62d3b950eff99746a990e3cc10",
+   "source": "https://static.crates.io/crates/libloading/libloading-0.9.1.crate",
+   "version": "0.9.1"
+  },
+  {
+   "build_script": null,
    "dependencies": [],
    "edition": "2021",
    "id": "memchr 2.8.4",
@@ -145,6 +542,254 @@
    "sha256": "4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36",
    "source": "https://static.crates.io/crates/memchr/memchr-2.8.4.crate",
    "version": "2.8.4"
+  },
+  {
+   "build_script": "build.rs",
+   "dependencies": [
+    {
+     "id": "bitflags 2.13.4",
+     "kind": "normal",
+     "name": "bitflags",
+     "optional": false,
+     "req": "^2",
+     "target": null
+    },
+    {
+     "id": "ctor 1.0.15",
+     "kind": "normal",
+     "name": "ctor",
+     "optional": false,
+     "req": "^1.0.0",
+     "target": null
+    },
+    {
+     "id": "futures 0.3.34",
+     "kind": "normal",
+     "name": "futures",
+     "optional": false,
+     "req": "^0.3",
+     "target": null
+    },
+    {
+     "id": "libc 0.2.192",
+     "kind": "normal",
+     "name": "libc",
+     "optional": false,
+     "req": "^0.2",
+     "target": "cfg(all(unix, not(target_family = \"wasm\")))"
+    },
+    {
+     "id": "napi-build 2.8.0",
+     "kind": "build",
+     "name": "napi-build",
+     "optional": false,
+     "req": "^2.8.0",
+     "target": null
+    },
+    {
+     "id": "napi-sys 3.4.1",
+     "kind": "normal",
+     "name": "napi-sys",
+     "optional": false,
+     "req": "^3.4.1",
+     "target": null
+    },
+    {
+     "id": "nohash-hasher 0.2.0",
+     "kind": "normal",
+     "name": "nohash-hasher",
+     "optional": false,
+     "req": "^0.2.0",
+     "target": null
+    },
+    {
+     "id": "rustc-hash 2.1.5",
+     "kind": "normal",
+     "name": "rustc-hash",
+     "optional": false,
+     "req": "^2.1.1",
+     "target": null
+    }
+   ],
+   "edition": "2021",
+   "id": "napi 3.18.0",
+   "lib_name": "napi",
+   "lib_path": "src/lib.rs",
+   "links": null,
+   "name": "napi",
+   "proc_macro": false,
+   "sha256": "375610d07c1152da6cb7c174ff8b472da3b0d0704f241ec7b5b249fc33574b92",
+   "source": "https://static.crates.io/crates/napi/napi-3.18.0.crate",
+   "version": "3.18.0"
+  },
+  {
+   "build_script": null,
+   "dependencies": [],
+   "edition": "2021",
+   "id": "napi-build 2.8.0",
+   "lib_name": "napi_build",
+   "lib_path": "src/lib.rs",
+   "links": null,
+   "name": "napi-build",
+   "proc_macro": false,
+   "sha256": "d4a94ab2e0453ba72a1b372760a03b5d39f4b618f55b3e1be1462e9b624adba8",
+   "source": "https://static.crates.io/crates/napi-build/napi-build-2.8.0.crate",
+   "version": "2.8.0"
+  },
+  {
+   "build_script": null,
+   "dependencies": [
+    {
+     "id": "convert_case 0.12.0",
+     "kind": "normal",
+     "name": "convert_case",
+     "optional": false,
+     "req": "^0.12",
+     "target": null
+    },
+    {
+     "id": "napi-derive-backend 9.0.0",
+     "kind": "normal",
+     "name": "napi-derive-backend",
+     "optional": false,
+     "req": "^9.0.0",
+     "target": null
+    },
+    {
+     "id": "proc-macro2 1.0.113",
+     "kind": "normal",
+     "name": "proc-macro2",
+     "optional": false,
+     "req": "^1",
+     "target": null
+    },
+    {
+     "id": "quote 1.0.47",
+     "kind": "normal",
+     "name": "quote",
+     "optional": false,
+     "req": "^1",
+     "target": null
+    },
+    {
+     "id": "syn 3.0.15",
+     "kind": "normal",
+     "name": "syn",
+     "optional": false,
+     "req": "^3",
+     "target": null
+    },
+    {
+     "id": "unicode-ident 1.0.27",
+     "kind": "normal",
+     "name": "unicode-ident",
+     "optional": false,
+     "req": "^1",
+     "target": null
+    }
+   ],
+   "edition": "2021",
+   "id": "napi-derive 3.9.0",
+   "lib_name": "napi_derive",
+   "lib_path": "src/lib.rs",
+   "links": null,
+   "name": "napi-derive",
+   "proc_macro": true,
+   "sha256": "466a9ca9b2cda48ad5382a9fcef2d195e6653a0e3b9868b5e09c385020f33035",
+   "source": "https://static.crates.io/crates/napi-derive/napi-derive-3.9.0.crate",
+   "version": "3.9.0"
+  },
+  {
+   "build_script": null,
+   "dependencies": [
+    {
+     "id": "convert_case 0.12.0",
+     "kind": "normal",
+     "name": "convert_case",
+     "optional": false,
+     "req": "^0.12",
+     "target": null
+    },
+    {
+     "id": "proc-macro2 1.0.113",
+     "kind": "normal",
+     "name": "proc-macro2",
+     "optional": false,
+     "req": "^1",
+     "target": null
+    },
+    {
+     "id": "quote 1.0.47",
+     "kind": "normal",
+     "name": "quote",
+     "optional": false,
+     "req": "^1",
+     "target": null
+    },
+    {
+     "id": "semver 1.0.28",
+     "kind": "normal",
+     "name": "semver",
+     "optional": true,
+     "req": "^1",
+     "target": null
+    },
+    {
+     "id": "syn 3.0.15",
+     "kind": "normal",
+     "name": "syn",
+     "optional": false,
+     "req": "^3",
+     "target": null
+    }
+   ],
+   "edition": "2021",
+   "id": "napi-derive-backend 9.0.0",
+   "lib_name": "napi_derive_backend",
+   "lib_path": "src/lib.rs",
+   "links": null,
+   "name": "napi-derive-backend",
+   "proc_macro": false,
+   "sha256": "d5cb00f40ad6d2064ce1c7ea998b17ca082012f2cd7b651f5f187da709516bfb",
+   "source": "https://static.crates.io/crates/napi-derive-backend/napi-derive-backend-9.0.0.crate",
+   "version": "9.0.0"
+  },
+  {
+   "build_script": "build.rs",
+   "dependencies": [
+    {
+     "id": "libloading 0.9.1",
+     "kind": "normal",
+     "name": "libloading",
+     "optional": false,
+     "req": "^0.9",
+     "target": null
+    }
+   ],
+   "edition": "2021",
+   "id": "napi-sys 3.4.1",
+   "lib_name": "napi_sys",
+   "lib_path": "src/lib.rs",
+   "links": null,
+   "name": "napi-sys",
+   "proc_macro": false,
+   "sha256": "d153beb7d5c973f4b9395be8a83054a28968b61188f1dd1a2cc2321af22daea2",
+   "source": "https://static.crates.io/crates/napi-sys/napi-sys-3.4.1.crate",
+   "version": "3.4.1"
+  },
+  {
+   "build_script": null,
+   "dependencies": [],
+   "edition": "2018",
+   "id": "nohash-hasher 0.2.0",
+   "lib_name": "nohash_hasher",
+   "lib_path": "src/lib.rs",
+   "links": null,
+   "name": "nohash-hasher",
+   "proc_macro": false,
+   "sha256": "2bf50223579dc7cdcfb3bfcacf7069ff68243f8c363f62ffa99cf000a6b9c451",
+   "source": "https://static.crates.io/crates/nohash-hasher/nohash-hasher-0.2.0.crate",
+   "version": "0.2.0"
   },
   {
    "build_script": null,
@@ -159,6 +804,20 @@
    "sha256": "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50",
    "source": "https://static.crates.io/crates/once_cell/once_cell-1.21.4.crate",
    "version": "1.21.4"
+  },
+  {
+   "build_script": null,
+   "dependencies": [],
+   "edition": "2018",
+   "id": "pin-project-lite 0.2.19",
+   "lib_name": "pin_project_lite",
+   "lib_path": "src/lib.rs",
+   "links": null,
+   "name": "pin-project-lite",
+   "proc_macro": false,
+   "sha256": "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe",
+   "source": "https://static.crates.io/crates/pin-project-lite/pin-project-lite-0.2.19.crate",
+   "version": "0.2.19"
   },
   {
    "build_script": "build.rs",
@@ -473,6 +1132,34 @@
    "version": "0.17.14"
   },
   {
+   "build_script": null,
+   "dependencies": [],
+   "edition": "2021",
+   "id": "rustc-hash 2.1.5",
+   "lib_name": "rustc_hash",
+   "lib_path": "src/lib.rs",
+   "links": null,
+   "name": "rustc-hash",
+   "proc_macro": false,
+   "sha256": "2af34bff64b5830c0d8e220b4e63492bc310b6abc7a97cd7dd4e28899b98ffbf",
+   "source": "https://static.crates.io/crates/rustc-hash/rustc-hash-2.1.5.crate",
+   "version": "2.1.5"
+  },
+  {
+   "build_script": null,
+   "dependencies": [],
+   "edition": "2021",
+   "id": "semver 1.0.28",
+   "lib_name": "semver",
+   "lib_path": "src/lib.rs",
+   "links": null,
+   "name": "semver",
+   "proc_macro": false,
+   "sha256": "8a7852d02fc848982e0c167ef163aaff9cd91dc640ba85e263cb1ce46fae51cd",
+   "source": "https://static.crates.io/crates/semver/semver-1.0.28.crate",
+   "version": "1.0.28"
+  },
+  {
    "build_script": "build.rs",
    "dependencies": [
     {
@@ -619,6 +1306,20 @@
   },
   {
    "build_script": null,
+   "dependencies": [],
+   "edition": "2018",
+   "id": "slab 0.4.12",
+   "lib_name": "slab",
+   "lib_path": "src/lib.rs",
+   "links": null,
+   "name": "slab",
+   "proc_macro": false,
+   "sha256": "0c790de23124f9ab44544d7ac05d60440adc586479ce501c1d6d7da3cd8c9cf5",
+   "source": "https://static.crates.io/crates/slab/slab-0.4.12.crate",
+   "version": "0.4.12"
+  },
+  {
+   "build_script": null,
    "dependencies": [
     {
      "id": "proc-macro2 1.0.113",
@@ -688,6 +1389,20 @@
    "build_script": null,
    "dependencies": [],
    "edition": "2018",
+   "id": "unicode-segmentation 1.14.0",
+   "lib_name": "unicode_segmentation",
+   "lib_path": "src/lib.rs",
+   "links": null,
+   "name": "unicode-segmentation",
+   "proc_macro": false,
+   "sha256": "8d309bcbf7a8c8c9b320728bfe9b8c49c0f177e26fd5bff47528db4cb7df8ddc",
+   "source": "https://static.crates.io/crates/unicode-segmentation/unicode-segmentation-1.14.0.crate",
+   "version": "1.14.0"
+  },
+  {
+   "build_script": null,
+   "dependencies": [],
+   "edition": "2018",
    "id": "untrusted 0.9.0",
    "lib_name": "untrusted",
    "lib_path": "src/lib.rs",
@@ -713,7 +1428,7 @@
    "version": "1.0.23"
   }
  ],
- "declarations_sha256": "8d896b9c89c7346fc9132496e552be4526eb6f7419ef1ecd349961cf09c18f61",
+ "declarations_sha256": "8f7afd2bcbcb918d00b38a9258f3df64634b8f8103f06c6e49f55dca05af3cec",
  "index": "https://index.crates.io/",
  "npm": {
   "directories": {
@@ -2855,13 +3570,122 @@
      ],
      "features": []
     },
+    "convert_case 0.12.0": {
+     "deps": [
+      [
+       "unicode-segmentation",
+       "unicode-segmentation 1.14.0",
+       "normal"
+      ]
+     ],
+     "features": []
+    },
     "find-msvc-tools 0.1.18": {
      "deps": [],
+     "features": []
+    },
+    "futures-macro 0.3.34": {
+     "deps": [
+      [
+       "proc-macro2",
+       "proc-macro2 1.0.113",
+       "normal"
+      ],
+      [
+       "quote",
+       "quote 1.0.47",
+       "normal"
+      ],
+      [
+       "syn",
+       "syn 3.0.15",
+       "normal"
+      ]
+     ],
      "features": []
     },
     "heck 0.5.0": {
      "deps": [],
      "features": []
+    },
+    "napi-build 2.8.0": {
+     "deps": [],
+     "features": [
+      "wasi-heap-sync"
+     ]
+    },
+    "napi-derive 3.9.0": {
+     "deps": [
+      [
+       "convert_case",
+       "convert_case 0.12.0",
+       "normal"
+      ],
+      [
+       "napi-derive-backend",
+       "napi-derive-backend 9.0.0",
+       "normal"
+      ],
+      [
+       "proc-macro2",
+       "proc-macro2 1.0.113",
+       "normal"
+      ],
+      [
+       "quote",
+       "quote 1.0.47",
+       "normal"
+      ],
+      [
+       "syn",
+       "syn 3.0.15",
+       "normal"
+      ],
+      [
+       "unicode-ident",
+       "unicode-ident 1.0.27",
+       "normal"
+      ]
+     ],
+     "features": [
+      "default",
+      "strict",
+      "type-def"
+     ]
+    },
+    "napi-derive-backend 9.0.0": {
+     "deps": [
+      [
+       "convert_case",
+       "convert_case 0.12.0",
+       "normal"
+      ],
+      [
+       "proc-macro2",
+       "proc-macro2 1.0.113",
+       "normal"
+      ],
+      [
+       "quote",
+       "quote 1.0.47",
+       "normal"
+      ],
+      [
+       "semver",
+       "semver 1.0.28",
+       "normal"
+      ],
+      [
+       "syn",
+       "syn 3.0.15",
+       "normal"
+      ]
+     ],
+     "features": [
+      "semver",
+      "strict",
+      "type-def"
+     ]
     },
     "proc-macro2 1.0.113": {
      "deps": [
@@ -2872,6 +3696,7 @@
       ]
      ],
      "features": [
+      "default",
       "proc-macro"
      ]
     },
@@ -2950,6 +3775,13 @@
       "proc-macro"
      ]
     },
+    "semver 1.0.28": {
+     "deps": [],
+     "features": [
+      "default",
+      "std"
+     ]
+    },
     "serde_derive 1.0.230": {
      "deps": [
       [
@@ -3002,6 +3834,7 @@
       "default",
       "derive",
       "extra-traits",
+      "fold",
       "full",
       "parsing",
       "printing",
@@ -3018,13 +3851,205 @@
     "unicode-ident 1.0.27": {
      "deps": [],
      "features": []
+    },
+    "unicode-segmentation 1.14.0": {
+     "deps": [],
+     "features": []
     }
    },
    "host_triple": "aarch64-apple-darwin",
    "target": {
+    "bitflags 2.13.4": {
+     "deps": [],
+     "features": []
+    },
     "cfg-if 1.0.5": {
      "deps": [],
      "features": []
+    },
+    "ctor 1.0.15": {
+     "deps": [],
+     "features": []
+    },
+    "futures 0.3.34": {
+     "deps": [
+      [
+       "futures-channel",
+       "futures-channel 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-core",
+       "futures-core 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-executor",
+       "futures-executor 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-io",
+       "futures-io 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-sink",
+       "futures-sink 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-task",
+       "futures-task 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-util",
+       "futures-util 0.3.34",
+       "normal"
+      ]
+     ],
+     "features": [
+      "alloc",
+      "async-await",
+      "default",
+      "executor",
+      "futures-executor",
+      "std"
+     ]
+    },
+    "futures-channel 0.3.34": {
+     "deps": [
+      [
+       "futures-core",
+       "futures-core 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-sink",
+       "futures-sink 0.3.34",
+       "normal"
+      ]
+     ],
+     "features": [
+      "alloc",
+      "futures-sink",
+      "sink",
+      "std"
+     ]
+    },
+    "futures-core 0.3.34": {
+     "deps": [],
+     "features": [
+      "alloc",
+      "std"
+     ]
+    },
+    "futures-executor 0.3.34": {
+     "deps": [
+      [
+       "futures-core",
+       "futures-core 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-task",
+       "futures-task 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-util",
+       "futures-util 0.3.34",
+       "normal"
+      ]
+     ],
+     "features": [
+      "std"
+     ]
+    },
+    "futures-io 0.3.34": {
+     "deps": [],
+     "features": [
+      "std"
+     ]
+    },
+    "futures-sink 0.3.34": {
+     "deps": [],
+     "features": [
+      "alloc",
+      "std"
+     ]
+    },
+    "futures-task 0.3.34": {
+     "deps": [],
+     "features": [
+      "alloc",
+      "std"
+     ]
+    },
+    "futures-util 0.3.34": {
+     "deps": [
+      [
+       "futures-channel",
+       "futures-channel 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-core",
+       "futures-core 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-io",
+       "futures-io 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-macro",
+       "futures-macro 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-sink",
+       "futures-sink 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-task",
+       "futures-task 0.3.34",
+       "normal"
+      ],
+      [
+       "memchr",
+       "memchr 2.8.4",
+       "normal"
+      ],
+      [
+       "pin-project-lite",
+       "pin-project-lite 0.2.19",
+       "normal"
+      ],
+      [
+       "slab",
+       "slab 0.4.12",
+       "normal"
+      ]
+     ],
+     "features": [
+      "alloc",
+      "async-await",
+      "async-await-macro",
+      "channel",
+      "futures-channel",
+      "futures-io",
+      "futures-macro",
+      "futures-sink",
+      "io",
+      "memchr",
+      "sink",
+      "slab",
+      "std"
+     ]
     },
     "getrandom 0.2.17": {
      "deps": [
@@ -3052,10 +4077,104 @@
       "std"
      ]
     },
+    "libloading 0.9.1": {
+     "deps": [
+      [
+       "cfg-if",
+       "cfg-if 1.0.5",
+       "normal"
+      ]
+     ],
+     "features": [
+      "default",
+      "std"
+     ]
+    },
     "memchr 2.8.4": {
      "deps": [],
      "features": [
       "alloc",
+      "default",
+      "std"
+     ]
+    },
+    "napi 3.18.0": {
+     "deps": [
+      [
+       "bitflags",
+       "bitflags 2.13.4",
+       "normal"
+      ],
+      [
+       "ctor",
+       "ctor 1.0.15",
+       "normal"
+      ],
+      [
+       "futures",
+       "futures 0.3.34",
+       "normal"
+      ],
+      [
+       "libc",
+       "libc 0.2.192",
+       "normal"
+      ],
+      [
+       "napi-build",
+       "napi-build 2.8.0",
+       "build"
+      ],
+      [
+       "napi-sys",
+       "napi-sys 3.4.1",
+       "normal"
+      ],
+      [
+       "nohash-hasher",
+       "nohash-hasher 0.2.0",
+       "normal"
+      ],
+      [
+       "rustc-hash",
+       "rustc-hash 2.1.5",
+       "normal"
+      ]
+     ],
+     "features": [
+      "napi1",
+      "napi2",
+      "napi3",
+      "napi4",
+      "napi5",
+      "napi6",
+      "napi7",
+      "napi8"
+     ]
+    },
+    "napi-sys 3.4.1": {
+     "deps": [
+      [
+       "libloading",
+       "libloading 0.9.1",
+       "normal"
+      ]
+     ],
+     "features": [
+      "napi1",
+      "napi2",
+      "napi3",
+      "napi4",
+      "napi5",
+      "napi6",
+      "napi7",
+      "napi8"
+     ]
+    },
+    "nohash-hasher 0.2.0": {
+     "deps": [],
+     "features": [
+      "default",
       "std"
      ]
     },
@@ -3067,6 +4186,10 @@
       "race",
       "std"
      ]
+    },
+    "pin-project-lite 0.2.19": {
+     "deps": [],
+     "features": []
     },
     "pyo3 0.30.1": {
      "deps": [
@@ -3169,6 +4292,13 @@
       "dev_urandom_fallback"
      ]
     },
+    "rustc-hash 2.1.5": {
+     "deps": [],
+     "features": [
+      "default",
+      "std"
+     ]
+    },
     "serde 1.0.230": {
      "deps": [
       [
@@ -3221,6 +4351,12 @@
      ],
      "features": [
       "default",
+      "std"
+     ]
+    },
+    "slab 0.4.12": {
+     "deps": [],
+     "features": [
       "std"
      ]
     },
@@ -3252,13 +4388,122 @@
      ],
      "features": []
     },
+    "convert_case 0.12.0": {
+     "deps": [
+      [
+       "unicode-segmentation",
+       "unicode-segmentation 1.14.0",
+       "normal"
+      ]
+     ],
+     "features": []
+    },
     "find-msvc-tools 0.1.18": {
      "deps": [],
+     "features": []
+    },
+    "futures-macro 0.3.34": {
+     "deps": [
+      [
+       "proc-macro2",
+       "proc-macro2 1.0.113",
+       "normal"
+      ],
+      [
+       "quote",
+       "quote 1.0.47",
+       "normal"
+      ],
+      [
+       "syn",
+       "syn 3.0.15",
+       "normal"
+      ]
+     ],
      "features": []
     },
     "heck 0.5.0": {
      "deps": [],
      "features": []
+    },
+    "napi-build 2.8.0": {
+     "deps": [],
+     "features": [
+      "wasi-heap-sync"
+     ]
+    },
+    "napi-derive 3.9.0": {
+     "deps": [
+      [
+       "convert_case",
+       "convert_case 0.12.0",
+       "normal"
+      ],
+      [
+       "napi-derive-backend",
+       "napi-derive-backend 9.0.0",
+       "normal"
+      ],
+      [
+       "proc-macro2",
+       "proc-macro2 1.0.113",
+       "normal"
+      ],
+      [
+       "quote",
+       "quote 1.0.47",
+       "normal"
+      ],
+      [
+       "syn",
+       "syn 3.0.15",
+       "normal"
+      ],
+      [
+       "unicode-ident",
+       "unicode-ident 1.0.27",
+       "normal"
+      ]
+     ],
+     "features": [
+      "default",
+      "strict",
+      "type-def"
+     ]
+    },
+    "napi-derive-backend 9.0.0": {
+     "deps": [
+      [
+       "convert_case",
+       "convert_case 0.12.0",
+       "normal"
+      ],
+      [
+       "proc-macro2",
+       "proc-macro2 1.0.113",
+       "normal"
+      ],
+      [
+       "quote",
+       "quote 1.0.47",
+       "normal"
+      ],
+      [
+       "semver",
+       "semver 1.0.28",
+       "normal"
+      ],
+      [
+       "syn",
+       "syn 3.0.15",
+       "normal"
+      ]
+     ],
+     "features": [
+      "semver",
+      "strict",
+      "type-def"
+     ]
     },
     "proc-macro2 1.0.113": {
      "deps": [
@@ -3269,6 +4514,7 @@
       ]
      ],
      "features": [
+      "default",
       "proc-macro"
      ]
     },
@@ -3347,6 +4593,13 @@
       "proc-macro"
      ]
     },
+    "semver 1.0.28": {
+     "deps": [],
+     "features": [
+      "default",
+      "std"
+     ]
+    },
     "serde_derive 1.0.230": {
      "deps": [
       [
@@ -3399,6 +4652,7 @@
       "default",
       "derive",
       "extra-traits",
+      "fold",
       "full",
       "parsing",
       "printing",
@@ -3415,13 +4669,205 @@
     "unicode-ident 1.0.27": {
      "deps": [],
      "features": []
+    },
+    "unicode-segmentation 1.14.0": {
+     "deps": [],
+     "features": []
     }
    },
    "host_triple": "aarch64-apple-darwin",
    "target": {
+    "bitflags 2.13.4": {
+     "deps": [],
+     "features": []
+    },
     "cfg-if 1.0.5": {
      "deps": [],
      "features": []
+    },
+    "ctor 1.0.15": {
+     "deps": [],
+     "features": []
+    },
+    "futures 0.3.34": {
+     "deps": [
+      [
+       "futures-channel",
+       "futures-channel 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-core",
+       "futures-core 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-executor",
+       "futures-executor 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-io",
+       "futures-io 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-sink",
+       "futures-sink 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-task",
+       "futures-task 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-util",
+       "futures-util 0.3.34",
+       "normal"
+      ]
+     ],
+     "features": [
+      "alloc",
+      "async-await",
+      "default",
+      "executor",
+      "futures-executor",
+      "std"
+     ]
+    },
+    "futures-channel 0.3.34": {
+     "deps": [
+      [
+       "futures-core",
+       "futures-core 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-sink",
+       "futures-sink 0.3.34",
+       "normal"
+      ]
+     ],
+     "features": [
+      "alloc",
+      "futures-sink",
+      "sink",
+      "std"
+     ]
+    },
+    "futures-core 0.3.34": {
+     "deps": [],
+     "features": [
+      "alloc",
+      "std"
+     ]
+    },
+    "futures-executor 0.3.34": {
+     "deps": [
+      [
+       "futures-core",
+       "futures-core 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-task",
+       "futures-task 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-util",
+       "futures-util 0.3.34",
+       "normal"
+      ]
+     ],
+     "features": [
+      "std"
+     ]
+    },
+    "futures-io 0.3.34": {
+     "deps": [],
+     "features": [
+      "std"
+     ]
+    },
+    "futures-sink 0.3.34": {
+     "deps": [],
+     "features": [
+      "alloc",
+      "std"
+     ]
+    },
+    "futures-task 0.3.34": {
+     "deps": [],
+     "features": [
+      "alloc",
+      "std"
+     ]
+    },
+    "futures-util 0.3.34": {
+     "deps": [
+      [
+       "futures-channel",
+       "futures-channel 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-core",
+       "futures-core 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-io",
+       "futures-io 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-macro",
+       "futures-macro 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-sink",
+       "futures-sink 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-task",
+       "futures-task 0.3.34",
+       "normal"
+      ],
+      [
+       "memchr",
+       "memchr 2.8.4",
+       "normal"
+      ],
+      [
+       "pin-project-lite",
+       "pin-project-lite 0.2.19",
+       "normal"
+      ],
+      [
+       "slab",
+       "slab 0.4.12",
+       "normal"
+      ]
+     ],
+     "features": [
+      "alloc",
+      "async-await",
+      "async-await-macro",
+      "channel",
+      "futures-channel",
+      "futures-io",
+      "futures-macro",
+      "futures-sink",
+      "io",
+      "memchr",
+      "sink",
+      "slab",
+      "std"
+     ]
     },
     "getrandom 0.2.17": {
      "deps": [
@@ -3449,10 +4895,104 @@
       "std"
      ]
     },
+    "libloading 0.9.1": {
+     "deps": [
+      [
+       "cfg-if",
+       "cfg-if 1.0.5",
+       "normal"
+      ]
+     ],
+     "features": [
+      "default",
+      "std"
+     ]
+    },
     "memchr 2.8.4": {
      "deps": [],
      "features": [
       "alloc",
+      "default",
+      "std"
+     ]
+    },
+    "napi 3.18.0": {
+     "deps": [
+      [
+       "bitflags",
+       "bitflags 2.13.4",
+       "normal"
+      ],
+      [
+       "ctor",
+       "ctor 1.0.15",
+       "normal"
+      ],
+      [
+       "futures",
+       "futures 0.3.34",
+       "normal"
+      ],
+      [
+       "libc",
+       "libc 0.2.192",
+       "normal"
+      ],
+      [
+       "napi-build",
+       "napi-build 2.8.0",
+       "build"
+      ],
+      [
+       "napi-sys",
+       "napi-sys 3.4.1",
+       "normal"
+      ],
+      [
+       "nohash-hasher",
+       "nohash-hasher 0.2.0",
+       "normal"
+      ],
+      [
+       "rustc-hash",
+       "rustc-hash 2.1.5",
+       "normal"
+      ]
+     ],
+     "features": [
+      "napi1",
+      "napi2",
+      "napi3",
+      "napi4",
+      "napi5",
+      "napi6",
+      "napi7",
+      "napi8"
+     ]
+    },
+    "napi-sys 3.4.1": {
+     "deps": [
+      [
+       "libloading",
+       "libloading 0.9.1",
+       "normal"
+      ]
+     ],
+     "features": [
+      "napi1",
+      "napi2",
+      "napi3",
+      "napi4",
+      "napi5",
+      "napi6",
+      "napi7",
+      "napi8"
+     ]
+    },
+    "nohash-hasher 0.2.0": {
+     "deps": [],
+     "features": [
+      "default",
       "std"
      ]
     },
@@ -3464,6 +5004,10 @@
       "race",
       "std"
      ]
+    },
+    "pin-project-lite 0.2.19": {
+     "deps": [],
+     "features": []
     },
     "pyo3 0.30.1": {
      "deps": [
@@ -3566,6 +5110,13 @@
       "dev_urandom_fallback"
      ]
     },
+    "rustc-hash 2.1.5": {
+     "deps": [],
+     "features": [
+      "default",
+      "std"
+     ]
+    },
     "serde 1.0.230": {
      "deps": [
       [
@@ -3618,6 +5169,12 @@
      ],
      "features": [
       "default",
+      "std"
+     ]
+    },
+    "slab 0.4.12": {
+     "deps": [],
+     "features": [
       "std"
      ]
     },
@@ -3649,13 +5206,122 @@
      ],
      "features": []
     },
+    "convert_case 0.12.0": {
+     "deps": [
+      [
+       "unicode-segmentation",
+       "unicode-segmentation 1.14.0",
+       "normal"
+      ]
+     ],
+     "features": []
+    },
     "find-msvc-tools 0.1.18": {
      "deps": [],
+     "features": []
+    },
+    "futures-macro 0.3.34": {
+     "deps": [
+      [
+       "proc-macro2",
+       "proc-macro2 1.0.113",
+       "normal"
+      ],
+      [
+       "quote",
+       "quote 1.0.47",
+       "normal"
+      ],
+      [
+       "syn",
+       "syn 3.0.15",
+       "normal"
+      ]
+     ],
      "features": []
     },
     "heck 0.5.0": {
      "deps": [],
      "features": []
+    },
+    "napi-build 2.8.0": {
+     "deps": [],
+     "features": [
+      "wasi-heap-sync"
+     ]
+    },
+    "napi-derive 3.9.0": {
+     "deps": [
+      [
+       "convert_case",
+       "convert_case 0.12.0",
+       "normal"
+      ],
+      [
+       "napi-derive-backend",
+       "napi-derive-backend 9.0.0",
+       "normal"
+      ],
+      [
+       "proc-macro2",
+       "proc-macro2 1.0.113",
+       "normal"
+      ],
+      [
+       "quote",
+       "quote 1.0.47",
+       "normal"
+      ],
+      [
+       "syn",
+       "syn 3.0.15",
+       "normal"
+      ],
+      [
+       "unicode-ident",
+       "unicode-ident 1.0.27",
+       "normal"
+      ]
+     ],
+     "features": [
+      "default",
+      "strict",
+      "type-def"
+     ]
+    },
+    "napi-derive-backend 9.0.0": {
+     "deps": [
+      [
+       "convert_case",
+       "convert_case 0.12.0",
+       "normal"
+      ],
+      [
+       "proc-macro2",
+       "proc-macro2 1.0.113",
+       "normal"
+      ],
+      [
+       "quote",
+       "quote 1.0.47",
+       "normal"
+      ],
+      [
+       "semver",
+       "semver 1.0.28",
+       "normal"
+      ],
+      [
+       "syn",
+       "syn 3.0.15",
+       "normal"
+      ]
+     ],
+     "features": [
+      "semver",
+      "strict",
+      "type-def"
+     ]
     },
     "proc-macro2 1.0.113": {
      "deps": [
@@ -3666,6 +5332,7 @@
       ]
      ],
      "features": [
+      "default",
       "proc-macro"
      ]
     },
@@ -3744,6 +5411,13 @@
       "proc-macro"
      ]
     },
+    "semver 1.0.28": {
+     "deps": [],
+     "features": [
+      "default",
+      "std"
+     ]
+    },
     "serde_derive 1.0.230": {
      "deps": [
       [
@@ -3796,6 +5470,7 @@
       "default",
       "derive",
       "extra-traits",
+      "fold",
       "full",
       "parsing",
       "printing",
@@ -3812,13 +5487,205 @@
     "unicode-ident 1.0.27": {
      "deps": [],
      "features": []
+    },
+    "unicode-segmentation 1.14.0": {
+     "deps": [],
+     "features": []
     }
    },
    "host_triple": "x86_64-unknown-linux-gnu",
    "target": {
+    "bitflags 2.13.4": {
+     "deps": [],
+     "features": []
+    },
     "cfg-if 1.0.5": {
      "deps": [],
      "features": []
+    },
+    "ctor 1.0.15": {
+     "deps": [],
+     "features": []
+    },
+    "futures 0.3.34": {
+     "deps": [
+      [
+       "futures-channel",
+       "futures-channel 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-core",
+       "futures-core 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-executor",
+       "futures-executor 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-io",
+       "futures-io 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-sink",
+       "futures-sink 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-task",
+       "futures-task 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-util",
+       "futures-util 0.3.34",
+       "normal"
+      ]
+     ],
+     "features": [
+      "alloc",
+      "async-await",
+      "default",
+      "executor",
+      "futures-executor",
+      "std"
+     ]
+    },
+    "futures-channel 0.3.34": {
+     "deps": [
+      [
+       "futures-core",
+       "futures-core 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-sink",
+       "futures-sink 0.3.34",
+       "normal"
+      ]
+     ],
+     "features": [
+      "alloc",
+      "futures-sink",
+      "sink",
+      "std"
+     ]
+    },
+    "futures-core 0.3.34": {
+     "deps": [],
+     "features": [
+      "alloc",
+      "std"
+     ]
+    },
+    "futures-executor 0.3.34": {
+     "deps": [
+      [
+       "futures-core",
+       "futures-core 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-task",
+       "futures-task 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-util",
+       "futures-util 0.3.34",
+       "normal"
+      ]
+     ],
+     "features": [
+      "std"
+     ]
+    },
+    "futures-io 0.3.34": {
+     "deps": [],
+     "features": [
+      "std"
+     ]
+    },
+    "futures-sink 0.3.34": {
+     "deps": [],
+     "features": [
+      "alloc",
+      "std"
+     ]
+    },
+    "futures-task 0.3.34": {
+     "deps": [],
+     "features": [
+      "alloc",
+      "std"
+     ]
+    },
+    "futures-util 0.3.34": {
+     "deps": [
+      [
+       "futures-channel",
+       "futures-channel 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-core",
+       "futures-core 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-io",
+       "futures-io 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-macro",
+       "futures-macro 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-sink",
+       "futures-sink 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-task",
+       "futures-task 0.3.34",
+       "normal"
+      ],
+      [
+       "memchr",
+       "memchr 2.8.4",
+       "normal"
+      ],
+      [
+       "pin-project-lite",
+       "pin-project-lite 0.2.19",
+       "normal"
+      ],
+      [
+       "slab",
+       "slab 0.4.12",
+       "normal"
+      ]
+     ],
+     "features": [
+      "alloc",
+      "async-await",
+      "async-await-macro",
+      "channel",
+      "futures-channel",
+      "futures-io",
+      "futures-macro",
+      "futures-sink",
+      "io",
+      "memchr",
+      "sink",
+      "slab",
+      "std"
+     ]
     },
     "getrandom 0.2.17": {
      "deps": [
@@ -3846,10 +5713,104 @@
       "std"
      ]
     },
+    "libloading 0.9.1": {
+     "deps": [
+      [
+       "cfg-if",
+       "cfg-if 1.0.5",
+       "normal"
+      ]
+     ],
+     "features": [
+      "default",
+      "std"
+     ]
+    },
     "memchr 2.8.4": {
      "deps": [],
      "features": [
       "alloc",
+      "default",
+      "std"
+     ]
+    },
+    "napi 3.18.0": {
+     "deps": [
+      [
+       "bitflags",
+       "bitflags 2.13.4",
+       "normal"
+      ],
+      [
+       "ctor",
+       "ctor 1.0.15",
+       "normal"
+      ],
+      [
+       "futures",
+       "futures 0.3.34",
+       "normal"
+      ],
+      [
+       "libc",
+       "libc 0.2.192",
+       "normal"
+      ],
+      [
+       "napi-build",
+       "napi-build 2.8.0",
+       "build"
+      ],
+      [
+       "napi-sys",
+       "napi-sys 3.4.1",
+       "normal"
+      ],
+      [
+       "nohash-hasher",
+       "nohash-hasher 0.2.0",
+       "normal"
+      ],
+      [
+       "rustc-hash",
+       "rustc-hash 2.1.5",
+       "normal"
+      ]
+     ],
+     "features": [
+      "napi1",
+      "napi2",
+      "napi3",
+      "napi4",
+      "napi5",
+      "napi6",
+      "napi7",
+      "napi8"
+     ]
+    },
+    "napi-sys 3.4.1": {
+     "deps": [
+      [
+       "libloading",
+       "libloading 0.9.1",
+       "normal"
+      ]
+     ],
+     "features": [
+      "napi1",
+      "napi2",
+      "napi3",
+      "napi4",
+      "napi5",
+      "napi6",
+      "napi7",
+      "napi8"
+     ]
+    },
+    "nohash-hasher 0.2.0": {
+     "deps": [],
+     "features": [
+      "default",
       "std"
      ]
     },
@@ -3861,6 +5822,10 @@
       "race",
       "std"
      ]
+    },
+    "pin-project-lite 0.2.19": {
+     "deps": [],
+     "features": []
     },
     "pyo3 0.30.1": {
      "deps": [
@@ -3963,6 +5928,13 @@
       "dev_urandom_fallback"
      ]
     },
+    "rustc-hash 2.1.5": {
+     "deps": [],
+     "features": [
+      "default",
+      "std"
+     ]
+    },
     "serde 1.0.230": {
      "deps": [
       [
@@ -4015,6 +5987,12 @@
      ],
      "features": [
       "default",
+      "std"
+     ]
+    },
+    "slab 0.4.12": {
+     "deps": [],
+     "features": [
       "std"
      ]
     },
@@ -4046,13 +6024,122 @@
      ],
      "features": []
     },
+    "convert_case 0.12.0": {
+     "deps": [
+      [
+       "unicode-segmentation",
+       "unicode-segmentation 1.14.0",
+       "normal"
+      ]
+     ],
+     "features": []
+    },
     "find-msvc-tools 0.1.18": {
      "deps": [],
+     "features": []
+    },
+    "futures-macro 0.3.34": {
+     "deps": [
+      [
+       "proc-macro2",
+       "proc-macro2 1.0.113",
+       "normal"
+      ],
+      [
+       "quote",
+       "quote 1.0.47",
+       "normal"
+      ],
+      [
+       "syn",
+       "syn 3.0.15",
+       "normal"
+      ]
+     ],
      "features": []
     },
     "heck 0.5.0": {
      "deps": [],
      "features": []
+    },
+    "napi-build 2.8.0": {
+     "deps": [],
+     "features": [
+      "wasi-heap-sync"
+     ]
+    },
+    "napi-derive 3.9.0": {
+     "deps": [
+      [
+       "convert_case",
+       "convert_case 0.12.0",
+       "normal"
+      ],
+      [
+       "napi-derive-backend",
+       "napi-derive-backend 9.0.0",
+       "normal"
+      ],
+      [
+       "proc-macro2",
+       "proc-macro2 1.0.113",
+       "normal"
+      ],
+      [
+       "quote",
+       "quote 1.0.47",
+       "normal"
+      ],
+      [
+       "syn",
+       "syn 3.0.15",
+       "normal"
+      ],
+      [
+       "unicode-ident",
+       "unicode-ident 1.0.27",
+       "normal"
+      ]
+     ],
+     "features": [
+      "default",
+      "strict",
+      "type-def"
+     ]
+    },
+    "napi-derive-backend 9.0.0": {
+     "deps": [
+      [
+       "convert_case",
+       "convert_case 0.12.0",
+       "normal"
+      ],
+      [
+       "proc-macro2",
+       "proc-macro2 1.0.113",
+       "normal"
+      ],
+      [
+       "quote",
+       "quote 1.0.47",
+       "normal"
+      ],
+      [
+       "semver",
+       "semver 1.0.28",
+       "normal"
+      ],
+      [
+       "syn",
+       "syn 3.0.15",
+       "normal"
+      ]
+     ],
+     "features": [
+      "semver",
+      "strict",
+      "type-def"
+     ]
     },
     "proc-macro2 1.0.113": {
      "deps": [
@@ -4063,6 +6150,7 @@
       ]
      ],
      "features": [
+      "default",
       "proc-macro"
      ]
     },
@@ -4141,6 +6229,13 @@
       "proc-macro"
      ]
     },
+    "semver 1.0.28": {
+     "deps": [],
+     "features": [
+      "default",
+      "std"
+     ]
+    },
     "serde_derive 1.0.230": {
      "deps": [
       [
@@ -4193,6 +6288,7 @@
       "default",
       "derive",
       "extra-traits",
+      "fold",
       "full",
       "parsing",
       "printing",
@@ -4209,13 +6305,205 @@
     "unicode-ident 1.0.27": {
      "deps": [],
      "features": []
+    },
+    "unicode-segmentation 1.14.0": {
+     "deps": [],
+     "features": []
     }
    },
    "host_triple": "x86_64-unknown-linux-gnu",
    "target": {
+    "bitflags 2.13.4": {
+     "deps": [],
+     "features": []
+    },
     "cfg-if 1.0.5": {
      "deps": [],
      "features": []
+    },
+    "ctor 1.0.15": {
+     "deps": [],
+     "features": []
+    },
+    "futures 0.3.34": {
+     "deps": [
+      [
+       "futures-channel",
+       "futures-channel 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-core",
+       "futures-core 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-executor",
+       "futures-executor 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-io",
+       "futures-io 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-sink",
+       "futures-sink 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-task",
+       "futures-task 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-util",
+       "futures-util 0.3.34",
+       "normal"
+      ]
+     ],
+     "features": [
+      "alloc",
+      "async-await",
+      "default",
+      "executor",
+      "futures-executor",
+      "std"
+     ]
+    },
+    "futures-channel 0.3.34": {
+     "deps": [
+      [
+       "futures-core",
+       "futures-core 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-sink",
+       "futures-sink 0.3.34",
+       "normal"
+      ]
+     ],
+     "features": [
+      "alloc",
+      "futures-sink",
+      "sink",
+      "std"
+     ]
+    },
+    "futures-core 0.3.34": {
+     "deps": [],
+     "features": [
+      "alloc",
+      "std"
+     ]
+    },
+    "futures-executor 0.3.34": {
+     "deps": [
+      [
+       "futures-core",
+       "futures-core 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-task",
+       "futures-task 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-util",
+       "futures-util 0.3.34",
+       "normal"
+      ]
+     ],
+     "features": [
+      "std"
+     ]
+    },
+    "futures-io 0.3.34": {
+     "deps": [],
+     "features": [
+      "std"
+     ]
+    },
+    "futures-sink 0.3.34": {
+     "deps": [],
+     "features": [
+      "alloc",
+      "std"
+     ]
+    },
+    "futures-task 0.3.34": {
+     "deps": [],
+     "features": [
+      "alloc",
+      "std"
+     ]
+    },
+    "futures-util 0.3.34": {
+     "deps": [
+      [
+       "futures-channel",
+       "futures-channel 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-core",
+       "futures-core 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-io",
+       "futures-io 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-macro",
+       "futures-macro 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-sink",
+       "futures-sink 0.3.34",
+       "normal"
+      ],
+      [
+       "futures-task",
+       "futures-task 0.3.34",
+       "normal"
+      ],
+      [
+       "memchr",
+       "memchr 2.8.4",
+       "normal"
+      ],
+      [
+       "pin-project-lite",
+       "pin-project-lite 0.2.19",
+       "normal"
+      ],
+      [
+       "slab",
+       "slab 0.4.12",
+       "normal"
+      ]
+     ],
+     "features": [
+      "alloc",
+      "async-await",
+      "async-await-macro",
+      "channel",
+      "futures-channel",
+      "futures-io",
+      "futures-macro",
+      "futures-sink",
+      "io",
+      "memchr",
+      "sink",
+      "slab",
+      "std"
+     ]
     },
     "getrandom 0.2.17": {
      "deps": [
@@ -4243,10 +6531,104 @@
       "std"
      ]
     },
+    "libloading 0.9.1": {
+     "deps": [
+      [
+       "cfg-if",
+       "cfg-if 1.0.5",
+       "normal"
+      ]
+     ],
+     "features": [
+      "default",
+      "std"
+     ]
+    },
     "memchr 2.8.4": {
      "deps": [],
      "features": [
       "alloc",
+      "default",
+      "std"
+     ]
+    },
+    "napi 3.18.0": {
+     "deps": [
+      [
+       "bitflags",
+       "bitflags 2.13.4",
+       "normal"
+      ],
+      [
+       "ctor",
+       "ctor 1.0.15",
+       "normal"
+      ],
+      [
+       "futures",
+       "futures 0.3.34",
+       "normal"
+      ],
+      [
+       "libc",
+       "libc 0.2.192",
+       "normal"
+      ],
+      [
+       "napi-build",
+       "napi-build 2.8.0",
+       "build"
+      ],
+      [
+       "napi-sys",
+       "napi-sys 3.4.1",
+       "normal"
+      ],
+      [
+       "nohash-hasher",
+       "nohash-hasher 0.2.0",
+       "normal"
+      ],
+      [
+       "rustc-hash",
+       "rustc-hash 2.1.5",
+       "normal"
+      ]
+     ],
+     "features": [
+      "napi1",
+      "napi2",
+      "napi3",
+      "napi4",
+      "napi5",
+      "napi6",
+      "napi7",
+      "napi8"
+     ]
+    },
+    "napi-sys 3.4.1": {
+     "deps": [
+      [
+       "libloading",
+       "libloading 0.9.1",
+       "normal"
+      ]
+     ],
+     "features": [
+      "napi1",
+      "napi2",
+      "napi3",
+      "napi4",
+      "napi5",
+      "napi6",
+      "napi7",
+      "napi8"
+     ]
+    },
+    "nohash-hasher 0.2.0": {
+     "deps": [],
+     "features": [
+      "default",
       "std"
      ]
     },
@@ -4258,6 +6640,10 @@
       "race",
       "std"
      ]
+    },
+    "pin-project-lite 0.2.19": {
+     "deps": [],
+     "features": []
     },
     "pyo3 0.30.1": {
      "deps": [
@@ -4355,6 +6741,13 @@
       "dev_urandom_fallback"
      ]
     },
+    "rustc-hash 2.1.5": {
+     "deps": [],
+     "features": [
+      "default",
+      "std"
+     ]
+    },
     "serde 1.0.230": {
      "deps": [
       [
@@ -4407,6 +6800,12 @@
      ],
      "features": [
       "default",
+      "std"
+     ]
+    },
+    "slab 0.4.12": {
+     "deps": [],
+     "features": [
       "std"
      ]
     },
@@ -4460,6 +6859,28 @@
   ]
  },
  "roots": [
+  {
+   "default_features": false,
+   "features": [
+    "napi8"
+   ],
+   "id": "napi 3.18.0",
+   "kind": "normal",
+   "name": "napi",
+   "package": "napi",
+   "target": null,
+   "version": "3"
+  },
+  {
+   "default_features": true,
+   "features": [],
+   "id": "napi-derive 3.9.0",
+   "kind": "normal",
+   "name": "napi-derive",
+   "package": "napi-derive",
+   "target": null,
+   "version": "3"
+  },
   {
    "default_features": true,
    "features": [

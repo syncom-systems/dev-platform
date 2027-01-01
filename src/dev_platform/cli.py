@@ -1789,7 +1789,7 @@ def cmd_no_cargo(args) -> int:
         for f in failures:
             print(f"  selftest: {f}", file=sys.stderr)
         print(
-            f"dev-platform no-cargo selftest: {'FAIL' if failures else 'PASS'} ({len(nocargo.CASES)} cases)"
+            f"dev-platform no-cargo selftest: {'FAIL' if failures else 'PASS'} ({len(nocargo.CASES) + len(nocargo.NPM_CASES)} cases)"
         )
         return EXIT_UNSATISFIED if failures else EXIT_OK
     if args.record:

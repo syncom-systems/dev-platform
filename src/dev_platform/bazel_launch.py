@@ -195,7 +195,8 @@ STUB_LOG = "__DP_TRIPWIRE_LOG__"
 CARGO_TOOLS = ("cargo", "cargo-clippy", "cargo-fmt", "rustup")
 # ADR 0029: pip, uv and uvx never execute either; they are stubbed the same way and recorded separately
 # written as words, not an argv-shaped literal: the repository's own no-package-manager scan reads source
-PM_TOOLS = tuple("pip pip3 pipx uv uvx".split())  # noqa: SIM905
+# ADR 0035: nor do npm, npx, pnpm, pnpx, yarn and corepack
+PM_TOOLS = tuple("pip pip3 pipx uv uvx npm npx pnpm pnpx yarn corepack".split())  # noqa: SIM905
 SHIM_TOOLS = (*CARGO_TOOLS, *PM_TOOLS)
 # the action PATH: the stub directory, then Bazel's own --incompatible_strict_action_env default
 STRICT_PATH = "/bin:/usr/bin:/usr/local/bin"
@@ -417,6 +418,18 @@ def policy_files(
             ")\n"
         )
         out[f"{POLICY_PKG}/zig.bzl"] = bazelconf._template("zig.bzl")
+    if bazelconf.node_runtimes(prof):
+        # Node.js addons in Rust: the platforms a napi-rs loader names
+        for name, os_, cpu in (
+            ("darwin_arm64", "macos", "aarch64"),
+            ("linux_x86_64", "linux", "x86_64"),
+            ("linux_aarch64", "linux", "aarch64"),
+        ):
+            build += (
+                f'\nconfig_setting(\n    name = "napi_{name}",\n'
+                f'    constraint_values = ["@platforms//os:{os_}", "@platforms//cpu:{cpu}"],\n)\n'
+            )
+        out[f"{POLICY_PKG}/napi.bzl"] = bazelconf._template("napi.bzl")
     out[f"{POLICY_PKG}/BUILD.bazel"] = build
     out[f"{POLICY_PKG}/crates.bzl"] = bazelconf._template("crates.bzl")
     out[f"{POLICY_PKG}/pyo3.bzl"] = bazelconf._template("pyo3.bzl")
@@ -1070,7 +1083,9 @@ def package_manager_invocations(tw: Tripwire, before: set[str]) -> list[dict]:
 
 
 # Executables and Python modules that are package managers; an action naming one is a package-manager run
-_PM_ARGV = re.compile(r"(?:^|/)(?:pip|pip3|pipx|uv|uvx)(?:\d+(?:\.\d+)*)?(?:\.exe)?$")
+_PM_ARGV = re.compile(
+    r"(?:^|/)(?:(?:pip|pip3|pipx|uv|uvx)(?:\d+(?:\.\d+)*)?(?:\.exe)?|(?:npm|npx|pnpm|pnpx|yarn|corepack)(?:\.cmd)?)$"
+)
 _PM_MODULES = tuple("pip pipx ensurepip uv".split())  # noqa: SIM905
 
 
@@ -1078,6 +1093,9 @@ _SHELLS = ("sh", "bash", "dash", "zsh")
 _SHELL_PM = re.compile(
     r"(?:^|[\s;&|(])(?:python[\d.]*\s+-m\s+)?(?:pip3?|pipx|uvx?)\s+"
     r"(?:install|sync|lock|compile|run|tool|pip|venv|add)\b"
+    r"|(?:^|[\s;&|(])(?:npm|pnpm|yarn)\s+(?:ci|install|i|add|update|exec|run|rebuild|dlx)\b"
+    r"|(?:^|[\s;&|(])(?:npx|pnpx)\s+\S"
+    r"|(?:^|[\s;&|(])corepack\s+(?:enable|prepare|use|install)\b"
 )
 
 
@@ -1128,7 +1146,7 @@ def audit_package_managers(
             rec["package_manager"].append(row)
             rec["problems"].append(
                 f"{act.get('mnemonic')}: an action runs a package manager ({hits[0]}); "
-                "pip, uv and uvx never execute (ADR 0029)"
+                "pip, uv, uvx, npm, npx, pnpm and yarn never execute (ADR 0029, ADR 0035)"
             )
     return rec
 
