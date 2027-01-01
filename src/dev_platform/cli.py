@@ -599,10 +599,15 @@ def build_parser() -> argparse.ArgumentParser:
     bz.add_argument("args", nargs=argparse.REMAINDER, help="Bazel arguments and target patterns")
     dp = sub.add_parser(
         "deps",
-        help="the project's dependencies without Cargo: lock, update or verify dependencies.lock (ADR 0029)",
+        help="the project's dependencies without Cargo, pip or npm: lock, update, verify, audit, inventory "
+        "or import dependencies.lock (ADR 0029, ADR 0035)",
     )
-    dp.add_argument("action", choices=["lock", "update", "verify"])
-    dp.add_argument("crates", nargs="*", help="update: the crates to re-resolve (default: all)")
+    dp.add_argument("action", choices=["lock", "update", "verify", "audit", "inventory", "import"])
+    dp.add_argument("crates", nargs="*", help="update: the packages to re-resolve (default: all)")
+    dp.add_argument("--record", type=Path, help="audit: write the audit record (refused inside the project)")
+    dp.add_argument("--strict", action="store_true", help="audit: notices (deprecated, unmaintained) fail too")
+    dp.add_argument("--licenses", action="store_true", help="inventory: ask the registries for each license")
+    dp.add_argument("--out", type=Path, help="inventory: write the inventory here instead of printing it")
     dp.add_argument("--project", type=Path, default=Path("."), help="the project (default: .)")
     dp.add_argument("--manifest", type=Path, help="toolchain manifest (default: this release's)")
     dp.add_argument("--profile", help="toolchain profile (default: [platform].profile in dev-platform.toml)")
@@ -1712,6 +1717,10 @@ def cmd_deps(args) -> int:
     profile = args.profile or bazel_launch.project_profile(project)
     if not profile or profile not in manifest["profiles"]:
         raise ConfigError([f"no usable profile ({profile!r}): pass --profile or set [platform].profile"])
+    if args.action in ("audit", "inventory"):
+        return _deps_report(args, project)
+    if args.action == "import":
+        return _deps_import(args, project, manifest, profile)
     rust, targets, hosts = deps_context(manifest, profile)
     decl = deps.read_declarations(project)
     python = (bazelconf.select_python(manifest["profiles"][profile], decl.python_version) or {}).get(
@@ -1730,7 +1739,7 @@ def cmd_deps(args) -> int:
             print(f"  {p}")
         print(
             f"dev-platform deps verify: {'FAIL' if problems else 'OK'}: "
-            f"{len(previous.get('crates', []))} crates"
+            f"{_lock_counts(previous)}"
         )
         return EXIT_UNSATISFIED if problems else EXIT_OK
     if args.action == "lock" and args.crates:
@@ -1755,8 +1764,61 @@ def cmd_deps(args) -> int:
     if args.write and not same:
         (project / deps.LOCK).write_text(text)
     state = "unchanged" if same else ("written" if args.write else "would change (pass --write)")
-    print(f"dev-platform deps {args.action}: {len(new['crates'])} crates, {deps.LOCK} {state}")
+    print(f"dev-platform deps {args.action}: {_lock_counts(new)}, {deps.LOCK} {state}")
     return EXIT_OK
+
+
+def _lock_counts(lock: dict) -> str:
+    """"27 crates, 3 Python distributions, 219 npm packages": what a lock holds, by ecosystem."""
+    from dev_platform import depaudit
+
+    n = {e: 0 for e in depaudit.ECOSYSTEMS}
+    for c in depaudit.components(lock):
+        n[c["ecosystem"]] += 1
+    parts = [f"{n['crates.io']} crates"]
+    if n["PyPI"]:
+        parts.append(f"{n['PyPI']} Python distributions")
+    if n["npm"]:
+        parts.append(f"{n['npm']} npm packages")
+    return ", ".join(parts)
+
+
+def _deps_import(args, project: Path, manifest: dict, profile: str) -> int:
+    raise ConfigError(["deps import: not available in this build"])
+
+
+def _deps_report(args, project: Path) -> int:
+    """`deps audit`: advisories and withdrawn releases for everything the lock holds (exit 1 with a finding).
+    `deps inventory`: the lock's components with package URLs and hashes."""
+    from datetime import UTC, datetime
+
+    from dev_platform import depaudit, deps
+
+    lock = deps.read_lock(project)
+    if lock is None:
+        raise ConfigError([f"{project} has no {deps.LOCK}: run `dev-platform deps lock --write`"])
+    if args.action == "inventory":
+        text = json.dumps(depaudit.inventory(lock, licenses=args.licenses), indent=2, sort_keys=True) + "\n"
+        if args.out:
+            args.out.write_text(text)
+        else:
+            print(text, end="")
+        return EXIT_OK
+    if args.record:
+        record = args.record.resolve()
+        if record == project or project in record.parents:
+            raise ConfigError([f"--record {args.record}: refused inside the project read ({project})"])
+    rec = depaudit.audit(lock, when=datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"))
+    if args.record:
+        args.record.write_text(json.dumps(rec, indent=2, sort_keys=True) + "\n")
+    for line in depaudit.render(rec):
+        print(line)
+    bad = depaudit.failed(rec, args.strict)
+    print(
+        f"dev-platform deps audit: {'FAIL' if bad else 'OK'}: {_lock_counts(lock)}; "
+        f"{len(rec['findings'])} finding(s), {len(rec['notices'])} notice(s)"
+    )
+    return EXIT_UNSATISFIED if bad else EXIT_OK
 
 
 def cmd_authority(args) -> int:

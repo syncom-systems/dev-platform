@@ -332,43 +332,46 @@ class Resolver:
                             continue
                         out.append({"name": name, "id": target, "req": spec.text, "kind": kind})
 
+        def link_peers(pid: str, optional_pass: bool) -> None:
+            """The peer edges of one package: the required ones (which may add packages), or, once the graph
+            is complete, the optional ones, which link to what the graph holds and add nothing."""
+            package, _, version = pid.rpartition("@")
+            m = held[package][version]
+            meta = m.get("peerDependenciesMeta") or {}
+            own = {e["name"] for e in edges.get(pid, [])}
+            for name, text in sorted((m.get("peerDependencies") or {}).items()):
+                optional = bool((meta.get(name) or {}).get("optional"))
+                if name in own or optional != optional_pass:
+                    continue  # the package depends on it as well (that edge stands), or the other pass
+                try:
+                    spec = parse_spec(name, text, pid)
+                except ConfigError as e:
+                    problems.extend(e.problems)
+                    continue
+                spec = overrides.get(spec.package, spec)
+                have = held.get(spec.package, {})
+                if optional and not have:
+                    continue  # an optional peer nobody brought in stays out
+                # the root's version when it satisfies, else one the graph holds, else (required) a new one
+                v = self._choose(spec, have, root_version.get(spec.package))
+                target = take(spec, v) if v is not None and (v in have or not optional) else None
+                if target is None:
+                    if not optional:
+                        problems.append(f"{pid}: peer {name}: no version of {spec.package} satisfies {spec.text!r}")
+                    continue
+                edges.setdefault(pid, []).append({"name": name, "id": target, "req": spec.text, "kind": "peer"})
+
         peered: set[str] = set()
         while True:
             drain()
-            todo = sorted(
-                pkg_id(p, v) for p, vs in held.items() for v in vs if pkg_id(p, v) not in peered
-            )
+            todo = sorted(pkg_id(p, v) for p, vs in held.items() for v in vs if pkg_id(p, v) not in peered)
             if not todo:
                 break
             for pid in todo:
                 peered.add(pid)
-                package, _, version = pid.rpartition("@")
-                m = held[package][version]
-                meta = m.get("peerDependenciesMeta") or {}
-                own = {e["name"] for e in edges.get(pid, [])}
-                for name, text in sorted((m.get("peerDependencies") or {}).items()):
-                    if name in own:
-                        continue  # the package depends on it as well: that edge stands
-                    try:
-                        spec = parse_spec(name, text, pid)
-                    except ConfigError as e:
-                        problems.extend(e.problems)
-                        continue
-                    spec = overrides.get(spec.package, spec)
-                    optional = bool((meta.get(name) or {}).get("optional"))
-                    have = held.get(spec.package, {})
-                    if optional and not have:
-                        continue  # an optional peer nobody brought in stays out
-                    # the root's version when it satisfies, else one the graph holds, else (not optional) a new one
-                    v = self._choose(spec, have, root_version.get(spec.package))
-                    target = take(spec, v) if v is not None and (v in have or not optional) else None
-                    if target is None:
-                        if not optional:
-                            problems.append(
-                                f"{pid}: peer {name}: no version of {spec.package} satisfies {spec.text!r}"
-                            )
-                        continue
-                    edges.setdefault(pid, []).append({"name": name, "id": target, "req": spec.text, "kind": "peer"})
+                link_peers(pid, optional_pass=False)
+        for pid in sorted(peered):
+            link_peers(pid, optional_pass=True)
         if problems:
             raise ConfigError(sorted(set(problems)))
 

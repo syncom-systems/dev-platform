@@ -27,7 +27,8 @@ dp_vitest_test(
     deps = [":node_modules/semver"],
 )
 
-# ... and on every line the release pins: :matrix_node20, :matrix_node22, :matrix_node24, :matrix_node26
+# ... and on every pinned line this Vitest supports (its `engines`): :matrix_node22, :matrix_node24,
+# :matrix_node26. Node.js 20 is covered by :native_test below, which needs no test runner.
 dp_vitest_test(
     name = "matrix",
     srcs = glob(["test/**/*.ts"]) + [
@@ -35,7 +36,7 @@ dp_vitest_test(
         ":dist",
     ],
     config = "vitest.config.mts",
-    node_versions = ["20", "22", "24", "26"],
+    node_versions = ["22", "24", "26"],
     deps = [":node_modules/semver"],
 )
 
