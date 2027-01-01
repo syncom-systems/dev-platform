@@ -72,7 +72,7 @@ jobs:
           rec = json.load(open(sys.argv[1]))
           assert rec["verified"] is True, rec
           assert rec["release"] == os.environ["RELEASE"], rec["release"]
-          assert rec["cargo_invocations"] == 0, rec
+          assert not rec["cargo_invocations"] and not rec.get("package_manager_invocations"), rec
           PY
       - name: Nothing was written into the consumer
         run: |
