@@ -145,6 +145,37 @@ def _dir(store_dir: Path, key: str) -> Path:
     return Path(store_dir) / f"{slug}-{_sha(key.encode())[:16]}"
 
 
+def assigned_root(start: Path, env=os.environ, run=subprocess.run) -> Path | None:
+    """The project `start` belongs to when it has an assignment and no dev-platform.toml of its own: `start`
+    itself or the root of its Git repository, whichever is assigned; else None. It asks nothing of Git on a
+    machine without an environment store, and guards nothing (the output-path guard calls it)."""
+    from dev_platform.locations import data_root
+
+    try:
+        store_dir = data_root(env)[0] / DIR
+    except ConfigError:
+        return None
+    if not store_dir.is_dir():
+        return None
+    start = Path(os.path.realpath(start))
+    candidates = [start]
+    try:
+        p = run(
+            ["git", "--no-optional-locks", "-C", str(start), "rev-parse", "--show-toplevel"],
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+        if p.returncode == 0 and p.stdout.strip():
+            candidates.append(Path(os.path.realpath(p.stdout.strip())))
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+    for d in candidates:
+        if (_dir(store_dir, repository_key(d, run)) / HISTORY).is_file():
+            return d
+    return None
+
+
 # ---------------------------------------------------------------------------------------------- the history
 
 

@@ -10,6 +10,9 @@ Added:
   `[platform]`. `env adopt --write` moves an existing pin out. One source only: a pin and a different assignment
   are refused. See [docs/environments.md](docs/environments.md).
 - A result records `platform.environment` (the environment's identity) and `platform.environment_source`.
+- **A repository needs no `dev-platform.toml`.** With an assigned environment that names the profile it is a
+  project without checks of its own; `setup`, `doctor`, `check`, `bazel` and `deps` run in the assigned release,
+  and writes into its tree are refused as for any project.
 
 Changed:
 - **`dev-platform bazel` and `dev-platform deps` run in the repository's release** (pinned or assigned), verified,

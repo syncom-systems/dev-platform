@@ -112,6 +112,14 @@ def protected_roots(project: Path | None = None, cwd: Path | None = None) -> lis
                 if not is_platform_repository(d):
                     roots += [d, *_git_dirs(d)]
                 break
+        else:
+            # no dev-platform.toml anywhere above: a repository with an assigned environment is a consuming
+            # project all the same (ADR 0036), and as protected
+            from dev_platform import environment
+
+            d = environment.assigned_root(start)
+            if d is not None:
+                roots += [d, *_git_dirs(d)]
     seen: list[Path] = []
     for r in roots:
         if r not in seen:
