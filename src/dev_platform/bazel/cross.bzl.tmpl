@@ -1,0 +1,44 @@
+"""Building for another platform inside one build (ADR 0035), from the platform's verified rules_rust.
+
+    load("@rules_rust//dev_platform:cross.bzl", "dp_for_target")
+
+    dp_for_target(
+        name = "server_linux_x86_64",
+        srcs = [":server"],
+        target = "x86_64-unknown-linux-gnu",
+    )
+
+`:server_linux_x86_64` is `:server` (its files and runfiles) built for that target, whatever the build's own
+target platform is: what an image layer or a release archive packs. On a host that cannot link the target
+natively the platform's zig toolchain links it. `--config=<the target's configuration>` builds everything
+for a target instead.
+"""
+
+# target triple -> the platform this release defines for it
+_PLATFORMS = @@PLATFORMS@@
+
+def _to_target_impl(_settings, attr):
+    return {"//command_line_option:platforms": [str(Label("//dev_platform:" + _PLATFORMS[attr.target]))]}
+
+_to_target = transition(
+    implementation = _to_target_impl,
+    inputs = [],
+    outputs = ["//command_line_option:platforms"],
+)
+
+def _for_target_impl(ctx):
+    files = depset(transitive = [s[DefaultInfo].files for s in ctx.attr.srcs])
+    runfiles = ctx.runfiles(transitive_files = files)
+    for s in ctx.attr.srcs:
+        runfiles = runfiles.merge(s[DefaultInfo].default_runfiles)
+    return [DefaultInfo(files = files, runfiles = runfiles)]
+
+dp_for_target = rule(
+    implementation = _for_target_impl,
+    cfg = _to_target,
+    attrs = {
+        "srcs": attr.label_list(allow_files = True, doc = "The targets to build for `target`."),
+        "target": attr.string(mandatory = True, values = _PLATFORMS.keys(), doc = "The target triple."),
+    },
+    doc = "Its `srcs`, built for another of the release's target platforms.",
+)

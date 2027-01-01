@@ -418,6 +418,11 @@ def policy_files(
             ")\n"
         )
         out[f"{POLICY_PKG}/zig.bzl"] = bazelconf._template("zig.bzl")
+    crossable = {t: bazelconf.TARGETS[t]["platform"] for t in bazelconf.zig_targets(prof)}
+    if crossable:
+        out[f"{POLICY_PKG}/cross.bzl"] = bazelconf._sub(
+            bazelconf._template("cross.bzl.tmpl"), PLATFORMS=json.dumps(crossable, indent=4, sort_keys=True)
+        )
     if bazelconf.node_runtimes(prof):
         # Node.js addons in Rust: the platforms a napi-rs loader names
         for name, os_, cpu in (
@@ -810,6 +815,44 @@ def derive_js(src: Path, manifest: dict, profile: str, release: str, selection: 
         f.write_text(text)
 
 
+# rules_oci 2.3.5 oci/extensions.bzl: where each module's image pulls and tool declarations are read
+_ANCHOR_OCI_PULL = (
+    "        for pull in mod.tags.pull:\n"
+    "            if not pull.reproducible or not pull.digest:\n"
+    "                reproducible = False\n"
+)
+_ANCHOR_OCI_TOOLS = "        for toolchains in mod.tags.toolchains:\n"
+
+
+def derive_oci(src: Path, manifest: dict, profile: str, release: str, selection: dict | None = None) -> None:
+    """rules_oci as published, failing closed on what would make an image depend on more than its sources:
+    a base image is named by digest (a tag can be moved), and the image tools are the ones rules_oci pins."""
+    ext = src / "oci" / "extensions.bzl"
+    text = _edit_once(
+        ext.read_text(),
+        _ANCHOR_OCI_PULL,
+        "        for pull in mod.tags.pull:\n"
+        f"            # dev-platform {release} (ADR 0035): a base image is named by digest\n"
+        '            if not pull.digest.startswith("sha256:") or pull.tag or not pull.reproducible:\n'
+        '                fail("dev-platform (ADR 0035): oci.pull(name = \\"{}\\") must name its image by digest "'
+        '.format(pull.name) + "(digest = \\"sha256:...\\"), without a tag")\n'
+        "            if not pull.reproducible or not pull.digest:\n"
+        "                reproducible = False\n",
+        "oci/extensions.bzl",
+    )
+    text = _edit_once(
+        text,
+        _ANCHOR_OCI_TOOLS,
+        _ANCHOR_OCI_TOOLS
+        + f"            # dev-platform {release} (ADR 0035): the image tools are the ones rules_oci pins\n"
+        '            if mod.name != "rules_oci":\n'
+        '                fail("dev-platform (ADR 0035): oci.toolchains is the platform\'s: module {} may not "'
+        '.format(mod.name) + "declare it")\n',
+        "oci/extensions.bzl",
+    )
+    ext.write_text(text)
+
+
 def derive_verbatim(
     src: Path, manifest: dict, profile: str, release: str, selection: dict | None = None
 ) -> None:
@@ -865,7 +908,7 @@ DERIVE = {
     ZIG_MODULE: derive_zig,
     RULES_JS: derive_js,
     RULES_NODEJS: derive_verbatim,
-    RULES_OCI: derive_verbatim,
+    RULES_OCI: derive_oci,
 }
 
 
@@ -985,12 +1028,11 @@ def platform_rc(manifest: dict, profile: str, release: str, cache: Path, host: s
         if bazelconf.own_outputs(triple):
             text += f"build:{t['config']} --platform_suffix={t['platform']}\n"
         if t.get("zig") and t.get("native") != host:
-            # zig links for a Linux target this host cannot link natively; the host's own tools keep its C
-            # toolchain (the toolchain matches the target's constraints only)
-            text += f"build:{t['config']} --extra_toolchains={ZIG_REPO}//toolchain:{t['zig']}\n"
-            text += (
-                f"build:{t['config']} --extra_toolchains={RULES_RUST_REPO}//{POLICY_PKG}:linux_test_on_any_exec\n"
-            )
+            # zig links for a Linux target this host cannot link natively, whether the whole build is for it
+            # (--config) or one target of it (dp_for_target); the toolchain matches the target's constraints
+            # only, so the host's own tools keep its C toolchain
+            text += f"build --extra_toolchains={ZIG_REPO}//toolchain:{t['zig']}\n"
+            text += f"build --extra_toolchains={RULES_RUST_REPO}//{POLICY_PKG}:linux_test_on_any_exec\n"
     path = Path(cache) / "bazel" / f"platform-{hashlib.sha256(text.encode()).hexdigest()[:16]}.bazelrc"
     path.parent.mkdir(parents=True, exist_ok=True)
     if not path.is_file() or path.read_text() != text:

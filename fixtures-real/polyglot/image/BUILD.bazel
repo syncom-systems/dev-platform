@@ -1,0 +1,38 @@
+load("@rules_oci//oci:defs.bzl", "oci_image")
+load("@rules_rust//dev_platform:cross.bzl", "dp_for_target")
+load("@tar.bzl", "tar")
+
+# The Rust tool for Linux, on either host: zig links it where the host cannot.
+[
+    dp_for_target(
+        name = "tool_" + arch,
+        srcs = ["//rs:digest_tool"],
+        target = triple,
+    )
+    for arch, triple in (
+        ("amd64", "x86_64-unknown-linux-gnu"),
+        ("arm64", "aarch64-unknown-linux-gnu"),
+    )
+]
+
+[
+    tar(
+        name = "layer_" + arch,
+        srcs = [":tool_" + arch],
+    )
+    for arch in ("amd64", "arm64")
+]
+
+# One image per architecture, on the base the module names by digest.
+[
+    oci_image(
+        name = "image_" + arch,
+        base = "@distroless_cc_linux_" + base,
+        entrypoint = ["/rs/digest_tool"],
+        tars = [":layer_" + arch],
+    )
+    for arch, base in (
+        ("amd64", "amd64"),
+        ("arm64", "arm64_v8"),
+    )
+]

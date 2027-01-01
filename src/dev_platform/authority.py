@@ -36,6 +36,8 @@ PLATFORM_EXTENSIONS = frozenset(
         ("@rules_rust//dev_platform:verify.bzl", "verify"),
         # npm packages come from dependencies.lock; rules_js's own npm/pnpm extensions are not supplied
         ("@aspect_rules_js//dev_platform:npm.bzl", "npm"),
+        # base images by digest (`oci.pull`): the derived tree refuses a tag and `oci.toolchains`
+        ("@rules_oci//oci:extensions.bzl", "oci"),
     }
 )
 
