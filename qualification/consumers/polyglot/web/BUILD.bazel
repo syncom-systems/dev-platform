@@ -1,0 +1,71 @@
+load("@aspect_rules_js//dev_platform:defs.bzl", "dp_node_test", "dp_ts_project", "dp_vitest_test")
+load("@npm//:defs.bzl", "npm_link_all_packages")
+load("@rules_rust//dev_platform:napi.bzl", "dp_napi_addon")
+
+# :node_modules/<package> for every package web/package.json declares, from dependencies.lock
+npm_link_all_packages()
+
+dp_ts_project(
+    name = "dist",
+    srcs = glob(["src/**/*.ts"]) + ["package.json"],
+    deps = [
+        ":node_modules/@types/node",
+        ":node_modules/@types/semver",
+        ":node_modules/semver",
+    ],
+)
+
+# on the line the project selected ([platforms] node = "22") ...
+dp_vitest_test(
+    name = "test",
+    srcs = glob(["test/**/*.ts"]) + [
+        "package.json",
+        ":dist",
+    ],
+    config = "vitest.config.mts",
+    env = {"EXPECTED_NODE_LINE": "22"},
+    deps = [":node_modules/semver"],
+)
+
+# ... and on every pinned line this Vitest supports (its `engines`): :matrix_node22, :matrix_node24,
+# :matrix_node26. Node.js 20 is covered by :native_test below, which needs no test runner.
+dp_vitest_test(
+    name = "matrix",
+    srcs = glob(["test/**/*.ts"]) + [
+        "package.json",
+        ":dist",
+    ],
+    config = "vitest.config.mts",
+    node_versions = ["22", "24", "26"],
+    deps = [":node_modules/semver"],
+)
+
+# a Node.js addon in Rust (napi-rs), without @napi-rs/cli: polyglot-native.<platform>.node
+dp_napi_addon(
+    name = "native",
+    srcs = ["native/lib.rs"],
+    binary_name = "polyglot-native",
+    crate_root = "native/lib.rs",
+    proc_macro_deps = ["@crates//:napi-derive"],
+    deps = [
+        "//rs:digest",
+        "@crates//:napi",
+    ],
+)
+
+# the addon loads into every pinned Node.js line (N-API is stable across them)
+dp_node_test(
+    name = "native_test",
+    data = [":native"],
+    entry_point = "native_test.cjs",
+    node_versions = ["20", "22", "24", "26"],
+)
+
+# negative, built on its own (tools/polyglot_fixture.py): an action that runs npm meets the platform's stub;
+# the attempt is recorded and the run is not verified
+genrule(
+    name = "npm_attempt",
+    outs = ["npm_attempt.txt"],
+    cmd = "npm install left-pad > $@",
+    tags = ["manual"],
+)

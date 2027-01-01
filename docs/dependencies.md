@@ -1,9 +1,11 @@
-# Dependencies without Cargo
+# Dependencies without Cargo, pip or npm
 
-[ADR 0029](adr/0029-sole-development-environment-authority.md), decision 4. Resolves the package-management question
-of #190 for crates and Python distributions.
+[ADR 0029](adr/0029-sole-development-environment-authority.md), decision 4, and
+[ADR 0035](adr/0035-complete-polyglot-platform.md), decisions 4 and 7 to 9. Resolves the package-management question
+of #190 for crates, Python distributions and npm packages.
 
-Cargo, pip and uv never run. Not for builds and not for resolution. The platform owns the whole lifecycle:
+Cargo, pip, uv, npm, pnpm and yarn never run. Not for builds and not for resolution. One lock holds every graph,
+and the platform owns the whole lifecycle:
 
 | File | Owner | Written by |
 |---|---|---|
@@ -24,6 +26,12 @@ my_rand = { package = "rand", version = "0.8", default-features = false }
 
 [platforms]
 targets = ["aarch64-apple-ios"]                      # beyond the profile's
+python = "3.14"                                      # one of the release's CPythons (default: its first)
+node = "22"                                          # one of the release's Node.js lines (default: its first)
+
+[npm]
+directories = ["sdk/typescript"]                     # each has a package.json: that is the declaration
+built = ["esbuild"]                                  # packages whose install scripts may run (default: none)
 
 [python]
 requests = ">=2.31,<3"                               # a PEP 440 specifier; an operator is required
@@ -46,8 +54,12 @@ What a declaration can contain:
 | `dev-platform deps lock [--write]` | Resolves and keeps every version the current lock chose while it still satisfies the declarations. |
 | `dev-platform deps update [crate ...] [--write]` | Re-resolves the named crates (or all) to the newest satisfying release. |
 | `dev-platform deps verify` | Offline check, described below. Exit 1 on any problem. |
+| `dev-platform deps audit [--record FILE] [--strict]` | Known vulnerabilities and withdrawn releases in the lock. Exit 1 on a finding. [Below](#audit). |
+| `dev-platform deps inventory [--licenses] [--out FILE]` | Every locked component with its package URL, hashes and sources, for a project's own policy gates. |
+| `dev-platform deps import [--write] [--npm-directory DIR ...]` | A project's first `dependencies.toml` and lock, from what it has today. [Below](#moving-from-other-tools). |
 
-`lock` and `update` without `--write` print the changes and write nothing.
+`lock` and `update` without `--write` print the changes and write nothing. They cover all three ecosystems; a name
+given to `update` is a crate, a distribution or an npm package.
 
 `deps verify` checks that the lock was resolved from these declarations (a digest of their parsed content), for
 the platform's Rust version. It also checks that:
@@ -146,6 +158,154 @@ use_repo(pypi, "pypi")
 `@pypi//:<name>` is a declared distribution for the platform being built for. Each wheel is fetched by its sha256
 and declared as a `py_library` with the lock's dependencies for that environment. A project `pip.parse` is not
 used.
+
+### npm packages
+
+A directory's `package.json` is its declaration: `dependencies`, `devDependencies`, `optionalDependencies` and
+flat `overrides` (`"name": "requirement"`). `[npm] directories` names the directories the platform manages; each
+is its own graph. npm does not run, so `scripts` in a `package.json` do nothing: what they did is Bazel targets.
+
+| In `package.json` | |
+|---|---|
+| `"^1.2.3"`, `"~1.2"`, `"1.x"`, `">=1 <3"`, `"1.2.3 - 2"`, `"a \|\| b"`, `"*"` | node-semver ranges, as npm reads them (pre-releases only where the range names one) |
+| `"latest"`, `"next"` | a dist-tag, resolved when the lock is written |
+| `"npm:other@^1"` | an alias |
+| `git+...`, `github:...`, a URL, `file:`, `link:`, `workspace:` | refused: the lock holds registry packages by their published sha512 |
+| `workspaces`, `bundleDependencies`, nested `overrides` | refused |
+
+Resolution reads the registry's metadata and nothing else:
+
+- **Versions.** A requirement takes the version its directory's graph already holds if one satisfies, else the
+  version the earlier lock held, else the registry's `latest` if it satisfies, else the newest that does. Two
+  requirements that no one version satisfies get two versions, side by side, as in `node_modules`.
+- **Peers.** A required peer is resolved into the graph like a dependency. An optional peer is linked to the
+  version the graph holds, if it holds one, and is otherwise left out.
+- **Optional dependencies.** Locked for every `os` and `cpu`, so one lock serves both hosts; Bazel links the
+  ones that match the platform it builds for.
+- **Integrity.** Every package has the registry's sha512; one without is refused.
+- **Install scripts.** A package that has them is marked in the lock. They run, as sandboxed actions without
+  network, only for the names in `[npm] built`. A name there that no locked package with scripts has is an error.
+- **Deprecations** are recorded and reported by `deps audit` as notices.
+
+In Bazel:
+
+```starlark
+bazel_dep(name = "aspect_rules_js", version = "3.6.1")
+
+npm = use_extension("@aspect_rules_js//dev_platform:npm.bzl", "npm")
+npm.from_lock(lock = "//:dependencies.lock")
+use_repo(npm, "npm")
+```
+
+```starlark
+load("@aspect_rules_js//dev_platform:defs.bzl", "dp_node_test", "dp_ts_project", "dp_vitest_test")
+load("@npm//:defs.bzl", "npm_link_all_packages")
+load("@rules_rust//dev_platform:napi.bzl", "dp_napi_addon")
+
+npm_link_all_packages()                 # :node_modules/<name> for what this directory's package.json declares
+
+dp_ts_project(name = "dist", srcs = glob(["src/**/*.ts"]) + ["package.json"], deps = [":node_modules/@types/node"])
+
+dp_vitest_test(name = "test", srcs = glob(["test/**/*.ts"]) + ["package.json", ":dist"], config = "vitest.config.mts")
+
+dp_vitest_test(name = "matrix", srcs = [...], node_versions = ["22", "24", "26"])   # :matrix_node22, ...
+
+dp_napi_addon(name = "native", srcs = ["native/lib.rs"], binary_name = "my-addon",
+              deps = ["@crates//:napi"], proc_macro_deps = ["@crates//:napi-derive"])
+
+dp_node_test(name = "native_test", entry_point = "native_test.cjs", data = [":native"],
+             node_versions = ["20", "22", "24", "26"])
+```
+
+| Rule | |
+|---|---|
+| `dp_ts_project` | `tsc` from the directory's `typescript` package over `tsconfig.json`; outputs in `out_dir` |
+| `dp_vitest_test` | `vitest run` from the directory's `vitest` package |
+| `dp_node_test` | a script run by Node.js; passes on exit 0 |
+| `dp_npm_run`, `dp_npm_test` | any locked package's `bin` as a build action or a test (a bundler, a linter, a code generator) |
+| `dp_napi_addon` | a Rust `cdylib` as `<binary_name>.<platform>.node` (`darwin-arm64`, `linux-x64-gnu`, `linux-arm64-gnu`), in `out_dir` if given (where the package's loader looks, such as `native`), and its type definitions as `<name>_type_defs`; no `@napi-rs/cli` |
+
+`node_versions` makes one target per pinned Node.js line; without it a target runs on the project's selected line.
+The extension reads only the lock and hands rules_js the graph in the form it consumes; rules_js fetches each
+tarball by its integrity and links `node_modules` the way pnpm does (no hoisting). The static check
+(`dev-platform no-cargo`) reports `npm`, `npx`, `pnpm`, `yarn` and `corepack` commands in a project that declares
+`[npm]`, and `scripts` in its managed `package.json` files; publishing (`npm publish`, `npm pack`) is not a build
+and is not reported.
+
+## Audit
+
+`dev-platform deps audit` reads `dependencies.lock` and asks, for every crate, Python distribution and npm package
+in it, direct or transitive:
+
+| Source | Finding |
+|---|---|
+| [OSV](https://osv.dev) (RustSec, PyPA, GitHub advisories for crates.io, PyPI and npm) | an advisory that affects the locked version |
+| the crates.io index, PyPI's simple API | a yanked release |
+| the npm registry (recorded in the lock) | a deprecated release: a notice, a finding with `--strict` |
+
+RustSec's `unmaintained` and `notice` advisories are notices; `unsound` is a finding. An advisory the database
+withdrew is not reported.
+
+- **A finding stays until the lock no longer holds the version.** There is no ignore list, no expiry date, no
+  "not reachable from our code" verdict, and no option that adds one: the command takes a lock and nothing else.
+  The remediation is a lock with a fixed version (`deps update --write <name>`, or an `overrides` entry or a
+  tighter requirement where an intermediate package holds the old one back). Where no fixed version exists, the
+  finding stays visible, and what the project ships meanwhile is its owner's decision, made in the project's gate
+  and recorded there.
+- **No answer is not "nothing found".** If OSV or an index cannot be asked, the audit fails.
+- **The record.** `--record FILE` writes `dev-platform.deps-audit/v1`: how many components of each ecosystem were
+  examined, each finding and notice (advisory id, aliases, severity, fixed versions, whether the component is
+  direct, where it is used), and the sources asked.
+
+A project's supply-chain gate runs `deps audit` and fails on its exit status. Policies the platform does not own
+(licenses, duplicate versions, banned packages, registries) read `deps inventory --licenses`, which lists every
+component with its license, package URL, hashes and source URLs; the gate compares that with the project's policy
+file. `dev-platform dependency-snapshot --lock dependencies.lock` submits the same components to GitHub's
+dependency graph, so Dependabot alerts cover them between audits.
+
+### Updates
+
+`.github/workflows/deps-update.yml` is a reusable workflow. A project calls it on a schedule:
+
+```yaml
+on:
+  schedule: [{cron: "17 4 * * 1"}]
+  workflow_dispatch:
+permissions: {contents: write, pull-requests: write}
+jobs:
+  update:
+    uses: syncom-systems/dev-platform/.github/workflows/deps-update.yml@<source_revision>
+    with: {platform_source_revision: <source_revision>}
+```
+
+It installs the project's pinned release (verified, as `consumer-pilot.yml` does), runs `deps update --write`,
+`deps verify`, `dev-platform bazel lock` and `deps audit`, and opens or updates one pull request with what moved
+and what the audit still finds. Nothing is merged: the project's gates judge the pull request. A version is held
+back by its requirement in `dependencies.toml` or `package.json`, which the resolver respects.
+
+## Moving from other tools
+
+`dev-platform deps import` writes a project's first `dependencies.toml` and `dependencies.lock` from what it has:
+
+| Read | Becomes |
+|---|---|
+| `crate.spec(...)` tags of crate_universe in `MODULE.bazel` (and the files it includes) | `[crates]`, with `features` and `default-features` as declared |
+| the Cargo-format lock the extension names | the versions the new lock prefers |
+| `package.json` with dependencies (all, or `--npm-directory`) and its `package-lock.json` | `[npm] directories`; the versions the new lock prefers |
+| `requirements*.txt`, `requirements*.in`, `pyproject.toml` dependencies and groups, `uv.lock` | `[python]`; the pinned versions the new lock prefers |
+
+Without `--write` it prints the declarations and the attention list and writes nothing. With `--write` it
+resolves with the old locks' versions preferred and then compares: every component whose version differs from the
+old lock, and every component only one of them holds, is listed. No feature is dropped silently: what has no
+equivalent is in the attention list (`crate.annotation`, git and path sources, a second major version of one
+crate and the name it gets, `scripts` in `package.json`, two files that require different versions of one
+distribution, a build backend). The old files (`Cargo.lock`, `package-lock.json`, `uv.lock`, requirement files)
+are then deleted by the project, so one lock remains for each graph.
+
+On MCP-RE at its commit of 2027-01-01: 40 `crate.spec` with their features, 6 Python requirements and
+`sdk/typescript` imported; 228 crates, 36 Python distributions and 217 npm packages locked; no crate version
+differs from `bazel/crates.lock` and the npm graph equals `package-lock.json`
+([migration](migration-mcp-re.md)).
 
 ### Compared with a Cargo lockfile
 

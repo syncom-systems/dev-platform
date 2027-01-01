@@ -20,6 +20,7 @@ NONE, MIXED_NONE = "rust-aarch64-none-bazel-9.3", "rust-python-ty-aarch64-none-b
 TRIPLE = "aarch64-unknown-none-softfloat"
 MOBILE = "rust-python-ty-mobile-bazel-9.3"
 VERIFY = "rust-aarch64-none-verify-bazel-9.3"
+COMBINED = "rust-python-node-verify-bazel-9.3"
 
 
 def rust_module(profile):
@@ -180,7 +181,7 @@ class Declarations(unittest.TestCase):
 class Validation(unittest.TestCase):
     def test_an_unapproved_target_is_rejected(self):
         bad = json.loads(json.dumps(MANIFEST))
-        bad["profiles"][NONE]["bazel"]["extra_target_triples"] = ["aarch64-unknown-linux-gnu"]
+        bad["profiles"][NONE]["bazel"]["extra_target_triples"] = ["riscv64gc-unknown-linux-gnu"]
         problems = B.validate_profile(bad, NONE)
         self.assertTrue(any("not an approved target" in p for p in problems), problems)
 
@@ -408,7 +409,7 @@ class Existing(unittest.TestCase):
 
     def test_the_new_profiles_are_exactly_the_baseline(self):
         got = {n for n, p in MANIFEST["profiles"].items() if "bazel" in p}
-        self.assertEqual(got, {MIXED, RUST, PYTHON, NONE, MIXED_NONE, MOBILE, VERIFY})
+        self.assertEqual(got, {MIXED, RUST, PYTHON, NONE, MIXED_NONE, MOBILE, VERIFY, COMBINED})
         t = MANIFEST["profiles"][MIXED]["tools"]
         self.assertEqual(
             {

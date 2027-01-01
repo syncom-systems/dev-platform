@@ -35,3 +35,15 @@ config_setting(
     name = "linux_x86_64",
     constraint_values = ["@platforms//os:linux", "@platforms//cpu:x86_64"],
 )
+
+config_setting(
+    name = "linux_aarch64",
+    constraint_values = ["@platforms//os:linux", "@platforms//cpu:aarch64"],
+)
+
+# a wheel's manylinux claim, checked against its ELF files (wheel.bzl)
+py_binary(
+    name = "manylinux_check",
+    srcs = ["manylinux_check.py"],
+    main = "manylinux_check.py",
+)

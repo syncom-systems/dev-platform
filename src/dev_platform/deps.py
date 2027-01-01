@@ -20,6 +20,8 @@ dependencies.toml:
 
     [platforms]
     targets = ["aarch64-apple-ios"]                     # beyond the profile's hosts and targets
+    python = "3.14"                                     # one of the profile's CPythons (ADR 0035)
+    node = "22"                                         # one of the profile's Node.js lines
 """
 
 from __future__ import annotations
@@ -33,7 +35,7 @@ import tomllib
 import urllib.request
 from collections import defaultdict
 from collections.abc import Callable, Iterable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from dev_platform import rustcfg
@@ -87,11 +89,23 @@ class Declarations:
     crates: tuple[Declared, ...]
     extra_targets: tuple[str, ...]
     python: tuple = ()  # pydeps.DeclaredDist
+    python_version: str | None = None  # [platforms].python: the CPython line the project builds on
+    node_version: str | None = None  # [platforms].node: the Node.js line the project builds on
+    npm_directories: tuple[str, ...] = ()  # [npm].directories: where a package.json declares npm packages
+    npm_built: tuple[str, ...] = ()  # [npm].built: the packages whose install scripts run
+    npm: object = None  # npmdeps.NpmDeclarations, once the directories' package.json files are read
 
     def digest(self) -> str:
         body = {"crates": [c.canonical() for c in self.crates], "targets": sorted(self.extra_targets)}
         if self.python:
             body["python"] = [d.canonical() for d in self.python]
+        # a lock is resolved for one CPython: another selection is another lock
+        if self.python_version:
+            body["python_version"] = self.python_version
+        if self.npm_directories:
+            if self.npm is None:
+                raise ConfigError([f"{DECLARATIONS}: the npm directories' package.json files were not read"])
+            body["npm"] = self.npm.canonical()
         return hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()
 
 
@@ -101,12 +115,16 @@ def parse_declarations(text: str, where: str = DECLARATIONS) -> Declarations:
     except tomllib.TOMLDecodeError as e:
         raise ConfigError([f"{where}: {e}"]) from e
     errs: list[str] = []
-    for key in sorted(set(data) - {"crates", "platforms", "python"}):
+    for key in sorted(set(data) - {"crates", "npm", "platforms", "python"}):
         errs.append(f"{where}: unknown table or key {key!r}")
     from dev_platform import pydeps
 
     python, perrs = pydeps.parse_table(data.get("python") or {}, where)
     errs += perrs
+    from dev_platform import npmdeps
+
+    npm_dirs, npm_built, nerrs = npmdeps.parse_table(data.get("npm"), where)
+    errs += nerrs
     crates: list[Declared] = []
     for name, spec in sorted((data.get("crates") or {}).items()):
         w = f"{where}: crates.{name}"
@@ -160,8 +178,18 @@ def parse_declarations(text: str, where: str = DECLARATIONS) -> Declarations:
             continue
         crates.append(Declared(name, package, req, tuple(feats), df, kind, target))
     plat = data.get("platforms") or {}
-    if set(plat) - {"targets"}:
-        errs.append(f"{where}: platforms: only `targets` is allowed")
+    if set(plat) - {"targets", "python", "node"}:
+        errs.append(f"{where}: platforms: only `targets`, `python` and `node` are allowed")
+    selected = {}
+    for key, pattern in (("python", r"3\.\d+"), ("node", r"\d+")):
+        value = plat.get(key)
+        if value is not None and not (isinstance(value, str) and re.fullmatch(pattern, value)):
+            errs.append(
+                f"{where}: platforms.{key} must be a version line the profile pins, such as "
+                + ('"3.14"' if key == "python" else '"22"')
+            )
+            value = None
+        selected[key] = value
     extra = plat.get("targets", [])
     if not (isinstance(extra, list) and all(isinstance(t, str) for t in extra)):
         errs.append(f"{where}: platforms.targets must be a list of target triples")
@@ -171,7 +199,15 @@ def parse_declarations(text: str, where: str = DECLARATIONS) -> Declarations:
             errs.append(f"{where}: platforms.targets: {t} is not an approved target triple")
     if errs:
         raise ConfigError(errs)
-    return Declarations(tuple(crates), tuple(sorted(set(extra))), tuple(python))
+    return Declarations(
+        tuple(crates),
+        tuple(sorted(set(extra))),
+        tuple(python),
+        selected["python"],
+        selected["node"],
+        npm_dirs,
+        npm_built,
+    )
 
 
 # ------------------------------------------------------------------------------------------------------ index
@@ -531,11 +567,16 @@ def fetch_archive(rel: Release, cache: Path, get: Callable[[str], bytes] = _http
 
 
 def contexts(targets: Iterable[str], hosts: Iterable[str]) -> list[tuple[str, str]]:
-    """(target, host) pairs a build can be: native builds on a host, cross builds from every host."""
-    hosts = sorted(set(hosts))
+    """(target, host) pairs a build can be: native builds on each host, and cross builds from every host
+    for each of `targets` (the triples a build can be for beyond its own host). A host that is also a target
+    (Linux x86_64, which macOS builds for too) has both: its host-context crates differ by host."""
+    targets, hosts = set(targets), sorted(set(hosts))
     out = []
-    for t in sorted(set(targets) | set(hosts)):
-        out += [(t, t)] if t in hosts else [(t, h) for h in hosts]
+    for t in sorted(targets | set(hosts)):
+        if t in hosts:
+            out.append((t, t))
+        if t in targets:
+            out += [(t, h) for h in hosts if h != t]
     return out
 
 
@@ -698,6 +739,7 @@ def lock(
     get: Callable[[str], bytes] = _http_get,
     python: str | None = None,
     py_get: Callable[..., bytes] | None = None,
+    npm_get: Callable[..., bytes] | None = None,
 ) -> dict:
     out = _lock_crates(
         decl,
@@ -722,6 +764,10 @@ def lock(
                     prefer[dist["name"]].add(dist["version"])
         idx = pydeps.Index(py_get) if py_get else pydeps.Index()
         out["python"] = pydeps.Resolver(idx, python, prefer=prefer).resolve(list(decl.python))
+    if decl.npm_directories:
+        from dev_platform import npmdeps
+
+        out["npm"] = npmdeps.lock(decl.npm, previous=(previous or {}).get("npm"), unlock=unlock, get=npm_get)
     return out
 
 
@@ -769,11 +815,13 @@ def verify(
     decl: Declarations, lock: dict, *, rust_version: str | None = None, python: str | None = None
 ) -> list[str]:
     """Offline: is `lock` this declaration's lock, complete and consistent? Problems, empty when it is."""
-    from dev_platform import pydeps
+    from dev_platform import npmdeps, pydeps
 
     problems: list[str] = (
         pydeps.verify(list(decl.python), lock.get("python"), python) if isinstance(lock, dict) else []
     )
+    if isinstance(lock, dict) and (decl.npm_directories or lock.get("npm")):
+        problems += npmdeps.verify(decl.npm or npmdeps.NpmDeclarations(), lock.get("npm"))
     if lock.get("schema") != SCHEMA:
         return [f"{LOCK}: schema {lock.get('schema')!r} is not {SCHEMA}"]
     if lock.get("declarations_sha256") != decl.digest():
@@ -852,7 +900,14 @@ def read_declarations(project: Path) -> Declarations:
     f = Path(project) / DECLARATIONS
     if not f.is_file():
         raise ConfigError([f"{project} has no {DECLARATIONS}"])
-    return parse_declarations(f.read_text(), str(f))
+    decl = parse_declarations(f.read_text(), str(f))
+    if decl.npm_directories:
+        from dev_platform import npmdeps
+
+        decl = replace(
+            decl, npm=npmdeps.read_declarations(Path(project), decl.npm_directories, decl.npm_built)
+        )
+    return decl
 
 
 def diff(old: dict | None, new: dict) -> list[str]:
@@ -867,6 +922,11 @@ def diff(old: dict | None, new: dict) -> list[str]:
         b[c["name"]].add(c["version"])
     for d in (new.get("python") or {}).get("distributions", []):
         b["python:" + d["name"]].add(d["version"])
+    from dev_platform import npmdeps
+
+    for side, lk in ((a, old or {}), (b, new)):
+        for n, vs in npmdeps.versions(lk.get("npm")).items():
+            side[n] |= vs
     out = []
     for n in sorted(set(a) | set(b)):
         if a.get(n, set()) != b.get(n, set()):

@@ -154,6 +154,29 @@ PBX_SHELL = re.compile(r'shellScript\s*=\s*"((?:[^"\\]|\\.)*)"')
 # ---------------------------------------------------------------------------------- shell
 
 
+#: npm, npx, pnpm, yarn and corepack (ADR 0035), for a project whose npm packages the platform owns (`[npm]`
+#: in its dependencies.toml). Publishing (`npm publish`, `npm pack`) and reading the registry are not
+#: dependency management and are not findings.
+NPM_RULES = (
+    (
+        "npm",
+        re.compile(
+            _POSITION_BARE
+            + r"(?:[^\s=]*/)?npm\s+(?:ci|install|i|add|update|up|upgrade|exec|x|run|run-script|test|t|start"
+            r"|rebuild|dedupe|prune|link|install-test|it|audit\s+fix)(?=\s|$|[;&|)`\"'])"
+        ),
+    ),
+    ("npx", re.compile(_POSITION_BARE + r"(?:[^\s=]*/)?(?:npx|pnpx)(?=\s)")),
+    ("pnpm", re.compile(_POSITION_BARE + r"(?:[^\s=]*/)?pnpm(?=\s|$|[;&|)`\"'])")),
+    ("yarn", re.compile(_POSITION_BARE + r"(?:[^\s=]*/)?yarn(?=\s|$|[;&|)`\"'])")),
+    ("corepack", re.compile(_POSITION_BARE + r"corepack\s+(?:enable|prepare|use|install)\b")),
+)
+NPM_ACTION = re.compile(r"^(?:pnpm/action-setup|bahmutov/npm-install|borales/actions-yarn)(?:@|$)", re.I)
+NPM_CACHE = re.compile(r"^\s*cache:\s*['\"]?(?:npm|pnpm|yarn)['\"]?\s*$")
+#: whether the project being scanned declares `[npm]` (set by `scan`)
+_npm_owned = False
+
+
 def is_cargo_word(text: str) -> bool:
     return bool(re.fullmatch(CARGO_BIN, text.strip().rsplit("/", 1)[-1]))
 
@@ -175,7 +198,8 @@ def shell_hits(text: str) -> list[Hit]:
         line = _live_line(raw)
         if not line.strip() or PRINTS.match(line):
             continue
-        rule = next((r for r, pattern in SHELL_RULES if pattern.search(line)), None)
+        rules = (*SHELL_RULES, *NPM_RULES) if _npm_owned else SHELL_RULES
+        rule = next((r for r, pattern in rules if pattern.search(line)), None)
         if rule is not None:
             out.append((number, rule, raw.strip()))
     return out
@@ -232,6 +256,10 @@ def workflow_hits(text: str) -> list[Hit]:
             out.append((i + 1, "package-manager action", u.group(1)))
         if PM_CACHE.search(raw):
             out.append((i + 1, "setup-python cache runs pip", raw.strip()))
+        if _npm_owned and u and NPM_ACTION.match(u.group(1)):
+            out.append((i + 1, "package-manager action", u.group(1)))
+        if _npm_owned and NPM_CACHE.search(raw):
+            out.append((i + 1, "setup-node cache runs npm", raw.strip()))
         if not m:
             i += 1
             continue
@@ -534,7 +562,26 @@ def project_files(root: Path) -> list[str]:
         return sorted(out)
 
 
-def scan(files: list[str], read: Callable[[str], str]) -> list[dict]:
+def scan(files: list[str], read: Callable[[str], str], npm: bool = False) -> list[dict]:
+    """`npm`: the project's npm packages are the platform's (ADR 0035), so npm-family invocations are
+    findings too."""
+    global _npm_owned
+    _npm_owned = npm
+    try:
+        return _scan(files, read)
+    finally:
+        _npm_owned = False
+
+
+def npm_owned(project: Path) -> bool:
+    """Whether the project's dependencies.toml declares `[npm]`."""
+    try:
+        return bool(tomllib.loads((Path(project) / "dependencies.toml").read_text()).get("npm"))
+    except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError):
+        return False
+
+
+def _scan(files: list[str], read: Callable[[str], str]) -> list[dict]:
     findings: list[dict] = []
     for path in files:
         reader = classify(path)
@@ -553,13 +600,44 @@ def scan(files: list[str], read: Callable[[str], str]) -> list[dict]:
 def check(project: Path) -> dict:
     project = Path(project).resolve()
     files = project_files(project)
-    findings = scan(files, lambda p: (project / p).read_text(encoding="utf-8"))
-    return {"schema": SCHEMA, "project": str(project), "files_read": len(files), "findings": findings}
+    npm = npm_owned(project)
+    findings = scan(files, lambda p: (project / p).read_text(encoding="utf-8"), npm=npm)
+    return {
+        "schema": SCHEMA,
+        "project": str(project),
+        "files_read": len(files),
+        "npm": npm,
+        "findings": findings,
+    }
 
 
 # ---------------------------------------------------------------------------------- selftest
 
 #: (path, text, whether a finding is required): every rule must be able to fail, mentions must not.
+#: the same, for a project that declares `[npm]` (ADR 0035): npm-family invocations are findings
+NPM_CASES: tuple[tuple[str, str, bool], ...] = (
+    ("scripts/a.sh", "npm ci\n", True),
+    ("scripts/a.sh", "cd sdk/typescript && npm install --no-audit\n", True),
+    ("scripts/a.sh", "npm run build\n", True),
+    ("scripts/a.sh", "npx vitest run\n", True),
+    ("scripts/a.sh", "pnpm install --frozen-lockfile\n", True),
+    ("scripts/a.sh", "yarn\n", True),
+    ("scripts/a.sh", "corepack enable\n", True),
+    ("scripts/a.sh", "npm publish --provenance --access public\n", False),
+    ("scripts/a.sh", "npm pack --dry-run\n", False),
+    ("scripts/a.sh", "# npm ci is gone\n", False),
+    ("scripts/a.sh", "ls node_modules/.bin/npm\n", False),
+    ("sdk/typescript/package.json", '{"scripts": {"test": "npm run build && vitest run"}}', True),
+    ("sdk/typescript/package.json", '{"scripts": {"prepack": "node scripts/check.mjs"}}', False),
+    (
+        ".github/workflows/x.yml",
+        "jobs:\n  a:\n    steps:\n      - uses: actions/setup-node@v4\n        with:\n          cache: npm\n",
+        True,
+    ),
+    (".github/workflows/x.yml", "jobs:\n  a:\n    steps:\n      - run: npm ci && npm test\n", True),
+    (".github/workflows/x.yml", "jobs:\n  a:\n    steps:\n      - uses: pnpm/action-setup@v4\n", True),
+)
+
 CASES: tuple[tuple[str, str, bool], ...] = (
     # shell (MCP-RE)
     ("scripts/a.sh", "cargo test --workspace\n", True),
@@ -760,10 +838,15 @@ CASES: tuple[tuple[str, str, bool], ...] = (
 def selftest() -> list[str]:
     """Failures: cases whose verdict differs from the expected one (empty: every rule can fail)."""
     failures = []
-    for path, text, expect in CASES:
-        found = scan([path], lambda _p, t=text: t)
-        if bool(found) != expect:
-            failures.append(
-                f"{path}: {text!r} -> {found or 'nothing'}, expected {'a finding' if expect else 'none'}"
-            )
+    for npm, cases in ((False, CASES), (True, NPM_CASES)):
+        for path, text, expect in cases:
+            found = scan([path], lambda _p, t=text: t, npm=npm)
+            if bool(found) != expect:
+                failures.append(
+                    f"{path}: {text!r} -> {found or 'nothing'}, expected {'a finding' if expect else 'none'}"
+                )
+    # without `[npm]` the platform does not own the project's npm packages: no npm rule applies
+    for path, text, _ in NPM_CASES:
+        if scan([path], lambda _p, t=text: t):
+            failures.append(f"{path}: {text!r} is a finding for a project that declares no [npm]")
     return failures

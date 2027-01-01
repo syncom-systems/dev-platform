@@ -1,0 +1,11 @@
+load("@rules_rust//dev_platform:verify.bzl", "dp_aeneas_lean", "dp_charon_llbc", "dp_golden_test")
+load("@rules_rust//rust:defs.bzl", "rust_library")
+
+# Rust -> Charon (LLBC) -> Aeneas (Lean model), compared with the committed model
+rust_library(name = "arith", srcs = ["arith.rs"], crate_root = "arith.rs", edition = "2021")
+
+dp_charon_llbc(name = "arith_llbc", crate = ":arith")
+
+dp_aeneas_lean(name = "arith_model", llbc = ":arith_llbc", outs = ["Arith.lean"])
+
+dp_golden_test(name = "arith_model_test", golden = "Arith.lean.golden", report = ":arith_model")

@@ -12,9 +12,12 @@ refused otherwise: they would dirty the tree being judged). GH_TOKEN/GITHUB_TOKE
 `gh attestation verify` only and is removed from the environment of every other process, including the consumer's builds.
 
 Pins are the consumer's own, committed in its repository and reviewed in its own pull requests:
-  dev-platform.toml                 platform version + tree sha256 + profile; the `[infra]` configuration pin
-  dev-platform.release-pins.json    the release identity (a subset of releases/<version>/identity.json):
-                                    version, source_revision, archive_sha256, tree_digest_pin, verifier_pins
+  dev-platform.toml                 `[platform]`: version + tree sha256 + profile and the release identity
+                                    (source_revision, archive_sha256, [platform.verifier_pins]), as `dev-platform
+                                    install` and `update --write` write it; the `[infra]` configuration pin
+  dev-platform.release-pins.json    only for a project pinned before 0.17.0, whose dev-platform.toml has no
+                                    identity: the same identity (version, source_revision, archive_sha256,
+                                    tree_digest_pin, verifier_pins)
   .dev-platform/infra-profile.json  the vendored infrastructure profile (sha256 equals `[infra] config_digest`)
 Nothing private is read: the trusted installer, verifier and policy come from the public platform repository at the
 pinned revision and must equal the pinned digests. A provider is never called here (untrusted-safe).
@@ -67,16 +70,37 @@ def sha(p: Path) -> str:
 
 
 def read_pins(consumer: Path) -> tuple[dict, dict, list[str]]:
-    """(release pins, parsed dev-platform.toml, problems). The two files must agree."""
+    """(release pins, parsed dev-platform.toml, problems). The identity is `[platform]` of dev-platform.toml
+    (0.17.0 and later: the one pin file); a project pinned before that has it in dev-platform.release-pins.json,
+    which must agree with dev-platform.toml."""
     problems: list[str] = []
     try:
         cfg = tomllib.loads((consumer / "dev-platform.toml").read_text())
     except (OSError, tomllib.TOMLDecodeError) as e:
         return {}, {}, [f"dev-platform.toml: {e}"]
-    try:
-        pins = json.loads((consumer / PINS_FILE).read_text())
-    except (OSError, json.JSONDecodeError) as e:
-        return {}, cfg, [f"{PINS_FILE}: {e}"]
+    plat = cfg.get("platform") or {}
+    where = PINS_FILE
+    if any(k in plat for k in ("source_revision", "archive_sha256", "verifier_pins")):
+        where = "dev-platform.toml [platform]"
+        pins = {
+            "version": plat.get("version"),
+            "source_revision": plat.get("source_revision"),
+            "archive_sha256": plat.get("archive_sha256"),
+            "tree_digest_pin": plat.get("sha256"),
+            "verifier_pins": plat.get("verifier_pins") if isinstance(plat.get("verifier_pins"), dict) else {},
+        }
+    else:
+        try:
+            pins = json.loads((consumer / PINS_FILE).read_text())
+        except (OSError, json.JSONDecodeError) as e:
+            return (
+                {},
+                cfg,
+                [
+                    f"dev-platform.toml [platform] has no release identity (source_revision, archive_sha256, "
+                    f"verifier_pins: `dev-platform install` writes them) and {PINS_FILE}: {e}"
+                ],
+            )
     vp = pins.get("verifier_pins") or {}
     need = {
         "version": isinstance(pins.get("version"), str),
@@ -87,8 +111,7 @@ def read_pins(consumer: Path) -> tuple[dict, dict, list[str]]:
         "trust_policy_sha256": bool(_SHA.match(str(vp.get("trust_policy_sha256")))),
         "install_release.py_sha256": bool(_SHA.match(str(vp.get("install_release.py_sha256")))),
     }
-    problems += [f"{PINS_FILE}: {k} missing or malformed" for k, ok in need.items() if not ok]
-    plat = cfg.get("platform") or {}
+    problems += [f"{where}: {k} missing or malformed" for k, ok in need.items() if not ok]
     if plat.get("self_hosted"):
         problems.append("dev-platform.toml is self-hosted: not a consumer configuration")
     if pins.get("version") != plat.get("version"):
@@ -305,7 +328,8 @@ def main(argv: list[str] | None = None) -> int:
         run([*dp, "toolchain", "prove-bazel-rust", "--project", str(cd), *targ, "--out", str(proof)], env=env)
         rec["steps"]["bazel_rust_proof"] = proof.is_file() and json.loads(proof.read_text()).get("ok") is True
     (ev / "dev-platform.toml").write_text((cd / "dev-platform.toml").read_text())
-    (ev / PINS_FILE).write_text((cd / PINS_FILE).read_text())
+    # the identity the run used, in the evidence's own file (whichever of the consumer's files it came from)
+    (ev / PINS_FILE).write_text(json.dumps(pins, indent=2, sort_keys=True) + "\n")
     vargs = [sys.executable, "-I", str(VERIFY_EVIDENCE), "--result", str(result),
              "--config", str(ev / "dev-platform.toml"), "--out", str(ev / "verification.json")]  # fmt: skip
     if proof and proof.is_file():

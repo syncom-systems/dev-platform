@@ -57,8 +57,26 @@ TOOLCHAINS = "@@rules_rust++rust+rust_toolchains//:all"
 RULES_PYTHON = "rules_python"
 RULES_PYTHON_REPO = "@@rules_python+"
 PY_TOOLCHAINS = "@@rules_python++python+pythons_hub//:all"
-PLATFORM_MODULES = (RULES_RUST, RULES_PYTHON)
+# rules_python compiles every py_library source to bytecode with the target's runtime; a target without one
+# (Linux aarch64) has this off, in its configuration and in dp_for_target
+PY_PRECOMPILE = f"{RULES_PYTHON_REPO}//python/config_settings:precompile"
+ZIG_MODULE = bazelconf.ZIG_MODULE
+ZIG_REPO = "@@rules_rust++zig+zig_sdk"
+RULES_JS = "aspect_rules_js"
+RULES_NODEJS = "rules_nodejs"
+# the Node.js line the project selected, registered by the overlay's own `node` extension (ADR 0035)
+NODE_TOOLCHAINS = "@@aspect_rules_js++node+dp_node_toolchains//:all"
+NODE_OS = {"darwin-arm64": "darwin_arm64", "linux-x86_64": "linux_amd64"}
+RULES_OCI = bazelconf.OCI_MODULE
+# Every module the platform supplies as a verified tree (ADR 0028, 0029, 0035), in the order they are passed.
+# rules_rust and rules_python carry the platform's changes; the others are the pinned source as published,
+# except where a derivation below says otherwise.
+PLATFORM_MODULES = (RULES_RUST, RULES_PYTHON, ZIG_MODULE, RULES_JS, RULES_NODEJS, RULES_OCI)
 TOOLCHAIN_REPO_PREFIX = "rules_rust++rust+"
+# Charon's driver is compiled against one Rust nightly, which the release pins (`rust-nightly-charon`) and the
+# verification extension fetches by hash: dp_charon_llbc compiles a crate's dependencies with it
+CHARON_REPO = "rules_rust++verify+dp_charon"
+CHARON_NIGHTLY_TOOL = "rust-nightly-charon"
 POLICY_PKG = "dev_platform"
 LOCKFILE = "MODULE.bazel.lock"
 ASPECTS = (
@@ -184,7 +202,8 @@ STUB_LOG = "__DP_TRIPWIRE_LOG__"
 CARGO_TOOLS = ("cargo", "cargo-clippy", "cargo-fmt", "rustup")
 # ADR 0029: pip, uv and uvx never execute either; they are stubbed the same way and recorded separately
 # written as words, not an argv-shaped literal: the repository's own no-package-manager scan reads source
-PM_TOOLS = tuple("pip pip3 pipx uv uvx".split())  # noqa: SIM905
+# ADR 0035: nor do npm, npx, pnpm, pnpx, yarn and corepack
+PM_TOOLS = tuple("pip pip3 pipx uv uvx npm npx pnpm pnpx yarn corepack".split())  # noqa: SIM905
 SHIM_TOOLS = (*CARGO_TOOLS, *PM_TOOLS)
 # the action PATH: the stub directory, then Bazel's own --incompatible_strict_action_env default
 STRICT_PATH = "/bin:/usr/bin:/usr/local/bin"
@@ -375,7 +394,7 @@ def toolchain_tag(manifest: dict, profile: str) -> str:
     )
 
 
-def policy_files(manifest: dict, profile: str, release: str) -> dict[str, str]:
+def policy_files(manifest: dict, profile: str, release: str, selection: dict | None = None) -> dict[str, str]:
     """`dev_platform/` inside the overlay: formatter and lint policy and the cross-compilation platforms."""
     prof = manifest["profiles"][profile]
     version = prof["tools"]["rust-toolchain"]["version"]
@@ -392,14 +411,53 @@ def policy_files(manifest: dict, profile: str, release: str) -> dict[str, str]:
     build += f"exports_files({json.dumps(exported)})\n"
     for triple in bazelconf.extra_targets(prof):
         build += bazelconf.platform_decl(triple, canonical=False)
+    if bazelconf.zig_targets(prof):
+        # a host that cannot run a Linux test can still build it (for an image, a release archive): Bazel
+        # otherwise requires an execution platform that matches the test's target platform
+        build += (
+            "\ntoolchain(\n"
+            '    name = "linux_test_on_any_exec",\n'
+            '    target_compatible_with = ["@platforms//os:linux"],\n'
+            '    toolchain = "@bazel_tools//tools/test:empty_toolchain",\n'
+            '    toolchain_type = "@bazel_tools//tools/test:default_test_toolchain_type",\n'
+            ")\n"
+        )
+        out[f"{POLICY_PKG}/zig.bzl"] = bazelconf._template("zig.bzl")
+    crossable = {t: bazelconf.TARGETS[t]["platform"] for t in bazelconf.zig_targets(prof)}
+    if crossable:
+        out[f"{POLICY_PKG}/cross.bzl"] = bazelconf._sub(
+            bazelconf._template("cross.bzl.tmpl"),
+            PLATFORMS=json.dumps(crossable, indent=4, sort_keys=True),
+            NO_PYTHON=json.dumps(
+                sorted(
+                    t
+                    for t in crossable
+                    if bazelconf.TARGETS[t].get("no_python") and "python" in prof["tools"]
+                )
+            ),
+            PY_PRECOMPILE=PY_PRECOMPILE,
+        )
+    if bazelconf.node_runtimes(prof):
+        # Node.js addons in Rust: the platforms a napi-rs loader names
+        for name, os_, cpu in (
+            ("darwin_arm64", "macos", "aarch64"),
+            ("linux_x86_64", "linux", "x86_64"),
+            ("linux_aarch64", "linux", "aarch64"),
+        ):
+            build += (
+                f'\nconfig_setting(\n    name = "napi_{name}",\n'
+                f'    constraint_values = ["@platforms//os:{os_}", "@platforms//cpu:{cpu}"],\n)\n'
+            )
+        out[f"{POLICY_PKG}/napi.bzl"] = bazelconf._template("napi.bzl")
     out[f"{POLICY_PKG}/BUILD.bazel"] = build
     out[f"{POLICY_PKG}/crates.bzl"] = bazelconf._template("crates.bzl")
     out[f"{POLICY_PKG}/pyo3.bzl"] = bazelconf._template("pyo3.bzl")
+    out[f"{POLICY_PKG}/coverage.bzl"] = bazelconf._template("coverage.bzl")
     out[f"{POLICY_PKG}/uniffi.bzl"] = bazelconf._template("uniffi.bzl")
     out[f"{POLICY_PKG}/compile_facts.bzl"] = bazelconf._template("compile_facts.bzl")
     out[f"{POLICY_PKG}/source_overlay.bzl"] = bazelconf._template("source_overlay.bzl")
     out[f"{POLICY_PKG}/uniffi_bindgen.rs"] = bazelconf._template("uniffi_bindgen.rs")
-    out[f"{POLICY_PKG}/pyo3-config.txt"] = pyo3_config(prof)
+    out[f"{POLICY_PKG}/pyo3-config.txt"] = pyo3_config(prof, (selection or {}).get("python"))
     if bazelconf.android_targets(prof):
         out[f"{POLICY_PKG}/android.bzl"] = bazelconf._template("android.bzl")
     if bazelconf.verify_tools(prof):
@@ -415,10 +473,11 @@ def policy_files(manifest: dict, profile: str, release: str) -> dict[str, str]:
     return out
 
 
-def pyo3_config(prof: dict) -> str:
-    """PyO3's interpreter configuration (PYO3_CONFIG_FILE) for the profile's CPython, so that PyO3's build
-    scripts never look for an interpreter on the host (ADR 0029). The `abi3-py3*` features still apply."""
-    py = (prof["tools"].get("python") or {}).get("version")
+def pyo3_config(prof: dict, python: dict | None = None) -> str:
+    """PyO3's interpreter configuration (PYO3_CONFIG_FILE) for the CPython the project builds on (the
+    profile's, or the pinned line it selected), so that PyO3's build scripts never look for an interpreter on
+    the host (ADR 0029). The `abi3-py3*` features still apply."""
+    py = (python or prof["tools"].get("python") or {}).get("version")
     if not py:
         return "dev-platform: this profile has no Python runtime, so PyO3 cannot be built\n"
     major, minor = py.split(".")[:2]
@@ -470,7 +529,7 @@ def cargo_stub_starlark(release: str) -> str:
     )
 
 
-def derive(src: Path, manifest: dict, profile: str, release: str) -> None:
+def derive(src: Path, manifest: dict, profile: str, release: str, selection: dict | None = None) -> None:
     """Apply the platform's changes to an extracted rules_rust tree, in place."""
     mod = src / "MODULE.bazel"
     mod.write_text(
@@ -480,7 +539,8 @@ def derive(src: Path, manifest: dict, profile: str, release: str) -> None:
             f"# dev-platform {release} ({profile}): the verified Rust toolchain (ADR 0028)\n"
             + toolchain_tag(manifest, profile)
             + bazelconf.ndk_declaration(manifest["profiles"][profile], "//dev_platform:android.bzl")
-            + bazelconf.verify_declaration(manifest["profiles"][profile], "//dev_platform:verify.bzl"),
+            + bazelconf.verify_declaration(manifest["profiles"][profile], "//dev_platform:verify.bzl")
+            + bazelconf.zig_declaration(manifest["profiles"][profile], "//dev_platform:zig.bzl"),
             "MODULE.bazel",
         )
     )
@@ -514,13 +574,15 @@ def derive(src: Path, manifest: dict, profile: str, release: str) -> None:
             "crate_universe/extensions.bzl",
         )
     )
-    for rel, body in policy_files(manifest, profile, release).items():
+    for rel, body in policy_files(manifest, profile, release, selection).items():
         p = src / rel
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(body)
 
 
-def python_policy_files(manifest: dict, profile: str, release: str) -> dict[str, str]:
+def python_policy_files(
+    manifest: dict, profile: str, release: str, selection: dict | None = None
+) -> dict[str, str]:
     """`dev_platform/` inside the rules_python overlay: test and lint rules, their tools and policy."""
     head = f"# dev-platform {release} for profile {profile} (ADR 0029): the verified rules_python overlay\n"
     tpl = bazelconf.TEMPLATES / "py_overlay"
@@ -537,27 +599,46 @@ def python_policy_files(manifest: dict, profile: str, release: str) -> dict[str,
         f"{POLICY_PKG}/wheel.bzl": bazelconf._sub(
             (tpl / "wheel.bzl").read_text(),
             PYTHON_TAG="cp"
-            + "".join(manifest["profiles"][profile]["tools"]["python"]["version"].split(".")[:2]),
+            + "".join(
+                ((selection or {}).get("python") or manifest["profiles"][profile]["tools"]["python"])[
+                    "version"
+                ].split(".")[:2]
+            ),
         ),
         f"{POLICY_PKG}/pytest_main.py": (tpl / "pytest_main.py").read_text(),
+        f"{POLICY_PKG}/manylinux_check.py": (tpl / "manylinux_check.py").read_text(),
         f"{POLICY_PKG}/ty_main.py": bazelconf._template("ty_main.py.tmpl"),
     }
     for name in (*bazelconf.PYTHON_POLICY, "coveragerc"):
         out[f"{POLICY_PKG}/{name}"] = bazelconf._template(name)
     # the platform's tools are locked by the dependency lifecycle like a project's (ADR 0029, ADR 0031)
-    out[f"{POLICY_PKG}/dependencies.lock"] = (
-        bazelconf.TEMPLATES / "pytools" / "dependencies.lock"
-    ).read_text()
+    out[f"{POLICY_PKG}/dependencies.lock"] = pytools_lock(
+        ((selection or {}).get("python") or manifest["profiles"][profile]["tools"]["python"])["version"]
+    )
     return out
 
 
-def derive_python(src: Path, manifest: dict, profile: str, release: str) -> None:
+def pytools_lock(python_version: str) -> str:
+    """The lock of the platform's Python tools for the CPython a project builds on: native wheels differ by
+    CPython line, so each pinned line has its own lock (`pytools/<line>/`); the default's is `pytools/`."""
+    line = ".".join(python_version.split(".")[:2])
+    tools = bazelconf.TEMPLATES / "pytools"
+    for f in (tools / line / "dependencies.lock", tools / "dependencies.lock"):
+        if f.is_file() and json.loads(f.read_text())["python"]["python_version"] == python_version:
+            return f.read_text()
+    raise ConfigError([f"this release has no lock of its Python tools for CPython {python_version}"])
+
+
+def derive_python(
+    src: Path, manifest: dict, profile: str, release: str, selection: dict | None = None
+) -> None:
     """Apply the platform's changes to an extracted (and registry-patched) rules_python tree, in place: its
     own module declares the release's CPython (version, archives, hashes) as the default runtime, carries the
     pinned test and lint tools, reads overrides from itself instead of the root module, and fails closed on
     any other module's runtime configuration."""
     tools = manifest["profiles"][profile]["tools"]
-    version = tools["python"]["version"]
+    runtime = (selection or {}).get("python") or tools["python"]  # the CPython the project builds on
+    version = runtime["version"]
     name = "python_" + version.replace(".", "_")
     mod = src / "MODULE.bazel"
     # Line for line: the lockfile records non-reproducible extensions' tags (rules_python's `uv`) with their
@@ -576,7 +657,7 @@ def derive_python(src: Path, manifest: dict, profile: str, release: str) -> None
     )
     text += (
         f"\n# dev-platform {release} ({profile}): the verified Python runtime's archives (ADR 0029)\n"
-        + bazelconf._python_overrides(tools["python"])
+        + bazelconf._python_overrides(runtime)
         + f"\n\n# dev-platform {release} ({profile}): the platform's test, coverage and type tools\n"
         'pypi = use_extension("//dev_platform:pypi.bzl", "pypi")\n'
         'pypi.tools(lock = "//dev_platform:dependencies.lock")\n'
@@ -634,7 +715,7 @@ def derive_python(src: Path, manifest: dict, profile: str, release: str) -> None
     uv_ext.write_text(
         text + bazelconf._sub(bazelconf._template("rules_python_uv_refuse.bzl.frag"), RELEASE=release)
     )
-    for rel, body in python_policy_files(manifest, profile, release).items():
+    for rel, body in python_policy_files(manifest, profile, release, selection).items():
         p = src / rel
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(body)
@@ -682,7 +763,179 @@ def apply_patch(root: Path, patch: str, strip: int) -> None:
         target.write_text("".join(out))
 
 
-DERIVE = {RULES_RUST: derive, RULES_PYTHON: derive_python}
+def node_table(prof: dict) -> str:
+    """The Starlark table of the profile's Node.js lines for rules_nodejs: each version's archives by hash."""
+    lines = []
+    for line, tool in sorted(bazelconf.node_runtimes(prof).items(), key=lambda kv: int(kv[0])):
+        v = tool["version"]
+        lines.append(f'    "{line}": ("{v}", {{')
+        for key, src in sorted(tool["source"].items()):
+            archive = src["url"].rsplit("/", 1)[1]
+            lines.append(
+                f'        "{v}-{NODE_OS[key]}": ("{archive}", "{src["strip_prefix"]}", "{src["sha256"]}"),'
+            )
+        lines.append("    }),")
+    return "{\n" + "\n".join(lines) + "\n}"
+
+
+def js_policy_files(
+    manifest: dict, profile: str, release: str, selection: dict | None = None
+) -> dict[str, str]:
+    """`dev_platform/` inside the rules_js overlay: the pinned Node.js runtimes, the lock-only npm extension
+    and the platform's Node.js and TypeScript rules."""
+    prof = manifest["profiles"][profile]
+    head = f"# dev-platform {release} for profile {profile} (ADR 0035): the verified rules_js overlay\n"
+    tpl = bazelconf.TEMPLATES / "js_overlay"
+    lines = sorted(bazelconf.node_runtimes(prof), key=int)
+    selected = (selection or {}).get("node") or bazelconf.select_node(prof, None)
+    aliases = "".join(
+        f'alias(\n    name = "node{line}",\n    actual = select({{\n'
+        + "".join(
+            f'        ":{key.replace("-", "_")}": "@dp_node{line}_{NODE_OS[key]}//:toolchain",\n'
+            for key in sorted(NODE_OS)
+        )
+        + "    }),\n)\n\n"
+        for line in lines
+    )
+    return {
+        f"{POLICY_PKG}/BUILD.bazel": head
+        + bazelconf._sub((tpl / "BUILD.bazel.tmpl").read_text(), NODE_ALIASES=aliases.rstrip("\n")),
+        f"{POLICY_PKG}/toolchains.bzl": bazelconf._sub(
+            (tpl / "toolchains.bzl.tmpl").read_text(), NODES=node_table(prof), NODE_SELECTED=selected
+        ),
+        f"{POLICY_PKG}/npm.bzl": (tpl / "npm.bzl").read_text(),
+        f"{POLICY_PKG}/defs.bzl": (tpl / "defs.bzl").read_text(),
+        f"{POLICY_PKG}/run_bin.cjs": (tpl / "run_bin.cjs").read_text(),
+    }
+
+
+def derive_js(src: Path, manifest: dict, profile: str, release: str, selection: dict | None = None) -> None:
+    """rules_js as published, and the platform's package in it: its module declares the release's Node.js
+    runtimes (each line's archives by sha256) through the platform's own extension."""
+    prof = manifest["profiles"][profile]
+    lines = sorted(bazelconf.node_runtimes(prof), key=int)
+    if not lines:
+        raise ConfigError([f"profile {profile!r} pins no Node.js runtime"])
+    repos = [
+        f"{name}_{suffix}"
+        for name in ["dp_node", *(f"dp_node{n}" for n in lines)]
+        for suffix in ("toolchains", *sorted(NODE_OS.values()))
+    ]
+    mod = src / "MODULE.bazel"
+    mod.write_text(
+        mod.read_text()
+        + f"\n# dev-platform {release} ({profile}): the verified Node.js runtimes (ADR 0035)\n"
+        'dp_node = use_extension("//dev_platform:toolchains.bzl", "node")\n'
+        "use_repo(\n    dp_node,\n" + "".join(f'    "{r}",\n' for r in sorted(repos)) + ")\n"
+    )
+    for rel, text in js_policy_files(manifest, profile, release, selection).items():
+        f = src / rel
+        if f.exists():
+            raise ConfigError([f"rules_js already has {rel}: the platform's package would replace it"])
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(text)
+
+
+# rules_oci 2.3.5 oci/extensions.bzl: where each module's image pulls and tool declarations are read
+_ANCHOR_OCI_PULL = (
+    "        for pull in mod.tags.pull:\n"
+    "            if not pull.reproducible or not pull.digest:\n"
+    "                reproducible = False\n"
+)
+_ANCHOR_OCI_TOOLS = "        for toolchains in mod.tags.toolchains:\n"
+
+
+def derive_oci(src: Path, manifest: dict, profile: str, release: str, selection: dict | None = None) -> None:
+    """rules_oci as published, failing closed on what would make an image depend on more than its sources:
+    a base image is named by digest (a tag can be moved), and the image tools are the ones rules_oci pins."""
+    ext = src / "oci" / "extensions.bzl"
+    text = _edit_once(
+        ext.read_text(),
+        _ANCHOR_OCI_PULL,
+        "        for pull in mod.tags.pull:\n"
+        f"            # dev-platform {release} (ADR 0035): a base image is named by digest\n"
+        '            if not pull.digest.startswith("sha256:") or pull.tag or not pull.reproducible:\n'
+        '                fail("dev-platform (ADR 0035): oci.pull(name = \\"{}\\") must name its image by "'
+        '.format(pull.name) + "digest (digest = \\"sha256:...\\"), without a tag")\n'
+        "            if not pull.reproducible or not pull.digest:\n"
+        "                reproducible = False\n",
+        "oci/extensions.bzl",
+    )
+    text = _edit_once(
+        text,
+        _ANCHOR_OCI_TOOLS,
+        _ANCHOR_OCI_TOOLS
+        + f"            # dev-platform {release} (ADR 0035): the image tools are the ones rules_oci pins\n"
+        '            if mod.name != "rules_oci":\n'
+        '                fail("dev-platform (ADR 0035): oci.toolchains is the platform\'s: module {} may "'
+        '.format(mod.name) + "not declare it")\n',
+        "oci/extensions.bzl",
+    )
+    ext.write_text(text)
+
+
+def derive_verbatim(
+    src: Path, manifest: dict, profile: str, release: str, selection: dict | None = None
+) -> None:
+    """A module the platform supplies as published: the pinned source with its registry patches, unchanged."""
+
+
+def _resolve_links(root: Path) -> None:
+    """A verified tree holds files only (its digest reads bytes, not links). A link to a file inside the tree
+    becomes a copy of that file; any other link (to a directory, out of the tree, dangling) is removed, as
+    the examples and test workspaces of a ruleset's archive have them."""
+    real_root = root.resolve()
+    for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
+        for name in [*dirnames, *filenames]:
+            path = Path(dirpath) / name
+            if not path.is_symlink():
+                continue
+            target = path.resolve()
+            inside = real_root in target.parents
+            path.unlink()
+            if inside and target.is_file():
+                shutil.copyfile(target, path)
+        dirnames[:] = [
+            d for d in dirnames if not (Path(dirpath) / d).is_symlink() and (Path(dirpath) / d).is_dir()
+        ]
+
+
+# hermetic_cc_toolchain 4.3.0 toolchain/zig-wrapper.zig: the loop that hands the caller's arguments to zig
+_ANCHOR_ZIG_ARGS = '        if (mem.eql(u8, arg, "-u")) {\n'
+# rustc's aarch64-unknown-linux-gnu target specification always passes this option to the linker. lld knows
+# it; zig 0.15's linker front end refuses it ("unsupported linker arg"), so no Rust binary would link.
+ZIG_DROPPED_LINK_ARGS = ("-Wl,--fix-cortex-a53-843419",)
+
+
+def derive_zig(src: Path, manifest: dict, profile: str, release: str, selection: dict | None = None) -> None:
+    """hermetic_cc_toolchain as published, with one change to its wrapper: the linker options zig's front end
+    refuses although rustc always passes them are dropped (ZIG_DROPPED_LINK_ARGS). The erratum workaround
+    that option asks for (Cortex-A53 843419) is therefore not applied to aarch64 Linux binaries."""
+    wrapper = src / "toolchain" / "zig-wrapper.zig"
+    drop = "".join(
+        f"        // dev-platform {release}: rustc always passes this; zig's linker front end refuses it\n"
+        f'        if (mem.eql(u8, arg, "{arg}")) continue;\n'
+        for arg in ZIG_DROPPED_LINK_ARGS
+    )
+    text = wrapper.read_text()
+    if text.count(_ANCHOR_ZIG_ARGS) != 1:
+        raise ConfigError(
+            [
+                "hermetic_cc_toolchain toolchain/zig-wrapper.zig is not the source the platform is qualified "
+                "for"
+            ]
+        )
+    wrapper.write_text(text.replace(_ANCHOR_ZIG_ARGS, drop + _ANCHOR_ZIG_ARGS))
+
+
+DERIVE = {
+    RULES_RUST: derive,
+    RULES_PYTHON: derive_python,
+    ZIG_MODULE: derive_zig,
+    RULES_JS: derive_js,
+    RULES_NODEJS: derive_verbatim,
+    RULES_OCI: derive_oci,
+}
 
 
 @dataclass(frozen=True)
@@ -727,6 +980,7 @@ def ensure_overlay(
     *,
     fetch: Callable[[str, str, Path], None] = provision.fetch,
     module: str = RULES_RUST,
+    selection: dict | None = None,
 ) -> Overlay:
     """The verified tree of a platform module under `cache`, re-derived from the pinned sources on every
     call: the BCR `source.json` by the manifest's hash, the archive by the integrity it names, its registry
@@ -743,7 +997,8 @@ def ensure_overlay(
     if not (sj.is_file() and _digest.file_sha256(sj) == sj_sha):
         fetch(f"{BCR}/modules/{module}/{version}/source.json", sj_sha, sj)
     source = json.loads(sj.read_text())
-    extra = sorted(set(source) - {"integrity", "strip_prefix", "url", "patches", "patch_strip"})
+    # docs_url names documentation the registry publishes beside the source; it is not part of the module
+    extra = sorted(set(source) - {"integrity", "strip_prefix", "url", "patches", "patch_strip", "docs_url"})
     if extra:
         raise ConfigError([f"{module} {version} source.json uses {extra}: not supported by the overlay"])
     arc_sha = _sri_hex(source.get("integrity", ""))
@@ -761,9 +1016,10 @@ def ensure_overlay(
         fresh = Path(td) / "tree"
         fresh.mkdir()
         provision.extract(arc, fresh, source.get("strip_prefix", ""))
+        _resolve_links(fresh)
         for pf in patches:
             apply_patch(fresh, pf.read_text(), int(source.get("patch_strip", 0)))
-        DERIVE[module](fresh, manifest, profile, release)
+        DERIVE[module](fresh, manifest, profile, release, selection)
         want = _digest.tree_digest(fresh)
         final = base / f"{module}-{version}-{want[:16]}"
         repaired = False
@@ -797,6 +1053,15 @@ def platform_rc(manifest: dict, profile: str, release: str, cache: Path, host: s
             text += f"build:{t['config']} --xcode_version={prof['bazel']['xcode']['build']}\n"
         if bazelconf.own_outputs(triple):
             text += f"build:{t['config']} --platform_suffix={t['platform']}\n"
+        if t.get("zig"):
+            # zig links for the platform's Linux platforms, whether the whole build is for one (--config) or
+            # one target of it (dp_for_target), on every host: the libc-aware toolchain matches only a
+            # platform with zig's libc constraint, so a host build and the tools a cross build runs keep the
+            # host's C toolchain
+            text += f"build --extra_toolchains={ZIG_REPO}//libc_aware/toolchain:{t['zig']}\n"
+        if t.get("no_python") and "python" in prof["tools"]:
+            text += f"build:{t['config']} --{PY_PRECOMPILE}=force_disabled\n"
+            text += f"build --extra_toolchains={RULES_RUST_REPO}//{POLICY_PKG}:linux_test_on_any_exec\n"
     path = Path(cache) / "bazel" / f"platform-{hashlib.sha256(text.encode()).hexdigest()[:16]}.bazelrc"
     path.parent.mkdir(parents=True, exist_ok=True)
     if not path.is_file() or path.read_text() != text:
@@ -889,7 +1154,9 @@ def package_manager_invocations(tw: Tripwire, before: set[str]) -> list[dict]:
 
 
 # Executables and Python modules that are package managers; an action naming one is a package-manager run
-_PM_ARGV = re.compile(r"(?:^|/)(?:pip|pip3|pipx|uv|uvx)(?:\d+(?:\.\d+)*)?(?:\.exe)?$")
+_PM_ARGV = re.compile(
+    r"(?:^|/)(?:(?:pip|pip3|pipx|uv|uvx)(?:\d+(?:\.\d+)*)?(?:\.exe)?|(?:npm|npx|pnpm|pnpx|yarn|corepack)(?:\.cmd)?)$"
+)
 _PM_MODULES = tuple("pip pipx ensurepip uv".split())  # noqa: SIM905
 
 
@@ -897,6 +1164,9 @@ _SHELLS = ("sh", "bash", "dash", "zsh")
 _SHELL_PM = re.compile(
     r"(?:^|[\s;&|(])(?:python[\d.]*\s+-m\s+)?(?:pip3?|pipx|uvx?)\s+"
     r"(?:install|sync|lock|compile|run|tool|pip|venv|add)\b"
+    r"|(?:^|[\s;&|(])(?:npm|pnpm|yarn)\s+(?:ci|install|i|add|update|exec|run|rebuild|dlx)\b"
+    r"|(?:^|[\s;&|(])(?:npx|pnpx)\s+\S"
+    r"|(?:^|[\s;&|(])corepack\s+(?:enable|prepare|use|install)\b"
 )
 
 
@@ -947,7 +1217,7 @@ def audit_package_managers(
             rec["package_manager"].append(row)
             rec["problems"].append(
                 f"{act.get('mnemonic')}: an action runs a package manager ({hits[0]}); "
-                "pip, uv and uvx never execute (ADR 0029)"
+                "pip, uv, uvx, npm, npx, pnpm and yarn never execute (ADR 0029, ADR 0035)"
             )
     return rec
 
@@ -1005,6 +1275,8 @@ def enforced_flags(
             tail += [f"--strategy={m}={lean_sandbox()}" for m in SANDBOXED_MNEMONICS]
         if python:
             tail += [f"--extra_toolchains={PY_TOOLCHAINS}", *python_policy_flags()]
+        if RULES_JS in trees:
+            tail.append(f"--extra_toolchains={NODE_TOOLCHAINS}")
         if tripwire is not None:
             path = f"PATH={tripwire.bin}:{STRICT_PATH}"
             tail += [
@@ -1253,7 +1525,8 @@ def lint_problems(
     problems = []
     rows = outcome["targets"]
     for group in expected:
-        if not any(r.get(group) == "checked" for r in rows.values()):
+        # a check that ran and found something did check its target: the failure is the build's, not this
+        if not any(r.get(group) in ("checked", "failed") for r in rows.values()):
             what = "Python" if group == PY_GROUP else "Rust"
             problems.append(
                 f"{group}: no applicable {what} target was checked (a lint run that checks nothing fails)"
@@ -1292,6 +1565,7 @@ def audit_rustc(
     want: str,
     *,
     run_rustc: Callable[[Path], str] | None = None,
+    charon_nightly: str | None = None,
 ) -> dict:
     """Every rustc the Rustc actions of `targets` name must come from the platform's toolchain repositories
     and report the release's version. The version is read from the binary, not inferred from the repository
@@ -1299,7 +1573,10 @@ def audit_rustc(
 
     Bazel links a toolchain's rustc into a configuration's output tree when the first compile there runs. A
     compile that was only analysed (`dp_rust_compile_facts` reads such compiles) names a link that does not
-    exist: the version is then read from the binary it would point to, in the same toolchain repository."""
+    exist: the version is then read from the binary it would point to, in the same toolchain repository.
+
+    One other compiler is the platform's: the nightly of the verification extension's Charon repository, which
+    must report the nightly the release pins for Charon (`charon_nightly`)."""
     from dev_platform import bazel_rust
 
     def default_rustc(p: Path) -> str:
@@ -1325,13 +1602,21 @@ def audit_rustc(
         repo = m.group(1) if m else None
         linked = os.path.lexists(root / rel)
         # root is <output base>/execroot/<workspace>, a repository <output base>/external/<name>
-        binary = (
-            root / rel if linked or not repo else root.parent.parent / "external" / repo / "bin" / "rustc"
-        )
+        sub = "toolchain/bin" if repo == CHARON_REPO else "bin"
+        binary = root / rel if linked or not repo else root.parent.parent / "external" / repo / sub / "rustc"
         out = run_rustc(Path(os.path.realpath(binary)))
         vm = re.match(r"rustc (\S+)", out.strip())
         row = {"path": rel, "repository": repo, "version": vm.group(1) if vm else None, "linked": linked}
         rec["rustc"].append(row)
+        if repo == CHARON_REPO and charon_nightly:
+            # the verifier's own compiler: the nightly the release pins for Charon, and no other
+            row["nightly"] = charon_nightly
+            if not _is_nightly(out, charon_nightly):
+                rec["problems"].append(
+                    f"{rel}: rustc reports {out.strip() or None!r}, "
+                    f"the release pins {charon_nightly} for Charon"
+                )
+            continue
         if not repo or not repo.startswith(TOOLCHAIN_REPO_PREFIX):
             rec["problems"].append(f"{rel}: not a platform toolchain repository")
         if row["version"] != want:
@@ -1339,7 +1624,70 @@ def audit_rustc(
     return rec
 
 
+def _is_nightly(version_output: str, pin: str) -> bool:
+    """Is `rustc --version` output that of the nightly `pin` ("nightly-YYYY-MM-DD")? A nightly is built from
+    the previous day's last commit, and reports that commit's date."""
+    import datetime
+
+    m = re.match(r"rustc \S+-nightly \(\w+ (\d{4}-\d{2}-\d{2})\)", version_output.strip())
+    p = re.fullmatch(r"nightly-(\d{4}-\d{2}-\d{2})", pin)
+    if not m or not p:
+        return False
+    day = datetime.date.fromisoformat(p.group(1))
+    return datetime.date.fromisoformat(m.group(1)) in (day, day - datetime.timedelta(days=1))
+
+
 # --------------------------------------------------------------------------------------------------- the run
+
+
+def project_selection(prof: dict, project: Path) -> dict:
+    """The runtime versions the project builds on (ADR 0035 decision 3): `[platforms]` of its
+    dependencies.toml names one of the profile's pinned CPython and Node.js lines; without it, the
+    profile's default. {"python": the CPython tool or None, "node": the Node.js line or None}."""
+    from dev_platform import deps
+
+    decl = deps.read_declarations(project) if (Path(project) / deps.DECLARATIONS).is_file() else None
+    return {
+        "python": bazelconf.select_python(prof, decl.python_version if decl else None),
+        "node": bazelconf.select_node(prof, decl.node_version if decl else None),
+    }
+
+
+_BAZEL_DEP = re.compile(r"""^\s*bazel_dep\(\s*name\s*=\s*["']([A-Za-z0-9_.-]+)["']""", re.M)
+_INCLUDE = re.compile(r"""^\s*include\(\s*["']//([^"':]*):([^"']+)["']""", re.M)
+
+
+def declared_modules(project: Path) -> set[str]:
+    """The modules the project's MODULE.bazel (and the files it includes) depends on directly."""
+    out: set[str] = set()
+    todo, seen = [Path(project) / "MODULE.bazel"], set()
+    while todo:
+        f = todo.pop()
+        if f in seen or not f.is_file():
+            continue
+        seen.add(f)
+        text = f.read_text(errors="replace")
+        out |= set(_BAZEL_DEP.findall(text))
+        todo += [Path(project) / pkg / name for pkg, name in _INCLUDE.findall(text)]
+    return out
+
+
+def supplied_modules(manifest: dict, profile: str, project: Path) -> list[str]:
+    """The verified trees this run passes to Bazel: Bazel refuses an override of a module that is not in the
+    graph, so the Node.js and image modules are passed when the project depends on them, and zig's when the
+    profile's rules_rust tree declares it (a profile with Linux targets)."""
+    declared = declared_modules(project)
+    prof = manifest["profiles"][profile]
+    out = []
+    for m in profile_modules(manifest, profile):
+        if m == ZIG_MODULE and not bazelconf.zig_targets(prof):
+            continue
+        if m in (RULES_JS, RULES_NODEJS) and RULES_JS not in declared:
+            continue
+        if m == RULES_OCI and RULES_OCI not in declared:
+            continue
+        out.append(m)
+    return out
 
 
 def project_profile(project: Path) -> str | None:
@@ -1401,9 +1749,10 @@ def execute(
             raise ConfigError(
                 [f"{project} has {deps.DECLARATIONS}, no {deps.LOCK}: run `dev-platform deps lock --write`"]
             )
-        py_version = (manifest["profiles"][profile]["tools"].get("python") or {}).get("version")
+        declared = deps.read_declarations(project)
+        py_tool = bazelconf.select_python(manifest["profiles"][profile], declared.python_version)
         stale = deps.verify(
-            deps.read_declarations(project), lock_data, rust_version=rust_version, python=py_version
+            declared, lock_data, rust_version=rust_version, python=(py_tool or {}).get("version")
         )
         if stale:
             raise ConfigError(
@@ -1411,10 +1760,14 @@ def execute(
             )
     auth = authority.check(project)
     lock_before = _digest.file_sha256(lock) if lock.is_file() else None
-    modules = profile_modules(manifest, profile)
-    if not modules:
+    if not profile_modules(manifest, profile):
         raise ConfigError([f"profile {profile!r} supplies neither rules_rust nor rules_python"])
-    overlays = {m: ensure_overlay(manifest, profile, release, cache, fetch=fetch, module=m) for m in modules}
+    modules = supplied_modules(manifest, profile, project)
+    selection = project_selection(manifest["profiles"][profile], project)
+    overlays = {
+        m: ensure_overlay(manifest, profile, release, cache, fetch=fetch, module=m, selection=selection)
+        for m in modules
+    }
     trees = {m: o.path for m, o in overlays.items()}
     rust, python = RULES_RUST in overlays, RULES_PYTHON in overlays
     rc = platform_rc(manifest, profile, release, cache)
@@ -1433,6 +1786,10 @@ def execute(
         "schema": SCHEMA,
         "release": release,
         "profile": profile,
+        "selection": {
+            "python": (selection["python"] or {}).get("version"),
+            "node": selection["node"],
+        },
         "project": str(project),
         "command": command,
         "args": list(args),
@@ -1503,6 +1860,9 @@ def execute(
                         targets,
                         option_args,
                         manifest["profiles"][profile]["tools"]["rust-toolchain"]["version"],
+                        charon_nightly=(
+                            manifest["profiles"][profile]["tools"].get(CHARON_NIGHTLY_TOOL) or {}
+                        ).get("version"),
                     )
                     record["audit"] = aud
                     problems += aud["problems"]
@@ -1525,7 +1885,8 @@ def execute(
         when = "in this run" if inv["this_run"] else "by an earlier run with this output root"
         problems.append(
             f"{os.path.basename(inv['tool'] or 'a package manager')} was invoked {when} "
-            f"({' '.join(inv['args'])}); pip, uv and uvx never execute (ADR 0029)"
+            f"({' '.join(inv['args'])}); package managers (pip, uv, npm, pnpm, yarn) never execute "
+            "(ADR 0029, ADR 0035)"
         )
     record["cargo_invocations"] = cargo_invocations(tripwire, tripwire_before)
     for inv in record["cargo_invocations"]:
@@ -1538,8 +1899,9 @@ def execute(
         not inv["this_run"] for inv in (*record["cargo_invocations"], *record["package_manager_invocations"])
     ):
         problems.append(
-            "results of actions that ran Cargo, pip or uv stay in Bazel's caches: remove the output base "
-            f"(bazel clean --expunge) and the ledger {tripwire.log} before a run can be verified again"
+            "results of actions that ran Cargo or a package manager stay in Bazel's caches: remove the "
+            f"output base (bazel clean --expunge) and the ledger {tripwire.log} before a run can be "
+            "verified again"
         )
     record["problems"] = problems
     record["verified"] = code == 0 and not problems

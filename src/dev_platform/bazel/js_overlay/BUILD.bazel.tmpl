@@ -1,0 +1,30 @@
+load("@bazel_lib//lib:copy_to_bin.bzl", "copy_to_bin")
+load("//js:defs.bzl", "js_binary")
+
+package(default_visibility = ["//visibility:public"])
+
+# in the output tree, where rules_js wants every program it runs
+copy_to_bin(
+    name = "run_bin_cjs",
+    srcs = ["run_bin.cjs"],
+)
+
+# runs an executable of a locked npm package from the node_modules of the directory it runs in
+js_binary(
+    name = "run_bin",
+    entry_point = ":run_bin_cjs",
+)
+
+config_setting(
+    name = "darwin_arm64",
+    constraint_values = ["@platforms//os:macos", "@platforms//cpu:aarch64"],
+)
+
+config_setting(
+    name = "linux_x86_64",
+    constraint_values = ["@platforms//os:linux", "@platforms//cpu:x86_64"],
+)
+
+# :node<line>: the pinned runtime of a supported Node.js line, for a target that names its line
+# (`node_versions` of the test rules) instead of building on the one the project selected
+@@NODE_ALIASES@@

@@ -1,6 +1,58 @@
 # Changelog
 
 ## Unreleased
+A complete platform for a project in Rust, Python and TypeScript with formal verification
+([ADR 0035](docs/adr/0035-complete-polyglot-platform.md)). Existing profiles, and projects on them, are unchanged.
+
+Added:
+- **Profile `rust-python-node-verify-bazel-9.3`.** Rust 1.99.1, CPython 3.15.1 and 3.14.9, Node.js 20, 22, 24 and 26,
+  Kani, TLA+ (TLC, Apalache), Verus, Charon, Aeneas and Lean, the Linux targets and image rules, in one build.
+- **A project selects among the release's runtimes**: `[platforms] python = "3.14"`, `node = "22"` in
+  `dependencies.toml`. A version the release does not pin is refused.
+- **Node.js and TypeScript under Bazel.** A verified `aspect_rules_js` 3.6.1 tree with `rules_nodejs` 6.7.7. npm
+  packages are declared in each directory's `package.json`, named by `[npm] directories`, resolved by the platform
+  (node-semver, peers, optional dependencies for every platform) into the `npm` section of `dependencies.lock`, and
+  fetched by sha512. Rules: `dp_ts_project`, `dp_vitest_test`, `dp_node_test`, `dp_npm_run`, `dp_npm_test`
+  (`@aspect_rules_js//dev_platform:defs.bzl`), with `node_versions` for a target per pinned line. `npm`, `npx`,
+  `pnpm`, `yarn` and `corepack` never run: they are stubbed and recorded like Cargo and pip, and `no-cargo` reports
+  them in a project that declares `[npm]`. Install scripts run only for packages named in `[npm] built`.
+- **`dp_napi_addon`** (`@rules_rust//dev_platform:napi.bzl`): a Rust library as a Node.js addon named for its
+  platform, with its type definitions. **`dp_rust_coverage_tools`** (`coverage.bzl`): the toolchain's `llvm-cov`
+  and `llvm-profdata`.
+- **`dp_py_wheel(manylinux = "2_28")`**: `manylinux_2_28_x86_64` and `manylinux_2_28_aarch64` wheels, each checked
+  against its ELF files (architecture, glibc symbol versions, libraries) when it is built. `linux_aarch64` is a
+  wheel platform. **`dp_pyo3_module(package = ...)`** places the module in a Python package.
+- **Linux targets from either host.** `x86_64-unknown-linux-gnu` and `aarch64-unknown-linux-gnu` (glibc 2.28),
+  `--config=dp-linux-x86_64` and `dp-linux-aarch64`. zig 0.15.2, through a verified `hermetic_cc_toolchain` 4.3.0
+  tree, links them on both hosts. **`dp_for_target`** (`cross.bzl`) builds chosen targets for one of them inside a
+  host build.
+- **Images.** A verified `rules_oci` 2.3.5 tree. `oci.pull` must name its image by digest; a tag is refused.
+- **`deps audit`**: advisories (OSV), yanked and deprecated releases for every crate, Python distribution and npm
+  package in the lock, direct or transitive. Exit 1 on a finding; `--record` writes `dev-platform.deps-audit/v1`.
+  There is no ignore list. **`deps inventory [--licenses]`** lists the components for a project's own policy gates.
+  **`dependency-snapshot --lock`** submits them to GitHub's dependency graph.
+- **`deps import`**: a project's first `dependencies.toml` and lock from its `crate.spec` tags, `package.json` and
+  Python requirement files, keeping the versions of its old locks and reporting every difference.
+- **`deps-update.yml`**, a reusable workflow: re-resolves with the project's pinned release, audits, and opens one
+  pull request.
+- [Ownership](docs/ownership.md), [compatibility](docs/compatibility.md) and the
+  [MCP-RE migration](docs/migration-mcp-re.md).
+- Qualification: a `polyglot` consumer and cells, with criteria `polyglot`, `linux-targets`, `images`,
+  `runtime-selection` and `dependency-audit`. Nothing is removed or relaxed.
+
+Changed:
+- **Consumer CI needs one pin file.** `consumer-pilot.yml` and `tools/consumer_run.py` take the release identity from
+  `[platform]` of `dev-platform.toml`. `dev-platform.release-pins.json` is read only for a pin older than 0.17.0.
+- The launcher passes a verified tree only for a module the project depends on (Bazel refuses an override of a
+  module outside the graph): the Node.js and image trees need `bazel_dep(name = "aspect_rules_js")` and
+  `bazel_dep(name = "rules_oci")`.
+- `deps audit` and `deps inventory` read the lock alone and need no profile.
+
+Moving a project:
+- Nothing changes for a project that stays on its profile. Its `MODULE.bazel.lock` is rewritten by
+  `dev-platform bazel lock`, as with every release.
+- To move to the combined profile: set `[platform] profile`, run `dev-platform setup`, and declare what is new in
+  `dependencies.toml` ([dependencies](docs/dependencies.md)). From crate_universe, npm or pip: `deps import`.
 
 ## 0.25.0
 Changed:

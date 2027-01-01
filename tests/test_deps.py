@@ -14,7 +14,7 @@ from dev_platform.crate_semver import Requirement, Version
 from dev_platform.errors import ConfigError
 
 HOSTS = ["aarch64-apple-darwin", "x86_64-unknown-linux-gnu"]
-TARGETS = [*HOSTS, "aarch64-unknown-none-softfloat"]
+TARGETS = ["aarch64-unknown-none-softfloat"]  # what a build can be for beyond its own host
 
 
 def _crate(name, version, *, proc_macro=False, build=False, links=None):
@@ -331,6 +331,28 @@ class Resolve(unittest.TestCase):
         self.reg.add("s2", "1.0.0", links="z")
         with self.assertRaises(ConfigError):
             self._lock('[crates]\ns1 = "1"\ns2 = "1"\n')
+
+
+class Contexts(unittest.TestCase):
+    def test_native_on_each_host_and_cross_from_every_host(self):
+        self.assertEqual(
+            deps.contexts(TARGETS, HOSTS),
+            [
+                ("aarch64-apple-darwin", "aarch64-apple-darwin"),
+                ("aarch64-unknown-none-softfloat", "aarch64-apple-darwin"),
+                ("aarch64-unknown-none-softfloat", "x86_64-unknown-linux-gnu"),
+                ("x86_64-unknown-linux-gnu", "x86_64-unknown-linux-gnu"),
+            ],
+        )
+
+    def test_a_host_that_is_also_a_target_is_built_for_from_the_other_host(self):
+        """Linux x86_64 from macOS: a proc-macro reached only under cfg(target_arch = "x86_64") is a host
+        crate on macOS in that build, and in no other build on macOS."""
+        got = deps.contexts(["x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu"], HOSTS)
+        self.assertIn(("x86_64-unknown-linux-gnu", "aarch64-apple-darwin"), got)
+        self.assertIn(("x86_64-unknown-linux-gnu", "x86_64-unknown-linux-gnu"), got)
+        self.assertNotIn(("aarch64-apple-darwin", "x86_64-unknown-linux-gnu"), got)
+        self.assertEqual(len(got), 5)
 
 
 class Verify(unittest.TestCase):

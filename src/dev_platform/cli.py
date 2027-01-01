@@ -300,6 +300,13 @@ def build_parser() -> argparse.ArgumentParser:
     ds.add_argument("--job-id", required=True)
     ds.add_argument("--scanned", required=True, help="RFC 3339 UTC timestamp")
     ds.add_argument("--out", type=Path)
+    ds.add_argument(
+        "--lock",
+        type=Path,
+        action="append",
+        default=[],
+        help="a project's dependencies.lock: submit what it holds instead of the platform's own tools",
+    )
     pc = sub.add_parser(
         "pr-check",
         help="static workflow check against the infra profile (violations, incomplete, indicators)",
@@ -599,10 +606,20 @@ def build_parser() -> argparse.ArgumentParser:
     bz.add_argument("args", nargs=argparse.REMAINDER, help="Bazel arguments and target patterns")
     dp = sub.add_parser(
         "deps",
-        help="the project's dependencies without Cargo: lock, update or verify dependencies.lock (ADR 0029)",
+        help="the project's dependencies without Cargo, pip or npm: lock, update, verify, audit, inventory "
+        "or import dependencies.lock (ADR 0029, ADR 0035)",
     )
-    dp.add_argument("action", choices=["lock", "update", "verify"])
-    dp.add_argument("crates", nargs="*", help="update: the crates to re-resolve (default: all)")
+    dp.add_argument("action", choices=["lock", "update", "verify", "audit", "inventory", "import"])
+    dp.add_argument("crates", nargs="*", help="update: the packages to re-resolve (default: all)")
+    dp.add_argument("--record", type=Path, help="audit: write the audit record (refused inside the project)")
+    dp.add_argument(
+        "--strict", action="store_true", help="audit: notices (deprecated, unmaintained) fail too"
+    )
+    dp.add_argument("--licenses", action="store_true", help="inventory: ask the registries for each license")
+    dp.add_argument("--out", type=Path, help="inventory: write the inventory here instead of printing it")
+    dp.add_argument(
+        "--npm-directory", action="append", default=[], help="import: only these package.json directories"
+    )
     dp.add_argument("--project", type=Path, default=Path("."), help="the project (default: .)")
     dp.add_argument("--manifest", type=Path, help="toolchain manifest (default: this release's)")
     dp.add_argument("--profile", help="toolchain profile (default: [platform].profile in dev-platform.toml)")
@@ -1189,6 +1206,17 @@ def cmd_dependency_snapshot(args) -> int:
         profiles=args.profile or None,
         manifest_file=str(args.manifest),
     )
+    if args.lock:
+        # a project's dependencies.lock instead of the platform's own tools (ADR 0035 decision 7): the
+        # repository's dependency graph, and so Dependabot alerts, sees the crates, distributions and npm
+        # packages the lock holds
+        from dev_platform import depaudit
+
+        doc["manifests"] = {}
+        for f in args.lock:
+            doc["manifests"].update(depaudit.submission_manifests(json.loads(f.read_text()), str(f)))
+        doc["job"]["correlator"] = "dev-platform-dependencies-lock"
+        doc["metadata"] = {"platform_version": args.platform_version}
     text = json.dumps(doc, indent=2, sort_keys=True) + "\n"
     if args.out:
         args.out.write_text(text)
@@ -1694,27 +1722,34 @@ def cmd_bazel(args) -> int:
 
 
 def deps_context(manifest: dict, profile: str) -> tuple[str | None, list[str], list[str]]:
-    """The profile's Rust version, target triples and host triples, which a lock is resolved for."""
+    """The profile's Rust version, the triples a build can be for beyond its own host, and the host triples,
+    which a lock is resolved for."""
     from dev_platform import bazelconf
 
     prof = manifest["profiles"][profile]
     rust = (prof["tools"].get("rust-toolchain") or {}).get("version")
     hosts = sorted(p["triple"] for p in bazelconf.PLATFORMS.values())
-    return rust, sorted({*hosts, *bazelconf.extra_targets(prof)}), hosts
+    return rust, sorted(bazelconf.extra_targets(prof)), hosts
 
 
 def cmd_deps(args) -> int:
     """`deps lock|update` resolve without Cargo and write only with --write; `deps verify` checks offline."""
-    from dev_platform import bazel_launch, deps, locations
+    from dev_platform import bazel_launch, bazelconf, deps, locations
 
     project = args.project.resolve()
+    if args.action in ("audit", "inventory"):
+        return _deps_report(args, project)  # about the lock alone: no profile, no toolchain
     manifest = running_manifest(args.manifest)
     profile = args.profile or bazel_launch.project_profile(project)
     if not profile or profile not in manifest["profiles"]:
         raise ConfigError([f"no usable profile ({profile!r}): pass --profile or set [platform].profile"])
+    if args.action == "import":
+        return _deps_import(args, project, manifest, profile)
     rust, targets, hosts = deps_context(manifest, profile)
-    python = (manifest["profiles"][profile]["tools"].get("python") or {}).get("version")
     decl = deps.read_declarations(project)
+    python = (bazelconf.select_python(manifest["profiles"][profile], decl.python_version) or {}).get(
+        "version"
+    )
     if decl.crates and rust is None:
         raise ConfigError([f"profile {profile!r} has no Rust toolchain: crates cannot be declared"])
     previous = deps.read_lock(project)
@@ -1726,10 +1761,7 @@ def cmd_deps(args) -> int:
         problems = deps.verify(decl, previous, rust_version=rust, python=python)
         for p in problems:
             print(f"  {p}")
-        print(
-            f"dev-platform deps verify: {'FAIL' if problems else 'OK'}: "
-            f"{len(previous.get('crates', []))} crates"
-        )
+        print(f"dev-platform deps verify: {'FAIL' if problems else 'OK'}: {_lock_counts(previous)}")
         return EXIT_UNSATISFIED if problems else EXIT_OK
     if args.action == "lock" and args.crates:
         raise ConfigError(["deps lock takes no crate names (deps update does)"])
@@ -1753,8 +1785,128 @@ def cmd_deps(args) -> int:
     if args.write and not same:
         (project / deps.LOCK).write_text(text)
     state = "unchanged" if same else ("written" if args.write else "would change (pass --write)")
-    print(f"dev-platform deps {args.action}: {len(new['crates'])} crates, {deps.LOCK} {state}")
+    print(f"dev-platform deps {args.action}: {_lock_counts(new)}, {deps.LOCK} {state}")
     return EXIT_OK
+
+
+def _lock_counts(lock: dict) -> str:
+    """ "27 crates, 3 Python distributions, 219 npm packages": what a lock holds, by ecosystem."""
+    from dev_platform import depaudit
+
+    n = {e: 0 for e in depaudit.ECOSYSTEMS}
+    for c in depaudit.components(lock):
+        n[c["ecosystem"]] += 1
+    parts = [f"{n['crates.io']} crates"]
+    if n["PyPI"]:
+        parts.append(f"{n['PyPI']} Python distributions")
+    if n["npm"]:
+        parts.append(f"{n['npm']} npm packages")
+    return ", ".join(parts)
+
+
+def _deps_import(args, project: Path, manifest: dict, profile: str) -> int:
+    """`deps import`: dependencies.toml from the project's earlier declarations (crate.spec, package.json,
+    requirement files), and a first lock that keeps the versions the old locks hold where they still satisfy.
+    Prints what needs a person's attention; writes only with --write and never over a dependencies.toml."""
+    from dev_platform import bazelconf, depimport, deps, locations
+
+    target = project / deps.DECLARATIONS
+    edited = target.exists()
+    if edited and (project / deps.LOCK).exists():
+        raise ConfigError(
+            [
+                f"{target} and {deps.LOCK} exist: deps import writes a project's first declarations and "
+                "lock only"
+            ]
+        )
+    plan = depimport.plan(project, args.npm_directory or None)
+    if edited:
+        # an import whose first lock failed, and whose declarations were then reconciled by hand: they stand
+        print(
+            f"dev-platform deps import: using the existing {deps.DECLARATIONS} with the old locks' versions"
+        )
+    src = plan["sources"]
+    print(
+        f"dev-platform deps import: {src['crate_specs']} crate.spec, {src['python_requirements']} Python "
+        f"requirement(s), npm directories: {', '.join(src['npm_directories']) or 'none'}; "
+        f"old crate lock: {src['cargo_lock'] or 'none'}"
+    )
+    for line in plan["attention"]:
+        print(f"  attention: {line}")
+    if not args.write:
+        print(plan["text"], end="")
+        print("dev-platform deps import: nothing written (pass --write)")
+        return EXIT_OK
+    if not edited:
+        target.write_text(plan["text"])
+    try:
+        decl = deps.read_declarations(project)
+        rust, targets, hosts = deps_context(manifest, profile)
+        python = (bazelconf.select_python(manifest["profiles"][profile], decl.python_version) or {}).get(
+            "version"
+        )
+        cache = pathguard.guard(args.cache, "--cache", project) or locations.locate(project=project).cache
+        new = deps.lock(
+            decl,
+            rust_version=rust,
+            targets=targets,
+            hosts=hosts,
+            cache=Path(cache) / "deps" / "crates",
+            previous=plan["previous"],
+            python=python,
+        )
+    except ConfigError as e:
+        raise ConfigError(
+            [
+                *e.problems,
+                f"{deps.DECLARATIONS} is written and {deps.LOCK} is not: reconcile the declarations and run "
+                "`dev-platform deps import --write` again (it keeps the old locks' versions; `deps lock` "
+                "would not)",
+            ]
+        ) from e
+    moved = deps.diff(plan["previous"], new)
+    for c in moved:
+        print(f"  differs from the old locks: {c}")
+    (project / deps.LOCK).write_text(deps.render(new))
+    print(
+        f"dev-platform deps import: {deps.DECLARATIONS} and {deps.LOCK} written: {_lock_counts(new)}; "
+        f"{len(moved)} package(s) differ from the old locks, {len(plan['attention'])} item(s) need attention"
+    )
+    return EXIT_OK
+
+
+def _deps_report(args, project: Path) -> int:
+    """`deps audit`: advisories and withdrawn releases for everything the lock holds (exit 1 with a finding).
+    `deps inventory`: the lock's components with package URLs and hashes."""
+    from datetime import UTC, datetime
+
+    from dev_platform import depaudit, deps
+
+    lock = deps.read_lock(project)
+    if lock is None:
+        raise ConfigError([f"{project} has no {deps.LOCK}: run `dev-platform deps lock --write`"])
+    if args.action == "inventory":
+        text = json.dumps(depaudit.inventory(lock, licenses=args.licenses), indent=2, sort_keys=True) + "\n"
+        if args.out:
+            args.out.write_text(text)
+        else:
+            print(text, end="")
+        return EXIT_OK
+    if args.record:
+        record = args.record.resolve()
+        if record == project or project in record.parents:
+            raise ConfigError([f"--record {args.record}: refused inside the project read ({project})"])
+    rec = depaudit.audit(lock, when=datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"))
+    if args.record:
+        args.record.write_text(json.dumps(rec, indent=2, sort_keys=True) + "\n")
+    for line in depaudit.render(rec):
+        print(line)
+    bad = depaudit.failed(rec, args.strict)
+    print(
+        f"dev-platform deps audit: {'FAIL' if bad else 'OK'}: {_lock_counts(lock)}; "
+        f"{len(rec['findings'])} finding(s), {len(rec['notices'])} notice(s)"
+    )
+    return EXIT_UNSATISFIED if bad else EXIT_OK
 
 
 def cmd_authority(args) -> int:
@@ -1787,7 +1939,8 @@ def cmd_no_cargo(args) -> int:
         for f in failures:
             print(f"  selftest: {f}", file=sys.stderr)
         print(
-            f"dev-platform no-cargo selftest: {'FAIL' if failures else 'PASS'} ({len(nocargo.CASES)} cases)"
+            f"dev-platform no-cargo selftest: {'FAIL' if failures else 'PASS'} "
+            f"({len(nocargo.CASES) + len(nocargo.NPM_CASES)} cases)"
         )
         return EXIT_UNSATISFIED if failures else EXIT_OK
     if args.record:

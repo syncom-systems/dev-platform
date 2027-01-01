@@ -12,6 +12,9 @@ Bazel fetches a tool only when one of its targets runs. Like mobile targets, ver
 through `dev-platform bazel` (Design C).
 
 The profile `rust-aarch64-none-verify-bazel-9.3` is `rust-aarch64-none-bazel-9.3` with the verification tools.
+`rust-python-node-verify-bazel-9.3` carries the same tools beside Python and Node.js
+([ADR 0035](adr/0035-complete-polyglot-platform.md)): one `bazel test //...` runs a project's Rust, Python and
+TypeScript tests and its proofs (`fixtures-real/polyglot/proofs`).
 
 ## Kani
 

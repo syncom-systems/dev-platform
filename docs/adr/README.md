@@ -40,3 +40,4 @@ revision). Superseded records stay in place.
 | [0032](0032-bazel-graph-impact.md) | Bazel graph impact: a check can ask the build graph what reaches it | Proposed |
 | [0033](0033-lean-proof-gate.md) | Lean proof gate: what a compiled Lean suite must show | Proposed |
 | [0034](0034-sealed-lean-libraries.md) | Sealed Lean libraries: importers read the exported view | Proposed |
+| [0035](0035-complete-polyglot-platform.md) | A complete platform for a polyglot consumer: Node, selectable runtimes, Linux targets, images, dependency security | Proposed (implements the owner directive of 2027-01-01) |

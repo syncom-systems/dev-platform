@@ -754,6 +754,19 @@ class LintEvidence(unittest.TestCase):
         self.assertTrue(any("no applicable Rust target was checked" in p for p in problems))
         self.assertTrue(bl.lint_problems(bl.lint_outcome([]), has_sources=lambda label: True))
 
+    def test_a_check_that_failed_did_check_its_target(self):
+        """Every target of a group failing is a failed lint run, not "nothing was checked"."""
+        out = bl.lint_outcome(
+            _bep(
+                _conf("//a:x", "rust_library"),
+                _aspect("//a:x", CLIPPY, success=False),
+                _aspect("//a:x", FMT, success=False),
+            )
+        )
+        self.assertEqual(out["targets"]["//a:x"]["clippy_checks"], "failed")
+        problems = bl.lint_problems(out, has_sources=lambda label: True)
+        self.assertFalse(any("no applicable" in p for p in problems), problems)
+
 
 class Audit(unittest.TestCase):
     AQ = json.dumps(
@@ -783,6 +796,32 @@ class Audit(unittest.TestCase):
         bad = bl.audit_rustc(self._query, ["//..."], [], "1.99.1", run_rustc=lambda p: "rustc 1.98.0 (x)")
         self.assertEqual(len(bad["problems"]), 1)
         self.assertIn("1.98.0", bad["problems"][0])
+
+    def test_charons_compiler_is_the_pinned_nightly_and_no_other(self):
+        """A crate extracted by Charon compiles its dependencies with Charon's nightly: the platform's, when
+        it is the nightly the release pins for Charon; a profile without that pin has no such compiler."""
+        path = f"bazel-out/x/bin/external/{bl.CHARON_REPO}/nightly_toolchain/bin/rustc"
+        aq = json.dumps({"actions": [{"mnemonic": "Rustc", "arguments": ["pw", "--", path]}]})
+        seen = []
+
+        def query(sub):
+            return _cp(0, aq) if sub[0] == "aquery" else _cp(0, "/out/base/execroot/_main\n")
+
+        def audit(reported, pin="nightly-2026-11-25"):
+            def run(p):
+                seen.append(str(p))
+                return reported
+
+            return bl.audit_rustc(query, ["//..."], [], "1.99.1", run_rustc=run, charon_nightly=pin)
+
+        self.assertEqual(audit("rustc 1.102.0-nightly (739adecd4 2026-11-24)")["problems"], [])
+        self.assertTrue(seen[0].endswith(f"/out/base/external/{bl.CHARON_REPO}/toolchain/bin/rustc"), seen[0])
+        for other in ("rustc 1.102.0-nightly (739adecd4 2026-11-20)", "rustc 1.99.1 (x 2026-11-24)", ""):
+            got = audit(other)["problems"]
+            self.assertEqual(len(got), 1, other)
+            self.assertIn("the release pins nightly-2026-11-25 for Charon", got[0])
+        none = audit("rustc 1.102.0-nightly (739adecd4 2026-11-24)", pin=None)["problems"]
+        self.assertTrue(any("not a platform toolchain repository" in p for p in none))
 
     def test_a_compile_that_was_only_analysed_is_judged_by_its_repository(self):
         rel = json.loads(self.AQ)["actions"][0]["arguments"][2]

@@ -18,6 +18,7 @@ _SCHEMA = "dev-platform.dependencies-lock/v1"
 _TRIPLES = {
     "aarch64-apple-darwin": ["@platforms//os:macos", "@platforms//cpu:aarch64"],
     "x86_64-unknown-linux-gnu": ["@platforms//os:linux", "@platforms//cpu:x86_64"],
+    "aarch64-unknown-linux-gnu": ["@platforms//os:linux", "@platforms//cpu:aarch64"],
     "aarch64-unknown-none-softfloat": ["@platforms//os:none", "@platforms//cpu:aarch64"],
     "aarch64-apple-ios": ["@platforms//os:ios", "@platforms//cpu:aarch64", "@apple_support//constraints:device"],
     "aarch64-apple-ios-sim": ["@platforms//os:ios", "@platforms//cpu:aarch64", "@apple_support//constraints:simulator"],

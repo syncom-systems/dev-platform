@@ -1,0 +1,12 @@
+# The platform's Python tools for a project that builds on CPython 3.14 (ADR 0035 decision 3): the declarations of
+# ../dependencies.toml, locked for that line. Native wheels differ by CPython line, so each line has its own lock:
+#   python3 -m dev_platform deps lock --write --project src/dev_platform/bazel/pytools/3.14 \
+#       --manifest toolchains/manifest.json --profile rust-python-node-verify-bazel-9.3
+[platforms]
+python = "3.14"
+
+[python]
+pytest = "==9.1.1"
+pytest-cov = "==7.1.0"
+coverage = "==7.17.0"
+ty = "==0.0.91"

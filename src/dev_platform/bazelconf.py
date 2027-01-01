@@ -69,8 +69,43 @@ TARGETS = {
         "os": "android",
         "ndk": True,
     },
+    # Linux (glibc 2.28) from either host (ADR 0035 decision 5). `zig` names the C toolchain of
+    # hermetic_cc_toolchain that links for the target, on every host: the platform carries zig's libc
+    # constraint, so what is built for the target needs glibc 2.28 and no more, whichever host built it. A
+    # plain build on a Linux host is for the host, with the host's C toolchain and glibc.
+    "x86_64-unknown-linux-gnu": {
+        "config": "dp-linux-x86_64",
+        "platform": "linux_x86_64",
+        "cpu": "x86_64",
+        "os": "linux",
+        "zig": "linux_amd64_gnu.2.28",
+        "constraints": ["zig_sdk//libc:gnu.2.28"],
+    },
+    "aarch64-unknown-linux-gnu": {
+        "config": "dp-linux-aarch64",
+        "platform": "linux_aarch64",
+        "cpu": "aarch64",
+        "os": "linux",
+        "zig": "linux_arm64_gnu.2.28",
+        "constraints": ["zig_sdk//libc:gnu.2.28"],
+        # no release pins a CPython for it (CPython is pinned for the hosts): extension modules and wheels
+        # are built for it, Python programs are not, and no Python source is compiled to bytecode for it
+        "no_python": True,
+    },
 }
 NDK_TOOL = "android-ndk"
+# The C toolchain of the Linux targets: zig, through the release's hermetic_cc_toolchain (which pins zig)
+ZIG_TOOL = "zig-cc"
+ZIG_MODULE = "hermetic_cc_toolchain"
+# Node.js (ADR 0035 decision 4): the ruleset tool pins aspect_rules_js and rules_nodejs; `node-<major>` pins
+# the runtimes, and `bazel.node` names the default line
+NODE_RULES_TOOL = "rules-js"
+NODE_MODULES = ("aspect_rules_js", "rules_nodejs")
+NODE_PREFIX = "node-"
+PYTHON_PREFIX = "python-"
+# Images (ADR 0035 decision 6)
+OCI_TOOL = "rules-oci"
+OCI_MODULE = "rules_oci"
 # Verification toolchains (ADR 0029 decision 7): tool -> the pinned companions it needs (a nightly, a
 # runtime), each pinned only with a tool that needs it and with its purpose stated
 VERIFY_TOOLS = {
@@ -175,11 +210,75 @@ def android_targets(profile: dict) -> list[str]:
     return [t for t in extra_targets(profile) if TARGETS.get(t, {}).get("ndk")]
 
 
+def zig_targets(profile: dict) -> list[str]:
+    return [t for t in extra_targets(profile) if TARGETS.get(t, {}).get("zig")]
+
+
+def zig_declaration(profile: dict, extension: str) -> str:
+    """The zig C toolchains of the profile's Linux targets as MODULE.bazel statements (rules_rust's overlay).
+    They are declared here and registered by the launcher; they match the platform's Linux platforms only."""
+    if not zig_targets(profile):
+        return ""
+    version = _module_version(profile["tools"][ZIG_TOOL], ZIG_MODULE)
+    return (
+        f'\nbazel_dep(name = "{ZIG_MODULE}", version = "{version}")\n'
+        f'zig = use_extension("{extension}", "zig")\n'
+        'use_repo(zig, "zig_sdk")\n'
+    )
+
+
+def python_runtimes(profile: dict) -> dict[str, dict]:
+    """minor line ("3.15") -> the CPython tool pinned for it: the profile's default, then `python-<line>`
+    tools (ADR 0035 decision 3)."""
+    tools = profile["tools"]
+    out: dict[str, dict] = {}
+    if "python" in tools:
+        out[".".join(tools["python"]["version"].split(".")[:2])] = tools["python"]
+    for name in sorted(tools):
+        if name.startswith(PYTHON_PREFIX) and name[len(PYTHON_PREFIX) :][:1].isdigit():
+            out.setdefault(name[len(PYTHON_PREFIX) :], tools[name])
+    return out
+
+
+def select_python(profile: dict, want: str | None) -> dict | None:
+    """The CPython tool a project builds on: the profile's default, or the pinned line `want` names."""
+    have = python_runtimes(profile)
+    if want is None:
+        return next(iter(have.values()), None)
+    if want not in have:
+        raise ConfigError(
+            [f"platforms.python = {want!r}: this profile pins CPython {sorted(have) or 'no version'} only"]
+        )
+    return have[want]
+
+
+def node_runtimes(profile: dict) -> dict[str, dict]:
+    """major line ("22") -> the Node.js tool pinned for it, the profile's default line first."""
+    tools = profile["tools"]
+    lines = {n[len(NODE_PREFIX) :]: tools[n] for n in sorted(tools) if n.startswith(NODE_PREFIX)}
+    default = (profile.get("bazel") or {}).get("node")
+    return {k: lines[k] for k in sorted(lines, key=lambda k: (k != default, int(k)))}
+
+
+def select_node(profile: dict, want: str | None) -> str | None:
+    have = node_runtimes(profile)
+    if want is None:
+        return next(iter(have), None)
+    if want not in have:
+        raise ConfigError(
+            [
+                f"platforms.node = {want!r}: this profile pins Node.js "
+                f"{sorted(have, key=int) or 'no line'} only"
+            ]
+        )
+    return want
+
+
 def own_outputs(triple: str) -> bool:
-    """Mobile targets get their own output tree (`--platform_suffix`): Bazel 9 does not put the platform in
+    """Mobile and Linux targets get their own output tree (`--platform_suffix`): Bazel 9 does not put it in
     output paths, so builds for two of them would replace each other's outputs."""
     t = TARGETS[triple]
-    return bool(t.get("sdk") or t.get("ndk"))
+    return bool(t.get("sdk") or t.get("ndk") or t.get("zig"))
 
 
 def verify_tools(profile: dict) -> list[str]:
@@ -280,8 +379,10 @@ PYTHON_POLICY = ("ruff.toml", "ty.toml")
 
 def languages(profile: dict) -> set[str]:
     tools = profile.get("tools", {})
-    return ({"rust"} if "rust-toolchain" in tools else set()) | (
-        {"python"} if "python-runtime" in tools else set()
+    return (
+        ({"rust"} if "rust-toolchain" in tools else set())
+        | ({"python"} if "python-runtime" in tools else set())
+        | ({"node"} if NODE_RULES_TOOL in tools else set())
     )
 
 
@@ -327,6 +428,40 @@ def validate_profile(manifest: dict, pname: str) -> list[str]:
         for t in ("pytest", "pytest-cov", "coverage", "ty"):
             if t not in tools or not tools[t].get("bazel_managed"):
                 errs.append(f"{w}: tool {t} must be Bazel-managed")
+        for line, spec in python_runtimes(prof).items():
+            if ".".join(str(spec.get("version", "")).split(".")[:2]) != line:
+                errs.append(f"{w}: tool {PYTHON_PREFIX}{line} must be a CPython {line} release")
+            if spec is not tools["python"]:
+                errs += _bazel_sources(w, f"{PYTHON_PREFIX}{line}", spec)
+    elif any(n.startswith(PYTHON_PREFIX) and n[len(PYTHON_PREFIX) :][:1].isdigit() for n in tools):
+        errs.append(f"{w}: further CPython versions are only for profiles with a Python runtime")
+    errs += _node_problems(w, cfg, tools)
+    if OCI_TOOL in tools:
+        try:
+            _module_version(tools[OCI_TOOL], OCI_MODULE)
+        except ConfigError as e:
+            errs += e.problems
+    return errs
+
+
+def _node_problems(w: str, cfg: dict, tools: dict) -> list[str]:
+    lines = {n[len(NODE_PREFIX) :]: tools[n] for n in tools if n.startswith(NODE_PREFIX)}
+    if not lines and NODE_RULES_TOOL not in tools and "node" not in cfg:
+        return []
+    errs = []
+    for module in NODE_MODULES:
+        try:
+            _module_version(tools.get(NODE_RULES_TOOL) or {}, module)
+        except ConfigError:
+            errs.append(f"{w}: Node.js needs the tool {NODE_RULES_TOOL}, pinning the {module} module")
+    if not lines:
+        errs.append(f"{w}: Node.js needs at least one {NODE_PREFIX}<major> runtime")
+    if cfg.get("node") not in lines:
+        errs.append(f"{w}.node: the default Node.js line, one of {sorted(lines)}, is required")
+    for line, spec in sorted(lines.items()):
+        if not line.isdigit() or str(spec.get("version", "")).split(".")[0] != line:
+            errs.append(f"{w}: tool {NODE_PREFIX}{line} must be a Node.js {line} release")
+        errs += _bazel_sources(w, f"{NODE_PREFIX}{line}", spec)
     return errs
 
 
@@ -387,6 +522,13 @@ def _target_problems(w: str, cfg: dict, tools: dict) -> list[str]:
                 errs.append(f"{w}: tool {NDK_TOOL} must have one strip_prefix for every host")
     elif "android_api" in cfg or NDK_TOOL in tools:
         errs.append(f"{w}: the Android NDK and android_api are only for profiles with Android targets")
+    if any(TARGETS.get(t, {}).get("zig") for t in triples):
+        try:
+            _module_version(tools.get(ZIG_TOOL) or {}, ZIG_MODULE)
+        except ConfigError:
+            errs.append(f"{w}: Linux targets need the tool {ZIG_TOOL}, pinning the {ZIG_MODULE} module")
+    elif ZIG_TOOL in tools:
+        errs.append(f"{w}: {ZIG_TOOL} is only for profiles with Linux targets")
     errs.extend(_lean_problems(w, tools))
     errs.extend(f"{w}.tools.{e}" for e in retention.problems(tools))
     if ("charon" in tools) != ("aeneas" in tools):

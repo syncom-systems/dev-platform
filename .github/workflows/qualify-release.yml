@@ -76,6 +76,8 @@ jobs:
           - {cell: verify-macos, runs_on: xcode-27, timeout_minutes: 180, user_namespaces: false}
           - {cell: models-linux, runs_on: ubuntu-24.04, timeout_minutes: 330, user_namespaces: true}
           - {cell: models-macos, runs_on: xcode-27, timeout_minutes: 330, user_namespaces: false}
+          - {cell: polyglot-linux, runs_on: ubuntu-24.04, timeout_minutes: 180, user_namespaces: true}
+          - {cell: polyglot-macos, runs_on: xcode-27, timeout_minutes: 180, user_namespaces: false}
     steps:
       # qualification/ only: the job never holds the implementation's source (the harness refuses otherwise)
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

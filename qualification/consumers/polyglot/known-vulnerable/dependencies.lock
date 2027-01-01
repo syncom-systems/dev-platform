@@ -1,0 +1,61 @@
+{
+  "schema": "dev-platform.dependencies-lock/v1",
+  "roots": [
+    {
+      "id": "time 0.1.43",
+      "name": "time"
+    }
+  ],
+  "crates": [
+    {
+      "id": "time 0.1.43",
+      "name": "time",
+      "version": "0.1.43",
+      "sha256": "ca8a50ef2360fbd1eeb0ecd46795a87a19024eb4b53c5dc916ca1fd95fe62438",
+      "source": "https://static.crates.io/crates/time/time-0.1.43.crate"
+    }
+  ],
+  "python": {
+    "roots": [
+      {
+        "id": "requests 2.19.0",
+        "name": "requests"
+      }
+    ],
+    "distributions": [
+      {
+        "id": "requests 2.19.0",
+        "name": "requests",
+        "version": "2.19.0",
+        "wheels": {
+          "any": {
+            "filename": "requests-2.19.0-py2.py3-none-any.whl",
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+            "url": "https://files.pythonhosted.org/packages/requests-2.19.0-py2.py3-none-any.whl"
+          }
+        }
+      }
+    ]
+  },
+  "npm": {
+    "directories": {
+      "web": {
+        "roots": [
+          {
+            "id": "lodash@4.17.15",
+            "name": "lodash"
+          }
+        ],
+        "packages": [
+          {
+            "id": "lodash@4.17.15",
+            "name": "lodash",
+            "version": "4.17.15",
+            "integrity": "sha512-8xOcRHvCjnocdS5cpwXQXVzmmh5e5+saE2QGoeQmbKmRS6J3VQppPOIt0MnmE+4xlZoumy0GPG0D0MVIQbNA1A==",
+            "tarball": "https://registry.npmjs.org/lodash/-/lodash-4.17.15.tgz"
+          }
+        ]
+      }
+    }
+  }
+}

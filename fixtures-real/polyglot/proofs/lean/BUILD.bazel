@@ -1,0 +1,23 @@
+load("@rules_rust//dev_platform:verify.bzl", "dp_golden_test", "dp_lean_library", "dp_lean_report")
+
+dp_lean_library(
+    name = "order",
+    srcs = ["Order/Basic.lean", "Order/Total.lean"],
+    modules = {
+        "Order.Basic": [],
+        "Order.Total": ["Order.Basic"],
+    },
+)
+
+# the axioms the theorems rest on, compared with the committed register
+dp_lean_report(
+    name = "audit",
+    src = "Audit.lean",
+    deps = [":order"],
+)
+
+dp_golden_test(
+    name = "audit_test",
+    golden = "register.golden",
+    report = ":audit",
+)
