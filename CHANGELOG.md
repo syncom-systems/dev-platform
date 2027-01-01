@@ -10,6 +10,7 @@ Added:
   `[platform]`. `env adopt --write` moves an existing pin out. One source only: a pin and a different assignment
   are refused. See [docs/environments.md](docs/environments.md).
 - A result records `platform.environment` (the environment's identity) and `platform.environment_source`.
+- `dev-platform env content`: what a repository still holds that the platform owns or selects (read-only).
 - **`.github/actions/setup`** (and `cleanup`): the job entry point for a consumer. It installs and verifies the
   repository's release for the job and puts `dev-platform` on `PATH`; a repository carries no wrapper or action of
   its own.

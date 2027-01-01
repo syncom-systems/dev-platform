@@ -559,7 +559,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="the repository's environment (its exact platform release) and its assignment outside the "
         "repository (ADR 0036)",
     )
-    en.add_argument("action", choices=["show", "use", "adopt", "history", "rollback"])
+    en.add_argument("action", choices=["show", "use", "adopt", "history", "rollback", "content"])
     en.add_argument(
         "--project", type=Path, help="default: the nearest dev-platform.toml, else the repository"
     )
@@ -1701,6 +1701,15 @@ def cmd_env(args) -> int:
                 print(f"profile      {rec['profile']}")
                 print(f"source       {rec['source']}: {where}")
         return EXIT_UNSATISFIED if rec.get("problem") else EXIT_OK
+    if args.action == "content":
+        found = environment.platform_content(root)
+        if args.json:
+            print(json.dumps({"repository": key, "content": found}, indent=2, sort_keys=True))
+        else:
+            print(f"repository {key}: {len(found)} item(s) the platform owns or selects")
+            for f in found:
+                print(f"  {f['kind']:<15} {f['path']}: {f['what']}")
+        return EXIT_OK
     if args.action == "history":
         entries = environment.history(store, key)
         if args.json:
