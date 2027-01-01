@@ -22,7 +22,9 @@ from pathlib import Path
 SCHEMA = "dev-platform.authority/v1"
 
 #: Modules the platform supplies (as a verified override): a project may depend on them, never override them.
-PLATFORM_MODULES = frozenset({"rules_rust", "rules_python"})
+PLATFORM_MODULES = frozenset(
+    {"rules_rust", "rules_python", "hermetic_cc_toolchain", "aspect_rules_js", "rules_nodejs", "rules_oci"}
+)
 #: Module extensions of platform modules whose root tags the platform's derived tree polices.
 PLATFORM_EXTENSIONS = frozenset(
     {
@@ -32,6 +34,8 @@ PLATFORM_EXTENSIONS = frozenset(
         ("@rules_python//dev_platform:pypi.bzl", "pypi"),
         # a project imports the release's Lean toolchains and packages (use_repo); declaring them is refused
         ("@rules_rust//dev_platform:verify.bzl", "verify"),
+        # npm packages come from dependencies.lock; rules_js's own npm/pnpm extensions are not supplied
+        ("@aspect_rules_js//dev_platform:npm.bzl", "npm"),
     }
 )
 

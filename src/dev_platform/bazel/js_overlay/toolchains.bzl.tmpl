@@ -1,0 +1,29 @@
+"""The Node.js runtimes of this release (ADR 0035): each supported line at one pinned version, its archives
+by sha256 for the hosts the platform supports. The launcher registers the line the project selected
+(`[platforms] node` of dependencies.toml, else the profile's default); a test can name another line with
+`node_versions`. Generated from the release's manifest; rules_nodejs's own `node` extension is not for
+projects (the authority check refuses it)."""
+
+load("@rules_nodejs//nodejs:repositories.bzl", "nodejs_register_toolchains")
+
+# line -> (version, {"<version>-<os>_<cpu>": (archive, directory in it, sha256)})
+NODES = @@NODES@@
+
+# the line this project builds on: the launcher registers `@dp_node_toolchains//:all`
+SELECTED = "@@NODE_SELECTED@@"
+
+def _node_impl(module_ctx):
+    for mod in module_ctx.modules:
+        if mod.name != "aspect_rules_js":
+            fail("dev-platform node: the Node.js runtimes are the platform's (module {})".format(mod.name))
+    for name, line in [("dp_node" + line, line) for line in NODES] + [("dp_node", SELECTED)]:
+        version, archives = NODES[line]
+        nodejs_register_toolchains(
+            name = name,
+            node_version = version,
+            node_repositories = archives,
+            register = False,
+        )
+    return module_ctx.extension_metadata(reproducible = True)
+
+node = module_extension(implementation = _node_impl)

@@ -4,6 +4,7 @@ module(name = "polyglot_fixture", version = "0.1.0")
 # declared versions are the ones the pinned release carries.
 bazel_dep(name = "rules_rust", version = "0.74.0")
 bazel_dep(name = "rules_python", version = "2.4.5")
+bazel_dep(name = "aspect_rules_js", version = "3.6.1")
 
 crates = use_extension("@rules_rust//dev_platform:crates.bzl", "crates")
 crates.from_lock(lock = "//:dependencies.lock")
@@ -12,3 +13,7 @@ use_repo(crates, "crates")
 pypi = use_extension("@rules_python//dev_platform:pypi.bzl", "pypi")
 pypi.from_lock(lock = "//:dependencies.lock")
 use_repo(pypi, "pypi")
+
+npm = use_extension("@aspect_rules_js//dev_platform:npm.bzl", "npm")
+npm.from_lock(lock = "//:dependencies.lock")
+use_repo(npm, "npm")

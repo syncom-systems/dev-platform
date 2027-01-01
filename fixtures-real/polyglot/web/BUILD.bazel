@@ -1,0 +1,39 @@
+load("@aspect_rules_js//dev_platform:defs.bzl", "dp_ts_project", "dp_vitest_test")
+load("@npm//:defs.bzl", "npm_link_all_packages")
+
+# :node_modules/<package> for every package web/package.json declares, from dependencies.lock
+npm_link_all_packages()
+
+dp_ts_project(
+    name = "dist",
+    srcs = glob(["src/**/*.ts"]) + ["package.json"],
+    deps = [
+        ":node_modules/@types/node",
+        ":node_modules/@types/semver",
+        ":node_modules/semver",
+    ],
+)
+
+# on the line the project selected ([platforms] node = "22") ...
+dp_vitest_test(
+    name = "test",
+    srcs = glob(["test/**/*.ts"]) + [
+        "package.json",
+        ":dist",
+    ],
+    config = "vitest.config.mts",
+    env = {"EXPECTED_NODE_LINE": "22"},
+    deps = [":node_modules/semver"],
+)
+
+# ... and on every line the release pins: :matrix_node20, :matrix_node22, :matrix_node24, :matrix_node26
+dp_vitest_test(
+    name = "matrix",
+    srcs = glob(["test/**/*.ts"]) + [
+        "package.json",
+        ":dist",
+    ],
+    config = "vitest.config.mts",
+    node_versions = ["20", "22", "24", "26"],
+    deps = [":node_modules/semver"],
+)

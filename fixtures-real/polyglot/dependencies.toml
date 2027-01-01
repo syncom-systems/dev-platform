@@ -1,6 +1,7 @@
 # One declaration file for every ecosystem the project builds with (ADR 0029 decision 4, ADR 0035).
 [platforms]
 python = "3.14"        # one of the profile's pinned CPythons
+node = "22"            # one of the profile's pinned Node.js lines
 
 [crates]
 serde = { version = "1.0", features = ["derive"] }
@@ -10,3 +11,8 @@ pyo3 = { version = "0.30", features = ["abi3-py39"] }
 
 [python]
 idna = ">=3.7"
+
+# npm packages are declared where Node.js reads them, in the directory's package.json; the platform resolves
+# and locks them (npm never runs)
+[npm]
+directories = ["web"]

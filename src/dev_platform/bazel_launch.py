@@ -61,6 +61,9 @@ ZIG_MODULE = bazelconf.ZIG_MODULE
 ZIG_REPO = "@@rules_rust++zig+zig_sdk"
 RULES_JS = "aspect_rules_js"
 RULES_NODEJS = "rules_nodejs"
+# the Node.js line the project selected, registered by the overlay's own `node` extension (ADR 0035)
+NODE_TOOLCHAINS = "@@aspect_rules_js++node+dp_node_toolchains//:all"
+NODE_OS = {"darwin-arm64": "darwin_arm64", "linux-x86_64": "linux_amd64"}
 RULES_OCI = bazelconf.OCI_MODULE
 # Every module the platform supplies as a verified tree (ADR 0028, 0029, 0035), in the order they are passed.
 # rules_rust and rules_python carry the platform's changes; the others are the pinned source as published,
@@ -726,6 +729,74 @@ def apply_patch(root: Path, patch: str, strip: int) -> None:
         target.write_text("".join(out))
 
 
+def node_table(prof: dict) -> str:
+    """The Starlark table of the profile's Node.js lines for rules_nodejs: each version's archives by sha256."""
+    lines = []
+    for line, tool in sorted(bazelconf.node_runtimes(prof).items(), key=lambda kv: int(kv[0])):
+        v = tool["version"]
+        lines.append(f'    "{line}": ("{v}", {{')
+        for key, src in sorted(tool["source"].items()):
+            archive = src["url"].rsplit("/", 1)[1]
+            lines.append(
+                f'        "{v}-{NODE_OS[key]}": ("{archive}", "{src["strip_prefix"]}", "{src["sha256"]}"),'
+            )
+        lines.append("    }),")
+    return "{\n" + "\n".join(lines) + "\n}"
+
+
+def js_policy_files(manifest: dict, profile: str, release: str, selection: dict | None = None) -> dict[str, str]:
+    """`dev_platform/` inside the rules_js overlay: the pinned Node.js runtimes, the lock-only npm extension
+    and the platform's Node.js and TypeScript rules."""
+    prof = manifest["profiles"][profile]
+    head = f"# dev-platform {release} for profile {profile} (ADR 0035): the verified rules_js overlay\n"
+    tpl = bazelconf.TEMPLATES / "js_overlay"
+    lines = sorted(bazelconf.node_runtimes(prof), key=int)
+    selected = (selection or {}).get("node") or bazelconf.select_node(prof, None)
+    aliases = "".join(
+        f'alias(\n    name = "node{line}",\n    actual = select({{\n'
+        + "".join(
+            f'        ":{key.replace("-", "_")}": "@dp_node{line}_{NODE_OS[key]}//:toolchain",\n'
+            for key in sorted(NODE_OS)
+        )
+        + "    }),\n)\n\n"
+        for line in lines
+    )
+    return {
+        f"{POLICY_PKG}/BUILD.bazel": head
+        + bazelconf._sub((tpl / "BUILD.bazel.tmpl").read_text(), NODE_ALIASES=aliases.rstrip("\n")),
+        f"{POLICY_PKG}/toolchains.bzl": bazelconf._sub(
+            (tpl / "toolchains.bzl.tmpl").read_text(), NODES=node_table(prof), NODE_SELECTED=selected
+        ),
+        f"{POLICY_PKG}/npm.bzl": (tpl / "npm.bzl").read_text(),
+        f"{POLICY_PKG}/defs.bzl": (tpl / "defs.bzl").read_text(),
+        f"{POLICY_PKG}/run_bin.cjs": (tpl / "run_bin.cjs").read_text(),
+    }
+
+
+def derive_js(src: Path, manifest: dict, profile: str, release: str, selection: dict | None = None) -> None:
+    """rules_js as published, and the platform's package in it: its module declares the release's Node.js
+    runtimes (each line's archives by sha256) through the platform's own extension."""
+    prof = manifest["profiles"][profile]
+    lines = sorted(bazelconf.node_runtimes(prof), key=int)
+    if not lines:
+        raise ConfigError([f"profile {profile!r} pins no Node.js runtime"])
+    repos = [f"{name}_{suffix}" for name in ["dp_node", *(f"dp_node{n}" for n in lines)]
+             for suffix in ("toolchains", *sorted(NODE_OS.values()))]
+    mod = src / "MODULE.bazel"
+    mod.write_text(
+        mod.read_text()
+        + f"\n# dev-platform {release} ({profile}): the verified Node.js runtimes (ADR 0035)\n"
+        'dp_node = use_extension("//dev_platform:toolchains.bzl", "node")\n'
+        "use_repo(\n    dp_node,\n" + "".join(f'    "{r}",\n' for r in sorted(repos)) + ")\n"
+    )
+    for rel, text in js_policy_files(manifest, profile, release, selection).items():
+        f = src / rel
+        if f.exists():
+            raise ConfigError([f"rules_js already has {rel}: the platform's package would replace it"])
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(text)
+
+
 def derive_verbatim(
     src: Path, manifest: dict, profile: str, release: str, selection: dict | None = None
 ) -> None:
@@ -779,7 +850,7 @@ DERIVE = {
     RULES_RUST: derive,
     RULES_PYTHON: derive_python,
     ZIG_MODULE: derive_zig,
-    RULES_JS: derive_verbatim,
+    RULES_JS: derive_js,
     RULES_NODEJS: derive_verbatim,
     RULES_OCI: derive_verbatim,
 }
@@ -1115,6 +1186,8 @@ def enforced_flags(
             tail += [f"--strategy={m}={lean_sandbox()}" for m in SANDBOXED_MNEMONICS]
         if python:
             tail += [f"--extra_toolchains={PY_TOOLCHAINS}", *python_policy_flags()]
+        if RULES_JS in trees:
+            tail.append(f"--extra_toolchains={NODE_TOOLCHAINS}")
         if tripwire is not None:
             path = f"PATH={tripwire.bin}:{STRICT_PATH}"
             tail += [
