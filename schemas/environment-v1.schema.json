@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/syncom-systems/dev-platform/schemas/environment-v1.schema.json",
+  "title": "dev-platform.environment/v1: one assignment of a repository's environment (ADR 0036)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "repository", "sequence", "previous_sha256", "identity", "platform", "profile", "assigned_at", "reason"],
+  "properties": {
+    "schema": {"const": "dev-platform.environment/v1"},
+    "repository": {"type": "string", "minLength": 1},
+    "sequence": {"type": "integer", "minimum": 1},
+    "previous_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+    "identity": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "platform": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "sha256", "source_revision", "archive_sha256", "verifier_pins"],
+      "properties": {
+        "version": {"type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.]+)?$"},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "source_revision": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "archive_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "verifier_pins": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["verify_release", "trust_policy", "install_release"],
+          "properties": {
+            "verify_release": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "trust_policy": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "install_release": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+          }
+        }
+      }
+    },
+    "profile": {"type": ["string", "null"], "minLength": 1},
+    "assigned_at": {"type": "string"},
+    "reason": {"type": "string"}
+  }
+}

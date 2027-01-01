@@ -330,6 +330,9 @@ def build(
             "mode": resolution.mode,
             "pinned_version": resolution.version,
             "digest": resolution.digest,
+            # ADR 0036: the environment's identity, and whether the repository or its assignment named it
+            "environment": getattr(cfg, "environment", None),
+            "environment_source": getattr(cfg, "environment_source", "repository"),
         },
         "project": {"name": cfg.project_name, "assurance": cfg.assurance, "bazel_only": cfg.bazel_only},
         "revision": revision,

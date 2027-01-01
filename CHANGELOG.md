@@ -1,6 +1,21 @@
 # Changelog
 
 ## Unreleased
+Environments outside the repository ([ADR 0036](docs/adr/0036-environments-outside-the-repository.md), proposed). A
+repository that pins its release in `dev-platform.toml` is unchanged.
+
+Added:
+- **`dev-platform env show|use|adopt|history|rollback`.** A repository's release identity can be assigned outside
+  the repository (`<data root>/environments`, an append-only chained history) instead of being committed in
+  `[platform]`. `env adopt --write` moves an existing pin out. One source only: a pin and a different assignment
+  are refused. See [docs/environments.md](docs/environments.md).
+- A result records `platform.environment` (the environment's identity) and `platform.environment_source`.
+
+Changed:
+- **`dev-platform bazel` and `dev-platform deps` run in the repository's release** (pinned or assigned), verified,
+  as `check` does. Before, they used the toolchains of whichever release was started, so a project had to start its
+  pinned release itself. A repository with no environment, and a run with `--manifest`, are as before.
+
 A complete platform for a project in Rust, Python and TypeScript with formal verification
 ([ADR 0035](docs/adr/0035-complete-polyglot-platform.md)). Existing profiles, and projects on them, are unchanged.
 

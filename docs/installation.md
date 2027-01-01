@@ -35,6 +35,9 @@ Installing creates no service, launch agent, scheduled job, store, configuration
 setting ([what installing never does](homebrew.md#what-installing-never-does)).
 
 ## 2. A project's pinned release
+
+The release identity is in `[platform]` of `dev-platform.toml`, as below, or assigned outside the repository
+([docs/environments.md](environments.md), ADR 0036, proposed): one or the other.
 The project holds exactly one platform file, `dev-platform.toml` (repository isolation, [ADR 0027](adr/0027-repository-isolation.md)):
 the exact releases it runs. Installing writes nothing else into the repository; releases, toolchains and the
 infrastructure store live under `~/.local/share/dev-platform` and `~/.cache/dev-platform`. A project can pin 0.17.0 or later.

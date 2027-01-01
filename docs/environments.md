@@ -1,0 +1,50 @@
+# Environments: which release a repository is built with
+
+[ADR 0036](adr/0036-environments-outside-the-repository.md) (proposed). A repository's **environment** is the exact
+platform release it is built with and its toolchain profile. It comes from one of two places:
+
+| Source | Where | Commands |
+|---|---|---|
+| `repository` | `[platform]` of `dev-platform.toml` holds the release identity ([ADR 0027](adr/0027-repository-isolation.md)) | `install`, `update` |
+| `assigned` | `<data root>/environments/<repository>/history.jsonl`, outside the repository | `env use`, `env adopt`, `env rollback` |
+
+If both exist and name different releases, every command refuses. A repository with neither is built with the
+release that was started.
+
+```
+dev-platform env show                      # the environment, its identity, where it comes from
+dev-platform env use --version 0.26.0      # assign a release (exact; there is no "latest")
+dev-platform setup                         # install and verify what is assigned
+dev-platform env history                   # every assignment of this repository
+dev-platform env rollback [--to N]         # assign an earlier environment again
+```
+
+`env use` reads the release's published identity (`releases/<version>/identity.json`, which must name the commit
+its tag names). Nothing is trusted by that: `setup` verifies the archive against these pins and the release's
+attestations, and every run checks the installed tree against the assigned digest.
+
+## Moving a pin out of the repository
+
+```
+dev-platform env adopt            # shows the change to dev-platform.toml; writes nothing
+dev-platform env adopt --write    # records the pinned release as the assignment, then removes the pin
+```
+
+`[platform]` keeps `profile`; `version`, `sha256`, `source_revision`, `archive_sha256` and
+`[platform.verifier_pins]` go; every other line stays. The pinned release must be 0.26.0 or later: an older
+release reads its pin from the file only. To go back, write the identity keys
+that `env show --json` prints into `[platform]` again: a pin and an assignment of the same release agree.
+
+## What is recorded
+
+`env show --json` and each result (`platform.environment`, `platform.environment_source`) give the identity:
+`sha256:` of the release identity and the profile. Two repositories on the same release and profile show the same
+value. The history file is append-only and chained: a changed, removed or foreign line is refused, and nothing is
+appended to a broken history.
+
+## Limits
+
+- An assignment is per machine and per data root. A CI job has a job-local data root: it assigns in a step of its
+  own (`dev-platform env use --version V`) until the platform publishes assignments (ADR 0036, decision 10).
+- `setup` and `check` need a `dev-platform.toml` (the project's own tables). `env`, `bazel` and `deps` do not.
+- The repository does not say which environment an old commit was built in; the result of that build does.
