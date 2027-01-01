@@ -35,6 +35,26 @@ dev-platform env adopt --write    # records the pinned release as the assignment
 release reads its pin from the file only. To go back, write the identity keys
 that `env show --json` prints into `[platform]` again: a pin and an assignment of the same release agree.
 
+## In a GitHub Actions job
+
+```yaml
+steps:
+  - uses: actions/checkout@<sha>
+    with: {persist-credentials: false}
+  - uses: syncom-systems/dev-platform/.github/actions/setup@<full commit sha>
+    with: {token: "${{ github.token }}"}
+  - run: dev-platform bazel test //...
+  - uses: syncom-systems/dev-platform/.github/actions/cleanup@<same sha>   # self-hosted runners
+    if: always()
+```
+
+The action installs and verifies the release the repository pins, or the one given as `version` (with
+`profile` when the repository's file chooses none), under `$RUNNER_TEMP`, and puts `dev-platform` on `PATH`. The
+commit after `@` is only the launcher and selects nothing: the release that runs is verified against its own
+pins and attestations. A repository needs no wrapper script and no action of its own. Inputs: `token`
+(required; reads public attestations in that step only), `project` (default `.`), `version`, `profile`,
+`python` (default `python3`, 3.11 or later).
+
 ## What is recorded
 
 `env show --json` and each result (`platform.environment`, `platform.environment_source`) give the identity:

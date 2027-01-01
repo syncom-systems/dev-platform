@@ -1,0 +1,82 @@
+# The platform's job entry point (.github/actions/setup, ADR 0036) on a real consumer: a copy of a Rust fixture
+# that pins a published release. The action installs and verifies that release from this checkout as the
+# launcher; `dev-platform bazel` then runs in it. Nothing is written into the consumer.
+name: setup-action
+on:
+  pull_request:
+    paths:
+      - .github/actions/**
+      - .github/workflows/setup-action.yml
+      - src/dev_platform/environment.py
+      - src/dev_platform/projectsetup.py
+      - src/dev_platform/resolve.py
+  push:
+    branches: [main]
+    paths:
+      - .github/actions/**
+      - .github/workflows/setup-action.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: setup-action-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  consumer:
+    name: consumer (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    env:
+      RELEASE: "0.25.0"
+      PROFILE: rust-bazel-9.3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - name: Unprivileged user namespaces for Bazel's linux-sandbox (this ephemeral runner only)
+        if: runner.os == 'Linux'
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: A consumer that pins a published release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          consumer="$RUNNER_TEMP/consumer"
+          cp -R fixtures-real/baseline-rust "$consumer"
+          PYTHONPATH=src python3 -m dev_platform install --project "$consumer" --version "$RELEASE" \
+            --profile "$PROFILE" --dry-run --json > "$RUNNER_TEMP/install.json"
+          python3 -c 'import json,sys; open(sys.argv[2],"w").write(json.load(open(sys.argv[1]))["text"])' \
+            "$RUNNER_TEMP/install.json" "$consumer/dev-platform.toml"
+      - uses: ./.github/actions/setup
+        with:
+          token: ${{ github.token }}
+          project: ${{ runner.temp }}/consumer
+      - name: The consumer's own lock file (a repository commits it; the fixture has none)
+        run: |
+          set -euo pipefail
+          dev-platform bazel --project "$RUNNER_TEMP/consumer" lock
+          (cd "$RUNNER_TEMP/consumer" && find . -type f | LC_ALL=C sort | xargs shasum -a 256) > "$RUNNER_TEMP/before.txt"
+      - name: Build and test through the entry point
+        run: |
+          set -euo pipefail
+          dev-platform env show --project "$RUNNER_TEMP/consumer"
+          dev-platform bazel --project "$RUNNER_TEMP/consumer" --record "$RUNNER_TEMP/record.json" test //...
+          python3 - "$RUNNER_TEMP/record.json" <<'PY'
+          import json, os, sys
+          rec = json.load(open(sys.argv[1]))
+          assert rec["verified"] is True, rec
+          assert rec["release"] == os.environ["RELEASE"], rec["release"]
+          assert not rec["cargo_invocations"] and not rec.get("package_manager_invocations"), rec
+          PY
+      - name: Nothing was written into the consumer
+        run: |
+          (cd "$RUNNER_TEMP/consumer" && find . -type f | LC_ALL=C sort | xargs shasum -a 256) > "$RUNNER_TEMP/after.txt"
+          diff "$RUNNER_TEMP/before.txt" "$RUNNER_TEMP/after.txt"
+      - uses: ./.github/actions/cleanup
+        if: always()

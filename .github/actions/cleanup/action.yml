@@ -1,0 +1,13 @@
+# A verified release is stored read-only. A self-hosted runner that removes $RUNNER_TEMP itself needs the files
+# writable first; run this as the job's last step with `if: always()`.
+name: dev-platform cleanup
+description: Let the runner remove the job-local Dev Platform releases and toolchains
+runs:
+  using: composite
+  steps:
+    - name: Make the job-local releases removable
+      shell: bash
+      run: |
+        for d in "$RUNNER_TEMP/dev-platform" "$RUNNER_TEMP/dev-platform-bin"; do
+          if [ -d "$d" ]; then chmod -R u+w "$d"; fi
+        done
