@@ -357,14 +357,22 @@ class BuildCommands(unittest.TestCase):
         self.assertEqual(table, {})
         delegate.assert_not_called()
 
-    def test_a_pinned_project_is_delegated_too_and_a_pin_without_identity_is_refused(self):
+    def test_a_pinned_project_is_delegated_too_with_or_without_the_identity_keys(self):
         (self.root / "dev-platform.toml").write_text(PIN_TOML)
         _table, delegate = self.call()
         self.assertEqual(delegate.call_args.args[0].platform.version, "0.26.0")
+        # a pin with the version and the tree digest only (before 0.17.0, and the platform's own
+        # qualification consumers): those two select and verify the release, so it is delegated as well
         (self.root / "dev-platform.toml").write_text(
             'schema_version = 1\n[platform]\nversion = "0.16.0"\nsha256 = "'
             + "a" * 64
             + '"\nprofile = "py"\n'
+        )
+        _table, delegate = self.call()
+        pin = delegate.call_args.args[0].platform
+        self.assertEqual((pin.version, pin.sha256, pin.source_revision), ("0.16.0", "a" * 64, None))
+        (self.root / "dev-platform.toml").write_text(
+            'schema_version = 1\n[platform]\nversion = "0.16.0"\nsha256 = "short"\nprofile = "py"\n'
         )
         with self.assertRaises(ConfigError):
             self.call()

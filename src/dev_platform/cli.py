@@ -1779,6 +1779,7 @@ def _in_environment(args, project: Path) -> dict:
     command is run again in that release, verified, and this process ends with its status. Returns the
     resolved `[platform]` table ({} for a project without an environment, which is built with the release
     that is running). `--manifest` names the toolchains explicitly and takes no part in this."""
+    import re
     from types import SimpleNamespace
 
     from dev_platform import environment
@@ -1790,19 +1791,20 @@ def _in_environment(args, project: Path) -> dict:
     if found is None:
         return {}
     table, _source = found
-    problems = environment.check_platform(environment.repository_pin(table))
-    if problems:
-        raise ConfigError(
-            [f"{project}: the environment lacks the release identity ({problems[0]}): `dev-platform update`"]
-        )
+    # the version and the tree digest select and verify the release that runs; the rest of the identity is
+    # the installer's concern (`setup`), and a pin from before 0.17.0 has none
+    version, sha = table.get("version"), table.get("sha256")
+    if not (isinstance(version, str) and isinstance(sha, str) and re.fullmatch(r"[0-9a-f]{64}", sha)):
+        raise ConfigError([f"{project}: [platform] needs an exact version and its tree sha256"])
+    vpins = table.get("verifier_pins")
     pin = PlatformPin(
-        table["version"],
-        table["sha256"],
+        version,
+        sha,
         False,
         table.get("profile"),
-        table["source_revision"],
-        table["archive_sha256"],
-        dict(table["verifier_pins"]),
+        table.get("source_revision"),
+        table.get("archive_sha256"),
+        dict(vpins) if isinstance(vpins, dict) else None,
     )
     _resolve_and_delegate(SimpleNamespace(platform=pin), args)
     return table
