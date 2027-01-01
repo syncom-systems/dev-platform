@@ -53,11 +53,15 @@ jobs:
             --profile "$PROFILE" --dry-run --json > "$RUNNER_TEMP/install.json"
           python3 -c 'import json,sys; open(sys.argv[2],"w").write(json.load(open(sys.argv[1]))["text"])' \
             "$RUNNER_TEMP/install.json" "$consumer/dev-platform.toml"
-          (cd "$consumer" && find . -type f | LC_ALL=C sort | xargs shasum -a 256) > "$RUNNER_TEMP/before.txt"
       - uses: ./.github/actions/setup
         with:
           token: ${{ github.token }}
           project: ${{ runner.temp }}/consumer
+      - name: The consumer's own lock file (a repository commits it; the fixture has none)
+        run: |
+          set -euo pipefail
+          dev-platform bazel --project "$RUNNER_TEMP/consumer" lock
+          (cd "$RUNNER_TEMP/consumer" && find . -type f | LC_ALL=C sort | xargs shasum -a 256) > "$RUNNER_TEMP/before.txt"
       - name: Build and test through the entry point
         run: |
           set -euo pipefail
