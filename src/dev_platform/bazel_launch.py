@@ -438,6 +438,7 @@ def policy_files(
     out[f"{POLICY_PKG}/BUILD.bazel"] = build
     out[f"{POLICY_PKG}/crates.bzl"] = bazelconf._template("crates.bzl")
     out[f"{POLICY_PKG}/pyo3.bzl"] = bazelconf._template("pyo3.bzl")
+    out[f"{POLICY_PKG}/coverage.bzl"] = bazelconf._template("coverage.bzl")
     out[f"{POLICY_PKG}/uniffi.bzl"] = bazelconf._template("uniffi.bzl")
     out[f"{POLICY_PKG}/compile_facts.bzl"] = bazelconf._template("compile_facts.bzl")
     out[f"{POLICY_PKG}/source_overlay.bzl"] = bazelconf._template("source_overlay.bzl")
