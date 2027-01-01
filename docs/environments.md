@@ -46,5 +46,8 @@ appended to a broken history.
 
 - An assignment is per machine and per data root. A CI job has a job-local data root: it assigns in a step of its
   own (`dev-platform env use --version V`) until the platform publishes assignments (ADR 0036, decision 10).
-- `setup` and `check` need a `dev-platform.toml` (the project's own tables). `env`, `bazel` and `deps` do not.
+- A repository needs no `dev-platform.toml`. With an assignment that names the profile
+  (`env use --version V --profile P`) it is a project without checks of its own, named after its repository:
+  `setup`, `doctor`, `check`, `bazel` and `deps` run in the assigned release, and the output-path guard protects
+  its tree as it protects a project with the file. A project that declares checks keeps them in its file.
 - The repository does not say which environment an old commit was built in; the result of that build does.

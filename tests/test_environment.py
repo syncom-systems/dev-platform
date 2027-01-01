@@ -454,6 +454,33 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
         self.assertIn("history.jsonl", r.stderr)
 
+    def test_a_repository_without_any_platform_file_is_a_project_when_assigned(self):
+        """No dev-platform.toml at all: the assignment names the release and the profile, the project has no
+        checks of its own, and it is as protected from writes as a project with the file."""
+        self.toml.unlink()
+        r = run(self.proj, self.store, "doctor", env_extra=self.env)
+        self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+        self.assertIn("not found", r.stdout + r.stderr)
+        environment.assign(self.envs, self.key, self.platform, "py", "test")
+        out = self.proj.parent / "result.json"
+        r = run(
+            self.proj, self.store, "check", "--changed", "app.py", "--result", str(out), env_extra=self.env
+        )
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        doc = json.loads(out.read_text())
+        self.assertEqual(doc["platform"]["running_version"], "0.1.0+store")
+        self.assertEqual((doc["platform"]["environment_source"], doc["checks"]), ("assigned", []))
+        self.assertEqual(doc["environment"]["profile"], "py")
+        self.assertEqual(doc["project"]["name"], self.proj.name)
+        inside = self.proj / "result.json"
+        r = run(
+            self.proj, self.store, "check", "--changed", "app.py", "--result", str(inside), env_extra=self.env
+        )
+        self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+        self.assertIn("repository isolation", r.stderr)
+        self.assertFalse(inside.exists())
+        self.assertFalse(self.toml.exists())
+
     def test_env_commands(self):
         self.strip()
         r = run(self.proj, self.store, "env", "show", env_extra=self.env)

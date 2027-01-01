@@ -108,7 +108,7 @@ Nothing is removed: a repository that pins its release in `dev-platform.toml` wo
 | | Content | Depends on |
 |---|---|---|
 | 1 | this ADR; the environment record and store; resolution in `config.load`; `dev-platform env`; `bazel` and `deps` in the environment; the identity in results | done with this ADR |
-| 2 | platform-owned entry points: a `bazel` front and a setup action, so that no repository carries a wrapper; `setup` and `check` for a repository without `dev-platform.toml` | 1 |
+| 2 | a repository without `dev-platform.toml` is a project when it is assigned (done: configuration, discovery, output-path guard); platform-owned entry points for CI (a setup action), so that no repository carries a wrapper or a local action | 1 |
 | 3 | the published assignment and the public default; CI resolves by repository, and a workflow entry names no release | O-1 |
 | 4 | Bazel declarations without platform versions; a report of platform-owned content found in a repository | O-4 |
 | 5 | the infrastructure pin outside the repository, on the public contract only | O-5 |

@@ -170,7 +170,9 @@ def _enum(cls, v: Any, where: str, errs: list[str], default=None):
         return default
 
 
-def parse(data: dict) -> Config:
+def parse(data: dict, *, without_file: bool = False) -> Config:
+    """`without_file`: the configuration of a repository that has no dev-platform.toml (ADR 0036). It
+    declares no check; a file must declare at least one."""
     errs: list[str] = []
     for k in data:
         if k not in {"schema_version", "platform", "project", "impact", "runner", "check", "host", "infra"}:
@@ -312,7 +314,7 @@ def parse(data: dict) -> Config:
     checks: list[Check] = []
     seen: set[str] = set()
     raw_checks = data.get("check", [])
-    if not isinstance(raw_checks, list) or not raw_checks:
+    if not isinstance(raw_checks, list) or not (raw_checks or without_file):
         errs.append("check: at least one [[check]] is required")
         raw_checks = []
     allowed = {
@@ -434,10 +436,17 @@ def load(project: Path, env=None) -> Config:
     from dev_platform import environment
 
     path = Path(project) / CONFIG_FILENAME
+    without_file = False
     try:
         data = tomllib.loads(path.read_text())
     except FileNotFoundError:
-        raise ConfigError([f"{path}: not found (run `dev-platform init`)"]) from None
+        # a repository needs no file of the platform's: with an assigned environment it is a project
+        # without checks of its own, named after its repository
+        if environment.assigned_root(Path(project), os.environ if env is None else env) is None:
+            raise ConfigError([f"{path}: not found (run `dev-platform init`)"]) from None
+        key = environment.repository_key(Path(project))
+        data = {"schema_version": SCHEMA_VERSION, "project": {"name": key.rstrip("/").rsplit("/", 1)[-1]}}
+        without_file = True
     except tomllib.TOMLDecodeError as e:
         raise ConfigError([f"{path}: invalid TOML: {e}"]) from None
     plat = data.get("platform", {})
@@ -459,7 +468,7 @@ def load(project: Path, env=None) -> Config:
         if assigned is not None or environment.repository_pin(plat) is None:
             table, source = environment.resolve_table(plat, assigned, str(path))
             data = {**data, "platform": table}
-    cfg = parse(data)
+    cfg = parse(data, without_file=without_file)
     p = cfg.platform
     ident = None
     if not p.self_hosted and p.source_revision is not None:

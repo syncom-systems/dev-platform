@@ -95,6 +95,12 @@ def find_project(start: Path, explicit: bool) -> Path:
     for d in [start] if explicit else [start, *start.parents]:
         if (d / CONFIG_FILENAME).is_file():
             return d
+    # a repository with an assigned environment needs no dev-platform.toml (ADR 0036)
+    from dev_platform import environment
+
+    assigned = environment.assigned_root(start)
+    if assigned is not None and (not explicit or assigned == start):
+        return assigned
     where = start if explicit else f"{start} or any parent directory"
     raise Refused(f"no {CONFIG_FILENAME} in {where}", EXIT_USAGE)
 
