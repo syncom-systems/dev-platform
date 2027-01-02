@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+## 0.26.0
 Environments outside the repository ([ADR 0036](docs/adr/0036-environments-outside-the-repository.md), proposed). A
 repository that pins its release in `dev-platform.toml` is unchanged.
 
