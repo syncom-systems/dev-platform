@@ -1,9 +1,26 @@
 # Changelog
 
 ## Unreleased
+Fixed:
+- **`bazel` and `deps` in a CI job find the release that `setup` installed.** 0.26.0 runs them in the repository's
+  release and looked for it in the user's store, while `setup` had put it in the job's (`$RUNNER_TEMP`); they failed
+  with "platform 0.26.0 is not installed" unless the job had loaded `setup`'s environment (the setup action does).
+  Every command now looks where `setup` installs. A CI job without `RUNNER_TEMP`, `DEV_PLATFORM_HOME` or
+  `DEV_PLATFORM_STORE` is refused, as `setup` refuses it: releases in a shared home are not used.
+- **`dp_napi_addon` writes a real `.node` file.** It was a symbolic link to the library, which Node.js reads as
+  JavaScript when a resolver follows links, as Vitest's workers do.
+- `env sync` needs `--profile` only once for a repository on the public default.
+- `env adopt`, `use`, `sync`, `rollback` and `history` print the environment that `env show` and results give. For a
+  project that chooses its profile in its own file they printed another value.
+
+Added:
+- `env content` also lists scripts that parse the release out of `dev-platform.toml`, scripts that load the
+  platform's environment into a shell, and formatter or linter files that only repeat the platform's settings.
+  `env adopt` names the scripts that will find no release once the pin is moved out.
+- The published assignment lists `syncom-systems/mcp-tool-catalog-integrity`.
 
 ## 0.26.0
-Environments outside the repository ([ADR 0036](docs/adr/0036-environments-outside-the-repository.md), proposed). A
+Environments outside the repository ([ADR 0036](docs/adr/0036-environments-outside-the-repository.md)). A
 repository that pins its release in `dev-platform.toml` is unchanged.
 
 Added:

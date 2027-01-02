@@ -234,7 +234,10 @@ class Operations(unittest.TestCase):
             "MODULE.bazel": 'bazel_dep(name = "rules_rust", version = "0.74.0")\nbazel_dep(name = "own", version = "1")\n',
             "tools/bazel": '#!/bin/sh\nexec python3 -m dev_platform bazel "$@"\n',
             ".github/workflows/ci.yml": "env:\n  DP_VERSION: 0.25.0\n",
-            "tools/own.sh": "#!/bin/sh\necho the project's own\n",
+            "tools/own.sh": "#!/bin/sh\necho the project's own\n# sed: dev-platform.toml has the version\n",
+            "tools/env.sh": "v=$(sed -n 's/^version = //p' dev-platform.toml)\neval \"$(dp setup --print-env)\"\n",
+            "clippy.toml": '# for editors\nmsrv = "1.99.1"\navoid-breaking-exported-api = false\n',
+            "rustfmt.toml": "max_width = 120\n",
             "src/app.py": "DP_VERSION = 1  # not where glue lives\n",
         }.items():
             (self.root / rel).parent.mkdir(parents=True, exist_ok=True)
@@ -247,7 +250,10 @@ class Operations(unittest.TestCase):
                 ("infra-pin", "dev-platform.toml", "[infra]"),
                 ("bazel-version", ".bazelversion", "9.3.1"),
                 ("module-version", "MODULE.bazel", "rules_rust 0.74.0"),
+                ("settings-copy", "clippy.toml", "the platform's own settings"),
                 ("launcher", "tools/bazel", "starts the platform itself"),
+                ("reads-pin", "tools/env.sh", "parses the release out of dev-platform.toml"),
+                ("launcher", "tools/env.sh", "loads the platform's environment into a shell"),
                 ("names-release", ".github/workflows/ci.yml", "names the platform's release or revision"),
             ],
         )
@@ -335,6 +341,10 @@ class Operations(unittest.TestCase):
         self.assertEqual(path.read_text(), PIN_TOML)
         self.assertEqual(environment.history(self.store, self.key), [])
         self.assertIn('-version = "0.26.0"', rec["diff"])
+        # what is announced is the environment the project gets, with the profile its own file chooses
+        self.assertEqual(rec["would_assign"], environment.identity(platform(), "py"))
+        self.assertEqual(rec["would_assign"], environment.describe(self.root, self.store)["identity"])
+        self.assertEqual(rec["pin_readers"], [])
         rec = environment.adopt(self.root, self.store, write=True)
         self.assertTrue(rec["written"])
         after = path.read_text()

@@ -102,7 +102,17 @@ _type_defs = rule(
 def _addon_impl(ctx):
     name = "{}.{}.node".format(ctx.attr.binary_name, ctx.attr.platform)
     out = ctx.actions.declare_file(ctx.attr.out_dir + "/" + name if ctx.attr.out_dir else name)
-    ctx.actions.symlink(output = out, target_file = ctx.file.lib)
+
+    # A file of its own, not a symlink to the library: Node.js chooses the loader by the extension of the
+    # real path, and a resolver that follows links (Vitest's workers) would read the library as JavaScript.
+    ctx.actions.run_shell(
+        inputs = [ctx.file.lib],
+        outputs = [out],
+        arguments = [ctx.file.lib.path, out.path],
+        command = 'cp "$1" "$2"',
+        mnemonic = "DpNapiAddon",
+        progress_message = "Placing the Node.js addon %{output}",
+    )
     return [DefaultInfo(files = depset([out]), runfiles = ctx.runfiles(files = [out]))]
 
 _addon = rule(
