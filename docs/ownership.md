@@ -9,14 +9,14 @@ project's files; `dev-platform bazel` checks it on every run.
 | | The platform owns | A project owns |
 |---|---|---|
 | Bazel | the version (Bazelisk holds it to the release), the enforced options, the run record | `.bazelrc` options that do not weaken them; `--config` names of its own |
-| Rulesets | `rules_rust`, `rules_python`, `aspect_rules_js`, `rules_nodejs`, `rules_oci`, `hermetic_cc_toolchain`: verified trees, passed with `--override_module` | a `bazel_dep` on each it uses, at the release's version; any other registry module that defines no toolchain the platform supplies (`rules_pkg`, `tar.bzl`, `bazel_skylib`, ...) |
+| Rulesets | `rules_rust`, `rules_python`, `aspect_rules_js`, `rules_nodejs`, `rules_oci`, `hermetic_cc_toolchain`: verified trees, passed with `--override_module` | a `bazel_dep` on each it uses, without a version (`env strip`); any other registry module that defines no toolchain the platform supplies (`rules_pkg`, `tar.bzl`, `bazel_skylib`, ...) |
 | Toolchains | Rust (stable, and Charon's nightly), CPython, Node.js, C for each non-native target (zig), Kani, Verus, Lean, Charon, Aeneas, TLA+ tools; their versions and hashes | which of the release's CPython and Node.js versions it builds on (`[platforms]` in `dependencies.toml`) |
 | Rules | every rule, aspect, transition, repository rule and module extension | `BUILD` targets; **macros** over platform and native rules |
 | Dependencies | resolution, `dependencies.lock`, its verification, the fetch by hash, for crates, Python distributions and npm packages | `dependencies.toml` and each `package.json`: what it depends on, in which versions |
 | Security | the audit of the lock, the inventory, the dependency submission, the update pull request | its policy: which findings block a merge or a release, which licenses it accepts |
 | Targets | the approved target triples, their platforms and `--config` names | which of them it builds for (`[platforms] targets`) |
 | Images | the image rules and tools; base images fetched by digest | image contents, names, the push target and its credentials |
-| Environment | the release identity (version, digests, verifier pins): in `[platform]` of `dev-platform.toml` ([ADR 0027](adr/0027-repository-isolation.md)) or assigned outside the repository ([ADR 0036](adr/0036-environments-outside-the-repository.md), proposed) | `[platform] profile`: which of the release's profiles it builds on |
+| Environment | the release identity (version, digests, verifier pins): in `[platform]` of `dev-platform.toml` ([ADR 0027](adr/0027-repository-isolation.md)) or assigned outside the repository ([ADR 0036](adr/0036-environments-outside-the-repository.md)): the published assignment, or the machine's own) | `[platform] profile`: which of the release's profiles it builds on |
 | CI | the job entry point (`.github/actions/setup`), the reusable workflows (`consumer-pilot.yml`, `deps-update.yml`), the evidence format | its own workflows and required checks; runners |
 
 What is project-specific is configuration, never mechanism: crate names and types, feature sets, which

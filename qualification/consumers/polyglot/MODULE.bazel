@@ -1,11 +1,11 @@
 module(name = "polyglot_fixture", version = "0.1.0")
 
-# The platform supplies these modules, verified, from outside this repository (ADR 0028, ADR 0035): the
-# declared versions are the ones the pinned release carries.
-bazel_dep(name = "rules_rust", version = "0.74.0")
-bazel_dep(name = "rules_python", version = "2.4.5")
-bazel_dep(name = "aspect_rules_js", version = "3.6.1")
-bazel_dep(name = "rules_oci", version = "2.3.5")
+# The platform supplies these modules, verified, from outside this repository (ADR 0028, ADR 0035), in the
+# versions of its release: none is named here (ADR 0036).
+bazel_dep(name = "rules_rust")
+bazel_dep(name = "rules_python")
+bazel_dep(name = "aspect_rules_js")
+bazel_dep(name = "rules_oci")
 
 # a ruleset the platform does not supply: an ordinary registry module, pinned by MODULE.bazel.lock
 bazel_dep(name = "tar.bzl", version = "0.10.4")

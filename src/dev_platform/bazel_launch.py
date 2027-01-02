@@ -1657,19 +1657,23 @@ _BAZEL_DEP = re.compile(r"""^\s*bazel_dep\(\s*name\s*=\s*["']([A-Za-z0-9_.-]+)["
 _INCLUDE = re.compile(r"""^\s*include\(\s*["']//([^"':]*):([^"']+)["']""", re.M)
 
 
-def declared_modules(project: Path) -> set[str]:
-    """The modules the project's MODULE.bazel (and the files it includes) depends on directly."""
-    out: set[str] = set()
-    todo, seen = [Path(project) / "MODULE.bazel"], set()
+def module_files(project: Path) -> list[Path]:
+    """The project's MODULE.bazel and the files it includes."""
+    out: list[Path] = []
+    todo = [Path(project) / "MODULE.bazel"]
     while todo:
         f = todo.pop()
-        if f in seen or not f.is_file():
+        if f in out or not f.is_file():
             continue
-        seen.add(f)
+        out.append(f)
         text = f.read_text(errors="replace")
-        out |= set(_BAZEL_DEP.findall(text))
         todo += [Path(project) / pkg / name for pkg, name in _INCLUDE.findall(text)]
     return out
+
+
+def declared_modules(project: Path) -> set[str]:
+    """The modules the project's MODULE.bazel (and the files it includes) depends on directly."""
+    return {m for f in module_files(project) for m in _BAZEL_DEP.findall(f.read_text(errors="replace"))}
 
 
 def supplied_modules(manifest: dict, profile: str, project: Path) -> list[str]:

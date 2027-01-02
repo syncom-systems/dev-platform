@@ -9,9 +9,10 @@
 #   - run: dev-platform bazel test //...
 #
 # The commit named after `@` is only the launcher: it selects nothing. The release that runs is the one the
-# repository pins in dev-platform.toml (ADR 0027) or is assigned (`version`, ADR 0036); the launcher takes the
-# trusted installer, verifier and policy from the public repository at that release's revision, requires them to
-# equal the pinned digests, and verifies the release's attestations before it is used. Everything is written under
+# repository pins in dev-platform.toml (ADR 0027), else the one the platform publishes for the repository or as the
+# public default (ADR 0036; its attestation is verified with the policy the launcher carries), or the one named as
+# `version`. The launcher takes the trusted installer, verifier and policy from the public repository at that
+# release's revision, requires them to equal the pinned digests, and verifies the release's attestations before it is used. Everything is written under
 # $RUNNER_TEMP, nothing in the repository. The token reads public attestations in this step and is not passed on.
 name: dev-platform setup
 description: Install and verify the Dev Platform release a repository is built with, for this job
@@ -26,11 +27,11 @@ inputs:
   version:
     description: >-
       Assign this exact release to the repository for this job (a repository that pins no release in
-      dev-platform.toml). Empty: the repository's own pin.
+      dev-platform.toml). Empty: the repository's own pin, else the published assignment.
     required: false
     default: ""
   profile:
-    description: The toolchain profile to assign with `version`, when the repository's dev-platform.toml chooses none
+    description: The toolchain profile, when neither the repository's dev-platform.toml nor the published assignment names one
     required: false
     default: ""
   python:
@@ -70,6 +71,13 @@ runs:
             "$bin/dev-platform" env use --project "$project" --version "$DP_VERSION" --profile "$DP_PROFILE"
           else
             "$bin/dev-platform" env use --project "$project" --version "$DP_VERSION"
+          fi
+        elif ! "$bin/dev-platform" env show --project "$project" > /dev/null; then
+          # no release in the repository: the published assignment. A refusal stops the job; there is no fallback
+          if [ -n "$DP_PROFILE" ]; then
+            "$bin/dev-platform" env sync --project "$project" --profile "$DP_PROFILE"
+          else
+            "$bin/dev-platform" env sync --project "$project"
           fi
         fi
         "$bin/dev-platform" env show --project "$project"

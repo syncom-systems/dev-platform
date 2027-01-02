@@ -10,6 +10,16 @@ Added:
   `[platform]`. `env adopt --write` moves an existing pin out. One source only: a pin and a different assignment
   are refused. See [docs/environments.md](docs/environments.md).
 - A result records `platform.environment` (the environment's identity) and `platform.environment_source`.
+- **The published assignment** (ADR 0036, O-1). Each stable release publishes `dev-platform-<V>.environments.json`:
+  the exact release of every listed public repository, and a public default. `dev-platform env sync` verifies its
+  attestation with the trust policy the CLI carries (exact repository, release workflow, tag, issuer, hosted runner,
+  artifact name and digest, and the release archive in the same signed statement) and makes it the repository's
+  assignment. An existing assignment changes only with `--update`. The setup action uses it for a repository that pins
+  no release, so a workflow names none.
+- An assigned release is installed only when its trust policy names the same signer, issuer and runner as the policy
+  the CLI carries.
+- `dev-platform env strip`: takes the platform's Bazel selections (versions of the modules the launcher replaces,
+  `.bazelversion`) out of a repository (ADR 0036, O-4).
 - `dev-platform env content`: what a repository still holds that the platform owns or selects (read-only).
 - **`.github/actions/setup`** (and `cleanup`): the job entry point for a consumer. It installs and verifies the
   repository's release for the job and puts `dev-platform` on `PATH`; a repository carries no wrapper or action of

@@ -189,6 +189,7 @@ class Assignment:
     assigned_at: str
     reason: str
     line_sha256: str
+    published: dict | None = None  # the published assignment it came from (published.py), if one
 
     def record(self) -> dict:
         return {
@@ -200,7 +201,7 @@ class Assignment:
             "profile": self.profile,
             "assigned_at": self.assigned_at,
             "reason": self.reason,
-        }
+        } | ({"published": self.published} if self.published else {})
 
 
 def history(store_dir: Path, key: str) -> list[Assignment]:
@@ -232,6 +233,9 @@ def history(store_dir: Path, key: str) -> list[Assignment]:
         profile = doc.get("profile")
         if profile is not None and not (isinstance(profile, str) and profile):
             problems.append("profile: a profile name or null")
+        pub = doc.get("published")
+        if pub is not None and not (isinstance(pub, dict) and _VER.match(str(pub.get("release")))):
+            problems.append("published: the release whose published assignment this came from")
         if doc.get("repository") != key:
             problems.append(f"repository: {doc.get('repository')!r}, not {key!r}")
         if doc.get("sequence") != n:
@@ -253,6 +257,7 @@ def history(store_dir: Path, key: str) -> list[Assignment]:
                 str(doc.get("assigned_at")),
                 str(doc.get("reason") or ""),
                 previous,
+                pub,
             )
         )
     return out
@@ -271,6 +276,7 @@ def assign(
     reason: str,
     *,
     now: str | None = None,
+    published: dict | None = None,
 ) -> Assignment:
     """Append an assignment (the environment from now on) and return it. The history before it is checked
     first: nothing is appended to a broken one."""
@@ -290,7 +296,7 @@ def assign(
         "profile": profile,
         "assigned_at": now or time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "reason": reason,
-    }
+    } | ({"published": published} if published else {})
     line = _canonical(doc)
     d = _dir(store_dir, key)
     d.mkdir(parents=True, exist_ok=True)
@@ -357,7 +363,8 @@ def resolve_table(platform_table: dict, assigned: Assignment | None, where: str)
         raise ConfigError(
             [
                 f"{where}: no environment: [platform] names no release and none is assigned to this "
-                "repository. `dev-platform env use --version V` assigns one (docs/environments.md)"
+                "repository. `dev-platform env sync` assigns the published one, `dev-platform env use "
+                "--version V` an exact release (docs/environments.md)"
             ]
         )
     table = dict(platform_table) | assigned.platform
@@ -501,7 +508,6 @@ _LAUNCHER = re.compile(r"-m\s+dev_platform\b|dev-platform-launcher|DEV_PLATFORM_
 _NAMES_RELEASE = re.compile(
     r"\bDP_(?:VERSION|REVISION|SHA256)\b|source_revision\s*=|repository:\s*[\w.-]+/dev-platform\s*$", re.M
 )
-_MODULE_VERSION = re.compile(r'bazel_dep\(\s*name\s*=\s*"([^"]+)"\s*,\s*version\s*=\s*"([^"]+)"')
 
 
 def platform_content(root: Path) -> list[dict]:
@@ -511,12 +517,12 @@ def platform_content(root: Path) -> list[dict]:
     - `release-pin`: the exact release, in dev-platform.toml (ADR 0027; `env adopt` moves it out)
     - `infra-pin`: the infrastructure pin, in dev-platform.toml (ADR 0036, open decision O-5)
     - `bazel-version`: `.bazelversion` (the launcher runs the release's Bazel whatever it says)
-    - `module-version`: a version of a module the launcher replaces, in MODULE.bazel (open decision O-4)
+    - `module-version`: a version of a module the launcher replaces (`env strip` takes both out)
     - `launcher`: a script or local action that starts the platform itself (`.github/actions/setup` does that)
     - `names-release`: a workflow or script that names the platform's release or revision"""
     import tomllib
 
-    from dev_platform.bazel_launch import PLATFORM_MODULES
+    from dev_platform.bazel_launch import PLATFORM_MODULES, module_files
 
     root = Path(root)
     found: list[dict] = []
@@ -542,11 +548,11 @@ def platform_content(root: Path) -> list[dict]:
             "bazel-version",
             (root / ".bazelversion").read_text(errors="replace").strip(),
         )
-    module = root / "MODULE.bazel"
-    if module.is_file():
-        for name, version in _MODULE_VERSION.findall(module.read_text(errors="replace")):
-            if name in PLATFORM_MODULES:
-                add(module, "module-version", f"{name} {version}")
+    for module in module_files(root):
+        for line in module.read_text(errors="replace").splitlines():
+            m = None if line.lstrip().startswith("#") else _PLATFORM_DEP.search(line)
+            if m and m.group("name") in PLATFORM_MODULES:
+                add(module, "module-version", f"{m.group('name')} {m.group('version')}")
     files: list[Path] = []
     for d in _GLUE_DIRS:
         for dirpath, dirs, names in os.walk(root / d):
@@ -564,6 +570,73 @@ def platform_content(root: Path) -> list[dict]:
         elif _NAMES_RELEASE.search(text):
             add(f, "names-release", "names the platform's release or revision")
     return found
+
+
+_PLATFORM_DEP = re.compile(
+    r"""(?P<head>\bbazel_dep\(\s*name\s*=\s*["'](?P<name>[A-Za-z0-9_.-]+)["'])"""
+    r"""\s*,\s*version\s*=\s*["'](?P<version>[^"']*)["']"""
+)
+
+
+def strip_bazel(root: Path, manifest: dict, *, write: bool, env=os.environ, run=subprocess.run) -> dict:
+    """Take the platform's Bazel selections out of the repository (ADR 0036, O-4): the versions of the modules
+    the launcher replaces, in MODULE.bazel and the files it includes, and `.bazelversion`. The `bazel_dep`
+    itself, every other module and all other configuration are the project's and stay. Only for a project
+    with an environment: in any other, plain Bazel still reads these. A profile whose Bazel is declared by
+    the project's own `.bazelversion` keeps that file."""
+    import difflib
+
+    from dev_platform.bazel_launch import PLATFORM_MODULES, module_files
+
+    root = Path(root)
+    found = of_project(root, env, run)
+    if found is None:
+        raise ConfigError(
+            [f"{root}: no environment: without the launcher Bazel reads these versions, so they stay"]
+        )
+    profile = found[0].get("profile")
+    if profile not in manifest["profiles"]:
+        raise ConfigError([f"{root}: profile {profile!r} is not in this release: nothing was changed"])
+    diff, changes = "", []
+
+    def unversioned(m: re.Match) -> str:
+        return m.group("head") if m.group("name") in PLATFORM_MODULES else m.group(0)
+
+    for f in module_files(root):
+        before = f.read_text()
+        after = "".join(
+            line if line.lstrip().startswith("#") else _PLATFORM_DEP.sub(unversioned, line)
+            for line in before.splitlines(keepends=True)
+        )
+        if after != before:
+            rel = f.relative_to(root).as_posix()
+            changes.append((f, after))
+            diff += "".join(
+                difflib.unified_diff(
+                    before.splitlines(keepends=True), after.splitlines(keepends=True), f"a/{rel}", f"b/{rel}"
+                )
+            )
+    bv = root / ".bazelversion"
+    declared = (manifest["profiles"][profile]["tools"].get("bazel") or {}).get("declared_in") or {}
+    remove = bv.is_file() and declared.get("file") != ".bazelversion"
+    if remove:
+        old = bv.read_text().splitlines(keepends=True)
+        diff += "".join(difflib.unified_diff(old, [], "a/.bazelversion", "/dev/null"))
+    rec = {
+        "files": [f.relative_to(root).as_posix() for f, _ in changes] + ([".bazelversion"] if remove else []),
+        "diff": diff,
+        "written": False,
+    }
+    if not write:
+        return rec
+    for f, _after in changes:
+        if f.is_symlink():
+            raise ConfigError([f"{f}: a symbolic link is never written through"])
+    for f, after in changes:
+        f.write_text(after)
+    if remove:
+        bv.unlink()
+    return rec | {"written": bool(rec["files"])}
 
 
 def use(

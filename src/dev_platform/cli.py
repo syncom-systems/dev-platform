@@ -130,6 +130,25 @@ def build_parser() -> argparse.ArgumentParser:
     rr.add_argument("--version", dest="rversion", required=True)
     rr.add_argument("--out", type=Path, required=True)
     rr.add_argument("--toolchains", type=Path, default=Path("toolchains/manifest.json"))
+    re_ = rsub.add_parser(
+        "environments",
+        help="the published assignment of a release (ADR 0036): the choices of environments/assignments.json "
+        "with the whole identity of every release they name",
+    )
+    re_.add_argument("--version", dest="rversion", required=True)
+    re_.add_argument("--archive-sha256", required=True)
+    re_.add_argument("--tree-sha256", required=True)
+    re_.add_argument("--source-revision", required=True)
+    re_.add_argument(
+        "--checkout", type=Path, default=Path("."), help="the platform repository at the revision"
+    )
+    re_.add_argument("--out", type=Path, required=True)
+    rec_ = rsub.add_parser(
+        "verify-environments", help="verify a release's published assignment as `env sync` does"
+    )
+    rec_.add_argument("path", type=Path)
+    rec_.add_argument("--version", dest="rversion", required=True)
+    rec_.add_argument("--source-revision", required=True)
     rp = rsub.add_parser("pack", help="write a deterministic .tar.gz of a release directory")
     rp.add_argument("path", type=Path)
     rp.add_argument("--out", type=Path, required=True)
@@ -559,13 +578,28 @@ def build_parser() -> argparse.ArgumentParser:
         help="the repository's environment (its exact platform release) and its assignment outside the "
         "repository (ADR 0036)",
     )
-    en.add_argument("action", choices=["show", "use", "adopt", "history", "rollback", "content"])
+    en.add_argument(
+        "action", choices=["show", "sync", "use", "adopt", "strip", "history", "rollback", "content"]
+    )
     en.add_argument(
         "--project", type=Path, help="default: the nearest dev-platform.toml, else the repository"
     )
     en.add_argument("--version", help="use: the platform release to assign (exact; there is no 'latest')")
     en.add_argument("--profile", help="use: the toolchain profile, when the project's own file chooses none")
-    en.add_argument("--write", action="store_true", help="adopt: take the pin out of dev-platform.toml")
+    en.add_argument(
+        "--from",
+        dest="from_release",
+        metavar="V",
+        help="sync: the assignment release V published (default: the newest release's)",
+    )
+    en.add_argument(
+        "--update", action="store_true", help="sync: replace the repository's assignment by the published one"
+    )
+    en.add_argument(
+        "--write",
+        action="store_true",
+        help="adopt: take the pin out of dev-platform.toml; strip: take the platform's Bazel selections out",
+    )
     en.add_argument("--to", type=int, metavar="N", help="rollback: the history entry to assign again")
     en.add_argument("--home", type=Path, help="the data root (default: DEV_PLATFORM_HOME, else the user's)")
     en.add_argument("--platform-repo", default="https://github.com/syncom-systems/dev-platform")
@@ -1013,6 +1047,21 @@ def cmd_release(args) -> int:
         record = retention.collect(json.loads(args.toolchains.read_text()), args.rversion, args.out)
         for e in record["artifacts"]:
             print(f"retained {e['asset']} ({e['license']}) from {e['upstream_url']}")
+        return EXIT_OK
+    if args.rcmd == "environments":
+        from dev_platform import published
+
+        doc = published.of_checkout(
+            args.checkout, args.rversion, args.archive_sha256, args.tree_sha256, args.source_revision
+        )
+        args.out.write_bytes(published.dump(doc))
+        print(f"{args.out}: {len(doc['repositories'])} repositories, default {doc['default']['release']}")
+        return EXIT_OK
+    if args.rcmd == "verify-environments":
+        from dev_platform import published
+
+        p = published.verify(args.path, args.rversion, args.source_revision)
+        print(f"ok: {args.path.name} published by {p.version}, sha256 {p.sha256}")
         return EXIT_OK
     if args.rcmd == "install":
         dest = pack.install(
@@ -1719,6 +1768,40 @@ def cmd_env(args) -> int:
             for a in entries:
                 print(line(a))
         return EXIT_OK
+    if args.action == "sync":
+        from dev_platform import published
+
+        rec = published.sync(
+            root,
+            store,
+            published.fetch(args.from_release),
+            profile=args.profile,
+            update=args.update,
+            named=args.from_release is not None,
+        )
+        if args.json:
+            print(json.dumps(rec, indent=2, sort_keys=True))
+        else:
+            what = f"release {rec['release']}, profile {rec['profile']}"
+            print(f"published by {rec['published_by']} for {key} ({rec['source']}): {what}")
+            if rec["changed"]:
+                print(
+                    f"assigned {rec['assignment']['identity']}; `dev-platform setup` installs and verifies it"
+                )
+            elif "would_assign" in rec:
+                print(f"kept: the repository is assigned {rec['was']}; --update replaces it")
+            else:
+                print("already assigned")
+        return EXIT_UNSATISFIED if "would_assign" in rec else EXIT_OK
+    if args.action == "strip":
+        rec = environment.strip_bazel(root, running_manifest(None), write=args.write)
+        if args.json:
+            print(json.dumps(rec, indent=2, sort_keys=True))
+        else:
+            print(rec["diff"], end="")
+            did = "written" if rec["written"] else "nothing written (pass --write)"
+            print(f"{did}: {', '.join(rec['files'])}" if rec["files"] else "nothing to take out")
+        return EXIT_OK
     if args.action == "use":
         if not args.version:
             raise ConfigError(["env use needs --version (exact; there is no 'latest')"])
@@ -2137,7 +2220,7 @@ def _write_sinks(args) -> list[tuple[Path | None, str]]:
     if cmd == "check":
         return [(g("result"), "--result")]
     if cmd == "release":
-        if args.rcmd in ("build", "pack", "retain"):
+        if args.rcmd in ("build", "pack", "retain", "environments"):
             return [(g("out"), "--out")]
         if args.rcmd == "install":
             return [(g("store") or default_store(), "release store")]

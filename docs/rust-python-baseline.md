@@ -41,9 +41,9 @@ The platform writes nothing into the project (ADR 0027, ADR 0031). The release's
 reach Bazel from outside the repository through the launcher (ADR 0028):
 
 1. Pin the release and select the profile in `dev-platform.toml` (`[platform] profile = "rust-python-ty-bazel-9.3"`).
-2. The project's `MODULE.bazel` declares `bazel_dep(name = "rules_rust", version = "0.74.0")` and/or
-   `bazel_dep(name = "rules_python", version = "2.4.5")` at the versions the release carries; the launcher supplies
-   those modules, verified, with `--override_module`.
+2. The project's `MODULE.bazel` declares `bazel_dep(name = "rules_rust")` and/or `bazel_dep(name = "rules_python")`,
+   without a version (`dev-platform env strip` takes one out): the launcher supplies those modules, in the release's
+   versions and verified, with `--override_module`.
 3. Run Bazel as `dev-platform bazel [--profile P] <command> ...`; `dev-platform bazel lock` updates the project's own
    `MODULE.bazel.lock`. Plain `bazel` is not the supported entry point.
 
@@ -96,7 +96,7 @@ following hold; otherwise it exits non-zero and says why:
 
 ## Upgrading
 
-Pin the new release and update the two `bazel_dep` versions to those it carries (the launcher names any difference),
+Move the repository to the new release ([environments](environments.md)),
 then `dev-platform bazel lock` and commit the lock. Pinning a release never changes the project by itself.
 
 ## Constraints and limitations

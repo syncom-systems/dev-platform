@@ -57,6 +57,14 @@ jobs:
           cp "dist/$VERSION/sbom.cdx.json" "out/dev-platform-$VERSION.sbom.cdx.json"
           echo "archive_sha256=$sha" >> "$GITHUB_OUTPUT"
           echo "tree_digest=$tree" >> "$GITHUB_OUTPUT"
+      - name: The published assignment (ADR 0036; stable releases)
+        env: {VERSION: "${{ steps.meta.outputs.version }}"}
+        run: |
+          case "$VERSION" in *-*) echo "a pre-release publishes no assignment"; exit 0 ;; esac
+          PATH="$PWD/.devenv/python/bin:$PWD/.devenv/ruff/bin:$PATH" PYTHONPATH=src python -m dev_platform release environments \
+            --version "$VERSION" --archive-sha256 "${{ steps.pack.outputs.archive_sha256 }}" \
+            --tree-sha256 "${{ steps.pack.outputs.tree_digest }}" --source-revision "$GITHUB_SHA" \
+            --out "out/dev-platform-$VERSION.environments.json"
       - name: Retain the upstream artifacts this release names (docs/artifact-retention.md)
         env: {VERSION: "${{ steps.meta.outputs.version }}"}
         run: |
@@ -69,6 +77,7 @@ jobs:
             out/dev-platform-*.tar.gz
             out/dev-platform-*.build-environment.json
             out/dev-platform-*.retained.json
+            out/dev-platform-*.environments.json
       - uses: actions/attest-sbom@c604332985a26aa8cf1bdc465b92731239ec6b9e # v4.1.0
         with:
           subject-path: "out/dev-platform-${{ steps.meta.outputs.version }}.tar.gz"
@@ -154,6 +163,11 @@ jobs:
             --tree-digest "${{ needs.build.outputs.tree_digest }}" \
             --environment "out/dev-platform-$VERSION.build-environment.json" $cont \
             --policy trust/policy.json --out "out/dev-platform-$VERSION.verification.json"
+      - name: The published assignment verifies as a consumer's CLI verifies it
+        run: |
+          case "$VERSION" in *-*) exit 0 ;; esac
+          PYTHONPATH=src python -m dev_platform release verify-environments \
+            "out/dev-platform-$VERSION.environments.json" --version "$VERSION" --source-revision "$GITHUB_SHA"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: {name: verification, path: "out/dev-platform-*.verification.json"}
 

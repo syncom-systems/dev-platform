@@ -190,7 +190,7 @@ Resolution reads the registry's metadata and nothing else:
 In Bazel:
 
 ```starlark
-bazel_dep(name = "aspect_rules_js", version = "3.6.1")
+bazel_dep(name = "aspect_rules_js")
 
 npm = use_extension("@aspect_rules_js//dev_platform:npm.bzl", "npm")
 npm.from_lock(lock = "//:dependencies.lock")

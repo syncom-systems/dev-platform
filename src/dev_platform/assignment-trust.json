@@ -1,0 +1,14 @@
+{
+  "schema": "dev-platform.assignment-trust/v1",
+  "description": "Who may publish an assignment of environments (ADR 0036, O-1). Part of the release tree: this CLI verifies with the copy it was installed with, no option or published document names another, and it changes only when another verified release of the CLI is installed.",
+  "oidc_issuer": "https://token.actions.githubusercontent.com",
+  "repository": "syncom-systems/dev-platform",
+  "workflow": ".github/workflows/release.yml",
+  "ref": "refs/tags/v{version}",
+  "release_ref_pattern": "^refs/tags/v[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.]+)?$",
+  "predicate_type": "https://slsa.dev/provenance/v1",
+  "require_github_hosted_runner": true,
+  "document": "dev-platform-{version}.environments.json",
+  "document_schema": "dev-platform.environments/v1",
+  "archive": "dev-platform-{version}.tar.gz"
+}
