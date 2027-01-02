@@ -1,0 +1,864 @@
+{
+  "cases": {
+    "cargo-build-script": {
+      "blocked_by": "setup:cargo",
+      "outcome": "fail",
+      "steps": [
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/home/runner/work/_temp/q/consumers/cargo",
+            "--record",
+            "/home/runner/work/_temp/evidence/cargo-linux/records/cargo-build-script-012.json",
+            "--output-user-root",
+            "/home/runner/work/_temp/q/roots/build-script",
+            "build",
+            "--symlink_prefix=/",
+            "//:lib"
+          ],
+          "do": "bazel",
+          "exit": 3,
+          "log": "logs/012-bazel_--project_home_runner_work__temp_q_consumers_cargo.log",
+          "name": "build script",
+          "outcome": "fail",
+          "output_tail": "error: platform 0.26.0 is not installed in /home/runner/.local/share/dev-platform/versions (fetch it with the launcher/bootstrap documented in docs/distribution.md)",
+          "record": null,
+          "seconds": 0.3,
+          "timed_out": false,
+          "unmet": [
+            "no run record",
+            "no run record for cargo_invocations",
+            "output does not match 'Cargo was invoked in this run'"
+          ]
+        }
+      ],
+      "unmet": [
+        "no run record",
+        "no run record for cargo_invocations",
+        "output does not match 'Cargo was invoked in this run'"
+      ]
+    },
+    "cargo-control": {
+      "blocked_by": "setup:cargo",
+      "outcome": "fail",
+      "steps": [
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/home/runner/work/_temp/q/consumers/cargo",
+            "--record",
+            "/home/runner/work/_temp/evidence/cargo-linux/records/cargo-control-016.json",
+            "--output-user-root",
+            "/home/runner/work/_temp/q/roots/control",
+            "build",
+            "--symlink_prefix=/",
+            "//:plain"
+          ],
+          "do": "bazel",
+          "exit": 3,
+          "log": "logs/016-bazel_--project_home_runner_work__temp_q_consumers_cargo.log",
+          "name": "plain",
+          "outcome": "fail",
+          "output_tail": "error: platform 0.26.0 is not installed in /home/runner/.local/share/dev-platform/versions (fetch it with the launcher/bootstrap documented in docs/distribution.md)",
+          "record": null,
+          "seconds": 0.3,
+          "timed_out": false,
+          "unmet": [
+            "exit 3, expected 0",
+            "no run record",
+            "no run record for cargo_invocations",
+            "no run record for package_manager_invocations"
+          ]
+        }
+      ],
+      "unmet": [
+        "exit 3, expected 0",
+        "no run record",
+        "no run record for cargo_invocations",
+        "no run record for package_manager_invocations"
+      ]
+    },
+    "cargo-first-on-path": {
+      "blocked_by": "setup:cargo",
+      "outcome": "fail",
+      "steps": [
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/home/runner/work/_temp/q/consumers/cargo",
+            "--record",
+            "/home/runner/work/_temp/evidence/cargo-linux/records/cargo-first-on-path-014.json",
+            "--output-user-root",
+            "/home/runner/work/_temp/q/roots/path",
+            "build",
+            "--symlink_prefix=/",
+            "//:lib"
+          ],
+          "do": "bazel",
+          "exit": 3,
+          "log": "logs/014-bazel_--project_home_runner_work__temp_q_consumers_cargo.log",
+          "name": "cargo first on PATH",
+          "outcome": "fail",
+          "output_tail": "error: platform 0.26.0 is not installed in /home/runner/.local/share/dev-platform/versions (fetch it with the launcher/bootstrap documented in docs/distribution.md)",
+          "record": null,
+          "seconds": 0.3,
+          "timed_out": false,
+          "unmet": [
+            "no run record",
+            "no run record for cargo_invocations",
+            "output does not match 'Cargo was invoked in this run'"
+          ]
+        }
+      ],
+      "unmet": [
+        "no run record",
+        "no run record for cargo_invocations",
+        "output does not match 'Cargo was invoked in this run'"
+      ]
+    },
+    "cargo-genrule": {
+      "blocked_by": "setup:cargo",
+      "outcome": "fail",
+      "steps": [
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/home/runner/work/_temp/q/consumers/cargo",
+            "--record",
+            "/home/runner/work/_temp/evidence/cargo-linux/records/cargo-genrule-013.json",
+            "--output-user-root",
+            "/home/runner/work/_temp/q/roots/genrule",
+            "build",
+            "--symlink_prefix=/",
+            "//:gen"
+          ],
+          "do": "bazel",
+          "exit": 3,
+          "log": "logs/013-bazel_--project_home_runner_work__temp_q_consumers_cargo.log",
+          "name": "genrule",
+          "outcome": "fail",
+          "output_tail": "error: platform 0.26.0 is not installed in /home/runner/.local/share/dev-platform/versions (fetch it with the launcher/bootstrap documented in docs/distribution.md)",
+          "record": null,
+          "seconds": 0.3,
+          "timed_out": false,
+          "unmet": [
+            "no run record",
+            "no run record for cargo_invocations",
+            "output does not match 'Cargo was invoked in this run'"
+          ]
+        }
+      ],
+      "unmet": [
+        "no run record",
+        "no run record for cargo_invocations",
+        "output does not match 'Cargo was invoked in this run'"
+      ]
+    },
+    "cargo-repo-env": {
+      "blocked_by": "setup:cargo",
+      "outcome": "fail",
+      "steps": [
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/home/runner/work/_temp/q/consumers/cargo",
+            "--record",
+            "/home/runner/work/_temp/evidence/cargo-linux/records/cargo-repo-env-015.json",
+            "--output-user-root",
+            "/home/runner/work/_temp/q/roots/repo-env",
+            "build",
+            "--symlink_prefix=/",
+            "--repo_env=CARGO=/usr/bin/true",
+            "//:plain"
+          ],
+          "do": "bazel",
+          "exit": 3,
+          "log": "logs/015-bazel_--project_home_runner_work__temp_q_consumers_cargo.log",
+          "name": "repo_env",
+          "outcome": "fail",
+          "output_tail": "error: platform 0.26.0 is not installed in /home/runner/.local/share/dev-platform/versions (fetch it with the launcher/bootstrap documented in docs/distribution.md)",
+          "record": null,
+          "seconds": 0.3,
+          "timed_out": false,
+          "unmet": [
+            "output does not match '--repo_env=CARGO: Cargo and rustup configuration is not permitted'"
+          ]
+        }
+      ],
+      "unmet": [
+        "output does not match '--repo_env=CARGO: Cargo and rustup configuration is not permitted'"
+      ]
+    },
+    "check-launcher": {
+      "blocked_by": "setup:check",
+      "outcome": "fail",
+      "steps": [
+        {
+          "argv": [
+            "/bin/sh",
+            "-c",
+            "cli=\"$1\"; shift; exports=\"$(\"$cli\" setup --print-env)\" && eval \"$exports\" && exec \"$cli\" \"$@\"",
+            "sh",
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "check",
+            "--project",
+            "/home/runner/work/_temp/q/consumers/check",
+            "--stage",
+            "full"
+          ],
+          "do": "dp",
+          "exit": 1,
+          "log": "logs/034-check.log",
+          "name": "check",
+          "outcome": "fail",
+          "output_tail": "stage full  platform pinned 0.26.0\nchanges: UNKNOWN (fail closed: all owed checks selected)\n  FAIL    bazel.test [change, slow] -> failed\n            why: full validation runs every check\nunsatisfied obligations: bazel.test\nadmission: blocked\ncertified: no (tool identity too weak for certification (below closure level; unsupported platform?): bazel, rust-toolchain; check bazel.test did not pass in this run (failed))\ncli        dev-platform 0.26.0 (/home/linuxbrew/.linuxbrew/Cellar/dev-platform/0.26.0/libexec/src): launcher only: the project's pins select the release\nlocations  job: store /home/runner/work/_temp/dev-platform/versions; toolchains /home/runner/work/_temp/dev-platform/toolchains; cache /home/runner/work/_temp/dev-platform/cache\nproject    /home/runner/work/_temp/q/consumers/check\nexecutes   release 0.26.0 (the pinned release runs; the CLI above only verifies and launches it)\npinned     0.26.0 tree 48d8be460e57c72eaac68237c7fd472c486bdbd7ef7b3fdb1f60bfc99670ec99 archive d2c6e8e3be2782caabcdab5beffad9b832c1be219363d858b40838be97b50f0d revision ceedc62baf3cde1316d81c27f38b22f36959a3ff profile rust-bazel-9.3\nrelease    present: /home/runner/work/_temp/dev-platform/versions/0.26.0; state verified (verified by the pinned trusted installer at installation; tree digest re-checked now)\ntoolchain  reused: rust-bazel-9.3 /home/runner/work/_temp/dev-platform/toolchains/0.26.0/rust-bazel-9.3 (conformant, diagnostic, identity 99f9214299ff9f9dce03f5d39f10da8fbb074c578d7340b63e37ff3b6e76941a)\ndoctor     exit 0\nready      in this shell: eval \"$(dev-platform setup --print-env)\", which prints:\n  export DEV_PLATFORM_STORE=/home/runner/work/_temp/dev-platform/versions\n  unset DEV_PLATFORM_PYTHON\n  export PATH=/home/runner/work/_temp/dev-platform/toolchains/0.26.0/rust-bazel-9.3/bin:/home/runner/work/_temp/dev-platform/toolchains/0.26.0/rust-bazel-9.3/rust-dev/bin:\"$PATH\"\nconfig error: /home/runner/work/_temp/q/consumers/check has no committed MODULE.bazel.lock: the launcher verifies it read-only (--lockfile_mode=error); create or update it with `dev-platform bazel lock` and commit it",
+          "seconds": 5.4,
+          "timed_out": false,
+          "unmet": [
+            "exit 1, expected 0",
+            "output does not match '(?s)(dev-platform bazel test: verified.*admission: admitted|admission: admitted.*dev-platform bazel test: verified)'",
+            "0 tests passed, expected 1"
+          ]
+        }
+      ],
+      "unmet": [
+        "exit 1, expected 0",
+        "output does not match '(?s)(dev-platform bazel test: verified.*admission: admitted|admission: admitted.*dev-platform bazel test: verified)'",
+        "0 tests passed, expected 1"
+      ]
+    },
+    "check-launcher-refuses": {
+      "blocked_by": "setup:cargo",
+      "outcome": "fail",
+      "steps": [
+        {
+          "argv": [
+            "/bin/sh",
+            "-c",
+            "cli=\"$1\"; shift; exports=\"$(\"$cli\" setup --print-env)\" && eval \"$exports\" && exec \"$cli\" \"$@\"",
+            "sh",
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "check",
+            "--project",
+            "/home/runner/work/_temp/q/consumers/cargo",
+            "--stage",
+            "full"
+          ],
+          "do": "dp",
+          "exit": 1,
+          "log": "logs/024-check.log",
+          "name": "check",
+          "outcome": "fail",
+          "output_tail": "stage full  platform pinned 0.26.0\nchanges: UNKNOWN (fail closed: all owed checks selected)\n  FAIL    bazel.test [change, slow] -> failed\n            why: full validation runs every check\nunsatisfied obligations: bazel.test\nadmission: blocked\ncertified: no (tool identity too weak for certification (below closure level; unsupported platform?): bazel, rust-toolchain; check bazel.test did not pass in this run (failed))\ncli        dev-platform 0.26.0 (/home/linuxbrew/.linuxbrew/Cellar/dev-platform/0.26.0/libexec/src): launcher only: the project's pins select the release\nlocations  job: store /home/runner/work/_temp/dev-platform/versions; toolchains /home/runner/work/_temp/dev-platform/toolchains; cache /home/runner/work/_temp/dev-platform/cache\nproject    /home/runner/work/_temp/q/consumers/cargo\nexecutes   release 0.26.0 (the pinned release runs; the CLI above only verifies and launches it)\npinned     0.26.0 tree 48d8be460e57c72eaac68237c7fd472c486bdbd7ef7b3fdb1f60bfc99670ec99 archive d2c6e8e3be2782caabcdab5beffad9b832c1be219363d858b40838be97b50f0d revision ceedc62baf3cde1316d81c27f38b22f36959a3ff profile rust-bazel-9.3\nrelease    present: /home/runner/work/_temp/dev-platform/versions/0.26.0; state verified (verified by the pinned trusted installer at installation; tree digest re-checked now)\ntoolchain  reused: rust-bazel-9.3 /home/runner/work/_temp/dev-platform/toolchains/0.26.0/rust-bazel-9.3 (conformant, diagnostic, identity 99f9214299ff9f9dce03f5d39f10da8fbb074c578d7340b63e37ff3b6e76941a)\ndoctor     exit 0\nready      in this shell: eval \"$(dev-platform setup --print-env)\", which prints:\n  export DEV_PLATFORM_STORE=/home/runner/work/_temp/dev-platform/versions\n  unset DEV_PLATFORM_PYTHON\n  export PATH=/home/runner/work/_temp/dev-platform/toolchains/0.26.0/rust-bazel-9.3/bin:/home/runner/work/_temp/dev-platform/toolchains/0.26.0/rust-bazel-9.3/rust-dev/bin:\"$PATH\"\nconfig error: /home/runner/work/_temp/q/consumers/cargo has no committed MODULE.bazel.lock: the launcher verifies it read-only (--lockfile_mode=error); create or update it with `dev-platform bazel lock` and commit it",
+          "seconds": 5.6,
+          "timed_out": false,
+          "unmet": [
+            "output does not match '(?s)uv was invoked in this run.*Cargo was invoked in this run'"
+          ]
+        }
+      ],
+      "unmet": [
+        "output does not match '(?s)uv was invoked in this run.*Cargo was invoked in this run'"
+      ]
+    },
+    "consumer-setup": {
+      "consumers": {
+        "cargo": "fail",
+        "cargo-cu": "pass",
+        "cargo-rr": "pass",
+        "check": "fail"
+      },
+      "outcome": "fail"
+    },
+    "crate-universe": {
+      "outcome": "fail",
+      "steps": [
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/home/runner/work/_temp/q/consumers/cargo-cu",
+            "--record",
+            "/home/runner/work/_temp/evidence/cargo-linux/records/crate-universe-027.json",
+            "--output-user-root",
+            "/home/runner/work/_temp/q/roots/crate-universe",
+            "lock"
+          ],
+          "do": "bazel",
+          "exit": 3,
+          "log": "logs/027-bazel_--project_home_runner_work__temp_q_consumers_cargo-cu.log",
+          "name": "crate_universe",
+          "outcome": "fail",
+          "output_tail": "error: platform 0.26.0 is not installed in /home/runner/.local/share/dev-platform/versions (fetch it with the launcher/bootstrap documented in docs/distribution.md)",
+          "record": null,
+          "seconds": 0.3,
+          "timed_out": false,
+          "unmet": [
+            "no run record",
+            "output does not match 'crate_universe is not permitted'"
+          ]
+        }
+      ],
+      "unmet": [
+        "no run record",
+        "output does not match 'crate_universe is not permitted'"
+      ]
+    },
+    "isolation": {
+      "consumers": {
+        "cargo": [],
+        "cargo-cu": [],
+        "cargo-rr": [],
+        "check": []
+      },
+      "outcome": "pass"
+    },
+    "no-cargo-static": {
+      "outcome": "pass",
+      "steps": [
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "no-cargo",
+            "--project",
+            "/home/runner/work/_temp/q/consumers/cargo"
+          ],
+          "do": "dp",
+          "exit": 1,
+          "log": "logs/017-no-cargo_--project_home_runner_work__temp_q_consumers_cargo.log",
+          "name": "no-cargo",
+          "outcome": "pass",
+          "output_tail": "  .github/workflows/ci.yml:7: package-manager action: astral-sh/setup-uv@v10\n  .github/workflows/ci.yml:8: uv: uvx ruff check .\n  BUILD.bazel:20: cargo in a Starlark command string: (cargo --version || true) > $@\n  BUILD.bazel:33: uv in a Starlark command string: (uv --version || true) > $@\n  BUILD.bazel:39: pip in a Starlark command string: (pip --version || true) > $@\n  build.rs:2: reads the Cargo path (CARGO): let cargo = std::env::var(\"CARGO\").unwrap_or_default();\n  build.rs:5: Command::new(cargo): let _ = std::process::Command::new(\"cargo\").arg(\"--version\").status();\n  tools/setup.sh:4: uv: uv pip install --require-hashes -r requirements.txt\n  tools/setup.sh:5: pip: pip3 install --no-deps x\ndev-platform no-cargo: FAIL: 8 files read, 9 Cargo, uv, uvx or pip invocation(s) (ADR 0029: they never execute)",
+          "seconds": 0.3,
+          "timed_out": false,
+          "unmet": []
+        }
+      ],
+      "unmet": []
+    },
+    "no-package-manager-static": {
+      "outcome": "pass",
+      "steps": [
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "no-cargo",
+            "--project",
+            "/home/runner/work/_temp/q/consumers/cargo"
+          ],
+          "do": "dp",
+          "exit": 1,
+          "log": "logs/018-no-cargo_--project_home_runner_work__temp_q_consumers_cargo.log",
+          "name": "uv and pip in a script",
+          "outcome": "pass",
+          "output_tail": "  .github/workflows/ci.yml:7: package-manager action: astral-sh/setup-uv@v10\n  .github/workflows/ci.yml:8: uv: uvx ruff check .\n  BUILD.bazel:20: cargo in a Starlark command string: (cargo --version || true) > $@\n  BUILD.bazel:33: uv in a Starlark command string: (uv --version || true) > $@\n  BUILD.bazel:39: pip in a Starlark command string: (pip --version || true) > $@\n  build.rs:2: reads the Cargo path (CARGO): let cargo = std::env::var(\"CARGO\").unwrap_or_default();\n  build.rs:5: Command::new(cargo): let _ = std::process::Command::new(\"cargo\").arg(\"--version\").status();\n  tools/setup.sh:4: uv: uv pip install --require-hashes -r requirements.txt\n  tools/setup.sh:5: pip: pip3 install --no-deps x\ndev-platform no-cargo: FAIL: 8 files read, 9 Cargo, uv, uvx or pip invocation(s) (ADR 0029: they never execute)",
+          "seconds": 0.3,
+          "timed_out": false,
+          "unmet": []
+        },
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "no-cargo",
+            "--project",
+            "/home/runner/work/_temp/q/consumers/cargo"
+          ],
+          "do": "dp",
+          "exit": 1,
+          "log": "logs/019-no-cargo_--project_home_runner_work__temp_q_consumers_cargo.log",
+          "name": "uv and uvx in a workflow",
+          "outcome": "pass",
+          "output_tail": "  .github/workflows/ci.yml:7: package-manager action: astral-sh/setup-uv@v10\n  .github/workflows/ci.yml:8: uv: uvx ruff check .\n  BUILD.bazel:20: cargo in a Starlark command string: (cargo --version || true) > $@\n  BUILD.bazel:33: uv in a Starlark command string: (uv --version || true) > $@\n  BUILD.bazel:39: pip in a Starlark command string: (pip --version || true) > $@\n  build.rs:2: reads the Cargo path (CARGO): let cargo = std::env::var(\"CARGO\").unwrap_or_default();\n  build.rs:5: Command::new(cargo): let _ = std::process::Command::new(\"cargo\").arg(\"--version\").status();\n  tools/setup.sh:4: uv: uv pip install --require-hashes -r requirements.txt\n  tools/setup.sh:5: pip: pip3 install --no-deps x\ndev-platform no-cargo: FAIL: 8 files read, 9 Cargo, uv, uvx or pip invocation(s) (ADR 0029: they never execute)",
+          "seconds": 0.3,
+          "timed_out": false,
+          "unmet": []
+        }
+      ],
+      "unmet": []
+    },
+    "pm-action-audit": {
+      "blocked_by": "setup:cargo",
+      "outcome": "fail",
+      "steps": [
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/home/runner/work/_temp/q/consumers/cargo",
+            "--record",
+            "/home/runner/work/_temp/evidence/cargo-linux/records/pm-action-audit-022.json",
+            "--audit",
+            "--output-user-root",
+            "/home/runner/work/_temp/q/roots/pm-audit",
+            "build",
+            "--symlink_prefix=/",
+            "//:gen_pip_module"
+          ],
+          "do": "bazel",
+          "exit": 3,
+          "log": "logs/022-bazel_--project_home_runner_work__temp_q_consumers_cargo.log",
+          "name": "audit",
+          "outcome": "fail",
+          "output_tail": "error: platform 0.26.0 is not installed in /home/runner/.local/share/dev-platform/versions (fetch it with the launcher/bootstrap documented in docs/distribution.md)",
+          "record": null,
+          "seconds": 0.3,
+          "timed_out": false,
+          "unmet": [
+            "no run record",
+            "output does not match 'an action runs a package manager'"
+          ]
+        }
+      ],
+      "unmet": [
+        "no run record",
+        "output does not match 'an action runs a package manager'"
+      ]
+    },
+    "pm-env-refused": {
+      "blocked_by": "setup:cargo",
+      "outcome": "fail",
+      "steps": [
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/home/runner/work/_temp/q/consumers/cargo",
+            "--record",
+            "/home/runner/work/_temp/evidence/cargo-linux/records/pm-env-refused-023.json",
+            "--output-user-root",
+            "/home/runner/work/_temp/q/roots/pm-env",
+            "build",
+            "--symlink_prefix=/",
+            "--repo_env=PIP_INDEX_URL=https://example.invalid/simple",
+            "//:plain"
+          ],
+          "do": "bazel",
+          "exit": 3,
+          "log": "logs/023-bazel_--project_home_runner_work__temp_q_consumers_cargo.log",
+          "name": "repo_env",
+          "outcome": "fail",
+          "output_tail": "error: platform 0.26.0 is not installed in /home/runner/.local/share/dev-platform/versions (fetch it with the launcher/bootstrap documented in docs/distribution.md)",
+          "record": null,
+          "seconds": 0.3,
+          "timed_out": false,
+          "unmet": [
+            "output does not match '--repo_env=PIP_INDEX_URL: pip, pipx and uv configuration is not permitted'"
+          ]
+        }
+      ],
+      "unmet": [
+        "output does not match '--repo_env=PIP_INDEX_URL: pip, pipx and uv configuration is not permitted'"
+      ]
+    },
+    "pm-genrule-pip": {
+      "blocked_by": "setup:cargo",
+      "outcome": "fail",
+      "steps": [
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/home/runner/work/_temp/q/consumers/cargo",
+            "--record",
+            "/home/runner/work/_temp/evidence/cargo-linux/records/pm-genrule-pip-021.json",
+            "--output-user-root",
+            "/home/runner/work/_temp/q/roots/pm-pip",
+            "build",
+            "--symlink_prefix=/",
+            "//:gen_pip"
+          ],
+          "do": "bazel",
+          "exit": 3,
+          "log": "logs/021-bazel_--project_home_runner_work__temp_q_consumers_cargo.log",
+          "name": "genrule pip",
+          "outcome": "fail",
+          "output_tail": "error: platform 0.26.0 is not installed in /home/runner/.local/share/dev-platform/versions (fetch it with the launcher/bootstrap documented in docs/distribution.md)",
+          "record": null,
+          "seconds": 0.3,
+          "timed_out": false,
+          "unmet": [
+            "no run record",
+            "no run record for package_manager_invocations",
+            "output does not match 'pip was invoked in this run'"
+          ]
+        }
+      ],
+      "unmet": [
+        "no run record",
+        "no run record for package_manager_invocations",
+        "output does not match 'pip was invoked in this run'"
+      ]
+    },
+    "pm-genrule-uv": {
+      "blocked_by": "setup:cargo",
+      "outcome": "fail",
+      "steps": [
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/home/runner/work/_temp/q/consumers/cargo",
+            "--record",
+            "/home/runner/work/_temp/evidence/cargo-linux/records/pm-genrule-uv-020.json",
+            "--output-user-root",
+            "/home/runner/work/_temp/q/roots/pm-uv",
+            "build",
+            "--symlink_prefix=/",
+            "//:gen_uv"
+          ],
+          "do": "bazel",
+          "exit": 3,
+          "log": "logs/020-bazel_--project_home_runner_work__temp_q_consumers_cargo.log",
+          "name": "genrule uv",
+          "outcome": "fail",
+          "output_tail": "error: platform 0.26.0 is not installed in /home/runner/.local/share/dev-platform/versions (fetch it with the launcher/bootstrap documented in docs/distribution.md)",
+          "record": null,
+          "seconds": 0.3,
+          "timed_out": false,
+          "unmet": [
+            "no run record",
+            "no run record for package_manager_invocations",
+            "output does not match 'uv was invoked in this run'"
+          ]
+        }
+      ],
+      "unmet": [
+        "no run record",
+        "no run record for package_manager_invocations",
+        "output does not match 'uv was invoked in this run'"
+      ]
+    },
+    "repository-rule-cargo": {
+      "outcome": "fail",
+      "steps": [
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/home/runner/work/_temp/q/consumers/cargo-rr",
+            "--record",
+            "/home/runner/work/_temp/evidence/cargo-linux/records/repository-rule-cargo-030.json",
+            "--output-user-root",
+            "/home/runner/work/_temp/q/roots/repository-rule",
+            "lock"
+          ],
+          "do": "bazel",
+          "exit": 3,
+          "log": "logs/030-bazel_--project_home_runner_work__temp_q_consumers_cargo-rr.log",
+          "name": "repository rule",
+          "outcome": "fail",
+          "output_tail": "error: platform 0.26.0 is not installed in /home/runner/.local/share/dev-platform/versions (fetch it with the launcher/bootstrap documented in docs/distribution.md)",
+          "record": null,
+          "seconds": 0.3,
+          "timed_out": false,
+          "unmet": [
+            "no run record",
+            "output does not match 'one authority'"
+          ]
+        }
+      ],
+      "unmet": [
+        "no run record",
+        "output does not match 'one authority'"
+      ]
+    },
+    "tap-install": {
+      "brew_trust_available": true,
+      "brew_trust_run": false,
+      "checks": {
+        "cli_tree_digest": true,
+        "cli_version": true,
+        "formula_sha256": true,
+        "formula_tree_pin": true,
+        "formula_url": true,
+        "installed": true,
+        "trusted_formula_logged": true
+      },
+      "outcome": "pass",
+      "path": "tap",
+      "steps": [
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/bin/brew",
+            "tap",
+            "syncom-systems/dev-platform"
+          ],
+          "exit": 0,
+          "log": "logs/001-brew_tap.log",
+          "output_tail": "\u001b[32m==>\u001b[0m \u001b[1mDownloading Homebrew API data\u001b[0m\n\u2714\ufe0e JSON API packages.x86_64_linux.jws.json\n\u001b[34m==>\u001b[0m \u001b[1mTapping syncom-systems/dev-platform\u001b[0m\nCloning into '/home/linuxbrew/.linuxbrew/Homebrew/Library/Taps/syncom-systems/homebrew-dev-platform'...\nTapped 1 formula (18 files, 135KB).",
+          "seconds": 6.3,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/bin/brew",
+            "install",
+            "syncom-systems/dev-platform/dev-platform"
+          ],
+          "exit": 0,
+          "log": "logs/006-brew_install.log",
+          "output_tail": "\ud83c\udf7a  /home/linuxbrew/.linuxbrew/Cellar/bzip2/1.0.8: 31 files, 619.5KB\n\u001b[32m==>\u001b[0m \u001b[1mInstalling syncom-systems/dev-platform/dev-platform dependency: \u001b[32mexpat\u001b[39m (2.11.0)\u001b[0m\n\u001b[34m==>\u001b[0m \u001b[1mPouring expat--2.11.0.x86_64_linux.bottle.tar.gz\u001b[0m\n\ud83c\udf7a  /home/linuxbrew/.linuxbrew/Cellar/expat/2.11.0: 23 files, 1MB\n\u001b[32m==>\u001b[0m \u001b[1mInstalling syncom-systems/dev-platform/dev-platform dependency: \u001b[32mlibedit\u001b[39m (20260512-3.1)\u001b[0m\n\u001b[34m==>\u001b[0m \u001b[1mPouring libedit--20260512-3.1.x86_64_linux.bottle.tar.gz\u001b[0m\n\ud83c\udf7a  /home/linuxbrew/.linuxbrew/Cellar/libedit/20260512-3.1: 61 files, 1.8MB\n\u001b[32m==>\u001b[0m \u001b[1mInstalling syncom-systems/dev-platform/dev-platform dependency: \u001b[32mlibffi\u001b[39m (3.8.3)\u001b[0m\n\u001b[34m==>\u001b[0m \u001b[1mPouring libffi--3.8.3.x86_64_linux.bottle.tar.gz\u001b[0m\n\ud83c\udf7a  /home/linuxbrew/.linuxbrew/Cellar/libffi/3.8.3: 19 files, 1.3MB\n\u001b[32m==>\u001b[0m \u001b[1mInstalling syncom-systems/dev-platform/dev-platform dependency: \u001b[32mpython@3.14\u001b[39m (3.14.11)\u001b[0m\n\u001b[34m==>\u001b[0m \u001b[1mPouring python@3.14--3.14.11.x86_64_linux.bottle.tar.gz\u001b[0m\n\ud83c\udf7a  /home/linuxbrew/.linuxbrew/Cellar/python@3.14/3.14.11: 3,370 files, 83.2MB\n\u001b[32m==>\u001b[0m \u001b[1mInstalling \u001b[32msyncom-systems/dev-platform/dev-platform\u001b[39m\u001b[0m\n\ud83c\udf7a  /home/linuxbrew/.linuxbrew/Cellar/dev-platform/0.26.0: 125 files, 1.6MB, built in 0 seconds\n\u001b[32m==>\u001b[0m \u001b[1mCaveats\u001b[0m\n\u001b[34m==>\u001b[0m \u001b[1mdev-platform\u001b[0m\nThis is the dev-platform CLI and launcher only. A project's committed pins\n(dev-platform.toml, dev-platform.release-pins.json) select its platform release:\n  dev-platform setup\ninstalls exactly that release with its own pinned trusted installer (release\nattestations are verified with gh: run `gh auth login` once), provisions its\ntoolchains and runs its doctor. `brew upgrade` changes this CLI only; project\npins, installed releases and CI are unaffected.\n\u001b[34m==>\u001b[0m \u001b[1mTrusted formula syncom-systems/dev-platform/dev-platform\u001b[0m\n\u001b[32m==>\u001b[0m \u001b[1mFetching downloads for: \u001b[32mdev-platform\u001b[39m\u001b[0m\n\u2714\ufe0e Bottle Manifest gh (2.108.0)\n\u2714\ufe0e Bottle Manifest mpdecimal (4.0.1)\n\u2714\ufe0e Bottle Manifest ca-certificates (2026-12-03)\n\u2714\ufe0e Bottle Manifest openssl@4 (4.1.1)\n\u2714\ufe0e Bottle Manifest ncurses (6.6)\n\u2714\ufe0e Bottle Manifest readline (8.3.6)\n\u2714\ufe0e Bottle Manifest zlib-ng-compat (2.3.3_1)\n\u2714\ufe0e Bottle Manifest sqlite (3.55.0)\n\u2714\ufe0e Bottle Manifest xz (5.8.5)\n\u2714\ufe0e Bottle Manifest lz4 (1.12.0)\n\u2714\ufe0e Bottle Manifest zstd (1.6.0)\n\u2714\ufe0e Bottle Manifest bzip2 (1.0.8)\n\u2714\ufe0e Bottle Manifest expat (2.11.0)\n::warning::Landlock ABI 10 or later is required to deny all network access; found ABI 8. Applying the network restrictions supported by this kernel.\n\u2714\ufe0e Bottle ca-certificates (2026-12-03)\n\u2714\ufe0e Bottle readline (8.3.6)\n\u2714\ufe0e Bottle mpdecimal (4.0.1)\n\u2714\ufe0e Bottle gh (2.108.0)\n\u2714\ufe0e Bottle zlib-ng-compat (2.3.3_1)\n\u2714\ufe0e Bottle xz (5.8.5)\n\u2714\ufe0e Bottle Manifest libedit (20260512-3.1)\n\u2714\ufe0e Bottle Manifest libffi (3.8.3)\n\u2714\ufe0e Bottle Manifest python@3.14 (3.14.11)\n\u2714\ufe0e Formula dev-platform (0.26.0)\n\u2714\ufe0e Bottle ncurses (6.6)\n\u2714\ufe0e Bottle sqlite (3.55.0)\n\u2714\ufe0e Bottle bzip2 (1.0.8)\n\u2714\ufe0e Bottle lz4 (1.12.0)\n\u2714\ufe0e Bottle openssl@4 (4.1.1)\n\u2714\ufe0e Bottle zstd (1.6.0)\n\u2714\ufe0e Bottle libedit (20260512-3.1)\n\u2714\ufe0e Bottle expat (2.11.0)\n\u2714\ufe0e Bottle libffi (3.8.3)\n\u2714\ufe0e Bottle python@3.14 (3.14.11)",
+          "seconds": 18.1,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "--version"
+          ],
+          "exit": 0,
+          "log": "logs/007-version.log",
+          "output_tail": "dev-platform 0.26.0",
+          "seconds": 0.5,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "digest",
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/libexec"
+          ],
+          "exit": 0,
+          "log": "logs/008-digest.log",
+          "output_tail": "48d8be460e57c72eaac68237c7fd472c486bdbd7ef7b3fdb1f60bfc99670ec99",
+          "seconds": 0.5,
+          "timed_out": false
+        }
+      ],
+      "unmet": []
+    }
+  },
+  "cell": {
+    "cell": "cargo-linux",
+    "group": "cargo",
+    "host": "linux",
+    "runs_on": "ubuntu-24.04",
+    "timeout_minutes": 90,
+    "user_namespaces": true
+  },
+  "diagnostic": [],
+  "preflight": {
+    "problems": [],
+    "workspace": [
+      ".git",
+      "qualification"
+    ]
+  },
+  "qualification": {
+    "commit": "1c3cb6cbd93b0baf453e7cda0a867c2c60dbce53",
+    "tree": "8c01ceb56d9cc266791b1006f90505b6920dd47c"
+  },
+  "release": {
+    "archive_sha256": "d2c6e8e3be2782caabcdab5beffad9b832c1be219363d858b40838be97b50f0d",
+    "source_revision": "ceedc62baf3cde1316d81c27f38b22f36959a3ff",
+    "tree_digest_pin": "48d8be460e57c72eaac68237c7fd472c486bdbd7ef7b3fdb1f60bfc99670ec99",
+    "version": "0.26.0"
+  },
+  "runner": {
+    "image": {
+      "ImageOS": "ubuntu24",
+      "ImageVersion": "20261129.29.1"
+    },
+    "job": "cell",
+    "machine": "x86_64",
+    "release": "7.0.0-1020-azure",
+    "run_attempt": "1",
+    "run_id": "53279726424",
+    "runner_environment": "github-hosted",
+    "runner_name": "GitHub Actions 1000029818",
+    "system": "Linux",
+    "workflow_ref": "syncom-systems/dev-platform/.github/workflows/qualify-release.yml@refs/heads/main"
+  },
+  "schema": "dev-platform.qualification-cell/v1",
+  "setup": {
+    "cargo": {
+      "outcome": "fail",
+      "root": "/home/runner/work/_temp/q/consumers/cargo",
+      "steps": [
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "install",
+            "--version",
+            "0.26.0",
+            "--profile",
+            "rust-bazel-9.3"
+          ],
+          "exit": 0,
+          "log": "logs/009-install_--version_0.26.0.log",
+          "output_tail": "created   /home/runner/work/_temp/q/consumers/cargo/dev-platform.toml (the only file written in the project)\ncli        dev-platform 0.26.0 (/home/linuxbrew/.linuxbrew/Cellar/dev-platform/0.26.0/libexec/src): launcher only: the project's pins select the release\nlocations  job: store /home/runner/work/_temp/dev-platform/versions; toolchains /home/runner/work/_temp/dev-platform/toolchains; cache /home/runner/work/_temp/dev-platform/cache\nproject    /home/runner/work/_temp/q/consumers/cargo\nexecutes   release 0.26.0 (the pinned release runs; the CLI above only verifies and launches it)\npinned     0.26.0 tree 48d8be460e57c72eaac68237c7fd472c486bdbd7ef7b3fdb1f60bfc99670ec99 archive d2c6e8e3be2782caabcdab5beffad9b832c1be219363d858b40838be97b50f0d revision ceedc62baf3cde1316d81c27f38b22f36959a3ff profile rust-bazel-9.3\nrelease    installed: /home/runner/work/_temp/dev-platform/versions/0.26.0; state verified (verified now, by the pinned trusted installer (provenance, SBOM and build environment attestations; archive, revision and tree digest pins))\ntoolchain  provisioned: rust-bazel-9.3 /home/runner/work/_temp/dev-platform/toolchains/0.26.0/rust-bazel-9.3 (conformant, diagnostic, identity 99f9214299ff9f9dce03f5d39f10da8fbb074c578d7340b63e37ff3b6e76941a)\ndoctor     exit 0\nready      in this shell: eval \"$(dev-platform setup --print-env)\", which prints:\n  export DEV_PLATFORM_STORE=/home/runner/work/_temp/dev-platform/versions\n  unset DEV_PLATFORM_PYTHON\n  export PATH=/home/runner/work/_temp/dev-platform/toolchains/0.26.0/rust-bazel-9.3/bin:/home/runner/work/_temp/dev-platform/toolchains/0.26.0/rust-bazel-9.3/rust-dev/bin:\"$PATH\"",
+          "seconds": 25.3,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "setup"
+          ],
+          "exit": 0,
+          "log": "logs/010-setup.log",
+          "output_tail": "cli        dev-platform 0.26.0 (/home/linuxbrew/.linuxbrew/Cellar/dev-platform/0.26.0/libexec/src): launcher only: the project's pins select the release\nlocations  job: store /home/runner/work/_temp/dev-platform/versions; toolchains /home/runner/work/_temp/dev-platform/toolchains; cache /home/runner/work/_temp/dev-platform/cache\nproject    /home/runner/work/_temp/q/consumers/cargo\nexecutes   release 0.26.0 (the pinned release runs; the CLI above only verifies and launches it)\npinned     0.26.0 tree 48d8be460e57c72eaac68237c7fd472c486bdbd7ef7b3fdb1f60bfc99670ec99 archive d2c6e8e3be2782caabcdab5beffad9b832c1be219363d858b40838be97b50f0d revision ceedc62baf3cde1316d81c27f38b22f36959a3ff profile rust-bazel-9.3\nrelease    present: /home/runner/work/_temp/dev-platform/versions/0.26.0; state verified (verified by the pinned trusted installer at installation; tree digest re-checked now)\ntoolchain  reused: rust-bazel-9.3 /home/runner/work/_temp/dev-platform/toolchains/0.26.0/rust-bazel-9.3 (conformant, diagnostic, identity 99f9214299ff9f9dce03f5d39f10da8fbb074c578d7340b63e37ff3b6e76941a)\ndoctor     exit 0\nready      in this shell: eval \"$(dev-platform setup --print-env)\", which prints:\n  export DEV_PLATFORM_STORE=/home/runner/work/_temp/dev-platform/versions\n  unset DEV_PLATFORM_PYTHON\n  export PATH=/home/runner/work/_temp/dev-platform/toolchains/0.26.0/rust-bazel-9.3/bin:/home/runner/work/_temp/dev-platform/toolchains/0.26.0/rust-bazel-9.3/rust-dev/bin:\"$PATH\"",
+          "seconds": 3.4,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/home/runner/work/_temp/q/consumers/cargo",
+            "--record",
+            "/home/runner/work/_temp/evidence/cargo-linux/records/setup-cargo-lock.json",
+            "lock"
+          ],
+          "exit": 3,
+          "log": "logs/011-bazel_--project_home_runner_work__temp_q_consumers_cargo.log",
+          "output_tail": "error: platform 0.26.0 is not installed in /home/runner/.local/share/dev-platform/versions (fetch it with the launcher/bootstrap documented in docs/distribution.md)",
+          "seconds": 0.3,
+          "timed_out": false
+        }
+      ],
+      "unmet": [
+        "dev-platform bazel lock failed"
+      ],
+      "usable": true
+    },
+    "cargo-cu": {
+      "outcome": "pass",
+      "root": "/home/runner/work/_temp/q/consumers/cargo-cu",
+      "steps": [
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "install",
+            "--version",
+            "0.26.0",
+            "--profile",
+            "rust-bazel-9.3"
+          ],
+          "exit": 0,
+          "log": "logs/025-install_--version_0.26.0.log",
+          "output_tail": "created   /home/runner/work/_temp/q/consumers/cargo-cu/dev-platform.toml (the only file written in the project)\ncli        dev-platform 0.26.0 (/home/linuxbrew/.linuxbrew/Cellar/dev-platform/0.26.0/libexec/src): launcher only: the project's pins select the release\nlocations  job: store /home/runner/work/_temp/dev-platform/versions; toolchains /home/runner/work/_temp/dev-platform/toolchains; cache /home/runner/work/_temp/dev-platform/cache\nproject    /home/runner/work/_temp/q/consumers/cargo-cu\nexecutes   release 0.26.0 (the pinned release runs; the CLI above only verifies and launches it)\npinned     0.26.0 tree 48d8be460e57c72eaac68237c7fd472c486bdbd7ef7b3fdb1f60bfc99670ec99 archive d2c6e8e3be2782caabcdab5beffad9b832c1be219363d858b40838be97b50f0d revision ceedc62baf3cde1316d81c27f38b22f36959a3ff profile rust-bazel-9.3\nrelease    present: /home/runner/work/_temp/dev-platform/versions/0.26.0; state verified (verified by the pinned trusted installer at installation; tree digest re-checked now)\ntoolchain  reused: rust-bazel-9.3 /home/runner/work/_temp/dev-platform/toolchains/0.26.0/rust-bazel-9.3 (conformant, diagnostic, identity 99f9214299ff9f9dce03f5d39f10da8fbb074c578d7340b63e37ff3b6e76941a)\ndoctor     exit 0\nready      in this shell: eval \"$(dev-platform setup --print-env)\", which prints:\n  export DEV_PLATFORM_STORE=/home/runner/work/_temp/dev-platform/versions\n  unset DEV_PLATFORM_PYTHON\n  export PATH=/home/runner/work/_temp/dev-platform/toolchains/0.26.0/rust-bazel-9.3/bin:/home/runner/work/_temp/dev-platform/toolchains/0.26.0/rust-bazel-9.3/rust-dev/bin:\"$PATH\"",
+          "seconds": 4.1,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "setup"
+          ],
+          "exit": 0,
+          "log": "logs/026-setup.log",
+          "output_tail": "cli        dev-platform 0.26.0 (/home/linuxbrew/.linuxbrew/Cellar/dev-platform/0.26.0/libexec/src): launcher only: the project's pins select the release\nlocations  job: store /home/runner/work/_temp/dev-platform/versions; toolchains /home/runner/work/_temp/dev-platform/toolchains; cache /home/runner/work/_temp/dev-platform/cache\nproject    /home/runner/work/_temp/q/consumers/cargo-cu\nexecutes   release 0.26.0 (the pinned release runs; the CLI above only verifies and launches it)\npinned     0.26.0 tree 48d8be460e57c72eaac68237c7fd472c486bdbd7ef7b3fdb1f60bfc99670ec99 archive d2c6e8e3be2782caabcdab5beffad9b832c1be219363d858b40838be97b50f0d revision ceedc62baf3cde1316d81c27f38b22f36959a3ff profile rust-bazel-9.3\nrelease    present: /home/runner/work/_temp/dev-platform/versions/0.26.0; state verified (verified by the pinned trusted installer at installation; tree digest re-checked now)\ntoolchain  reused: rust-bazel-9.3 /home/runner/work/_temp/dev-platform/toolchains/0.26.0/rust-bazel-9.3 (conformant, diagnostic, identity 99f9214299ff9f9dce03f5d39f10da8fbb074c578d7340b63e37ff3b6e76941a)\ndoctor     exit 0\nready      in this shell: eval \"$(dev-platform setup --print-env)\", which prints:\n  export DEV_PLATFORM_STORE=/home/runner/work/_temp/dev-platform/versions\n  unset DEV_PLATFORM_PYTHON\n  export PATH=/home/runner/work/_temp/dev-platform/toolchains/0.26.0/rust-bazel-9.3/bin:/home/runner/work/_temp/dev-platform/toolchains/0.26.0/rust-bazel-9.3/rust-dev/bin:\"$PATH\"",
+          "seconds": 3.6,
+          "timed_out": false
+        }
+      ],
+      "unmet": [],
+      "usable": true
+    },
+    "cargo-rr": {
+      "outcome": "pass",
+      "root": "/home/runner/work/_temp/q/consumers/cargo-rr",
+      "steps": [
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "install",
+            "--version",
+            "0.26.0",
+            "--profile",
+            "rust-bazel-9.3"
+          ],
+          "exit": 0,
+          "log": "logs/028-install_--version_0.26.0.log",
+          "output_tail": "created   /home/runner/work/_temp/q/consumers/cargo-rr/dev-platform.toml (the only file written in the project)\ncli        dev-platform 0.26.0 (/home/linuxbrew/.linuxbrew/Cellar/dev-platform/0.26.0/libexec/src): launcher only: the project's pins select the release\nlocations  job: store /home/runner/work/_temp/dev-platform/versions; toolchains /home/runner/work/_temp/dev-platform/toolchains; cache /home/runner/work/_temp/dev-platform/cache\nproject    /home/runner/work/_temp/q/consumers/cargo-rr\nexecutes   release 0.26.0 (the pinned release runs; the CLI above only verifies and launches it)\npinned     0.26.0 tree 48d8be460e57c72eaac68237c7fd472c486bdbd7ef7b3fdb1f60bfc99670ec99 archive d2c6e8e3be2782caabcdab5beffad9b832c1be219363d858b40838be97b50f0d revision ceedc62baf3cde1316d81c27f38b22f36959a3ff profile rust-bazel-9.3\nrelease    present: /home/runner/work/_temp/dev-platform/versions/0.26.0; state verified (verified by the pinned trusted installer at installation; tree digest re-checked now)\ntoolchain  reused: rust-bazel-9.3 /home/runner/work/_temp/dev-platform/toolchains/0.26.0/rust-bazel-9.3 (conformant, diagnostic, identity 99f9214299ff9f9dce03f5d39f10da8fbb074c578d7340b63e37ff3b6e76941a)\ndoctor     exit 0\nready      in this shell: eval \"$(dev-platform setup --print-env)\", which prints:\n  export DEV_PLATFORM_STORE=/home/runner/work/_temp/dev-platform/versions\n  unset DEV_PLATFORM_PYTHON\n  export PATH=/home/runner/work/_temp/dev-platform/toolchains/0.26.0/rust-bazel-9.3/bin:/home/runner/work/_temp/dev-platform/toolchains/0.26.0/rust-bazel-9.3/rust-dev/bin:\"$PATH\"",
+          "seconds": 4.0,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "setup"
+          ],
+          "exit": 0,
+          "log": "logs/029-setup.log",
+          "output_tail": "cli        dev-platform 0.26.0 (/home/linuxbrew/.linuxbrew/Cellar/dev-platform/0.26.0/libexec/src): launcher only: the project's pins select the release\nlocations  job: store /home/runner/work/_temp/dev-platform/versions; toolchains /home/runner/work/_temp/dev-platform/toolchains; cache /home/runner/work/_temp/dev-platform/cache\nproject    /home/runner/work/_temp/q/consumers/cargo-rr\nexecutes   release 0.26.0 (the pinned release runs; the CLI above only verifies and launches it)\npinned     0.26.0 tree 48d8be460e57c72eaac68237c7fd472c486bdbd7ef7b3fdb1f60bfc99670ec99 archive d2c6e8e3be2782caabcdab5beffad9b832c1be219363d858b40838be97b50f0d revision ceedc62baf3cde1316d81c27f38b22f36959a3ff profile rust-bazel-9.3\nrelease    present: /home/runner/work/_temp/dev-platform/versions/0.26.0; state verified (verified by the pinned trusted installer at installation; tree digest re-checked now)\ntoolchain  reused: rust-bazel-9.3 /home/runner/work/_temp/dev-platform/toolchains/0.26.0/rust-bazel-9.3 (conformant, diagnostic, identity 99f9214299ff9f9dce03f5d39f10da8fbb074c578d7340b63e37ff3b6e76941a)\ndoctor     exit 0\nready      in this shell: eval \"$(dev-platform setup --print-env)\", which prints:\n  export DEV_PLATFORM_STORE=/home/runner/work/_temp/dev-platform/versions\n  unset DEV_PLATFORM_PYTHON\n  export PATH=/home/runner/work/_temp/dev-platform/toolchains/0.26.0/rust-bazel-9.3/bin:/home/runner/work/_temp/dev-platform/toolchains/0.26.0/rust-bazel-9.3/rust-dev/bin:\"$PATH\"",
+          "seconds": 3.5,
+          "timed_out": false
+        }
+      ],
+      "unmet": [],
+      "usable": true
+    },
+    "check": {
+      "outcome": "fail",
+      "root": "/home/runner/work/_temp/q/consumers/check",
+      "steps": [
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "install",
+            "--version",
+            "0.26.0",
+            "--profile",
+            "rust-bazel-9.3"
+          ],
+          "exit": 0,
+          "log": "logs/031-install_--version_0.26.0.log",
+          "output_tail": "created   /home/runner/work/_temp/q/consumers/check/dev-platform.toml (the only file written in the project)\ncli        dev-platform 0.26.0 (/home/linuxbrew/.linuxbrew/Cellar/dev-platform/0.26.0/libexec/src): launcher only: the project's pins select the release\nlocations  job: store /home/runner/work/_temp/dev-platform/versions; toolchains /home/runner/work/_temp/dev-platform/toolchains; cache /home/runner/work/_temp/dev-platform/cache\nproject    /home/runner/work/_temp/q/consumers/check\nexecutes   release 0.26.0 (the pinned release runs; the CLI above only verifies and launches it)\npinned     0.26.0 tree 48d8be460e57c72eaac68237c7fd472c486bdbd7ef7b3fdb1f60bfc99670ec99 archive d2c6e8e3be2782caabcdab5beffad9b832c1be219363d858b40838be97b50f0d revision ceedc62baf3cde1316d81c27f38b22f36959a3ff profile rust-bazel-9.3\nrelease    present: /home/runner/work/_temp/dev-platform/versions/0.26.0; state verified (verified by the pinned trusted installer at installation; tree digest re-checked now)\ntoolchain  reused: rust-bazel-9.3 /home/runner/work/_temp/dev-platform/toolchains/0.26.0/rust-bazel-9.3 (conformant, diagnostic, identity 99f9214299ff9f9dce03f5d39f10da8fbb074c578d7340b63e37ff3b6e76941a)\ndoctor     exit 0\nready      in this shell: eval \"$(dev-platform setup --print-env)\", which prints:\n  export DEV_PLATFORM_STORE=/home/runner/work/_temp/dev-platform/versions\n  unset DEV_PLATFORM_PYTHON\n  export PATH=/home/runner/work/_temp/dev-platform/toolchains/0.26.0/rust-bazel-9.3/bin:/home/runner/work/_temp/dev-platform/toolchains/0.26.0/rust-bazel-9.3/rust-dev/bin:\"$PATH\"",
+          "seconds": 4.1,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "setup"
+          ],
+          "exit": 0,
+          "log": "logs/032-setup.log",
+          "output_tail": "cli        dev-platform 0.26.0 (/home/linuxbrew/.linuxbrew/Cellar/dev-platform/0.26.0/libexec/src): launcher only: the project's pins select the release\nlocations  job: store /home/runner/work/_temp/dev-platform/versions; toolchains /home/runner/work/_temp/dev-platform/toolchains; cache /home/runner/work/_temp/dev-platform/cache\nproject    /home/runner/work/_temp/q/consumers/check\nexecutes   release 0.26.0 (the pinned release runs; the CLI above only verifies and launches it)\npinned     0.26.0 tree 48d8be460e57c72eaac68237c7fd472c486bdbd7ef7b3fdb1f60bfc99670ec99 archive d2c6e8e3be2782caabcdab5beffad9b832c1be219363d858b40838be97b50f0d revision ceedc62baf3cde1316d81c27f38b22f36959a3ff profile rust-bazel-9.3\nrelease    present: /home/runner/work/_temp/dev-platform/versions/0.26.0; state verified (verified by the pinned trusted installer at installation; tree digest re-checked now)\ntoolchain  reused: rust-bazel-9.3 /home/runner/work/_temp/dev-platform/toolchains/0.26.0/rust-bazel-9.3 (conformant, diagnostic, identity 99f9214299ff9f9dce03f5d39f10da8fbb074c578d7340b63e37ff3b6e76941a)\ndoctor     exit 0\nready      in this shell: eval \"$(dev-platform setup --print-env)\", which prints:\n  export DEV_PLATFORM_STORE=/home/runner/work/_temp/dev-platform/versions\n  unset DEV_PLATFORM_PYTHON\n  export PATH=/home/runner/work/_temp/dev-platform/toolchains/0.26.0/rust-bazel-9.3/bin:/home/runner/work/_temp/dev-platform/toolchains/0.26.0/rust-bazel-9.3/rust-dev/bin:\"$PATH\"",
+          "seconds": 3.4,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/home/linuxbrew/.linuxbrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/home/runner/work/_temp/q/consumers/check",
+            "--record",
+            "/home/runner/work/_temp/evidence/cargo-linux/records/setup-check-lock.json",
+            "lock"
+          ],
+          "exit": 3,
+          "log": "logs/033-bazel_--project_home_runner_work__temp_q_consumers_check.log",
+          "output_tail": "error: platform 0.26.0 is not installed in /home/runner/.local/share/dev-platform/versions (fetch it with the launcher/bootstrap documented in docs/distribution.md)",
+          "seconds": 0.3,
+          "timed_out": false
+        }
+      ],
+      "unmet": [
+        "dev-platform bazel lock failed"
+      ],
+      "usable": true
+    }
+  },
+  "trial": false
+}

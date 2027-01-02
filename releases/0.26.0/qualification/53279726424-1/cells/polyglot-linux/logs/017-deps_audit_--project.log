@@ -1,0 +1,12 @@
+  FINDING: PyPI requests 2.19.0 (direct, python): advisory GHSA-9hjg-9r4m-mvj7 (CVE-2024-47081, PYSEC-2026-1872) [moderate]: Requests vulnerable to .netrc credentials leak via malicious URLs; fixed in 2.32.4
+  FINDING: PyPI requests 2.19.0 (direct, python): advisory GHSA-9wx4-h78v-vm56 (CVE-2024-35195, PYSEC-2026-1873) [moderate]: Requests `Session` object does not verify requests after making first request with verify=False; fixed in 2.32.0
+  FINDING: PyPI requests 2.19.0 (direct, python): advisory GHSA-gc5v-m9x4-r6x2 (CVE-2026-25645, PYSEC-2026-2275) [moderate]: Requests has Insecure Temp File Reuse in its extract_zipped_paths() utility function; fixed in 2.33.0
+  FINDING: PyPI requests 2.19.0 (direct, python): advisory GHSA-j8r2-6x86-q33q (CVE-2023-32681, PYSEC-2023-74) [moderate]: Unintended leak of Proxy-Authorization header in requests; fixed in 2.31.0, 74ea7cf7a6a27a4eeb2ae24e162bcc942a6706d5
+  FINDING: PyPI requests 2.19.0 (direct, python): advisory GHSA-x84v-xcm2-53pg (CVE-2018-18074, PYSEC-2018-28) [high]: Insufficiently Protected Credentials in Requests; fixed in 2.20.0, c45d7c49ea75133e52ab22a8e9e13173938e36ff
+  FINDING: crates.io time 0.1.43 (direct, crates): advisory GHSA-wcg3-cvx6-7396 (CVE-2020-26235, RUSTSEC-2020-0071) [moderate]: Segmentation fault in time; fixed in 0.2.0, 0.2.1, 0.2.2, 0.2.23, 0.2.3, 0.2.4, 0.2.5, 0.2.6
+  FINDING: npm lodash 4.17.15 (direct, npm:web): advisory GHSA-29mw-wpgm-hmr9 (CVE-2020-28500) [moderate]: Regular Expression Denial of Service (ReDoS) in lodash; fixed in 4.17.21
+  FINDING: npm lodash 4.17.15 (direct, npm:web): advisory GHSA-35jh-r3h4-6jhm (CVE-2021-23337) [high]: Command Injection in lodash; fixed in 4.17.21
+  FINDING: npm lodash 4.17.15 (direct, npm:web): advisory GHSA-p6mc-m468-83gw (CVE-2020-8203) [high]: Prototype Pollution in lodash; fixed in 4.17.19
+  FINDING: npm lodash 4.17.15 (direct, npm:web): advisory GHSA-r5fr-rjxr-66jc (CVE-2026-4800) [high]: lodash vulnerable to Code Injection via `_.template` imports key names; fixed in 4.18.0
+  FINDING: npm lodash 4.17.15 (direct, npm:web): advisory GHSA-xxjr-mmjv-4gpg (CVE-2025-13465) [moderate]: Lodash has Prototype Pollution Vulnerability in `_.unset`, `_.omit`, and `_.pullAt` functions; fixed in 4.17.23
+dev-platform deps audit: FAIL: 1 crates, 1 Python distributions, 1 npm packages; 11 finding(s), 0 notice(s)

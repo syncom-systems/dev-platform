@@ -1,0 +1,13 @@
+created   /Users/runner/work/_temp/q/consumers/app/dev-platform.toml (the only file written in the project)
+cli        dev-platform 0.26.0 (/opt/homebrew/Cellar/dev-platform/0.26.0/libexec/src): launcher only: the project's pins select the release
+locations  job: store /Users/runner/work/_temp/dev-platform/versions; toolchains /Users/runner/work/_temp/dev-platform/toolchains; cache /Users/runner/work/_temp/dev-platform/cache
+project    /Users/runner/work/_temp/q/consumers/app
+executes   release 0.26.0 (the pinned release runs; the CLI above only verifies and launches it)
+pinned     0.26.0 tree 48d8be460e57c72eaac68237c7fd472c486bdbd7ef7b3fdb1f60bfc99670ec99 archive d2c6e8e3be2782caabcdab5beffad9b832c1be219363d858b40838be97b50f0d revision ceedc62baf3cde1316d81c27f38b22f36959a3ff profile rust-python-ty-mobile-bazel-9.3
+release    installed: /Users/runner/work/_temp/dev-platform/versions/0.26.0; state verified (verified now, by the pinned trusted installer (provenance, SBOM and build environment attestations; archive, revision and tree digest pins))
+toolchain  provisioned: rust-python-ty-mobile-bazel-9.3 /Users/runner/work/_temp/dev-platform/toolchains/0.26.0/rust-python-ty-mobile-bazel-9.3 (conformant, diagnostic, identity e1dafb9f9a3a9563b27736938ada6f1dfd1964ead5d6b14eec4d39ff64230f9e)
+doctor     exit 0
+ready      in this shell: eval "$(dev-platform setup --print-env)", which prints:
+  export DEV_PLATFORM_STORE=/Users/runner/work/_temp/dev-platform/versions
+  export DEV_PLATFORM_PYTHON=/Users/runner/work/_temp/dev-platform/toolchains/0.26.0/rust-python-ty-mobile-bazel-9.3/python/bin/python3
+  export PATH=/Users/runner/work/_temp/dev-platform/toolchains/0.26.0/rust-python-ty-mobile-bazel-9.3/bin:/Users/runner/work/_temp/dev-platform/toolchains/0.26.0/rust-python-ty-mobile-bazel-9.3/python/bin:/Users/runner/work/_temp/dev-platform/toolchains/0.26.0/rust-python-ty-mobile-bazel-9.3/ruff/bin:/Users/runner/work/_temp/dev-platform/toolchains/0.26.0/rust-python-ty-mobile-bazel-9.3/rust-dev/bin:"$PATH"
