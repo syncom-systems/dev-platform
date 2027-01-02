@@ -77,6 +77,17 @@ def platform_identity(version: str, repo: str = PLATFORM_REPO, run: Run = subpro
          "-H", "Accept: application/vnd.github.raw"],
         run,
     )  # fmt: skip
+    pins = identity_pins(raw, version)
+    tag = _gh(["api", "--method", "GET", f"repos/{repo}/commits/v{version}", "--jq", ".sha"], run)
+    if tag.decode().strip() != pins["source_revision"]:
+        raise ConfigError(
+            [f"tag v{version} does not name the identity's source_revision: refusing to pin it"]
+        )
+    return pins
+
+
+def identity_pins(raw: bytes | str, version: str) -> dict:
+    """The pins an identity record (releases/<version>/identity.json) holds."""
     try:
         ident = json.loads(raw)
         vp = ident["verifier_pins"]
@@ -97,11 +108,6 @@ def platform_identity(version: str, repo: str = PLATFORM_REPO, run: Run = subpro
     )
     if not good:
         raise ConfigError([f"releases/{version}/identity.json: malformed or for another version"])
-    tag = _gh(["api", "--method", "GET", f"repos/{repo}/commits/v{version}", "--jq", ".sha"], run)
-    if tag.decode().strip() != pins["source_revision"]:
-        raise ConfigError(
-            [f"tag v{version} does not name the identity's source_revision: refusing to pin it"]
-        )
     return pins
 
 

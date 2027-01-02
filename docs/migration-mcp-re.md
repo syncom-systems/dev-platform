@@ -66,7 +66,7 @@ beside it.
    Retire `crate_spec_gate.py` (its subject, `crate.spec`, no longer exists; `deps verify` checks that the lock
    is the declarations' lock) and MCP-RE's own no-cargo gate in favour of `dev-platform no-cargo`, once each has
    run beside its replacement.
-8. **CI.** Replace the setup steps with `dev-platform setup` and the Bazel invocations with `dev-platform bazel`;
+8. **CI.** Replace the setup steps with the platform's `.github/actions/setup` ([environments](environments.md)) and the Bazel invocations with `dev-platform bazel`;
    call `consumer-pilot.yml` and `deps-update.yml`; delete Dependabot's cargo, npm and pip ecosystems (its
    GitHub Actions ecosystem stays). `dev-platform no-cargo` lists what is left: on the demonstration 53 lines (13
    in workflows, 20 in scripts and tools, 15 in documentation, 2 in Dockerfiles, `uv.lock`, and the demo tree).
@@ -79,10 +79,10 @@ beside it.
 ```starlark
 module(name = "mcp-re", version = "0.0.1")
 
-bazel_dep(name = "rules_rust", version = "0.74.0")
-bazel_dep(name = "rules_python", version = "2.4.5")
-bazel_dep(name = "aspect_rules_js", version = "3.6.1")
-bazel_dep(name = "rules_oci", version = "2.3.5")
+bazel_dep(name = "rules_rust")
+bazel_dep(name = "rules_python")
+bazel_dep(name = "aspect_rules_js")
+bazel_dep(name = "rules_oci")
 
 # ordinary registry modules the platform does not supply, pinned by MODULE.bazel.lock
 bazel_dep(name = "platforms", version = "1.1.0")

@@ -211,10 +211,16 @@ def admit(state: str, *, allow_unaccepted: bool, allow_prerelease: bool) -> None
         )
 
 
-def pinned_tools(pins: dict, cache: Path, out: Path, repo_url: str, run: Run, env: dict) -> Path:
+def pinned_tools(
+    pins: dict, cache: Path, out: Path, repo_url: str, run: Run, env: dict, assigned: bool = False
+) -> Path:
     """Write the trusted installer, verifier and policy at the pinned revision into `out`; each must equal its
     pin.
-    The git objects are cached, but never trusted: the bytes are re-checked against the pins on every use."""
+    The git objects are cached, but never trusted: the bytes are re-checked against the pins on every use.
+    An `assigned` release's pins come from outside the repository: its trust policy must also be the one this
+    CLI carries, so that an assignment cannot choose who may sign what it assigns (ADR 0036, O-1)."""
+    from dev_platform import published
+
     git = cache / "platform.git"
     if not (git / "HEAD").is_file():
         git.mkdir(parents=True, exist_ok=True)
@@ -235,6 +241,14 @@ def pinned_tools(pins: dict, cache: Path, out: Path, repo_url: str, run: Run, en
                 "the release pins and the platform repository disagree; nothing was installed",
                 EXIT_PLATFORM,
             )
+        if assigned and pin_name == "trust_policy_sha256":
+            why = published.release_policy_problems(r.stdout)
+            if why:
+                raise Refused(
+                    f"the trust policy of the assigned release {pins['version']} is not the one this CLI "
+                    f"carries ({'; '.join(why)}): nothing was installed",
+                    EXIT_PLATFORM,
+                )
         target = out / dest
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(r.stdout)
@@ -280,7 +294,9 @@ def ensure_release(pins, loc: Locations, *, opts: dict, run: Run, env: dict, cre
         )
     loc.cache.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="pinned-", dir=loc.cache) as tmp:
-        tools = pinned_tools(pins, loc.cache, Path(tmp), opts["repo_url"], run, env)
+        tools = pinned_tools(
+            pins, loc.cache, Path(tmp), opts["repo_url"], run, env, opts.get("assigned", False)
+        )
         vp = pins["verifier_pins"]
         argv = [
             sys.executable,
@@ -473,6 +489,7 @@ def setup(
             "allow_prerelease": allow_prerelease,
             "reverify": reverify,
             "repo_url": repo_url,
+            "assigned": cfg.environment_source == "assigned",
         }
         with locked(loc.cache):
             rec["release"] = ensure_release(pins, loc, opts=opts, run=run, env=base, creds=creds)

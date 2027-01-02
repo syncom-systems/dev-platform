@@ -253,6 +253,46 @@ class Operations(unittest.TestCase):
         )
         self.assertEqual(sorted(p.as_posix() for p in self.root.rglob("*")), before)
 
+    def test_strip_takes_out_the_platforms_bazel_selections_and_nothing_else(self):
+        manifest = {"profiles": {"py": {"tools": {"bazel": {}}}, "old": {"tools": {"bazel": {"declared_in": {"file": ".bazelversion"}}}}}}  # fmt: skip
+        module = (
+            'module(name = "x", version = "1.0")\n'
+            '# bazel_dep(name = "rules_rust", version = "0.1.0")\n'
+            'bazel_dep(name = "rules_rust", version = "0.74.0")  # kept comment\n'
+            'bazel_dep(name = "rules_python", version = "2.4.5", repo_name = "py")\n'
+            'bazel_dep(name = "own", version = "1.2")\n'
+            'include("//sub:more.MODULE.bazel")\n'
+        )
+        (self.root / "sub").mkdir()
+        files = {"MODULE.bazel": module, "sub/more.MODULE.bazel": 'bazel_dep(name = "rules_oci", version = "2")\n', ".bazelversion": "9.2.0\n"}  # fmt: skip
+        for rel, text in files.items():
+            (self.root / rel).write_text(text)
+        home = tmpdir(self)
+        env = {"DEV_PLATFORM_HOME": str(home)}
+
+        def strip(write):
+            return environment.strip_bazel(self.root, manifest, write=write, env=env)
+
+        with self.assertRaisesRegex(ConfigError, "no environment"):  # plain Bazel still reads them
+            strip(True)
+        environment.assign(home / "environments", self.key, platform(), "old", "t")
+        self.assertNotIn(".bazelversion", strip(False)["files"])  # that profile's Bazel is declared there
+        environment.assign(home / "environments", self.key, platform(), "py", "t")
+        rec = strip(False)
+        self.assertEqual(sorted(rec["files"]), [".bazelversion", "MODULE.bazel", "sub/more.MODULE.bazel"])
+        self.assertEqual((self.root / "MODULE.bazel").read_text(), module)
+        self.assertTrue(strip(True)["written"])
+        self.assertEqual(
+            (self.root / "MODULE.bazel").read_text(),
+            module.replace('"rules_rust", version = "0.74.0"', '"rules_rust"').replace(
+                ', version = "2.4.5"', ""
+            ),
+        )
+        self.assertEqual((self.root / "sub/more.MODULE.bazel").read_text(), 'bazel_dep(name = "rules_oci")\n')
+        self.assertFalse((self.root / ".bazelversion").exists())
+        self.assertEqual(environment.platform_content(self.root), [])
+        self.assertFalse(strip(True)["written"])
+
     def test_use_assigns_a_repository_without_any_platform_file(self):
         a = self.use("0.26.0", "py")
         self.assertEqual((a.platform, a.profile, a.sequence), (platform(), "py", 1))

@@ -40,7 +40,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
-from dev_platform import lifecycle, retention  # noqa: E402
+from dev_platform import environment, lifecycle, published, retention  # noqa: E402
 from dev_platform.errors import ConfigError  # noqa: E402
 from dev_platform.provision import provision, tool_dirs  # noqa: E402
 
@@ -331,6 +331,8 @@ def ready(a) -> dict:
         built = check("deterministic build (two clean builds)", lambda: build_twice(src, version, st["head"]))
         if built:
             info["build_at_head"] = built
+            check("published assignment (names this or recorded releases)", lambda: published.of_checkout(
+                src, version, built["archive_sha256"], built["tree_digest"], st["head"]))  # fmt: skip
             check("bootstrap compatibility (contract; the built release installs and runs verified)",
                   lambda: bootstrap_gate(src, Path(td) / "build1" / version, version, built["tree_digest"]))  # fmt: skip
         if not a.skip_continuity:
@@ -548,6 +550,10 @@ def check_published(version: str, rev: str, d: Path) -> tuple[dict, dict | None,
         if errs:
             raise Stop("retained artifacts: " + "; ".join(errs))
     arc = d / f"dev-platform-{version}.tar.gz"
+    if "-" not in version and environment._version(version) >= environment.FIRST_RELEASE:
+        pub = published.verify(d / f"dev-platform-{version}.environments.json", version, rev)
+        if pub.doc["publisher"]["platform"]["archive_sha256"] != sha256(arc):
+            raise Stop("the published assignment is not about the published archive")
     ci = json.loads((d / f"dev-platform-{version}.verification.json").read_text())
     if ci["subject"]["archive_sha256"] != sha256(arc) or ci["expected"]["source_revision"] != rev:
         raise Stop("the CI verification record is not about this archive and revision")
