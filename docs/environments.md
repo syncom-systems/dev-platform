@@ -29,7 +29,7 @@ attestations, and every run checks the installed tree against the assigned diges
 A new clone needs two commands and no account on any private system: `dev-platform env sync` and
 `dev-platform setup`. `sync` reads the assignment that the newest platform release published
 (`dev-platform-<V>.environments.json`): the entry of the repository if it is listed, else the public default. The
-default names a release and no profile; the project chooses it in `dev-platform.toml`, or `--profile P` does.
+default names a release and no profile; the project chooses it in `dev-platform.toml`, or `--profile P` does, once.
 
 - **It is authenticated before it is read**, with a policy that is part of the installed CLI: the release workflow of
   `syncom-systems/dev-platform`, at the tag of the release that publishes it, in the statement that also names that
@@ -51,7 +51,8 @@ dev-platform env adopt --write    # records the pinned release as the assignment
 ```
 
 `[platform]` keeps `profile`; `version`, `sha256`, `source_revision`, `archive_sha256` and
-`[platform.verifier_pins]` go; every other line stays. The pinned release must be 0.26.0 or later: an older
+`[platform.verifier_pins]` go; every other line stays. Scripts of the repository that parse the release out of the
+file are named, because they find none there afterwards. The pinned release must be 0.26.0 or later: an older
 release reads its pin from the file only. To go back, write the identity keys
 that `env show --json` prints into `[platform]` again: a pin and an assignment of the same release agree.
 
@@ -93,7 +94,8 @@ pins and attestations. A repository needs no wrapper script and no action of its
 `dev-platform env content` lists, without changing or judging anything, what a repository holds that the
 platform owns or selects: the release pin and the infrastructure pin in `dev-platform.toml`, `.bazelversion`,
 versions of modules the launcher replaces in `MODULE.bazel`, scripts and local actions that start the platform
-themselves, and workflows that name its release. It looks at the root files and under `tools/`, `scripts/`,
+themselves, load its environment into a shell or parse its release, `rustfmt.toml`, `clippy.toml` and `ruff.toml`
+that only repeat the platform's settings, and workflows that name its release. It looks at the root files and under `tools/`, `scripts/`,
 `ci/` and `.github/`. It is the measure of a migration: the list of a migrated repository is empty, apart from
 the infrastructure pin, which stays for now (ADR 0036, O-5).
 
@@ -109,6 +111,9 @@ appended to a broken history.
 - An assignment is per machine and per data root. A CI job has a job-local data root, so it takes the published
   assignment of that moment: when the platform changes the entry, the next run changes. A repository that must not
   move with it pins its release, or names `version` in its workflow.
+- `MODULE.bazel.lock` records a digest of the platform's module extensions, so a release that changes one needs
+  `dev-platform bazel lock` in the repository. Until then a build is refused, not run with other content. A
+  repository that follows the published assignment in CI sees that refusal when its entry moves.
 - The public default is for every repository that is not listed: changing it is a change for all that rely on it.
 - A repository needs no `dev-platform.toml`. With an assignment that names the profile
   (`env use --version V --profile P`) it is a project without checks of its own, named after its repository:

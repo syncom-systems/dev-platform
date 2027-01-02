@@ -142,4 +142,4 @@ Nothing is removed: a repository that pins its release in `dev-platform.toml` wo
 | 3 | done: the published assignment and the public default (`env sync`); the setup action resolves by repository, and a workflow names no release | 2 |
 | 4 | done: a report of platform-owned content found in a repository (`env content`); Bazel declarations without platform versions (`env strip`) | 1 |
 | 5 | deferred: the infrastructure pin outside the repository, on the public contract only | O-5; nothing here waits for it |
-| 6 | validation on real repositories: a Rust kernel consumer, MCP-RE, and further public and private ones | 2, 3 |
+| 6 | validation on real repositories with the published 0.26.0: a Rust kernel consumer, MCP-RE and mcp-tool-catalog-integrity were assigned, set up and built from snapshots; it found the defects fixed in the release after it (CHANGELOG). The repositories' own migrations are theirs | 2, 3 |

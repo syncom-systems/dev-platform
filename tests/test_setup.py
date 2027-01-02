@@ -173,6 +173,22 @@ class Locations(unittest.TestCase):
         self.assertEqual(default_store({"DEV_PLATFORM_HOME": "/h"}), Path("/h/versions"))
         self.assertEqual(default_store({"DEV_PLATFORM_HOME": "/h", "DEV_PLATFORM_STORE": "/s"}), Path("/s"))
 
+    def test_every_command_finds_releases_where_setup_installs_them(self):
+        """0.26.0: `bazel` and `deps` in a CI job looked in the user's store, `setup` had used the job's."""
+        job = {"CI": "true", "RUNNER_TEMP": "/job", "XDG_DATA_HOME": "/shared"}
+        for env in (
+            job,
+            {"GITHUB_ACTIONS": "true", "RUNNER_TEMP": "/job"},
+            job | {"DEV_PLATFORM_HOME": "/h"},
+            job | {"DEV_PLATFORM_STORE": "/s"},
+            {"RUNNER_TEMP": "/job", "XDG_DATA_HOME": "/shared"},
+            {},
+        ):
+            with self.subTest(env):
+                self.assertEqual(default_store(env).absolute(), L.locate(env).store)
+        with self.assertRaises(ConfigError):  # a job without a place of its own: refused, not the shared one
+            default_store({"CI": "true", "XDG_DATA_HOME": "/shared"})
+
 
 PINS = {
     "version": "0.8.9",

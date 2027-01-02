@@ -1,7 +1,8 @@
 {
   "schema": "dev-platform.assignments/v1",
-  "default": {"release": "0.26.0", "profile": null},
+  "default": {"release": "0.26.1", "profile": null},
   "repositories": {
-    "github.com/syncom-systems/mcp-re": {"release": "0.26.0", "profile": "rust-python-node-verify-bazel-9.3"}
+    "github.com/syncom-systems/mcp-re": {"release": "0.26.1", "profile": "rust-python-node-verify-bazel-9.3"},
+    "github.com/syncom-systems/mcp-tool-catalog-integrity": {"release": "0.26.1", "profile": "rust-bazel-9.3"}
   }
 }

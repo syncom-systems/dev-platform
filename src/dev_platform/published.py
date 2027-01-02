@@ -358,7 +358,10 @@ def sync(
     key = environment.repository_key(root, run)
     entry, source = choice(pub, key)
     own = (table or {}).get("profile")
-    chosen = own or entry["profile"] or profile
+    past = environment.history(store_dir, key)
+    now = past[-1] if past else None
+    # a profile chosen with --profile before is still the repository's choice
+    chosen = own or entry["profile"] or profile or (now.profile if now else None)
     if not chosen:
         raise ConfigError(
             [f"{key}: the published {source} names no profile and the project chooses none: pass --profile"]
@@ -366,8 +369,6 @@ def sync(
     if profile and profile != chosen:
         raise ConfigError([f"--profile {profile!r}: the {'project' if own else 'platform'} chose {chosen!r}"])
     platform, recorded = pub.doc["releases"][entry["release"]], None if own else chosen
-    past = environment.history(store_dir, key)
-    now = past[-1] if past else None
     rec = {
         "repository": key,
         "source": source,
@@ -375,6 +376,7 @@ def sync(
         "document_sha256": pub.sha256,
         "release": entry["release"],
         "profile": chosen,
+        "environment": environment.identity(platform, chosen),
         "changed": False,
         "was": now.platform["version"] if now else None,
     }
@@ -388,7 +390,7 @@ def sync(
             [f"{key}: release {newest}'s assignment was used before; {pub.version}'s is older and not used"]
         )
     if now is not None and not update:
-        return rec | {"assignment": now.record(), "would_assign": environment.identity(platform, recorded)}
+        return rec | {"assignment": now.record(), "would_assign": rec["environment"]}
     a = environment.assign(
         store_dir,
         key,

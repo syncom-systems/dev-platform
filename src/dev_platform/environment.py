@@ -505,9 +505,55 @@ def describe(root: Path, store_dir: Path, run=subprocess.run) -> dict:
 _GLUE_DIRS = ("tools", "scripts", "ci", ".github")
 _GLUE_MAX = 256 * 1024
 _LAUNCHER = re.compile(r"-m\s+dev_platform\b|dev-platform-launcher|DEV_PLATFORM_REEXEC")
+_SETUP_ENV = re.compile(r"\bsetup\s+--print-env\b")
+# a line that takes a release identity key out of dev-platform.toml with a text tool
+_READS_PIN = re.compile(
+    r"^(?!\s*#)(?=.*\b(?:version|sha256|source_revision|archive_sha256)\b)(?=.*\b(?:sed|grep|awk)\b)"
+    r".*\bdev-platform\.toml\b",
+    re.M,
+)
 _NAMES_RELEASE = re.compile(
     r"\bDP_(?:VERSION|REVISION|SHA256)\b|source_revision\s*=|repository:\s*[\w.-]+/dev-platform\s*$", re.M
 )
+
+
+def _glue(root: Path) -> list[tuple[Path, str]]:
+    """The text files where a repository keeps its scripts and workflows, with their text."""
+    files: list[Path] = []
+    for d in _GLUE_DIRS:
+        for dirpath, dirs, names in os.walk(Path(root) / d):
+            dirs[:] = sorted(x for x in dirs if x not in {".git", "node_modules"})
+            files += [Path(dirpath) / n for n in sorted(names)]
+    out = []
+    for f in files:
+        try:
+            if f.is_symlink() or not f.is_file() or f.stat().st_size > _GLUE_MAX:
+                continue
+            out.append((f, f.read_text()))
+        except (OSError, UnicodeDecodeError):
+            continue
+    return out
+
+
+def pin_readers(root: Path) -> list[str]:
+    """The scripts that parse the release identity out of dev-platform.toml: they find none once it is
+    moved out (`env adopt`)."""
+    return [f.relative_to(root).as_posix() for f, text in _glue(root) if _READS_PIN.search(text)]
+
+
+def _platform_settings(path: Path) -> bool:
+    """Whether a formatter or linter file says exactly what the platform's own does. The platform's names the
+    release's Rust version and edition by a marker: any value stands for it."""
+    import tomllib
+
+    ours = Path(__file__).parent / "bazel" / path.name.removeprefix(".")
+    try:
+        mine, theirs = tomllib.loads(ours.read_text()), tomllib.loads(path.read_text())
+    except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError):
+        return False
+    return set(mine) == set(theirs) and all(
+        theirs[k] == v or (isinstance(v, str) and v.startswith("@@")) for k, v in mine.items()
+    )
 
 
 def platform_content(root: Path) -> list[dict]:
@@ -518,7 +564,10 @@ def platform_content(root: Path) -> list[dict]:
     - `infra-pin`: the infrastructure pin, in dev-platform.toml (ADR 0036, open decision O-5)
     - `bazel-version`: `.bazelversion` (the launcher runs the release's Bazel whatever it says)
     - `module-version`: a version of a module the launcher replaces (`env strip` takes both out)
-    - `launcher`: a script or local action that starts the platform itself (`.github/actions/setup` does that)
+    - `settings-copy`: a formatter or linter file that only repeats the platform's (`bazel lint` uses its own)
+    - `launcher`: a script or local action that starts the platform itself (`.github/actions/setup` does),
+      or that loads its environment into a shell (`dev-platform bazel` needs none)
+    - `reads-pin`: a script that parses the release out of dev-platform.toml (`env adopt` breaks it)
     - `names-release`: a workflow or script that names the platform's release or revision"""
     import tomllib
 
@@ -553,20 +602,17 @@ def platform_content(root: Path) -> list[dict]:
             m = None if line.lstrip().startswith("#") else _PLATFORM_DEP.search(line)
             if m and m.group("name") in PLATFORM_MODULES:
                 add(module, "module-version", f"{m.group('name')} {m.group('version')}")
-    files: list[Path] = []
-    for d in _GLUE_DIRS:
-        for dirpath, dirs, names in os.walk(root / d):
-            dirs[:] = sorted(x for x in dirs if x not in {".git", "node_modules"})
-            files += [Path(dirpath) / n for n in sorted(names)]
-    for f in files:
-        try:
-            if f.is_symlink() or not f.is_file() or f.stat().st_size > _GLUE_MAX:
-                continue
-            text = f.read_text()
-        except (OSError, UnicodeDecodeError):
-            continue
+    for name in ("rustfmt.toml", "clippy.toml", "ruff.toml"):
+        for f in (root / name, root / f".{name}"):
+            if f.is_file() and _platform_settings(f):
+                add(f, "settings-copy", "the platform's own settings")
+    for f, text in _glue(root):
+        if _READS_PIN.search(text):
+            add(f, "reads-pin", "parses the release out of dev-platform.toml")
         if _LAUNCHER.search(text):
             add(f, "launcher", "starts the platform itself")
+        elif _SETUP_ENV.search(text):
+            add(f, "launcher", "loads the platform's environment into a shell")
         elif _NAMES_RELEASE.search(text):
             add(f, "names-release", "names the platform's release or revision")
     return found
@@ -751,9 +797,16 @@ def adopt(root: Path, store_dir: Path, *, write: bool, run=subprocess.run) -> di
             before.splitlines(keepends=True), after.splitlines(keepends=True), f"a/{CONFIG}", f"b/{CONFIG}"
         )
     )
-    rec = {"file": str(path), "repository": key, "diff": diff, "written": False}
+    rec = {
+        "file": str(path),
+        "repository": key,
+        "diff": diff,
+        "written": False,
+        "environment": identity(pin, table.get("profile")),
+        "pin_readers": pin_readers(root),
+    }
     if not write:
-        return rec | {"would_assign": identity(pin, None)}
+        return rec | {"would_assign": rec["environment"]}
     assigned = now if now is not None and now.profile is None else None
     if assigned is None:
         assigned = assign(store_dir, key, pin, None, f"adopted from {CONFIG}")

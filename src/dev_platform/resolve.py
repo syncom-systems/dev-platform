@@ -14,11 +14,12 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import dev_platform
+from dev_platform import locations
 from dev_platform import release as releases
 from dev_platform.config import Config
 from dev_platform.digest import snapshot, tree_digest
 from dev_platform.errors import ConfigError, PlatformResolutionError
-from dev_platform.locations import HOME_ENV, STORE_ENV
+from dev_platform.locations import STORE_ENV
 
 OVERRIDE_ENV = "DEV_PLATFORM_OVERRIDE"
 REEXEC_ENV = "DEV_PLATFORM_REEXEC"
@@ -51,12 +52,10 @@ def protected_context(env=os.environ, flag: bool = False) -> bool:
 
 
 def default_store(env=os.environ) -> Path:
+    """Where releases are looked up: the place `setup` installs them (`locations`), in a CI job too."""
     if env.get(STORE_ENV):
         return Path(env[STORE_ENV])
-    if env.get(HOME_ENV):
-        return Path(env[HOME_ENV]) / "versions"
-    base = env.get("XDG_DATA_HOME") or str(Path.home() / ".local" / "share")
-    return Path(base) / "dev-platform" / "versions"
+    return locations.data_root(env)[0] / "versions"
 
 
 def resolve(cfg: Config, *, env=os.environ, protected: bool = False) -> Resolution:

@@ -39,8 +39,9 @@ arm64, from this repository's sources, on profile `rust-python-node-verify-bazel
 Each step leaves the repository building. No gate is removed before its replacement has run green in MCP-RE's CI
 beside it.
 
-1. **Pin the release.** `dev-platform install --version <V> --profile rust-python-node-verify-bazel-9.3`, then
-   `dev-platform setup`. This writes `dev-platform.toml` (the one pin file) and nothing else.
+1. **Take the environment.** `dev-platform env sync`, then `dev-platform setup` ([environments](environments.md)).
+   MCP-RE is listed in the published assignment with its release and profile, so nothing is written in the
+   repository and no file names a version. (To pin the release in the repository instead: `dev-platform install`.)
 2. **Import the dependencies.** `dev-platform deps import --write --npm-directory sdk/typescript`. Read its
    attention list; for MCP-RE it names:
    - `cryptography` required as two different exact versions in two requirement files: keep one;

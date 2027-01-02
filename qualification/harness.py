@@ -479,11 +479,15 @@ class Cell:
         self.base_env = {k: v for k, v in os.environ.items() if k not in TOKEN_VARS and k != "PYTHONPATH"}
         self.n = 0
         self.diagnostic = [d for d in os.environ.get("QUALIFICATION_DIAGNOSTIC", "").split(",") if d]
-        self.diagnostic_manifest: Path | None = None
         if self.diagnostic and not resolved.get("trial"):
             raise SystemExit("QUALIFICATION_DIAGNOSTIC is for pull-request trials only")
-        if self.diagnostic not in ([], ["manifest"]):
+        if self.diagnostic not in ([], ["store"]):
             raise SystemExit(f"unknown diagnostic {self.diagnostic}")
+        if self.diagnostic:
+            # pull-request trials only (refused otherwise): name the job's release store, so that the cases'
+            # expectations are exercised on a release whose `bazel` and `deps` look for it in the user's
+            # (0.26.0). Such a bundle never counts toward a recordable verdict.
+            self.base_env["DEV_PLATFORM_STORE"] = f"{os.environ['RUNNER_TEMP']}/dev-platform/versions"
         self.bundle: dict = {
             "schema": BUNDLE_SCHEMA,
             "cell": spec,
@@ -564,8 +568,6 @@ class Cell:
         e = dict(env or self.base_env)
         if token:
             e.update(self.tokens)
-        if self.diagnostic_manifest and args and args[0] in ("bazel", "deps"):
-            args = [args[0], "--manifest", str(self.diagnostic_manifest), *args[1:]]
         return self.exec([self.cli, *args], cwd, e, " ".join(args[:3]))
 
     # ---- preflight and installation
@@ -1087,13 +1089,6 @@ class Cell:
         tap = self.install_cli()
         results["tap-install"] = tap
         self.prefix_libexec = Path(self.cli).parent.parent / "libexec"
-        if self.diagnostic == ["manifest"] and tap["outcome"] == "pass":
-            # pull-request trials only (refused otherwise): hand the installed release's own manifest to
-            # `bazel` and `deps`, so that the cases' expectations are exercised on a release whose default
-            # manifest lookup fails (0.18.0). Such a bundle never counts toward a recordable verdict.
-            rel = json.loads((self.prefix_libexec / "release.json").read_text())
-            self.diagnostic_manifest = self.work / "diagnostic-manifest.json"
-            self.diagnostic_manifest.write_text(json.dumps(rel["toolchains"]))
         if tap["outcome"] != "pass":
             for c in cases:
                 results[c["id"]] = {"outcome": tap["outcome"], "blocked_by": "tap-install"}

@@ -1,6 +1,7 @@
 # The platform's job entry point (.github/actions/setup, ADR 0036) on a real consumer: a copy of a Rust fixture
-# that pins a published release. The action installs and verifies that release from this checkout as the
-# launcher; `dev-platform bazel` then runs in it. Nothing is written into the consumer.
+# that pins a published release, one that holds nothing of the platform and is given a release by the workflow
+# (`version`), and one that gets what the platform publishes. The action installs and verifies the release from
+# this checkout as the launcher; `dev-platform bazel` then runs in it. Nothing is written into the consumer.
 name: setup-action
 on:
   pull_request:
@@ -8,6 +9,8 @@ on:
       - .github/actions/**
       - .github/workflows/setup-action.yml
       - src/dev_platform/environment.py
+      - src/dev_platform/locations.py
+      - src/dev_platform/published.py
       - src/dev_platform/projectsetup.py
       - src/dev_platform/resolve.py
   push:
@@ -26,15 +29,18 @@ concurrency:
 
 jobs:
   consumer:
-    name: consumer (${{ matrix.os }})
+    name: consumer (${{ matrix.mode }}, ${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-24.04, macos-15]
+        mode: [pinned, version, published]
     env:
-      RELEASE: "0.25.0"
+      MODE: ${{ matrix.mode }}
+      # `pinned` is a release from before assignments; `published` takes the release the platform publishes
+      RELEASE: ${{ matrix.mode == 'pinned' && '0.25.0' || matrix.mode == 'version' && '0.26.0' || '' }}
       PROFILE: rust-bazel-9.3
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -42,13 +48,22 @@ jobs:
       - name: Unprivileged user namespaces for Bazel's linux-sandbox (this ephemeral runner only)
         if: runner.os == 'Linux'
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
-      - name: A consumer that pins a published release
+      - name: A consumer
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           consumer="$RUNNER_TEMP/consumer"
           cp -R fixtures-real/baseline-rust "$consumer"
+          if [ "$MODE" != pinned ]; then
+            # a repository of its own, without any file of the platform and without its Bazel selections
+            rm -f "$consumer/dev-platform.toml" "$consumer/.bazelversion"
+            sed -i.bak 's/\(bazel_dep(name = "rules_rust"\), version = "[^"]*"/\1/' "$consumer/MODULE.bazel"
+            rm "$consumer/MODULE.bazel.bak"
+            git init -q "$consumer"
+            git -C "$consumer" remote add origin https://github.com/example/consumer
+            exit 0
+          fi
           PYTHONPATH=src python3 -m dev_platform install --project "$consumer" --version "$RELEASE" \
             --profile "$PROFILE" --dry-run --json > "$RUNNER_TEMP/install.json"
           python3 -c 'import json,sys; open(sys.argv[2],"w").write(json.load(open(sys.argv[1]))["text"])' \
@@ -57,26 +72,32 @@ jobs:
         with:
           token: ${{ github.token }}
           project: ${{ runner.temp }}/consumer
+          version: ${{ matrix.mode == 'version' && env.RELEASE || '' }}
+          profile: ${{ matrix.mode != 'pinned' && env.PROFILE || '' }}
       - name: The consumer's own lock file (a repository commits it; the fixture has none)
         run: |
           set -euo pipefail
           dev-platform bazel --project "$RUNNER_TEMP/consumer" lock
-          (cd "$RUNNER_TEMP/consumer" && find . -type f | LC_ALL=C sort | xargs shasum -a 256) > "$RUNNER_TEMP/before.txt"
+          (cd "$RUNNER_TEMP/consumer" && find . -type f -not -path './.git/*' | LC_ALL=C sort | xargs shasum -a 256) > "$RUNNER_TEMP/before.txt"
       - name: Build and test through the entry point
         run: |
           set -euo pipefail
-          dev-platform env show --project "$RUNNER_TEMP/consumer"
-          dev-platform bazel --project "$RUNNER_TEMP/consumer" --record "$RUNNER_TEMP/record.json" test //...
-          python3 - "$RUNNER_TEMP/record.json" <<'PY'
+          dev-platform env show --json --project "$RUNNER_TEMP/consumer" | tee "$RUNNER_TEMP/env.json"
+          # the release is found in the job's store without the variable the action exports
+          env -u DEV_PLATFORM_STORE dev-platform bazel --project "$RUNNER_TEMP/consumer" --record "$RUNNER_TEMP/record.json" test //...
+          python3 - "$RUNNER_TEMP/record.json" "$RUNNER_TEMP/env.json" <<'PY'
           import json, os, sys
-          rec = json.load(open(sys.argv[1]))
+          rec, env = json.load(open(sys.argv[1])), json.load(open(sys.argv[2]))
+          mode, release = os.environ["MODE"], os.environ["RELEASE"]
           assert rec["verified"] is True, rec
-          assert rec["release"] == os.environ["RELEASE"], rec["release"]
+          assert rec["release"] == env["platform"]["version"] == (release or rec["release"]), rec["release"]
+          assert env["source"] == ("repository" if mode == "pinned" else "assigned"), env
+          assert bool((env["assignment"] or {}).get("published")) is (mode == "published"), env
           assert not rec["cargo_invocations"] and not rec.get("package_manager_invocations"), rec
           PY
       - name: Nothing was written into the consumer
         run: |
-          (cd "$RUNNER_TEMP/consumer" && find . -type f | LC_ALL=C sort | xargs shasum -a 256) > "$RUNNER_TEMP/after.txt"
+          (cd "$RUNNER_TEMP/consumer" && find . -type f -not -path './.git/*' | LC_ALL=C sort | xargs shasum -a 256) > "$RUNNER_TEMP/after.txt"
           diff "$RUNNER_TEMP/before.txt" "$RUNNER_TEMP/after.txt"
       - uses: ./.github/actions/cleanup
         if: always()

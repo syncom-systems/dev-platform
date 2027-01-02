@@ -1729,10 +1729,17 @@ def cmd_env(args) -> int:
     store = environment.store(os.environ, root, home=args.home)
     key = environment.repository_key(root)
 
+    own = (environment._platform_table(root) or {}).get("profile")
+
+    def effective(a) -> str:
+        """The environment an assignment gives this repository: with the profile its own file chooses."""
+        return environment.identity(a.platform, own or a.profile)
+
     def line(a) -> str:
-        profile = f", profile {a.profile}" if a.profile else ""
+        profile = f"profile {a.profile}" if a.profile else "the project's profile"
         return (
-            f"{a.sequence:>3}  {a.assigned_at}  {a.platform['version']}{profile}  {a.identity}  ({a.reason})"
+            f"{a.sequence:>3}  {a.assigned_at}  {a.platform['version']}, {profile}  {effective(a)}  "
+            f"({a.reason})"
         )
 
     if args.action == "show":
@@ -1785,9 +1792,7 @@ def cmd_env(args) -> int:
             what = f"release {rec['release']}, profile {rec['profile']}"
             print(f"published by {rec['published_by']} for {key} ({rec['source']}): {what}")
             if rec["changed"]:
-                print(
-                    f"assigned {rec['assignment']['identity']}; `dev-platform setup` installs and verifies it"
-                )
+                print(f"assigned {rec['environment']}; `dev-platform setup` installs and verifies it")
             elif "would_assign" in rec:
                 print(f"kept: the repository is assigned {rec['was']}; --update replaces it")
             else:
@@ -1813,7 +1818,7 @@ def cmd_env(args) -> int:
             identity_of=lambda v: pinning.platform_identity(v, _repo_slug(args.platform_repo)),
         )
         if args.json:
-            print(json.dumps(a.record(), indent=2, sort_keys=True))
+            print(json.dumps(a.record() | {"environment": effective(a)}, indent=2, sort_keys=True))
         else:
             print(f"repository {key} is assigned:\n{line(a)}\n`dev-platform setup` installs and verifies it")
         return EXIT_OK
@@ -1824,13 +1829,15 @@ def cmd_env(args) -> int:
         else:
             print(rec["diff"], end="")
             if rec["written"]:
-                print(f"written: {rec['file']}; repository {key} is assigned {rec['assignment']['identity']}")
+                print(f"written: {rec['file']}; repository {key} is assigned {rec['environment']}")
             else:
                 print(f"would assign {rec['would_assign']} to {key}; nothing written (pass --write)")
+            for reader in rec["pin_readers"]:
+                print(f"note: {reader} parses the release out of dev-platform.toml and finds none there")
         return EXIT_OK
     a = environment.rollback(store, key, args.to)
     if args.json:
-        print(json.dumps(a.record(), indent=2, sort_keys=True))
+        print(json.dumps(a.record() | {"environment": effective(a)}, indent=2, sort_keys=True))
     else:
         print(f"repository {key} is assigned again:\n{line(a)}")
     return EXIT_OK

@@ -1,11 +1,11 @@
-// Loads the Rust addon the way a napi-rs loader does: by platform name, next to this file.
+// Loads the Rust addon the way a napi-rs loader does: by platform name, in the package's native/.
 const assert = require("node:assert");
 const path = require("node:path");
 
 const platform = { "darwin-arm64": "darwin-arm64", "linux-x64": "linux-x64-gnu", "linux-arm64": "linux-arm64-gnu" }[
   `${process.platform}-${process.arch}`
 ];
-const addon = require(path.join(__dirname, `polyglot-native.${platform}.node`));
+const addon = require(path.join(__dirname, "native", `polyglot-native.${platform}.node`));
 
 assert.strictEqual(
   addon.sha256Hex("abc"),

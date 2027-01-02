@@ -19,8 +19,10 @@ dp_ts_project(
 dp_vitest_test(
     name = "test",
     srcs = glob(["test/**/*.ts"]) + [
+        "native/binding.js",
         "package.json",
         ":dist",
+        ":native",
     ],
     config = "vitest.config.mts",
     env = {"EXPECTED_NODE_LINE": "22"},
@@ -32,20 +34,23 @@ dp_vitest_test(
 dp_vitest_test(
     name = "matrix",
     srcs = glob(["test/**/*.ts"]) + [
+        "native/binding.js",
         "package.json",
         ":dist",
+        ":native",
     ],
     config = "vitest.config.mts",
     node_versions = ["22", "24", "26"],
     deps = [":node_modules/semver"],
 )
 
-# a Node.js addon in Rust (napi-rs), without @napi-rs/cli: polyglot-native.<platform>.node
+# a Node.js addon in Rust (napi-rs), without @napi-rs/cli: native/polyglot-native.<platform>.node
 dp_napi_addon(
     name = "native",
     srcs = ["native/lib.rs"],
     binary_name = "polyglot-native",
     crate_root = "native/lib.rs",
+    out_dir = "native",
     proc_macro_deps = ["@crates//:napi-derive"],
     deps = [
         "//rs:digest",

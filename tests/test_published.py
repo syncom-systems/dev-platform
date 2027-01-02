@@ -296,9 +296,14 @@ class Sync(unittest.TestCase):
             published.sync(d, self.store, self.pub())
         rec = published.sync(d, self.store, self.pub(), profile="rs")
         self.assertEqual((rec["source"], rec["profile"]), ("default", "rs"))
+        again = published.sync(d, self.store, self.pub())  # the choice stands: no --profile a second time
+        self.assertEqual((again["changed"], again["profile"]), (False, "rs"))
+        newer = published.sync(d, self.store, self.pub("0.27.0"), update=True)
+        self.assertEqual((newer["changed"], newer["profile"]), (True, "rs"))
         own = self.repo("own", '[platform]\nprofile = "mine"\n')
         rec = published.sync(own, self.store, self.pub())
         self.assertEqual((rec["profile"], rec["assignment"]["profile"]), ("mine", None))
+        self.assertEqual(rec["environment"], environment.describe(own, self.store)["identity"])
 
     def test_a_newer_published_assignment_changes_nothing_until_it_is_asked_for(self):
         d = self.repo("listed")
