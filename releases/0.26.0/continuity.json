@@ -1,0 +1,28 @@
+{
+  "limitations": [
+    "evidence, not authority",
+    "predecessor code ran in the CI runner environment (not hermetic) with its own toolchain bootstrap"
+  ],
+  "predecessor": {
+    "archive_sha256": "b8bbe244957c77ff33ee61a4a018f8c4bed2682aad593e611353e69e2219b6ae",
+    "tree_digest": "dfb96c15d108e5d820cdecddb8a04372a66d6d8ed33bcac06ba3def4aa868db1",
+    "verification": {
+      "all_checks_passed": true,
+      "state": "verified"
+    },
+    "version": "0.25.0"
+  },
+  "schema": "dev-platform.continuity/v1",
+  "stage": {
+    "admission": "admitted",
+    "exit": 0,
+    "name": "full",
+    "result_sha256": "e01c54b906ec9730d2974b78202a903143a39b6e40710af7f9836dfbec840844",
+    "revision": "ceedc62baf3cde1316d81c27f38b22f36959a3ff"
+  },
+  "subject": {
+    "archive_sha256": "d2c6e8e3be2782caabcdab5beffad9b832c1be219363d858b40838be97b50f0d",
+    "source_revision": "ceedc62baf3cde1316d81c27f38b22f36959a3ff",
+    "version": "0.26.0"
+  }
+}
