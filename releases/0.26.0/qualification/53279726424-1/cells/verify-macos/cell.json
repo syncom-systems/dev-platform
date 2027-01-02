@@ -1,0 +1,793 @@
+{
+  "cases": {
+    "charon-cargo": {
+      "blocked_by": "setup:verify",
+      "outcome": "fail",
+      "steps": [
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/Users/runner/work/_temp/q/consumers/verify",
+            "--record",
+            "/Users/runner/work/_temp/evidence/verify-macos/records/charon-cargo-022.json",
+            "--output-user-root",
+            "/Users/runner/work/_temp/q/roots/charon-cargo",
+            "build",
+            "--symlink_prefix=/",
+            "//extract:tw_llbc"
+          ],
+          "do": "bazel",
+          "exit": 3,
+          "log": "logs/022-bazel_--project_Users_runner_work__temp_q_consumers_verify.log",
+          "name": "cargo on charon's nightly",
+          "outcome": "fail",
+          "output_tail": "error: platform 0.26.0 is not installed in /Users/runner/.local/share/dev-platform/versions (fetch it with the launcher/bootstrap documented in docs/distribution.md)",
+          "record": null,
+          "seconds": 0.3,
+          "timed_out": false,
+          "unmet": [
+            "no run record",
+            "no run record for cargo_invocations",
+            "output does not match 'Cargo was invoked in this run'"
+          ]
+        }
+      ],
+      "unmet": [
+        "no run record",
+        "no run record for cargo_invocations",
+        "output does not match 'Cargo was invoked in this run'"
+      ]
+    },
+    "consumer-setup": {
+      "consumers": {
+        "own-toolchain": "pass",
+        "verify": "fail"
+      },
+      "outcome": "fail"
+    },
+    "isolation": {
+      "consumers": {
+        "own-toolchain": [],
+        "verify": []
+      },
+      "outcome": "pass"
+    },
+    "lean-boundaries": {
+      "blocked_by": "setup:verify",
+      "outcome": "fail",
+      "steps": [
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/Users/runner/work/_temp/q/consumers/verify",
+            "--record",
+            "/Users/runner/work/_temp/evidence/verify-macos/records/lean-boundaries-023.json",
+            "build",
+            "--symlink_prefix=/",
+            "//leanbad:undeclared"
+          ],
+          "do": "bazel",
+          "exit": 3,
+          "log": "logs/023-bazel_--project_Users_runner_work__temp_q_consumers_verify.log",
+          "name": "lean undeclared import",
+          "outcome": "fail",
+          "output_tail": "error: platform 0.26.0 is not installed in /Users/runner/.local/share/dev-platform/versions (fetch it with the launcher/bootstrap documented in docs/distribution.md)",
+          "record": null,
+          "seconds": 0.3,
+          "timed_out": false,
+          "unmet": [
+            "output does not match \"unknown module prefix 'Bad'|object file \\\\S+ of module Bad\\\\.Clean does not exist\""
+          ]
+        },
+        {
+          "name": "lean importing Lake",
+          "outcome": "skipped"
+        },
+        {
+          "name": "the host reaches the network",
+          "outcome": "skipped"
+        },
+        {
+          "name": "lean reaching the network",
+          "outcome": "skipped"
+        }
+      ],
+      "unmet": [
+        "output does not match \"unknown module prefix 'Bad'|object file \\\\S+ of module Bad\\\\.Clean does not exist\""
+      ]
+    },
+    "lean-consumer-check": {
+      "blocked_by": "setup:verify",
+      "outcome": "fail",
+      "steps": [
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/Users/runner/work/_temp/q/consumers/verify",
+            "--record",
+            "/Users/runner/work/_temp/evidence/verify-macos/records/lean-consumer-check-018.json",
+            "test",
+            "--symlink_prefix=/",
+            "--test_output=errors",
+            "//leansealed:guarded_clients",
+            "//leansealed:peek_control"
+          ],
+          "do": "bazel",
+          "exit": 3,
+          "log": "logs/018-bazel_--project_Users_runner_work__temp_q_consumers_verify.log",
+          "name": "accepted clients, replayed, and the negative controls",
+          "outcome": "fail",
+          "output_tail": "error: platform 0.26.0 is not installed in /Users/runner/.local/share/dev-platform/versions (fetch it with the launcher/bootstrap documented in docs/distribution.md)",
+          "record": null,
+          "seconds": 0.3,
+          "timed_out": false,
+          "unmet": [
+            "exit 3, expected 0",
+            "no run record",
+            "no run record for cargo_invocations",
+            "0 tests passed, expected 1"
+          ]
+        },
+        {
+          "name": "a client the check rejects",
+          "outcome": "skipped"
+        },
+        {
+          "name": "a rejected client read by a replay",
+          "outcome": "skipped"
+        },
+        {
+          "name": "a control that expects one rejection too many",
+          "outcome": "skipped"
+        }
+      ],
+      "unmet": [
+        "exit 3, expected 0",
+        "no run record",
+        "no run record for cargo_invocations",
+        "0 tests passed, expected 1"
+      ]
+    },
+    "lean-module-system-use": {
+      "blocked_by": "setup:verify",
+      "outcome": "fail",
+      "steps": [
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/Users/runner/work/_temp/q/consumers/verify",
+            "--record",
+            "/Users/runner/work/_temp/evidence/verify-macos/records/lean-module-system-use-016.json",
+            "test",
+            "--symlink_prefix=/",
+            "--test_output=errors",
+            "//leangate:other_rules"
+          ],
+          "do": "bazel",
+          "exit": 3,
+          "log": "logs/016-bazel_--project_Users_runner_work__temp_q_consumers_verify.log",
+          "name": "evaluated and replayed",
+          "outcome": "fail",
+          "output_tail": "error: platform 0.26.0 is not installed in /Users/runner/.local/share/dev-platform/versions (fetch it with the launcher/bootstrap documented in docs/distribution.md)",
+          "record": null,
+          "seconds": 0.3,
+          "timed_out": false,
+          "unmet": [
+            "exit 3, expected 0",
+            "no run record",
+            "no run record for cargo_invocations",
+            "0 tests passed, expected 2"
+          ]
+        },
+        {
+          "name": "a proof that skipped the kernel",
+          "outcome": "skipped"
+        }
+      ],
+      "unmet": [
+        "exit 3, expected 0",
+        "no run record",
+        "no run record for cargo_invocations",
+        "0 tests passed, expected 2"
+      ]
+    },
+    "lean-proof-gate": {
+      "blocked_by": "setup:verify",
+      "outcome": "fail",
+      "steps": [
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/Users/runner/work/_temp/q/consumers/verify",
+            "--record",
+            "/Users/runner/work/_temp/evidence/verify-macos/records/lean-proof-gate-021.json",
+            "test",
+            "--symlink_prefix=/",
+            "--test_output=errors",
+            "//leangate:suites"
+          ],
+          "do": "bazel",
+          "exit": 3,
+          "log": "logs/021-bazel_--project_Users_runner_work__temp_q_consumers_verify.log",
+          "name": "every suite",
+          "outcome": "fail",
+          "output_tail": "error: platform 0.26.0 is not installed in /Users/runner/.local/share/dev-platform/versions (fetch it with the launcher/bootstrap documented in docs/distribution.md)",
+          "record": null,
+          "seconds": 0.3,
+          "timed_out": false,
+          "unmet": [
+            "exit 3, expected 0",
+            "no run record",
+            "no run record for cargo_invocations",
+            "0 tests passed, expected 30"
+          ]
+        },
+        {
+          "name": "a defect nobody declared",
+          "outcome": "skipped"
+        },
+        {
+          "name": "a sound suite declared defective",
+          "outcome": "skipped"
+        }
+      ],
+      "unmet": [
+        "exit 3, expected 0",
+        "no run record",
+        "no run record for cargo_invocations",
+        "0 tests passed, expected 30"
+      ]
+    },
+    "lean-report-data": {
+      "blocked_by": "setup:verify",
+      "outcome": "fail",
+      "steps": [
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/Users/runner/work/_temp/q/consumers/verify",
+            "--record",
+            "/Users/runner/work/_temp/evidence/verify-macos/records/lean-report-data-015.json",
+            "test",
+            "--symlink_prefix=/",
+            "--test_output=errors",
+            "//lean:names_test"
+          ],
+          "do": "bazel",
+          "exit": 3,
+          "log": "logs/015-bazel_--project_Users_runner_work__temp_q_consumers_verify.log",
+          "name": "a declared file",
+          "outcome": "fail",
+          "output_tail": "error: platform 0.26.0 is not installed in /Users/runner/.local/share/dev-platform/versions (fetch it with the launcher/bootstrap documented in docs/distribution.md)",
+          "record": null,
+          "seconds": 0.3,
+          "timed_out": false,
+          "unmet": [
+            "exit 3, expected 0",
+            "no run record",
+            "no run record for cargo_invocations",
+            "0 tests passed, expected 1"
+          ]
+        },
+        {
+          "name": "lean report reading an undeclared file",
+          "outcome": "skipped"
+        }
+      ],
+      "unmet": [
+        "exit 3, expected 0",
+        "no run record",
+        "no run record for cargo_invocations",
+        "0 tests passed, expected 1"
+      ]
+    },
+    "lean-sealed-library": {
+      "blocked_by": "setup:verify",
+      "outcome": "fail",
+      "steps": [
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/Users/runner/work/_temp/q/consumers/verify",
+            "--record",
+            "/Users/runner/work/_temp/evidence/verify-macos/records/lean-sealed-library-017.json",
+            "test",
+            "--symlink_prefix=/",
+            "--test_output=errors",
+            "//leansealed:sealed"
+          ],
+          "do": "bazel",
+          "exit": 3,
+          "log": "logs/017-bazel_--project_Users_runner_work__temp_q_consumers_verify.log",
+          "name": "clients, a granted import, a file outside the module system, replayed",
+          "outcome": "fail",
+          "output_tail": "error: platform 0.26.0 is not installed in /Users/runner/.local/share/dev-platform/versions (fetch it with the launcher/bootstrap documented in docs/distribution.md)",
+          "record": null,
+          "seconds": 0.3,
+          "timed_out": false,
+          "unmet": [
+            "exit 3, expected 0",
+            "no run record",
+            "no run record for cargo_invocations",
+            "0 tests passed, expected 2"
+          ]
+        },
+        {
+          "name": "a client of the exported view",
+          "outcome": "skipped"
+        },
+        {
+          "name": "a private import nobody granted",
+          "outcome": "skipped"
+        },
+        {
+          "name": "a file outside the module system that does not say it reads everything",
+          "outcome": "skipped"
+        },
+        {
+          "name": "a sorry above a sealed library",
+          "outcome": "skipped"
+        }
+      ],
+      "unmet": [
+        "exit 3, expected 0",
+        "no run record",
+        "no run record for cargo_invocations",
+        "0 tests passed, expected 2"
+      ]
+    },
+    "lean-verdict-test": {
+      "blocked_by": "setup:verify",
+      "outcome": "fail",
+      "steps": [
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/Users/runner/work/_temp/q/consumers/verify",
+            "--record",
+            "/Users/runner/work/_temp/evidence/verify-macos/records/lean-verdict-test-019.json",
+            "test",
+            "--symlink_prefix=/",
+            "--test_output=errors",
+            "//leansealed:checks"
+          ],
+          "do": "bazel",
+          "exit": 3,
+          "log": "logs/019-bazel_--project_Users_runner_work__temp_q_consumers_verify.log",
+          "name": "accepted, refused and evaluated files",
+          "outcome": "fail",
+          "output_tail": "error: platform 0.26.0 is not installed in /Users/runner/.local/share/dev-platform/versions (fetch it with the launcher/bootstrap documented in docs/distribution.md)",
+          "record": null,
+          "seconds": 0.3,
+          "timed_out": false,
+          "unmet": [
+            "exit 3, expected 0",
+            "no run record",
+            "no run record for cargo_invocations",
+            "0 tests passed, expected 3"
+          ]
+        },
+        {
+          "name": "a control that Lean accepts",
+          "outcome": "skipped"
+        },
+        {
+          "name": "a control refused for another reason",
+          "outcome": "skipped"
+        },
+        {
+          "name": "evaluation without the compiled code",
+          "outcome": "skipped"
+        }
+      ],
+      "unmet": [
+        "exit 3, expected 0",
+        "no run record",
+        "no run record for cargo_invocations",
+        "0 tests passed, expected 3"
+      ]
+    },
+    "rust-compile-facts": {
+      "blocked_by": "setup:verify",
+      "outcome": "fail",
+      "steps": [
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/Users/runner/work/_temp/q/consumers/verify",
+            "--record",
+            "/Users/runner/work/_temp/evidence/verify-macos/records/rust-compile-facts-020.json",
+            "test",
+            "--symlink_prefix=/",
+            "--test_output=errors",
+            "//facts:facts_test",
+            "//facts:overlay_test"
+          ],
+          "do": "bazel",
+          "exit": 3,
+          "log": "logs/020-bazel_--project_Users_runner_work__temp_q_consumers_verify.log",
+          "name": "the facts and the overlay",
+          "outcome": "fail",
+          "output_tail": "error: platform 0.26.0 is not installed in /Users/runner/.local/share/dev-platform/versions (fetch it with the launcher/bootstrap documented in docs/distribution.md)",
+          "record": null,
+          "seconds": 0.3,
+          "timed_out": false,
+          "unmet": [
+            "exit 3, expected 0",
+            "no run record",
+            "no run record for cargo_invocations",
+            "0 tests passed, expected 2"
+          ]
+        },
+        {
+          "name": "a replacement of a file that is not a source",
+          "outcome": "skipped"
+        },
+        {
+          "name": "a platform's roots without the platform",
+          "outcome": "skipped"
+        }
+      ],
+      "unmet": [
+        "exit 3, expected 0",
+        "no run record",
+        "no run record for cargo_invocations",
+        "0 tests passed, expected 2"
+      ]
+    },
+    "tap-install": {
+      "brew_trust_available": true,
+      "brew_trust_run": false,
+      "checks": {
+        "cli_tree_digest": true,
+        "cli_version": true,
+        "formula_sha256": true,
+        "formula_tree_pin": true,
+        "formula_url": true,
+        "installed": true,
+        "trusted_formula_logged": true
+      },
+      "outcome": "pass",
+      "path": "tap",
+      "steps": [
+        {
+          "argv": [
+            "/opt/homebrew/bin/brew",
+            "tap",
+            "syncom-systems/dev-platform"
+          ],
+          "exit": 0,
+          "log": "logs/001-brew_tap.log",
+          "output_tail": "\u001b[34m==>\u001b[0m \u001b[1mTapping syncom-systems/dev-platform\u001b[0m\nCloning into '/opt/homebrew/Library/Taps/syncom-systems/homebrew-dev-platform'...\nTapped 1 formula (18 files, 59.6KB).",
+          "seconds": 3.7,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/opt/homebrew/bin/brew",
+            "install",
+            "syncom-systems/dev-platform/dev-platform"
+          ],
+          "exit": 0,
+          "log": "logs/006-brew_install.log",
+          "output_tail": "\u001b[34m==>\u001b[0m \u001b[1mWould install 1 formula:\u001b[0m\nsyncom-systems/dev-platform/dev-platform  0.26.0\n\u001b[34m==>\u001b[0m \u001b[1mWould upgrade 2 dependencies for dev-platform:\u001b[0m\ngh                                        2.107.0 -> 2.108.0\nlz4                                       1.11.1  -> 1.12.0\n\u001b[34m==>\u001b[0m \u001b[1mInstalling dev-platform from syncom-systems/dev-platform\u001b[0m\n\u001b[32m==>\u001b[0m \u001b[1mInstalling dependencies for syncom-systems/dev-platform/dev-platform:\u001b[0m \u001b[32mgh\u001b[39m and \u001b[32mlz4\u001b[39m\u001b[0m\n\u001b[32m==>\u001b[0m \u001b[1mUpgrading syncom-systems/dev-platform/dev-platform dependency: \u001b[32mgh\u001b[39m (2.107.0 -> 2.108.0)\u001b[0m\n\u001b[34m==>\u001b[0m \u001b[1mPouring gh--2.108.0.arm64_golden_gate.bottle.tar.gz\u001b[0m\n\ud83c\udf7a  /opt/homebrew/Cellar/gh/2.108.0: 252 files, 40.1MB\n\u001b[32m==>\u001b[0m \u001b[1mUpgrading syncom-systems/dev-platform/dev-platform dependency: \u001b[32mlz4\u001b[39m (1.11.1 -> 1.12.0)\u001b[0m\n\u001b[34m==>\u001b[0m \u001b[1mPouring lz4--1.12.0.arm64_golden_gate.bottle.tar.gz\u001b[0m\n\ud83c\udf7a  /opt/homebrew/Cellar/lz4/1.12.0: 28 files, 945.7KB\n\u001b[32m==>\u001b[0m \u001b[1mInstalling \u001b[32msyncom-systems/dev-platform/dev-platform\u001b[39m\u001b[0m\n\ud83c\udf7a  /opt/homebrew/Cellar/dev-platform/0.26.0: 125 files, 1.5MB, built in 3 seconds\n\u001b[32m==>\u001b[0m \u001b[1mCaveats\u001b[0m\nBash completion has been installed to:\n  /opt/homebrew/etc/bash_completion.d\n\u001b[34m==>\u001b[0m \u001b[1mdev-platform\u001b[0m\nThis is the dev-platform CLI and launcher only. A project's committed pins\n(dev-platform.toml, dev-platform.release-pins.json) select its platform release:\n  dev-platform setup\ninstalls exactly that release with its own pinned trusted installer (release\nattestations are verified with gh: run `gh auth login` once), provisions its\ntoolchains and runs its doctor. `brew upgrade` changes this CLI only; project\npins, installed releases and CI are unaffected.\n\u001b[34m==>\u001b[0m \u001b[1mTrusted formula syncom-systems/dev-platform/dev-platform\u001b[0m\n\u001b[32m==>\u001b[0m \u001b[1mFetching downloads for: \u001b[32mdev-platform\u001b[39m\u001b[0m\n\u2714\ufe0e Bottle Manifest lz4 (1.12.0)\n\u2714\ufe0e Bottle Manifest gh (2.108.0)\n\u2714\ufe0e Formula dev-platform (0.26.0)\n\u2714\ufe0e Bottle lz4 (1.12.0)\n\u2714\ufe0e Bottle gh (2.108.0)",
+          "seconds": 7.7,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "--version"
+          ],
+          "exit": 0,
+          "log": "logs/007-version.log",
+          "output_tail": "dev-platform 0.26.0",
+          "seconds": 0.5,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "digest",
+            "/opt/homebrew/opt/dev-platform/libexec"
+          ],
+          "exit": 0,
+          "log": "logs/008-digest.log",
+          "output_tail": "48d8be460e57c72eaac68237c7fd472c486bdbd7ef7b3fdb1f60bfc99670ec99",
+          "seconds": 0.3,
+          "timed_out": false
+        }
+      ],
+      "unmet": []
+    },
+    "verification-negatives": {
+      "blocked_by": "setup:verify",
+      "outcome": "fail",
+      "steps": [
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/Users/runner/work/_temp/q/consumers/verify",
+            "--record",
+            "/Users/runner/work/_temp/evidence/verify-macos/records/verification-negatives-014.json",
+            "build",
+            "--symlink_prefix=/",
+            "//leanbad:sorry"
+          ],
+          "do": "bazel",
+          "exit": 3,
+          "log": "logs/014-bazel_--project_Users_runner_work__temp_q_consumers_verify.log",
+          "name": "lean sorry",
+          "outcome": "fail",
+          "output_tail": "error: platform 0.26.0 is not installed in /Users/runner/.local/share/dev-platform/versions (fetch it with the launcher/bootstrap documented in docs/distribution.md)",
+          "record": null,
+          "seconds": 0.3,
+          "timed_out": false,
+          "unmet": [
+            "output does not match \"declaration uses [`']sorry\""
+          ]
+        },
+        {
+          "name": "lean option weakening the check",
+          "outcome": "skipped"
+        },
+        {
+          "name": "golden file differs",
+          "outcome": "skipped"
+        },
+        {
+          "name": "charon user sysroot",
+          "outcome": "skipped"
+        }
+      ],
+      "unmet": [
+        "output does not match \"declaration uses [`']sorry\""
+      ]
+    },
+    "verification-own-toolchain": {
+      "outcome": "fail",
+      "steps": [
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/Users/runner/work/_temp/q/consumers/own-toolchain",
+            "--record",
+            "/Users/runner/work/_temp/evidence/verify-macos/records/verification-own-toolchain-026.json",
+            "--output-user-root",
+            "/Users/runner/work/_temp/q/roots/own-toolchain",
+            "lock"
+          ],
+          "do": "bazel",
+          "exit": 3,
+          "log": "logs/026-bazel_--project_Users_runner_work__temp_q_consumers_own-tool.log",
+          "name": "own Lean toolchain",
+          "outcome": "fail",
+          "output_tail": "error: platform 0.26.0 is not installed in /Users/runner/.local/share/dev-platform/versions (fetch it with the launcher/bootstrap documented in docs/distribution.md)",
+          "record": null,
+          "seconds": 0.3,
+          "timed_out": false,
+          "unmet": [
+            "no run record",
+            "output does not match 'a project-defined Lean'"
+          ]
+        },
+        {
+          "name": "authority reports it",
+          "outcome": "skipped"
+        }
+      ],
+      "unmet": [
+        "no run record",
+        "output does not match 'a project-defined Lean'"
+      ]
+    },
+    "verification-positives": {
+      "blocked_by": "setup:verify",
+      "outcome": "fail",
+      "steps": [
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/Users/runner/work/_temp/q/consumers/verify",
+            "--record",
+            "/Users/runner/work/_temp/evidence/verify-macos/records/verification-positives-013.json",
+            "test",
+            "--symlink_prefix=/",
+            "--test_output=errors",
+            "//..."
+          ],
+          "do": "bazel",
+          "exit": 3,
+          "log": "logs/013-bazel_--project_Users_runner_work__temp_q_consumers_verify.log",
+          "name": "every test",
+          "outcome": "fail",
+          "output_tail": "error: platform 0.26.0 is not installed in /Users/runner/.local/share/dev-platform/versions (fetch it with the launcher/bootstrap documented in docs/distribution.md)",
+          "record": null,
+          "seconds": 0.3,
+          "timed_out": false,
+          "unmet": [
+            "exit 3, expected 0",
+            "no run record",
+            "no run record for cargo_invocations",
+            "0 tests passed, expected 13"
+          ]
+        }
+      ],
+      "unmet": [
+        "exit 3, expected 0",
+        "no run record",
+        "no run record for cargo_invocations",
+        "0 tests passed, expected 13"
+      ]
+    }
+  },
+  "cell": {
+    "cell": "verify-macos",
+    "group": "verify",
+    "host": "macos",
+    "runs_on": "xcode-27",
+    "timeout_minutes": 180,
+    "user_namespaces": false
+  },
+  "diagnostic": [],
+  "preflight": {
+    "problems": [],
+    "workspace": [
+      ".git",
+      "qualification"
+    ]
+  },
+  "qualification": {
+    "commit": "1c3cb6cbd93b0baf453e7cda0a867c2c60dbce53",
+    "tree": "8c01ceb56d9cc266791b1006f90505b6920dd47c"
+  },
+  "release": {
+    "archive_sha256": "d2c6e8e3be2782caabcdab5beffad9b832c1be219363d858b40838be97b50f0d",
+    "source_revision": "ceedc62baf3cde1316d81c27f38b22f36959a3ff",
+    "tree_digest_pin": "48d8be460e57c72eaac68237c7fd472c486bdbd7ef7b3fdb1f60bfc99670ec99",
+    "version": "0.26.0"
+  },
+  "runner": {
+    "image": {
+      "ImageOS": "macos27",
+      "ImageVersion": "20261216.0451.1"
+    },
+    "job": "cell",
+    "machine": "arm64",
+    "release": "27.0.0",
+    "run_attempt": "1",
+    "run_id": "53279726424",
+    "runner_environment": "github-hosted",
+    "runner_name": "GitHub Actions 1000029820",
+    "system": "Darwin",
+    "workflow_ref": "syncom-systems/dev-platform/.github/workflows/qualify-release.yml@refs/heads/main"
+  },
+  "schema": "dev-platform.qualification-cell/v1",
+  "setup": {
+    "own-toolchain": {
+      "outcome": "pass",
+      "root": "/Users/runner/work/_temp/q/consumers/own-toolchain",
+      "steps": [
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "install",
+            "--version",
+            "0.26.0",
+            "--profile",
+            "rust-aarch64-none-verify-bazel-9.3"
+          ],
+          "exit": 0,
+          "log": "logs/024-install_--version_0.26.0.log",
+          "output_tail": "created   /Users/runner/work/_temp/q/consumers/own-toolchain/dev-platform.toml (the only file written in the project)\ncli        dev-platform 0.26.0 (/opt/homebrew/Cellar/dev-platform/0.26.0/libexec/src): launcher only: the project's pins select the release\nlocations  job: store /Users/runner/work/_temp/dev-platform/versions; toolchains /Users/runner/work/_temp/dev-platform/toolchains; cache /Users/runner/work/_temp/dev-platform/cache\nproject    /Users/runner/work/_temp/q/consumers/own-toolchain\nexecutes   release 0.26.0 (the pinned release runs; the CLI above only verifies and launches it)\npinned     0.26.0 tree 48d8be460e57c72eaac68237c7fd472c486bdbd7ef7b3fdb1f60bfc99670ec99 archive d2c6e8e3be2782caabcdab5beffad9b832c1be219363d858b40838be97b50f0d revision ceedc62baf3cde1316d81c27f38b22f36959a3ff profile rust-aarch64-none-verify-bazel-9.3\nrelease    present: /Users/runner/work/_temp/dev-platform/versions/0.26.0; state verified (verified by the pinned trusted installer at installation; tree digest re-checked now)\ntoolchain  reused: rust-aarch64-none-verify-bazel-9.3 /Users/runner/work/_temp/dev-platform/toolchains/0.26.0/rust-aarch64-none-verify-bazel-9.3 (conformant, diagnostic, identity c6866e2369f2a2c7ac2bbae7e560be633cb98a7ee3f5141962a54a12af0e65b8)\ndoctor     exit 0\nready      in this shell: eval \"$(dev-platform setup --print-env)\", which prints:\n  export DEV_PLATFORM_STORE=/Users/runner/work/_temp/dev-platform/versions\n  unset DEV_PLATFORM_PYTHON\n  export PATH=/Users/runner/work/_temp/dev-platform/toolchains/0.26.0/rust-aarch64-none-verify-bazel-9.3/bin:/Users/runner/work/_temp/dev-platform/toolchains/0.26.0/rust-aarch64-none-verify-bazel-9.3/rust-dev/bin:\"$PATH\"",
+          "seconds": 6.3,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "setup"
+          ],
+          "exit": 0,
+          "log": "logs/025-setup.log",
+          "output_tail": "cli        dev-platform 0.26.0 (/opt/homebrew/Cellar/dev-platform/0.26.0/libexec/src): launcher only: the project's pins select the release\nlocations  job: store /Users/runner/work/_temp/dev-platform/versions; toolchains /Users/runner/work/_temp/dev-platform/toolchains; cache /Users/runner/work/_temp/dev-platform/cache\nproject    /Users/runner/work/_temp/q/consumers/own-toolchain\nexecutes   release 0.26.0 (the pinned release runs; the CLI above only verifies and launches it)\npinned     0.26.0 tree 48d8be460e57c72eaac68237c7fd472c486bdbd7ef7b3fdb1f60bfc99670ec99 archive d2c6e8e3be2782caabcdab5beffad9b832c1be219363d858b40838be97b50f0d revision ceedc62baf3cde1316d81c27f38b22f36959a3ff profile rust-aarch64-none-verify-bazel-9.3\nrelease    present: /Users/runner/work/_temp/dev-platform/versions/0.26.0; state verified (verified by the pinned trusted installer at installation; tree digest re-checked now)\ntoolchain  reused: rust-aarch64-none-verify-bazel-9.3 /Users/runner/work/_temp/dev-platform/toolchains/0.26.0/rust-aarch64-none-verify-bazel-9.3 (conformant, diagnostic, identity c6866e2369f2a2c7ac2bbae7e560be633cb98a7ee3f5141962a54a12af0e65b8)\ndoctor     exit 0\nready      in this shell: eval \"$(dev-platform setup --print-env)\", which prints:\n  export DEV_PLATFORM_STORE=/Users/runner/work/_temp/dev-platform/versions\n  unset DEV_PLATFORM_PYTHON\n  export PATH=/Users/runner/work/_temp/dev-platform/toolchains/0.26.0/rust-aarch64-none-verify-bazel-9.3/bin:/Users/runner/work/_temp/dev-platform/toolchains/0.26.0/rust-aarch64-none-verify-bazel-9.3/rust-dev/bin:\"$PATH\"",
+          "seconds": 5.8,
+          "timed_out": false
+        }
+      ],
+      "unmet": [],
+      "usable": true
+    },
+    "verify": {
+      "outcome": "fail",
+      "root": "/Users/runner/work/_temp/q/consumers/verify",
+      "steps": [
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "install",
+            "--version",
+            "0.26.0",
+            "--profile",
+            "rust-aarch64-none-verify-bazel-9.3"
+          ],
+          "exit": 0,
+          "log": "logs/009-install_--version_0.26.0.log",
+          "output_tail": "created   /Users/runner/work/_temp/q/consumers/verify/dev-platform.toml (the only file written in the project)\ncli        dev-platform 0.26.0 (/opt/homebrew/Cellar/dev-platform/0.26.0/libexec/src): launcher only: the project's pins select the release\nlocations  job: store /Users/runner/work/_temp/dev-platform/versions; toolchains /Users/runner/work/_temp/dev-platform/toolchains; cache /Users/runner/work/_temp/dev-platform/cache\nproject    /Users/runner/work/_temp/q/consumers/verify\nexecutes   release 0.26.0 (the pinned release runs; the CLI above only verifies and launches it)\npinned     0.26.0 tree 48d8be460e57c72eaac68237c7fd472c486bdbd7ef7b3fdb1f60bfc99670ec99 archive d2c6e8e3be2782caabcdab5beffad9b832c1be219363d858b40838be97b50f0d revision ceedc62baf3cde1316d81c27f38b22f36959a3ff profile rust-aarch64-none-verify-bazel-9.3\nrelease    installed: /Users/runner/work/_temp/dev-platform/versions/0.26.0; state verified (verified now, by the pinned trusted installer (provenance, SBOM and build environment attestations; archive, revision and tree digest pins))\ntoolchain  provisioned: rust-aarch64-none-verify-bazel-9.3 /Users/runner/work/_temp/dev-platform/toolchains/0.26.0/rust-aarch64-none-verify-bazel-9.3 (conformant, diagnostic, identity c6866e2369f2a2c7ac2bbae7e560be633cb98a7ee3f5141962a54a12af0e65b8)\ndoctor     exit 0\nready      in this shell: eval \"$(dev-platform setup --print-env)\", which prints:\n  export DEV_PLATFORM_STORE=/Users/runner/work/_temp/dev-platform/versions\n  unset DEV_PLATFORM_PYTHON\n  export PATH=/Users/runner/work/_temp/dev-platform/toolchains/0.26.0/rust-aarch64-none-verify-bazel-9.3/bin:/Users/runner/work/_temp/dev-platform/toolchains/0.26.0/rust-aarch64-none-verify-bazel-9.3/rust-dev/bin:\"$PATH\"",
+          "seconds": 34.0,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "setup"
+          ],
+          "exit": 0,
+          "log": "logs/010-setup.log",
+          "output_tail": "cli        dev-platform 0.26.0 (/opt/homebrew/Cellar/dev-platform/0.26.0/libexec/src): launcher only: the project's pins select the release\nlocations  job: store /Users/runner/work/_temp/dev-platform/versions; toolchains /Users/runner/work/_temp/dev-platform/toolchains; cache /Users/runner/work/_temp/dev-platform/cache\nproject    /Users/runner/work/_temp/q/consumers/verify\nexecutes   release 0.26.0 (the pinned release runs; the CLI above only verifies and launches it)\npinned     0.26.0 tree 48d8be460e57c72eaac68237c7fd472c486bdbd7ef7b3fdb1f60bfc99670ec99 archive d2c6e8e3be2782caabcdab5beffad9b832c1be219363d858b40838be97b50f0d revision ceedc62baf3cde1316d81c27f38b22f36959a3ff profile rust-aarch64-none-verify-bazel-9.3\nrelease    present: /Users/runner/work/_temp/dev-platform/versions/0.26.0; state verified (verified by the pinned trusted installer at installation; tree digest re-checked now)\ntoolchain  reused: rust-aarch64-none-verify-bazel-9.3 /Users/runner/work/_temp/dev-platform/toolchains/0.26.0/rust-aarch64-none-verify-bazel-9.3 (conformant, diagnostic, identity c6866e2369f2a2c7ac2bbae7e560be633cb98a7ee3f5141962a54a12af0e65b8)\ndoctor     exit 0\nready      in this shell: eval \"$(dev-platform setup --print-env)\", which prints:\n  export DEV_PLATFORM_STORE=/Users/runner/work/_temp/dev-platform/versions\n  unset DEV_PLATFORM_PYTHON\n  export PATH=/Users/runner/work/_temp/dev-platform/toolchains/0.26.0/rust-aarch64-none-verify-bazel-9.3/bin:/Users/runner/work/_temp/dev-platform/toolchains/0.26.0/rust-aarch64-none-verify-bazel-9.3/rust-dev/bin:\"$PATH\"",
+          "seconds": 5.2,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "deps",
+            "lock",
+            "--write"
+          ],
+          "exit": 3,
+          "log": "logs/011-deps_lock_--write.log",
+          "output_tail": "error: platform 0.26.0 is not installed in /Users/runner/.local/share/dev-platform/versions (fetch it with the launcher/bootstrap documented in docs/distribution.md)",
+          "seconds": 0.3,
+          "timed_out": false
+        },
+        {
+          "argv": [
+            "/opt/homebrew/opt/dev-platform/bin/dev-platform",
+            "bazel",
+            "--project",
+            "/Users/runner/work/_temp/q/consumers/verify",
+            "--record",
+            "/Users/runner/work/_temp/evidence/verify-macos/records/setup-verify-lock.json",
+            "lock"
+          ],
+          "exit": 3,
+          "log": "logs/012-bazel_--project_Users_runner_work__temp_q_consumers_verify.log",
+          "output_tail": "error: platform 0.26.0 is not installed in /Users/runner/.local/share/dev-platform/versions (fetch it with the launcher/bootstrap documented in docs/distribution.md)",
+          "seconds": 0.3,
+          "timed_out": false
+        }
+      ],
+      "unmet": [
+        "dev-platform deps lock --write failed",
+        "dev-platform bazel lock failed"
+      ],
+      "usable": true
+    }
+  },
+  "trial": false
+}
